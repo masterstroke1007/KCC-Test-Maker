@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test & Worksheet Maker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b2f6b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+/* Works fully offline: no internet, no account. Question bank is kept in this browser. */
+:root{--bg:#ffffff;--ink:#141a2b;--soft:#5b6378;--panel:#eef2fa;--line:#d5dcea;--blue:#1b2f6b;--red:#d7263d;--field:#ffffff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1524;--ink:#e7ebf5;--soft:#9aa3ba;--panel:#16203a;--line:#2a3654;--blue:#9db4ff;--field:#0f182c;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Georgia,"Times New Roman",serif;margin:0;line-height:1.1;color:var(--blue)}
+h1{font-size:clamp(26px,4vw,40px)}h2{font-size:20px;margin-bottom:8px}
+.top{padding:18px max(4vw,14px) 0;border-bottom:3px solid var(--red)}
+.nav{display:flex;gap:4px;margin-top:12px;flex-wrap:wrap}
+.nav button{border-radius:9px 9px 0 0;border-bottom:0}
+.wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:22px;padding:18px max(4vw,14px) 48px;max-width:1400px;margin:0 auto}
+.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=number],select,textarea{width:100%;font:16px inherit;font-family:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1}
+button{font:600 15px inherit;font-family:inherit;min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+button.on{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-size:17px}
+button.small{min-height:34px;padding:4px 10px;font-size:13px}
+.full{width:100%}
+.sec{width:100%;border-collapse:collapse;font-size:14px}.sec td,.sec th{padding:4px 3px;text-align:left}
+.sec th{font-weight:600;color:var(--soft);font-size:13px}
+.sec input[type=number]{min-height:38px;padding:6px;width:62px;font-size:15px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500;background:var(--field);border:1px solid var(--line);border-radius:20px;padding:5px 10px;font-size:14px}
+.total{font-weight:700;color:var(--blue);margin-top:8px}
+.hint{font-size:13px;color:var(--soft);margin:6px 0 0}
+.status{font-size:14px;color:var(--soft);min-height:21px;margin:8px 0}
+.status.err{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.grow{flex:1}
+.paper{background:#fff;color:#111;border-radius:4px;box-shadow:0 1px 2px #0002,0 8px 28px #1b2f6b22;padding:28px 24px 28px 52px;position:relative;font:15px/1.5 Cambria,Georgia,serif;min-height:480px}
+.paper::before{content:"";position:absolute;left:34px;top:0;bottom:0;border-left:2px solid #e98a97}
+.ph{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border-bottom:1.5px solid #111;padding-bottom:6px}
+.ph img{width:64px;height:64px;object-fit:contain}.ph .t{text-align:center}.ph b{display:block;font-size:20px}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;font-weight:700;font-size:14px;border-bottom:1.5px solid #111;padding:4px 0}
+.ptitle{text-align:center;font-weight:700;margin:8px 0 2px}
+.sh{text-align:center;font-weight:700;margin:14px 0 0}
+.sn{text-align:center;font-style:italic;font-size:13px;margin-bottom:4px}
+.q{display:grid;grid-template-columns:28px 1fr auto;gap:2px 6px;margin:6px 0}
+.q .n{font-weight:700}.q .tx{white-space:pre-wrap}.q .m{font-weight:700;white-space:nowrap}
+.q .acts{grid-column:2/4;display:flex;gap:6px;justify-content:flex-end}
+.paper button{font:600 12px system-ui,sans-serif;min-height:30px;padding:2px 10px;background:#eef2fa;color:#1b2f6b;border-color:#cfd7ea}
+.opts{grid-column:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:0 12px}
+.ans{grid-column:2/4;background:#f2f7ee;border-left:3px solid #4b8a2f;padding:4px 8px;font-size:14px;white-space:pre-wrap}
+.empty{color:#6b7280;text-align:center;margin-top:60px;font-family:system-ui,sans-serif}
+.list{display:grid;gap:8px}
+.item{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.item .tag{font-size:13px;color:var(--soft)}
+.item .tx{white-space:pre-wrap;margin:4px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.item .b{display:flex;gap:6px;flex-wrap:wrap}
+.item.picked{border-color:var(--blue);box-shadow:inset 4px 0 0 var(--blue)}
+pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:14px;margin:6px 0}
+.hide{display:none!important}
+.install{margin-left:auto;background:var(--red);border-color:var(--red);color:#fff;border-radius:9px 9px 0 0}
+@media(max-width:600px){
+  html{scroll-padding-top:130px}
+  .top{padding-top:12px;position:sticky;top:0;z-index:5;background:var(--bg)}
+  h1{font-size:22px}
+  .nav button{flex:1;padding:8px 6px;font-size:14px}
+  .install{flex:0 0 100%;border-radius:9px;margin:4px 0}
+  .paper{padding:18px 10px 18px 28px}.paper::before{left:18px}
+  .row,.row3{grid-template-columns:1fr 1fr}
+  .ph img{width:44px;height:44px}
+  .dl button{flex:1 1 calc(50% - 8px)}
+  .sec input[type=number]{width:52px}
+  .card{padding:14px 12px}
+}
+@media print{body *{visibility:hidden}.paper,.paper *{visibility:visible}.paper{position:absolute;left:0;top:0;box-shadow:none}.paper button{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Test &amp; Worksheet Maker</h1>
+  <div class="nav" id="nav"><button data-p="make" class="on">Make paper</button><button data-p="bank">Question bank</button><button data-p="setup">Settings</button><button class="install hide" id="install">Install app</button></div>
+</header>
+
+<!-- ============ MAKE PAPER ============ -->
+<main class="wrap" id="p-make">
+<section>
+  <div class="card">
+    <h2>1. Paper</h2>
+    <div class="seg" id="modeSeg"><button data-v="test">Test</button><button data-v="worksheet">Worksheet</button></div>
+    <div class="row">
+      <div><label for="cls">Class</label><select id="cls"><option value="X">Class X</option><option value="XII">Class XII</option></select></div>
+      <div><label for="time">Time</label><input type="text" id="time"></div>
+    </div>
+    <label for="title">Title on paper</label><input type="text" id="title">
+    <label for="date">Date (optional)</label><input type="text" id="date" placeholder="e.g. 05-12-2026">
+    <label>Chapters (none ticked = all)</label>
+    <div class="chips" id="chapChips"></div>
+  </div>
+  <div class="card">
+    <h2>2. Pattern</h2>
+    <select id="preset" aria-label="Pattern">
+      <option value="board">Board pattern – 80 marks</option>
+      <option value="unit40">Unit test – 40 marks</option>
+      <option value="class20">Class test – 20 marks</option>
+      <option value="ws">Worksheet – practice</option>
+    </select>
+    <table class="sec" style="margin-top:10px"><thead><tr><th></th><th>Section</th><th>Qns</th><th>Marks</th><th>In bank</th></tr></thead><tbody id="secBody"></tbody></table>
+    <div class="total" id="total"></div>
+    <label class="chk"><input type="checkbox" id="showMarks"> Print marks against questions</label>
+  </div>
+  <div class="card">
+    <h2>3. Sets</h2>
+    <div class="seg" id="setsSeg"><button data-v="1">1 set</button><button data-v="2">2 sets</button><button data-v="3">3 sets</button></div>
+    <label for="setMode">How sets differ</label>
+    <select id="setMode"><option value="shuffle">Same questions, shuffled order &amp; options</option><option value="different">Different questions in each set</option></select>
+  </div>
+  <button class="main full" id="build">Make paper from bank</button>
+  <p class="status" id="status" aria-live="polite"></p>
+</section>
+<section>
+  <div class="bar"><div class="seg grow" id="tabs"></div><label class="chk" style="margin:0"><input type="checkbox" id="showAns"> Show answers</label></div>
+  <div class="bar dl"><button id="dlPaper">Download paper</button><button id="dlKey">Download answer key</button><button id="shPaper" class="hide">Share paper</button><button id="shKey" class="hide">Share answer key</button></div>
+  <p class="status" id="status2" aria-live="polite"></p>
+  <div class="paper" id="paper"></div>
+</section>
+</main>
+
+<!-- ============ BANK ============ -->
+<main class="wrap hide" id="p-bank">
+<section>
+  <div class="card">
+    <h2 id="formTitle">Add a question</h2>
+    <div class="row3">
+      <div><label for="fCls">Class</label><select id="fCls"><option value="X">X</option><option value="XII">XII</option></select></div>
+      <div><label for="fSec">Section</label><select id="fSec"><option value="A">A · MCQ</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select></div>
+      <div><label for="fDiff">Level</label><select id="fDiff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div>
+    </div>
+    <label for="fCh">Chapter</label><input type="text" id="fCh" list="chapList">
+    <label for="fQ">Question (use Enter for new lines)</label><textarea id="fQ"></textarea>
+    <div id="mcqBox">
+      <label class="chk"><input type="checkbox" id="fAr"> Assertion–Reason (standard 4 options)</label>
+      <div class="row"><input type="text" id="fO0" placeholder="Option (a)" aria-label="Option a"><input type="text" id="fO1" placeholder="Option (b)" aria-label="Option b"><input type="text" id="fO2" placeholder="Option (c)" aria-label="Option c"><input type="text" id="fO3" placeholder="Option (d)" aria-label="Option d"></div>
+      <label for="fCor">Correct option</label><select id="fCor"><option value="0">(a)</option><option value="1">(b)</option><option value="2">(c)</option><option value="3">(d)</option></select>
+    </div>
+    <label for="fAns">Answer</label><input type="text" id="fAns">
+    <label for="fSol">Solution / working (optional)</label><textarea id="fSol"></textarea>
+    <div class="bar" style="margin-top:12px"><button class="main grow" id="fSave">Save to bank</button><button id="fClear">Clear</button></div>
+    <p class="status" id="fStatus"></p>
+  </div>
+  <div class="card">
+    <h2>Paste many at once</h2>
+    <div class="row">
+      <div><label for="bCls">Class</label><select id="bCls"><option value="X">X</option><option value="XII">XII</option></select></div>
+      <div><label for="bSec">Section</label><select id="bSec"><option value="auto">Auto (options → A)</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select></div>
+    </div>
+    <label for="bCh">Chapter</label><input type="text" id="bCh" list="chapList">
+    <label for="bText">Questions in this format</label>
+    <pre>Q: Find the roots of x² − 5x + 6 = 0.
+Ans: x = 2, 3
+Sol: (x − 2)(x − 3) = 0
+
+Q: The discriminant of x² + x + 1 = 0 is
+(a) 3  (b) −3  (c) 5  (d) 1
+Ans: b</pre>
+    <textarea id="bText" style="min-height:160px"></textarea>
+    <button class="main full" id="bAdd" style="margin-top:10px">Add all to bank</button>
+    <p class="status" id="bStatus"></p>
+    <p class="hint">Tip: ask Claude or any AI to “write 10 questions in the Q: / (a) (b) (c) (d) / Ans: / Sol: format”, then paste the reply here.</p>
+  </div>
+</section>
+<section>
+  <div class="card">
+    <h2 id="bankCount">Your bank</h2>
+    <div class="row3">
+      <select id="lCls" aria-label="Filter class"><option value="">All classes</option><option value="X">X</option><option value="XII">XII</option></select>
+      <select id="lSec" aria-label="Filter section"><option value="">All sections</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select>
+      <select id="lCh" aria-label="Filter chapter"><option value="">All chapters</option></select>
+    </div>
+    <input type="text" id="lFind" placeholder="Search questions" aria-label="Search questions" style="margin-top:8px">
+    <p class="hint">“Must use” questions always go into the next paper (Set A).</p>
+  </div>
+  <div class="list" id="list"></div>
+</section>
+</main>
+
+<!-- ============ SETUP ============ -->
+<main class="wrap one hide" id="p-setup">
+<section style="max-width:640px">
+  <div class="card">
+    <h2>Paper header</h2>
+    <div class="seg"><button id="hKcc">Krishna Coaching Centre</button><button id="hDev">The Dev Public School</button></div>
+    <label for="inst">Institute name</label><input type="text" id="inst">
+    <label for="line2">Second line</label><input type="text" id="line2">
+    <label for="teacher">Teacher line</label><input type="text" id="teacher">
+    <label for="logo">Logo (optional)</label><input type="file" id="logo" accept="image/*">
+    <div class="bar" style="margin-top:8px"><span id="logoInfo" class="hint grow"></span><button class="small" id="logoDel">Remove logo</button></div>
+  </div>
+  <div class="card">
+    <h2>Backup</h2>
+    <p class="hint">Your questions are saved only in this browser on this device. Download a backup every week, and use it to move the bank to another computer.</p>
+    <div class="bar" style="margin-top:10px"><button id="bkSave">Download backup</button><label class="grow" style="margin:0"><span class="hint">Restore from backup:</span><input type="file" id="bkLoad" accept=".json,application/json"></label></div>
+    <p class="status" id="bkStatus"></p>
+  </div>
+</section>
+</main>
+
+<datalist id="chapList"></datalist>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
+const TYPES = {A:['Multiple Choice Questions','MCQ'],B:['Very Short Answer Questions','VSA'],C:['Short Answer Questions','SA'],D:['Long Answer Questions','LA'],E:['Case Study Based Questions','Case']};
+const PRESETS = {
+  board:{mode:'test',time:'3 Hours',secs:{A:[1,20,1],B:[1,5,2],C:[1,6,3],D:[1,4,5],E:[1,3,4]}},
+  unit40:{mode:'test',time:'1½ Hours',secs:{A:[1,10,1],B:[1,4,2],C:[1,3,3],D:[1,1,5],E:[1,2,4]}},
+  class20:{mode:'test',time:'45 Minutes',secs:{A:[1,6,1],B:[1,2,2],C:[1,2,3],D:[0,1,5],E:[1,1,4]}},
+  ws:{mode:'worksheet',time:'',secs:{A:[1,10,1],B:[1,5,2],C:[1,5,3],D:[1,2,5],E:[0,1,4]}}
+};
+const HEADERS = {kcc:['Krishna Coaching Centre','Thana Road, Opp. HDFC Bank, Najafgarh','Manoj Sir'],dev:['The Dev Public School','','Mathematics']};
+const CHAPTERS = {
+  X:['Real Numbers','Polynomials','Pair of Linear Equations in Two Variables','Quadratic Equations','Arithmetic Progressions','Triangles','Coordinate Geometry','Introduction to Trigonometry','Some Applications of Trigonometry','Circles','Areas Related to Circles','Surface Areas and Volumes','Statistics','Probability'],
+  XII:['Relations and Functions','Inverse Trigonometric Functions','Matrices','Determinants','Continuity and Differentiability','Application of Derivatives','Integrals','Application of Integrals','Differential Equations','Vector Algebra','Three Dimensional Geometry','Linear Programming','Probability']
+};
+const AR_OPTS = ['Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).','Both Assertion (A) and Reason (R) are true but Reason (R) is not the correct explanation of Assertion (A).','Assertion (A) is true but Reason (R) is false.','Assertion (A) is false but Reason (R) is true.'];
+const SETS = ['Set A','Set B','Set C'];
+const SEC_MARKS = {A:1,B:2,C:3,D:5,E:4};
+
+/* ---------- storage ---------- */
+function load(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch(e) { return d; } }
+function store(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e) { return false; } }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+const QE = 'Quadratic Equations';
+const SAMPLE = [
+  {sec:'A',q:'The discriminant of 2x² − 4x + 3 = 0 is',options:['−8','8','−4','4'],correct:0,answer:'',solution:'D = b² − 4ac = 16 − 24 = −8'},
+  {sec:'A',q:'Which of the following is a quadratic equation?',options:['x² + 1/x = 2','x(x + 3) = x² + 5','(x + 1)² = 2(x − 3)','x³ − x = 4'],correct:2,answer:'',solution:'(x + 1)² = 2(x − 3) gives x² + 7 = 0, which has degree 2.'},
+  {sec:'A',q:'If one root of x² + kx − 6 = 0 is 2, then k =',options:['1','−1','2','3'],correct:0,answer:'',solution:'4 + 2k − 6 = 0, so k = 1'},
+  {sec:'A',q:'Assertion (A): The equation x² + 4x + 5 = 0 has no real roots.\nReason (R): If D < 0, a quadratic equation has no real roots.',options:AR_OPTS.slice(),correct:0,ar:true,answer:'',solution:'D = 16 − 20 = −4 < 0, so A is true and R explains it.'},
+  {sec:'B',q:'Find the roots of 2x² − 7x + 3 = 0 by factorisation.',answer:'x = 3, 1/2',solution:'2x² − 6x − x + 3 = 0\n2x(x − 3) − 1(x − 3) = 0\n(2x − 1)(x − 3) = 0'},
+  {sec:'B',q:'Find the value of k for which kx² − 6x + 1 = 0 has two equal roots.',answer:'k = 9',solution:'D = 36 − 4k = 0, so k = 9'},
+  {sec:'C',q:'The sum of a number and its reciprocal is 10/3. Find the number.',answer:'3 or 1/3',solution:'x + 1/x = 10/3\n3x² − 10x + 3 = 0\n(3x − 1)(x − 3) = 0'},
+  {sec:'D',q:'A train travels 360 km at a uniform speed. If the speed had been 5 km/h more, it would have taken 1 hour less for the same journey. Find the speed of the train.',answer:'40 km/h',solution:'360/x − 360/(x + 5) = 1\nx² + 5x − 1800 = 0\n(x + 45)(x − 40) = 0, so x = 40'},
+  {sec:'E',q:'A rectangular park is to be designed whose breadth is 3 m less than its length. Its area is to be 4 m² more than the area of a triangular park already built, whose base equals the breadth of the new park and whose altitude is 12 m.\n(i) If the length is x m, write the breadth. [1]\n(ii) Write the area of the triangular park in terms of x. [1]\n(iii) Form the quadratic equation and find the length of the park. [2]',answer:'(i) (x − 3) m  (ii) 6(x − 3) m²  (iii) 7 m',solution:'x(x − 3) = 6(x − 3) + 4\nx² − 9x + 14 = 0\n(x − 7)(x − 2) = 0; x = 2 gives negative breadth, so x = 7 m'}
+];
+let bank = load('kccBank', null);
+if (!bank){ bank = SAMPLE.map(q => ({id:uid(),cls:'X',ch:QE,diff:'Medium',marks:SEC_MARKS[q.sec],...q})); store('kccBank', bank); }
+let S = Object.assign({mode:'test',cls:'X',title:'Class Test – Quadratic Equations',time:'',date:'',showMarks:true,sets:1,setMode:'shuffle',preset:'class20',secs:null,chapters:[],picks:[],inst:HEADERS.kcc[0],line2:HEADERS.kcc[1],teacher:HEADERS.kcc[2],logo:null}, load('kccSettings', {}));
+function applyPreset(p){ const P = PRESETS[p]; S.preset = p; S.mode = P.mode; S.time = P.time; S.secs = {}; for (const k in P.secs){ const [on,c,m] = P.secs[k]; S.secs[k] = {on:!!on,count:c,marks:m}; } }
+if (!S.secs) applyPreset(S.preset);
+function saveS(){ if (!store('kccSettings', S)) status('Could not save settings (browser storage is full or blocked).', true); }
+function saveBank(){ if (!store('kccBank', bank)) alertBank(); }
+function alertBank(){ status('Could not save the bank in this browser. Download a backup now.', true); }
+
+let paper = null, cur = 0;
+
+/* ---------- navigation ---------- */
+$('nav').addEventListener('click', e => {
+  const p = e.target.dataset.p; if (!p) return;
+  for (const b of $('nav').children) b.classList.toggle('on', b.dataset.p === p);
+  for (const id of ['make','bank','setup']) $('p-'+id).classList.toggle('hide', id !== p);
+  window.scrollTo(0, 0);
+  if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup') fillSetup();
+});
+
+/* ---------- MAKE ---------- */
+const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } };
+function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && (!S.chapters.length || S.chapters.includes(q.ch))); }
+function fillMake(){
+  $('cls').value = S.cls; $('time').value = S.time; $('title').value = S.title; $('date').value = S.date;
+  $('preset').value = S.preset; $('showMarks').checked = S.showMarks; $('setMode').value = S.setMode;
+  for (const b of $('modeSeg').children) b.classList.toggle('on', b.dataset.v === S.mode);
+  for (const b of $('setsSeg').children) b.classList.toggle('on', +b.dataset.v === S.sets);
+  const chs = [...new Set(bank.filter(q => q.cls === S.cls).map(q => q.ch))].sort();
+  S.chapters = S.chapters.filter(c => chs.includes(c));
+  const cc = $('chapChips'); cc.textContent = '';
+  if (!chs.length) cc.append(el('span','No questions for this class yet. Add some in the Question bank.','hint'));
+  chs.forEach(c => { const l = el('label'); const i = el('input'); i.type = 'checkbox'; i.checked = S.chapters.includes(c); i.onchange = () => { S.chapters = i.checked ? [...S.chapters, c] : S.chapters.filter(x => x !== c); saveS(); fillMake(); }; l.append(i, document.createTextNode(`${c} (${bank.filter(q => q.cls === S.cls && q.ch === c).length})`)); cc.append(l); });
+  const tb = $('secBody'); tb.textContent = '';
+  for (const k in TYPES){
+    const s = S.secs[k], tr = el('tr');
+    const on = el('input'); on.type = 'checkbox'; on.checked = s.on; on.setAttribute('aria-label', 'Use section ' + k);
+    const c = el('input'); c.type = 'number'; c.min = 1; c.max = 40; c.value = s.count; c.setAttribute('aria-label', 'Questions in ' + k);
+    const m = el('input'); m.type = 'number'; m.min = 1; m.max = 10; m.value = s.marks; m.setAttribute('aria-label', 'Marks each in ' + k);
+    const upd = () => { S.secs[k] = {on:on.checked, count:Math.max(1, +c.value || 1), marks:Math.max(1, +m.value || 1)}; saveS(); total(); renderPaper(); };
+    on.onchange = upd; c.oninput = upd; m.oninput = upd;
+    const have = eligible(k).length, td = (x) => { const t = el('td'); t.append(x); return t; };
+    const hv = el('span', String(have)); if (s.on && have < s.count) hv.style.color = 'var(--red)';
+    tr.append(td(on), td(document.createTextNode(`${k} · ${TYPES[k][1]}`)), td(c), td(m), td(hv)); tb.append(tr);
+  }
+  total(); renderPaper();
+}
+function total(){ let t = 0, n = 0; for (const k in S.secs) if (S.secs[k].on){ t += S.secs[k].count * S.secs[k].marks; n += S.secs[k].count; } $('total').textContent = `${n} questions · ${t} marks`; return t; }
+for (const id of ['time','title','date']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); renderPaper(); });
+$('cls').onchange = () => { S.cls = $('cls').value; S.chapters = []; saveS(); fillMake(); };
+$('showMarks').onchange = () => { S.showMarks = $('showMarks').checked; saveS(); renderPaper(); };
+$('setMode').onchange = () => { S.setMode = $('setMode').value; saveS(); };
+$('preset').onchange = () => { applyPreset($('preset').value); saveS(); fillMake(); };
+$('modeSeg').onclick = e => { if (!e.target.dataset.v) return; S.mode = e.target.dataset.v; saveS(); fillMake(); };
+$('setsSeg').onclick = e => { if (!e.target.dataset.v) return; S.sets = +e.target.dataset.v; saveS(); fillMake(); };
+
+function shuffle(a){ for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+const clone = o => JSON.parse(JSON.stringify(o));
+function arrange(list){ return shuffle(list.filter(q => !q.ar)).concat(list.filter(q => q.ar)); }
+function choose(key, count, exclude, usePicks){
+  const pool = eligible(key).filter(q => !exclude.has(q.id));
+  const pk = usePicks ? pool.filter(q => S.picks.includes(q.id)) : [];
+  const rest = shuffle(pool.filter(q => !pk.includes(q)));
+  return arrange(pk.concat(rest).slice(0, count)).map(clone);
+}
+function shuffledCopy(set, label){
+  return {label, sections:set.sections.map(sec => ({...sec, qs:arrange(sec.qs.map(q => {
+    const c = clone(q); if (c.options && !c.ar){ const right = c.options[c.correct]; shuffle(c.options); c.correct = c.options.indexOf(right); } return c;
+  }))}))};
+}
+$('build').onclick = () => {
+  const secs = Object.keys(TYPES).filter(k => S.secs[k].on);
+  if (!secs.length) return status('Turn on at least one section.', true);
+  const warn = []; paper = {sets:[]}; cur = 0;
+  const used = new Set();
+  for (let i = 0; i < S.sets; i++){
+    if (i > 0 && S.setMode === 'shuffle'){ paper.sets.push(shuffledCopy(paper.sets[0], SETS[i])); continue; }
+    const set = {label:SETS[i], sections:[]};
+    for (const k of secs){
+      const need = S.secs[k].count;
+      let qs = choose(k, need, used, i === 0);
+      if (qs.length < need && i > 0){ const more = choose(k, need - qs.length, new Set(qs.map(q => q.id)), false); qs = arrange(qs.concat(more)); if (qs.length) warn.push(`${SETS[i]} reuses some Section ${k} questions`); }
+      if (qs.length < need) warn.push(`Section ${k}: only ${qs.length} of ${need} found`);
+      qs.forEach(q => used.add(q.id));
+      if (qs.length) set.sections.push({key:k, marks:S.secs[k].marks, qs});
+    }
+    paper.sets.push(set);
+  }
+  renderPaper();
+  if (window.innerWidth < 900) $('tabs').parentElement.scrollIntoView({behavior:'smooth'});
+  status(warn.length ? [...new Set(warn)].join(' · ') + '. Add more questions to the bank for a full paper.' : 'Paper ready. Swap any question you don’t like, then download.', warn.length > 0);
+};
+function editable(){ return S.setMode === 'different' || cur === 0; }
+function afterEdit(){ if (S.setMode === 'shuffle' && cur === 0) for (let i = 1; i < paper.sets.length; i++) paper.sets[i] = shuffledCopy(paper.sets[0], SETS[i]); renderPaper(); }
+function swap(si, qi){
+  const sec = paper.sets[cur].sections[si];
+  const inPaper = new Set(paper.sets.flatMap(st => st.sections.flatMap(x => x.qs.map(q => q.id))));
+  const pool = eligible(sec.key).filter(q => !inPaper.has(q.id));
+  if (!pool.length) return status(`No other Section ${sec.key} questions left in the bank for these chapters.`, true);
+  const pick = clone(pool[Math.floor(Math.random()*pool.length)]);
+  sec.qs[qi] = pick; sec.qs = sec.qs.filter(q => !q.ar).concat(sec.qs.filter(q => q.ar)); status('Question swapped.'); afterEdit();
+}
+function secNote(key, n, m){ return S.mode === 'test' ? `This section has ${n} ${TYPES[key][0]} carrying ${m} ${m === 1 ? 'mark' : 'marks'} each.` : TYPES[key][0]; }
+function mcqAns(q){ return `(${'abcd'[q.correct]}) ${q.options[q.correct]}`; }
+function paperMarks(){ return paper ? paper.sets[0].sections.reduce((t, s) => t + s.qs.length * s.marks, 0) : total(); }
+function renderPaper(){
+  const p = $('paper'); p.textContent = '';
+  const head = el('div', null, 'ph');
+  if (S.logo){ const i = new Image(); i.src = S.logo.data; i.alt = 'Logo'; head.append(i); } else head.append(el('span'));
+  const t = el('div', null, 't'); t.append(el('b', S.inst)); if (S.line2) t.append(el('div', S.line2)); if (S.teacher) t.append(el('div', S.teacher)); head.append(t); p.append(head);
+  const meta = el('div', null, 'meta'); meta.append(el('span', `Class: ${S.cls}`), el('span', 'Subject: Mathematics'));
+  if (S.mode === 'test'){ meta.append(el('span', `M.M.: ${paperMarks()}`)); if (S.time) meta.append(el('span', `Time: ${S.time}`)); }
+  if (S.date) meta.append(el('span', `Date: ${S.date}`)); p.append(meta);
+  if (S.mode === 'worksheet') p.append(el('div', 'Name: ____________________   Roll No.: ______', 'sn'));
+  const set = paper && paper.sets[cur];
+  p.append(el('div', (S.title || (S.mode === 'test' ? 'Test' : 'Worksheet')) + (paper && paper.sets.length > 1 ? ` — ${set.label}` : ''), 'ptitle'));
+  const tabs = $('tabs'); tabs.textContent = '';
+  if (paper && paper.sets.length > 1) paper.sets.forEach((st, i) => { const b = el('button', st.label); if (i === cur) b.className = 'on'; b.onclick = () => { cur = i; renderPaper(); }; tabs.append(b); });
+  if (!set){ p.append(el('p', 'Choose the pattern and press “Make paper from bank”. Questions are picked from your question bank.', 'empty')); return; }
+  const showAns = $('showAns').checked; let n = 0;
+  set.sections.forEach((sec, si) => {
+    p.append(el('div', `SECTION ${sec.key}`, 'sh'), el('div', secNote(sec.key, sec.qs.length, sec.marks), 'sn'));
+    sec.qs.forEach((q, qi) => {
+      const row = el('div', null, 'q');
+      row.append(el('span', `${++n}.`, 'n'), el('span', q.q, 'tx'), el('span', S.showMarks && S.mode === 'test' ? `[${sec.marks}]` : '', 'm'));
+      if (q.options){ const o = el('div', null, 'opts'); q.options.forEach((x, i) => o.append(el('span', `(${'abcd'[i]}) ${x}`))); row.append(o); }
+      if (showAns) row.append(el('div', 'Ans: ' + (q.options ? mcqAns(q) : q.answer) + (q.solution ? '\n' + q.solution : ''), 'ans'));
+      if (editable()){
+        const a = el('div', null, 'acts');
+        const sw = el('button', 'Swap'); sw.onclick = () => swap(si, qi);
+        const rm = el('button', 'Remove'); rm.onclick = () => { sec.qs.splice(qi, 1); afterEdit(); };
+        a.append(sw, rm); row.append(a);
+      }
+      p.append(row);
+    });
+  });
+}
+$('showAns').onchange = renderPaper;
+
+/* ---------- BANK ---------- */
+let editId = null;
+function fillChapList(){ const cls = $('fCls').value; $('chapList').textContent = ''; [...new Set([...CHAPTERS[cls], ...bank.map(q => q.ch)])].forEach(c => { const o = el('option'); o.value = c; $('chapList').append(o); }); }
+$('fCls').onchange = fillChapList; $('bCls').onchange = () => { $('fCls').value = $('bCls').value; fillChapList(); };
+const mcqShow = () => $('mcqBox').classList.toggle('hide', $('fSec').value !== 'A');
+$('fSec').onchange = mcqShow;
+$('fAr').onchange = () => { if ($('fAr').checked){ AR_OPTS.forEach((o, i) => $('fO'+i).value = o); if (!$('fQ').value) $('fQ').value = 'Assertion (A): \nReason (R): '; } };
+function clearForm(){ editId = null; ['fQ','fAns','fSol','fO0','fO1','fO2','fO3'].forEach(id => $(id).value = ''); $('fAr').checked = false; $('fCor').value = 0; $('formTitle').textContent = 'Add a question'; $('fSave').textContent = 'Save to bank'; }
+$('fClear').onclick = () => { clearForm(); $('fStatus').textContent = ''; };
+$('fSave').onclick = () => {
+  const sec = $('fSec').value, q = $('fQ').value.trim(), ch = $('fCh').value.trim();
+  if (!q) return ($('fStatus').textContent = 'Type the question first.');
+  if (!ch) return ($('fStatus').textContent = 'Type or pick a chapter.');
+  const item = {id:editId || uid(), cls:$('fCls').value, sec, ch, diff:$('fDiff').value, marks:SEC_MARKS[sec], q, answer:$('fAns').value.trim(), solution:$('fSol').value.trim()};
+  if (sec === 'A'){
+    const opts = [0,1,2,3].map(i => $('fO'+i).value.trim());
+    if (opts.some(o => !o)) return ($('fStatus').textContent = 'Fill all four options.');
+    item.options = opts; item.correct = +$('fCor').value; item.ar = $('fAr').checked;
+  }
+  const i = bank.findIndex(x => x.id === item.id);
+  if (i >= 0) bank[i] = item; else bank.unshift(item);
+  saveBank(); $('fStatus').textContent = i >= 0 ? 'Question updated.' : 'Saved. Add the next one.';
+  clearForm(); $('fCh').value = item.ch; renderList();
+};
+function editQ(q){
+  editId = q.id; $('fCls').value = q.cls; $('fSec').value = q.sec; $('fDiff').value = q.diff || 'Medium'; $('fCh').value = q.ch; $('fQ').value = q.q;
+  $('fAns').value = q.answer || ''; $('fSol').value = q.solution || '';
+  [0,1,2,3].forEach(i => $('fO'+i).value = q.options ? (q.options[i] || '') : ''); $('fCor').value = q.correct || 0; $('fAr').checked = !!q.ar;
+  $('formTitle').textContent = 'Edit question'; $('fSave').textContent = 'Update question'; mcqShow(); fillChapList();
+  $('fQ').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function renderList(){
+  const chs = [...new Set(bank.map(q => q.ch))].sort(), lc = $('lCh'), keep = lc.value;
+  lc.textContent = ''; lc.append(el('option', 'All chapters')); lc.firstChild.value = '';
+  chs.forEach(c => { const o = el('option', c); o.value = c; lc.append(o); }); lc.value = chs.includes(keep) ? keep : '';
+  const f = {cls:$('lCls').value, sec:$('lSec').value, ch:lc.value, find:$('lFind').value.trim().toLowerCase()};
+  const rows = bank.filter(q => (!f.cls || q.cls === f.cls) && (!f.sec || q.sec === f.sec) && (!f.ch || q.ch === f.ch) && (!f.find || q.q.toLowerCase().includes(f.find)));
+  $('bankCount').textContent = `Your bank · ${bank.length} questions`;
+  const list = $('list'); list.textContent = '';
+  if (!rows.length) list.append(el('p', bank.length ? 'No questions match these filters.' : 'The bank is empty. Add your first question on the left.', 'hint'));
+  rows.slice(0, 300).forEach(q => {
+    const it = el('div', null, 'item' + (S.picks.includes(q.id) ? ' picked' : ''));
+    it.append(el('div', `Class ${q.cls} · ${q.ch} · Section ${q.sec}${q.ar ? ' (A–R)' : ''} · ${q.diff || ''}`, 'tag'), el('div', q.q, 'tx'));
+    const b = el('div', null, 'b');
+    const pk = el('button', S.picks.includes(q.id) ? 'Must use ✓' : 'Must use', 'small'); pk.onclick = () => { S.picks = S.picks.includes(q.id) ? S.picks.filter(x => x !== q.id) : [...S.picks, q.id]; saveS(); renderList(); };
+    const ed = el('button', 'Edit', 'small'); ed.onclick = () => editQ(q);
+    const del = el('button', 'Delete', 'small'); del.onclick = () => { if (del.dataset.sure){ bank = bank.filter(x => x.id !== q.id); S.picks = S.picks.filter(x => x !== q.id); saveBank(); saveS(); renderList(); } else { del.dataset.sure = 1; del.textContent = 'Tap again to delete'; } };
+    b.append(pk, ed, del); it.append(b); list.append(it);
+  });
+  if (rows.length > 300) list.append(el('p', `Showing 300 of ${rows.length}. Use the filters to narrow down.`, 'hint'));
+}
+for (const id of ['lCls','lSec','lCh']) $(id).onchange = renderList;
+$('lFind').oninput = renderList;
+
+function parseBulk(text){
+  const out = []; let cur = null, mode = 'q';
+  const push = () => { if (cur && cur.q.trim()) out.push(cur); };
+  for (const raw of text.replace(/\r/g, '').split('\n')){
+    const line = raw.trim();
+    let m;
+    if ((m = line.match(/^Q\s*\d*\s*[.:)\-]\s*(.*)$/i))){ push(); cur = {q:m[1], options:[], answer:'', solution:''}; mode = 'q'; continue; }
+    if (!cur) continue;
+    if ((m = line.match(/^Ans(?:wer)?\s*[.:\-]\s*(.*)$/i))){ cur.answer = m[1]; mode = 'ans'; continue; }
+    if ((m = line.match(/^Sol(?:ution)?\s*[.:\-]\s*(.*)$/i))){ cur.solution = m[1]; mode = 'sol'; continue; }
+    if (mode === 'q' && /^\(?[a-d]\)/i.test(line)){
+      const parts = line.split(/\(?\b([a-d])\)\s*/i).slice(1);
+      for (let i = 0; i < parts.length; i += 2) if (parts[i+1] != null) cur.options.push(parts[i+1].trim());
+      continue;
+    }
+    if (mode === 'sol') cur.solution += (cur.solution ? '\n' : '') + line;
+    else if (mode === 'q' && !cur.options.length) cur.q += (line || cur.q ? '\n' : '') + line;
+  }
+  push();
+  return out.map(x => ({...x, q:x.q.trim(), solution:x.solution.trim()}));
+}
+$('bAdd').onclick = () => {
+  const ch = $('bCh').value.trim(), cls = $('bCls').value, secSel = $('bSec').value;
+  if (!ch) return ($('bStatus').textContent = 'Type or pick the chapter first.');
+  const items = parseBulk($('bText').value);
+  if (!items.length) return ($('bStatus').textContent = 'No questions found. Each question must start with “Q:”.');
+  let bad = 0;
+  items.forEach(x => {
+    const isMcq = x.options.length >= 4;
+    const sec = isMcq ? 'A' : (secSel === 'auto' ? 'C' : secSel);
+    const item = {id:uid(), cls, ch, sec, diff:'Medium', marks:SEC_MARKS[sec], q:x.q, answer:x.answer, solution:x.solution};
+    if (isMcq){
+      item.options = x.options.slice(0, 4);
+      const l = (x.answer.match(/^\(?([a-d])\b/i) || [])[1];
+      item.correct = l ? 'abcd'.indexOf(l.toLowerCase()) : 0; if (!l) bad++;
+      item.ar = /assertion/i.test(x.q) && /reason/i.test(x.q); item.answer = '';
+    }
+    bank.unshift(item);
+  });
+  saveBank(); $('bText').value = '';
+  $('bStatus').textContent = `Added ${items.length} questions to ${ch}.` + (bad ? ` ${bad} MCQ(s) had no answer letter; set to (a) — please check them.` : '');
+  renderList();
+};
+
+/* ---------- SETUP ---------- */
+function fillSetup(){ $('inst').value = S.inst; $('line2').value = S.line2; $('teacher').value = S.teacher; $('logoInfo').textContent = S.logo ? 'Logo added.' : 'No logo.'; }
+for (const id of ['inst','line2','teacher']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); });
+$('hKcc').onclick = () => { [S.inst, S.line2, S.teacher] = HEADERS.kcc; saveS(); fillSetup(); };
+$('hDev').onclick = () => { [S.inst, S.line2, S.teacher] = HEADERS.dev; saveS(); fillSetup(); };
+$('logo').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.onload = () => {
+    const s = Math.min(1, 320 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    S.logo = {data:c.toDataURL('image/png'), w:c.width, h:c.height}; saveS(); fillSetup(); URL.revokeObjectURL(img.src);
+  }; img.src = URL.createObjectURL(f); e.target.value = '';
+};
+$('logoDel').onclick = () => { S.logo = null; saveS(); fillSetup(); };
+function saveFile(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+$('bkSave').onclick = () => { const d = new Date().toISOString().slice(0,10); saveFile(new Blob([JSON.stringify({app:'kcc-test-maker', v:1, bank, settings:S}, null, 1)], {type:'application/json'}), `question-bank-backup-${d}.json`); $('bkStatus').textContent = 'Backup downloaded.'; };
+$('bkLoad').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); if (!Array.isArray(j.bank)) throw 0;
+    const have = new Set(bank.map(q => q.id)); const add = j.bank.filter(q => q && q.id && q.q && !have.has(q.id));
+    bank = add.concat(bank); saveBank();
+    if (j.settings && j.settings.inst){ S = Object.assign(S, j.settings); saveS(); fillSetup(); }
+    $('bkStatus').textContent = `Restored. ${add.length} new questions added (duplicates skipped).`;
+  } catch(err) { $('bkStatus').textContent = 'That file is not a backup from this tool.'; }
+  e.target.value = '';
+};
+
+/* ---------- Word (.docx), built without any library ---------- */
+const W = 10318;
+const xe = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function r(text, o = {}){
+  const pr = `<w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr>`;
+  return String(text).split('\n').map((line, li) => (li ? `<w:r>${pr}<w:br/></w:r>` : '') + line.split('\t').map((seg, si) => (si ? `<w:r>${pr}<w:tab/></w:r>` : '') + (seg ? `<w:r>${pr}<w:t xml:space="preserve">${xe(seg)}</w:t></w:r>` : '')).join('')).join('');
+}
+function para(runs, o = {}){
+  const tabs = o.tabs ? `<w:tabs>${o.tabs.map(([v,pos]) => `<w:tab w:val="${v}" w:pos="${Math.round(pos)}"/>`).join('')}</w:tabs>` : '';
+  const ind = o.ind ? `<w:ind w:left="${o.ind[0]}" w:hanging="${o.ind[1]||0}"/>` : '';
+  const bdr = o.border ? '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="1" w:color="000000"/></w:pBdr>' : '';
+  return `<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${bdr}${tabs}<w:spacing w:before="${o.before||0}" w:after="${o.after??40}" w:line="252" w:lineRule="auto"/>${ind}${o.align?`<w:jc w:val="${o.align}"/>`:''}</w:pPr>${runs}</w:p>`;
+}
+function logoXml(){
+  const h = 777240, w = Math.round(h * S.logo.w / S.logo.h);
+  return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${w}" cy="${h}"/><wp:docPr id="1" name="Logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+}
+function headerXml(set, isKey, first){
+  const lines = [para(r(S.inst, {b:true, sz:32}), {align:'center', after:0})];
+  if (S.line2) lines.push(para(r(S.line2, {sz:20}), {align:'center', after:0}));
+  if (S.teacher) lines.push(para(r(S.teacher, {b:true, sz:22}), {align:'center', after:0}));
+  let out = first ? '' : para('<w:r><w:br w:type="page"/></w:r>', {after:0});
+  if (S.logo){
+    const none = '<w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/>';
+    out += `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblBorders>${none}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="1400"/><w:gridCol w:w="${W-2800}"/><w:gridCol w:w="1400"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="1400" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${para(logoXml(), {after:0})}</w:tc><w:tc><w:tcPr><w:tcW w:w="${W-2800}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${lines.join('')}</w:tc><w:tc><w:tcPr><w:tcW w:w="1400" w:type="dxa"/></w:tcPr>${para('', {after:0})}</w:tc></w:tr></w:tbl>`;
+  } else out += lines.join('');
+  const right = S.mode === 'test' && !isKey ? `M.M.: ${paperMarks()}${S.time ? '    Time: ' + S.time : ''}` : (S.date ? `Date: ${S.date}` : '');
+  out += para(r(`Class: ${S.cls}\tSubject: Mathematics\t${right}`, {b:true, sz:22}), {tabs:[['center', W/2], ['right', W]], border:true, before:60, after:60});
+  if (S.mode === 'worksheet' && !isKey) out += para(r('Name: ______________________________\tRoll No.: ________', {sz:22}), {tabs:[['right', W]], after:60});
+  out += para(r((isKey ? 'Answer Key: ' : '') + (S.title || (S.mode === 'test' ? 'Test' : 'Worksheet')) + (paper.sets.length > 1 ? ` — ${set.label}` : ''), {b:true, sz:24}), {align:'center', after:60});
+  return out;
+}
+function documentXml(isKey){
+  let body = '';
+  paper.sets.forEach((set, si) => {
+    body += headerXml(set, isKey, si === 0); let n = 0;
+    set.sections.forEach(sec => {
+      body += para(r(`SECTION ${sec.key}`, {b:true, sz:22}), {align:'center', before:100, after:0, keep:true});
+      if (!isKey) body += para(r(secNote(sec.key, sec.qs.length, sec.marks), {i:true, sz:19}), {align:'center', after:40, keep:true});
+      if (isKey && sec.qs.every(q => q.options)){ body += para(r(sec.qs.map((q, i) => `${n + i + 1}. (${'abcd'[q.correct]})`).join('     '), {sz:21}), {after:60}); n += sec.qs.length; return; }
+      sec.qs.forEach(q => {
+        n++;
+        if (isKey){
+          body += para(r(`${n}.\t`, {b:true}) + r(q.options ? mcqAns(q) : (q.answer || '—'), {b:true}), {ind:[425,425], tabs:[['left',425]], after:0});
+          if (q.solution) body += para(r(q.solution, {sz:20}), {ind:[425,0], after:60});
+          return;
+        }
+        const marks = S.showMarks && S.mode === 'test' ? `\t[${sec.marks}]` : '';
+        body += para(r(`${n}.\t`, {b:true}) + r(q.q) + r(marks, {b:true}), {ind:[425,425], tabs:[['left',425], ['right',W]], after:q.options ? 0 : 60, keep:!!q.options});
+        if (q.options){
+          const L = q.options.map((o, i) => `(${'abcd'[i]}) ${o}`), long = Math.max(...L.map(x => x.length)), step = (W - 425) / 4;
+          if (long <= 30) body += para(r(L.join('\t')), {ind:[425,0], tabs:[1,2,3].map(i => ['left', 425 + step*i]), after:60});
+          else if (long <= 62) body += para(r(`${L[0]}\t${L[1]}\n${L[2]}\t${L[3] || ''}`), {ind:[425,0], tabs:[['left', 425 + step*2]], after:60});
+          else body += para(r(L.join('\n')), {ind:[425,0], after:60});
+        }
+      });
+    });
+  });
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="794" w:bottom="720" w:left="794" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+}
+// minimal ZIP writer (stored, no compression) — Word opens it like any .docx
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files){
+  const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+  for (const f of files){
+    const name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, 0, true); h.setUint16(12, 0x21, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, 0, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+    central.push(c.buffer, name);
+    offset += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((t, p) => t + p.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, e.buffer], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+function buildDocx(isKey){
+  const files = [
+    {name:'[Content_Types].xml', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
+    {name:'_rels/.rels', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:'word/_rels/document.xml.rels', data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${S.logo ? '<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/>' : ''}</Relationships>`},
+    {name:'word/styles.xml', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Cambria" w:hAnsi="Cambria" w:cs="Cambria" w:eastAsia="Cambria"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-IN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="252" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>'},
+    {name:'word/document.xml', data:documentXml(isKey)}
+  ];
+  if (S.logo){ const bin = atob(S.logo.data.split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); files.push({name:'word/media/logo.png', data:u}); }
+  return makeZip(files);
+}
+function download(isKey){
+  if (!paper) return status('Make the paper first.', true);
+  const name = (S.title || 'maths-test').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'maths-test';
+  try { saveFile(buildDocx(isKey), `${name}${isKey ? '-answer-key' : ''}.docx`); status(isKey ? 'Answer key downloaded.' : 'Paper downloaded.'); }
+  catch(e) { status('Could not make the Word file. Please try again.', true); }
+}
+$('dlPaper').onclick = () => download(false);
+$('dlKey').onclick = () => download(true);
+/* ---------- phone extras: share to WhatsApp etc., install, offline ---------- */
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+let canShareFiles = false;
+try { canShareFiles = !!(navigator.canShare && navigator.canShare({files:[new File(['x'], 't.docx', {type:DOCX})]})); } catch(e) {}
+if (canShareFiles){ $('shPaper').classList.remove('hide'); $('shKey').classList.remove('hide'); }
+async function share(isKey){
+  if (!paper) return status('Make the paper first.', true);
+  const name = (S.title || 'maths-test').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'maths-test';
+  const file = new File([buildDocx(isKey)], `${name}${isKey ? '-answer-key' : ''}.docx`, {type:DOCX});
+  try { await navigator.share({files:[file], title:S.title || 'Maths test'}); status('Shared.'); }
+  catch(e) { if (e && e.name !== 'AbortError') status('Could not share. Use Download instead.', true); }
+}
+$('shPaper').onclick = () => share(false);
+$('shKey').onclick = () => share(true);
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('install').classList.remove('hide'); });
+$('install').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch(e) {} installEvt = null; $('install').classList.add('hide'); };
+window.addEventListener('appinstalled', () => $('install').classList.add('hide'));
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
+window.__kcc = {buildDocx, parseBulk};
+
+fillChapList(); mcqShow(); fillMake();
+}
+</script>
+</body>
+</html>
