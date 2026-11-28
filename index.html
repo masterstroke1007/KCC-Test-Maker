@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Test & Worksheet Maker</title>
+<title>KCC Teacher Pro</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+Math&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#1b2f6b">
+<meta name="theme-color" content="#1b2a5e">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 /* Works fully offline: no internet, no account. Question bank is kept in this browser. */
-:root{--bg:#ffffff;--ink:#141a2b;--soft:#5b6378;--panel:#eef2fa;--line:#d5dcea;--blue:#1b2f6b;--red:#d7263d;--field:#ffffff;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1524;--ink:#e7ebf5;--soft:#9aa3ba;--panel:#16203a;--line:#2a3654;--blue:#9db4ff;--field:#0f182c;color-scheme:dark}}
+:root{--bg:#faf7ee;--ink:#141a2b;--soft:#5b6378;--panel:#ffffff;--line:#e3dcc6;--blue:#1b2a5e;--red:#d7263d;--gold:#f5c518;--cream:#fff4cc;--field:#ffffff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1430;--ink:#e9ecf6;--soft:#a2aac0;--panel:#16204a;--line:#2b3766;--blue:#f5c518;--gold:#f5c518;--cream:#2a2a1c;--field:#0f1838;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Georgia,"Times New Roman",serif;margin:0;line-height:1.1;color:var(--blue)}
@@ -80,6 +80,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 .ov button.on{background:var(--blue);color:var(--bg)}
 .ov button.zero{color:var(--soft);font-weight:400}
 .ov tr.tot td{font-weight:700;border-bottom:0}
+.chips button{min-height:34px;padding:3px 12px;border-radius:20px;font-size:14px}
 .jump{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.jump button{flex:none;min-height:38px;font-size:14px;padding:4px 12px;border-radius:20px}
 .figbox{margin-top:8px}.figbox img{max-width:100%;max-height:220px;display:block;background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
 .q .fig{grid-column:2;max-width:100%;background:#fff;margin:4px 0}
@@ -88,6 +89,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 .cov{text-align:center;font:600 13px system-ui,sans-serif;color:#1b2f6b;background:#eef2fa;border-radius:6px;padding:6px;margin-bottom:10px}
 @media(min-width:700px){.paper.two .pbody{column-count:2;column-gap:22px;column-rule:1px solid #bbb}.paper.two .q{break-inside:avoid}}
 .dup{color:var(--red);font-weight:600}
+.arc{font-size:13px;margin:8px 0 4px;line-height:1.35}.arc b{background:#f5c518;color:#1b2a5e;padding:0 4px;margin-right:4px}
 .opts .op{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:5px;align-items:baseline}
 .pick{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;align-items:start}.pick input{margin-top:3px}
 .badge{display:inline-block;font:600 12px system-ui,sans-serif;padding:1px 8px;border-radius:10px;background:var(--panel);color:var(--blue);margin-right:6px}.badge.d{background:#fde7c8;color:#7a4a00}
@@ -122,18 +124,73 @@ math{font-family:math,"Cambria Math","Noto Sans Math",serif}
 .mprev{background:#fff;color:#111;border:1px dashed var(--line);border-radius:9px;padding:8px 10px;margin-top:8px;font:16px/1.6 Cambria,Georgia,serif;white-space:pre-wrap;overflow-x:auto}
 .mprev .mph{font:600 12px system-ui,sans-serif;color:#5b6378;margin-bottom:2px}
 #printRoot{display:none}
+/* ----- KCC look: navy, gold, cream ----- */
+.top{background:#1b2a5e;color:#fff;border-bottom:4px solid var(--gold);padding:10px max(4vw,14px) 0}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{flex:none;width:46px;height:46px;border-radius:50%;background:var(--gold);color:#1b2a5e;display:grid;place-items:center;font:italic 800 17px "Barlow Condensed",sans-serif;overflow:hidden;border:2px solid #fff}
+.logo.img{background:#fff}.logo img{width:100%;height:100%;object-fit:contain}
+.bt{flex:1}.top h1{color:#fff;font:800 clamp(22px,3vw,30px)/1.05 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.3px}
+.sub{font-size:13px;color:var(--gold);font-weight:600}
+.top .install{margin:0;border-radius:9px;background:var(--gold);border-color:var(--gold);color:#1b2a5e;flex:none}
+.nav{margin-top:10px;gap:2px}
+.nav button{display:flex;align-items:center;gap:6px;background:transparent;border:0;color:#d6dcf0;border-radius:10px 10px 0 0;padding:8px 14px}
+.nav button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{background:var(--bg);color:var(--blue)}
+h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:23px;letter-spacing:.2px}
+.card{border:1px solid var(--line);box-shadow:0 1px 2px #1b2a5e0d}
+button.main{background:var(--gold);border-color:#e0b300;color:#1b2a5e;font-weight:700}
+button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
+@media(prefers-color-scheme:dark){button.on{background:var(--gold);color:#1b2a5e;border-color:var(--gold)}.nav button.on{color:var(--gold)}}
+.grp{border-bottom-color:var(--gold)}
+.home{max-width:1100px;width:100%;margin:0 auto}
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;background:linear-gradient(100deg,#1b2a5e 0 70%,#2a3c7a);color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:14px;border-left:8px solid var(--gold)}
+.hi{font:800 26px/1.1 "Barlow Condensed",sans-serif}.hd{color:#d6dcf0;font-size:14px;margin-top:2px}.slogan{color:var(--gold);font:italic 700 16px "Barlow Condensed",sans-serif}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:0;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:10px 14px;min-height:70px;text-align:left}
+.tile b{font:800 32px/1 "Barlow Condensed",sans-serif;color:var(--blue)}.tile span{font-size:13px;color:var(--soft);font-weight:600}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.warnc{background:var(--cream);border-color:#e9cf6a;font-size:14px}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}.twocol .card{margin-bottom:0}
+.chips button.on{background:#1b2a5e;color:#fff}
+@media(max-width:600px){
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .top{position:static;padding:10px 14px 10px}
+  html{scroll-padding-top:10px}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;background:#1b2a5e;border-top:3px solid var(--gold);padding:4px 4px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+  .nav button{flex-direction:column;gap:1px;padding:5px 2px;min-height:54px;font-size:11px;border-radius:10px;justify-content:center;line-height:1.1;text-align:center}
+  .nav button svg{width:23px;height:23px}
+  .nav button.on{background:var(--gold);color:#1b2a5e}
+  .tiles{grid-template-columns:1fr 1fr}.qa{grid-template-columns:1fr 1fr}.twocol{grid-template-columns:1fr}
+  .hi{font-size:23px}
+}
+@media print{.nav{display:none}}
+
 @media print{body:not(.haspdf) *{visibility:hidden}body:not(.haspdf) .paper,body:not(.haspdf) .paper *{visibility:visible}body:not(.haspdf) .paper{position:absolute;left:0;top:0;box-shadow:none}.paper button{display:none}
   body.haspdf>*:not(#printRoot){display:none!important}body.haspdf #printRoot{display:block}body.haspdf{background:#fff;margin:0}}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>Test &amp; Worksheet Maker</h1>
-  <div class="nav" id="nav"><button data-p="make" class="on">Make paper</button><button data-p="bank">Question bank</button><button data-p="papers">My papers</button><button data-p="setup">Settings</button><button class="install hide" id="install">Install app</button></div>
+  <div class="brand"><div class="logo" id="brandLogo">KCC</div><div class="bt"><h1>KCC Teacher Pro</h1><div class="sub" id="brandSub">Test &amp; Worksheet Maker</div></div><button class="install hide" id="install">Install app</button></div>
+  <div class="nav" id="nav"><button data-p="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button data-p="make"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Make paper</span></button><button data-p="bank"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Question bank</span></button><button data-p="papers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>My papers</span></button><button data-p="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Settings</span></button></div>
 </header>
 
+<!-- ============ HOME ============ -->
+<main class="wrap one" id="p-home">
+<section class="home">
+  <div class="hello"><div><div class="hi" id="hHi">Namaste</div><div class="hd" id="hDate"></div></div><div class="slogan" id="hSlogan"></div></div>
+  <div class="tiles" id="hTiles"></div>
+  <div class="card"><h2>Quick actions</h2><div class="qa" id="hQuick"></div></div>
+  <div class="card hide warnc" id="hBackup"></div>
+  <div class="twocol">
+    <div class="card"><h2>Recent papers</h2><div class="list" id="hRecent"></div></div>
+    <div class="card"><h2>Question bank</h2><table class="ov" id="hBank"></table><div class="chips" id="hFolders" style="margin-top:10px"></div></div>
+  </div>
+</section>
+</main>
+
 <!-- ============ MAKE PAPER ============ -->
-<main class="wrap" id="p-make">
+<main class="wrap hide" id="p-make">
 <section>
   <div class="card">
     <h2>1. Paper</h2>
@@ -147,6 +204,8 @@ math{font-family:math,"Cambria Math","Noto Sans Math",serif}
     </div>
     <label for="title">Title on paper</label><input type="text" id="title">
     <label for="date">Date (optional)</label><input type="text" id="date" placeholder="e.g. 05-12-2026">
+    <label>Folders (none ticked = all)</label>
+    <div class="chips" id="fdPick"></div>
     <label>Chapters (none ticked = all)</label>
     <div class="chips" id="chapChips"></div>
   </div>
@@ -215,6 +274,7 @@ math{font-family:math,"Cambria Math","Noto Sans Math",serif}
     <textarea id="instr" class="hide" placeholder="Leave empty for automatic CBSE-style instructions, or type your own, one per line."></textarea>
     <label style="margin-top:12px">Colours</label>
     <div class="seg" id="bwSeg"><button data-v="0">Colour</button><button data-v="1">Black &amp; white</button></div>
+    <label class="chk"><input type="checkbox" id="arOnce"> Assertion–Reason: print the 4 codes once, not under every question</label>
     <label class="chk"><input type="checkbox" id="coverOn"> Add cover page (one before each set)</label>
     <p class="hint" id="coverHint"></p>
   </div>
@@ -241,6 +301,7 @@ math{font-family:math,"Cambria Math","Noto Sans Math",serif}
     <div class="row">
       <div><label for="pCls">Class</label><select id="pCls"><option value="X">X</option><option value="XII">XII</option></select></div>
       <div><label for="pCh">Chapter / name</label><input type="text" id="pCh" list="chapList" placeholder="e.g. Polynomials"></div>
+      <div><label for="pFd">Folder</label><select id="pFd" class="fdsel"></select></div><div><label for="pYr">Year / paper</label><input type="text" id="pYr" placeholder="e.g. 2025 Set 1"></div>
     </div>
     <label for="pFile">Choose PDF</label>
     <input type="file" id="pFile" accept="application/pdf,.pdf">
@@ -267,6 +328,7 @@ math{font-family:math,"Cambria Math","Noto Sans Math",serif}
       <div><label for="fDiff">Level</label><select id="fDiff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div>
     </div>
     <label for="fCh">Chapter</label><input type="text" id="fCh" list="chapList">
+    <div class="row"><div><label for="fFd">Folder</label><select id="fFd" class="fdsel"></select></div><div><label for="fYr">Year / paper</label><input type="text" id="fYr" placeholder="e.g. 2025 Set 1"></div></div>
     <label for="fQ">Question (use Enter for new lines)</label><textarea id="fQ"></textarea>
     <div id="fTools"><div id="fBar"></div><div class="mprev hide" id="fPrev" aria-live="polite"></div></div>
     <p class="hint" style="margin-top:2px">Maths: tap a key above, or type LaTeX between $ signs, e.g. <code>$x^2$</code>, <code>$\frac{1}{2}$</code>. The keys work in every box of this form.</p>
@@ -289,6 +351,7 @@ math{font-family:math,"Cambria Math","Noto Sans Math",serif}
       <div><label for="bSec">Section</label><select id="bSec"><option value="auto">Auto (options → A)</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select></div>
     </div>
     <label for="bCh">Chapter</label><input type="text" id="bCh" list="chapList">
+    <div class="row"><div><label for="bFd">Folder</label><select id="bFd" class="fdsel"></select></div><div><label for="bYr">Year / paper</label><input type="text" id="bYr" placeholder="e.g. 2025 Set 1"></div></div>
     <label for="bText">Questions in this format</label>
     <pre>Q: Find the roots of x² − 5x + 6 = 0.
 Ans: x = 2, 3
@@ -304,6 +367,12 @@ Ans: b</pre>
   </div>
 </section>
 <section>
+  <div class="card" id="fdCard">
+    <h2>Folders</h2>
+    <p class="hint">Keep NCERT, Exemplar, PYQ and other material separate. Tap a folder to see its questions.</p>
+    <div class="chips" id="fdChips"></div>
+    <div class="bar" style="margin-top:8px"><input type="text" id="fdNew" class="grow" placeholder="New folder name, e.g. RD Sharma" aria-label="New folder name"><button class="small" id="fdAdd">Add folder</button></div>
+  </div>
   <div class="card">
     <h2 id="bankCount">Your bank</h2>
     <p class="hint">Chapter-wise and section-wise count. Tap a number to see those questions.</p>
@@ -316,6 +385,7 @@ Ans: b</pre>
       <select id="lCh" aria-label="Filter chapter"><option value="">All chapters</option></select>
       <select id="lSec" aria-label="Filter section"><option value="">All sections</option><option value="A">A · MCQ</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select>
       <select id="lDiff" aria-label="Filter level"><option value="">All levels</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+      <select id="lFd" class="fdsel" data-all="All folders" aria-label="Filter folder"></select>
     </div>
     <input type="text" id="lFind" placeholder="Search questions" aria-label="Search questions" style="margin-top:8px">
     <div class="bar" style="margin-top:10px">
@@ -329,6 +399,7 @@ Ans: b</pre>
         <select id="mvCls" aria-label="New class"><option value="">Same class</option><option value="X">Class X</option><option value="XII">Class XII</option></select>
         <select id="mvSec" aria-label="New section"><option value="">Same section</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select>
         <select id="mvDiff" aria-label="New level"><option value="">Same level</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+        <select id="mvFd" class="fdsel" data-all="Same folder" aria-label="New folder"></select>
       </div>
       <button class="small" id="mvGo" style="margin-top:8px">Move shown questions</button>
     </details>
@@ -568,7 +639,7 @@ const TeX = (() => {
       case 'i': return n.up || [...n.v].length > 1 ? `<mi mathvariant="normal">${esc(n.v)}</mi>` : `<mi>${esc(n.v)}</mi>`;
       case 'fn': return `<mi>${esc(n.v)}</mi>`;
       case 'n': return `<mn>${esc(n.v)}</mn>`;
-      case 'o': return n.big ? `<mo largeop="true" movablelimits="${INTS.has(n.v) ? 'false' : 'true'}">${esc(n.v)}</mo>` : OPEN.has(n.v) || /[)\]}⟩⌋⌉]/.test(n.v) ? `<mo stretchy="false">${esc(n.v)}</mo>` : `<mo>${esc(n.v)}</mo>`;
+      case 'o': if (n.v === '|' || n.v === '‖') return `<mo stretchy="false" lspace="0" rspace="0">${n.v}</mo>`; return n.big ? `<mo largeop="true" movablelimits="${INTS.has(n.v) ? 'false' : 'true'}">${esc(n.v)}</mo>` : OPEN.has(n.v) || /[)\]}⟩⌋⌉]/.test(n.v) ? `<mo stretchy="false">${esc(n.v)}</mo>` : `<mo>${esc(n.v)}</mo>`;
       case 't': return `<mtext>${esc(n.v.replace(/ /g, ' '))}</mtext>`;
       case 'up': return upright(n.e, mml);
       case 'sp': return `<mspace width="${SPW[n.w]}"/>`;
@@ -718,7 +789,7 @@ let bank = [], useLS = false, cover = null;
 const sampleBank = () => SAMPLE.map(q => ({id:uid(),cls:'X',ch:QE,diff:'Medium',marks:SEC_MARKS[q.sec],...q}));
 let S = Object.assign({mode:'test',cls:'X',title:'Class Test – Quadratic Equations',time:'',date:'',showMarks:true,sets:1,setMode:'shuffle',preset:'class20',secs:null,chapters:[],picks:[],inst:HEADERS.kcc[0],line2:HEADERS.kcc[1],teacher:HEADERS.kcc[2],logo:null,
   avoid:true,mix:{on:false,e:30,m:50,h:20},weights:{on:false,map:{}},cols:1,instrOn:false,instr:'',coverOn:false,myPats:[],
-  pick:'random',chosen:[],bp:{},style:'simple',testName:'Practice Test',testNo:'01',chNo:'',chName:'',topics:'',subject:'Mathematics',phone:'7011185598',brand:'KCC',slogan:'Be A Better Version of Your Self',bw:false,fmt:'docx'}, load('kccSettings', {}));
+  pick:'random',chosen:[],bp:{},style:'simple',testName:'Practice Test',testNo:'01',chNo:'',chName:'',topics:'',subject:'Mathematics',phone:'7011185598',brand:'KCC',slogan:'Be A Better Version of Your Self',bw:false,fmt:'docx',arCodes:true,folders:[],fdSel:[]}, load('kccSettings', {}));
 function applyPreset(p){
   S.preset = p;
   if (p.startsWith('my:')){
@@ -739,7 +810,30 @@ async function loadData(){
     let b = await IDB.get('bank');
     if (!Array.isArray(b)){ b = load('kccBank', null) || sampleBank(); await IDB.set('bank', b); try { localStorage.removeItem('kccBank'); } catch(e) {} }
     bank = b; cover = (await IDB.get('cover')) || null; papers = (await IDB.get('papers')) || [];
+    if (migrateFolders(bank)) await IDB.set('bank', bank);
   } catch(e) { useLS = true; bank = load('kccBank', null) || sampleBank(); papers = load('kccPapers', []); }
+}
+/* ---------- folders: NCERT, Exemplar, PYQ ... (q.fd = folder, q.yr = year / paper) ---------- */
+const FOLDERS = ['NCERT','NCERT Exemplar','PYQ','CBSE Sample Paper','KCC Material','Other'];
+function folderList(){ return [...new Set([...FOLDERS, ...(S.folders || []), ...bank.map(q => q.fd).filter(Boolean)])]; }
+function migrateFolders(list){ let n = 0; list.forEach(q => { if (!q.fd && q.src){ const m = String(q.src).match(/(CBSE|PYQ)\s*(\d{4}.*)?/i); if (m){ q.fd = 'PYQ'; if (m[2] && !q.yr) q.yr = m[2].trim(); n++; } } }); return n; }
+const inFd = q => !(S.fdSel || []).length || S.fdSel.includes(q.fd || '');
+function fillFolderSelects(){
+  document.querySelectorAll('select.fdsel').forEach(sel => {
+    const keep = sel.options.length ? sel.value : null, all = sel.dataset.all; sel.textContent = '';
+    if (all){ const o = el('option', all); o.value = '*'; sel.append(o); }
+    folderList().forEach(f => { const o = el('option', f); o.value = f; sel.append(o); });
+    const o = el('option', all ? 'Unsorted (no folder)' : 'No folder'); o.value = ''; sel.append(o);
+    sel.value = [...sel.options].some(x => x.value === keep) ? keep : (all ? '*' : '');
+  });
+}
+function renderFolders(){
+  const box = $('fdChips'); if (!box) return; box.textContent = '';
+  const cur = $('lFd').value;
+  const chip = (lab, v, n) => { const b = el('button', `${lab} (${n})`); b.type = 'button'; if (cur === v) b.className = 'on'; b.onclick = () => { $('lFd').value = v; renderList(); $('list').scrollIntoView({behavior:'smooth'}); }; box.append(b); };
+  chip('All', '*', bank.length);
+  folderList().forEach(f => chip(f, f, bank.filter(q => q.fd === f).length));
+  const un = bank.filter(q => !q.fd).length; if (un) chip('Unsorted', '', un);
 }
 function alertBank(){ status('Could not save the bank in this browser. Download a backup now.', true); }
 
@@ -747,17 +841,51 @@ let paper = null, cur = 0;
 
 /* ---------- navigation ---------- */
 $('nav').addEventListener('click', e => {
-  const p = e.target.dataset.p; if (!p) return;
+  const btn = e.target.closest('button'), p = btn && btn.dataset.p; if (!p) return;
   for (const b of $('nav').children) b.classList.toggle('on', b.dataset.p === p);
-  for (const id of ['make','bank','papers','setup']) $('p-'+id).classList.toggle('hide', id !== p);
+  for (const id of ['home','make','bank','papers','setup']) $('p-'+id).classList.toggle('hide', id !== p);
   window.scrollTo(0, 0);
-  if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup') fillSetup(); if (p === 'papers') renderPapers();
+  if (p === 'home') renderHome(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup') fillSetup(); if (p === 'papers') renderPapers();
 });
 
+/* ---------- HOME: dashboard ---------- */
+const go = p => document.querySelector(`#nav [data-p=${p}]`).click();
+function brand(){
+  const lg = $('brandLogo'); lg.textContent = '';
+  if (S.logo){ const i = new Image(); i.src = S.logo.data; i.alt = ''; lg.append(i); lg.classList.add('img'); } else { lg.textContent = S.brand || 'KCC'; lg.classList.remove('img'); }
+  $('brandSub').textContent = [S.teacher, 'Test & Worksheet Maker'].filter(Boolean).join(' · ');
+}
+function renderHome(){
+  brand();
+  const h = new Date().getHours(), name = (S.teacher || '').trim();
+  $('hHi').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (name ? ', ' + name : '');
+  $('hDate').textContent = new Date().toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  $('hSlogan').textContent = S.slogan || '';
+  const done = papers.filter(x => x.status === 'done'), ws = done.filter(x => x.settings && x.settings.mode === 'worksheet').length;
+  const tiles = [[bank.length, 'Questions', 'bank'], [done.length - ws, 'Tests made', 'papers'], [ws, 'Worksheets', 'papers'], [papers.filter(x => x.status === 'draft').length, 'Drafts', 'papers']];
+  const t = $('hTiles'); t.textContent = '';
+  tiles.forEach(([n, l, p]) => { const b = el('button', null, 'tile'); b.append(el('b', String(n)), el('span', l)); b.onclick = () => go(p); t.append(b); });
+  const q = $('hQuick'); q.textContent = '';
+  [['New test', () => { S.mode = 'test'; saveS(); go('make'); }], ['New worksheet', () => { S.mode = 'worksheet'; if (S.preset !== 'ws' && !String(S.preset).startsWith('my:')) applyPreset('ws'); saveS(); go('make'); }],
+   ['Add question', () => { go('bank'); setTimeout(() => $('formTitle').scrollIntoView({behavior:'smooth'}), 60); }], ['Import PDF', () => { go('bank'); setTimeout(() => $('pdfCard').scrollIntoView({behavior:'smooth'}), 60); }],
+   ['Download backup', () => $('bkSave').click()], ['Restore backup', () => { go('setup'); setTimeout(() => $('bkLoad').scrollIntoView({behavior:'smooth', block:'center'}), 60); }]]
+    .forEach(([l, f], i) => { const b = el('button', l, i < 2 ? 'main' : ''); b.onclick = f; q.append(b); });
+  const days = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 864e5) : null, bk = $('hBackup');
+  bk.classList.toggle('hide', !(bank.length && (days === null || days >= 7)));
+  bk.textContent = ''; bk.append(el('b', days === null ? 'No backup yet. ' : `Last backup ${days} days ago. `), document.createTextNode('Your questions are kept only on this phone. Download a backup and keep it in Google Drive or WhatsApp.'));
+  const r = $('hRecent'); r.textContent = '';
+  if (!papers.length) r.append(el('p', 'No papers yet. Tap “New test” to make one.', 'hint'));
+  papers.slice(0, 5).forEach(x => { const it = el('div', null, 'item'), top = el('div'); top.append(el('span', x.status === 'draft' ? 'Draft' : 'Generated', 'badge' + (x.status === 'draft' ? ' d' : '')), el('b', x.name)); it.append(top, el('div', `${new Date(x.date).toLocaleDateString('en-IN', {day:'numeric', month:'short'})} · Class ${x.cls} · ${x.marks} marks · ${x.nq} questions`, 'tag')); const b = el('div', null, 'b'), op = el('button', 'Open', 'small'); op.onclick = () => openPaper(x, false); b.append(op); it.append(b); r.append(it); });
+  const tb = $('hBank'); tb.textContent = ''; const hr = el('tr'); hr.append(el('th', 'Class'), ...Object.keys(TYPES).map(k => el('th', k)), el('th', 'All')); tb.append(hr);
+  [...new Set(bank.map(q => q.cls))].sort().forEach(c => { const tr = el('tr'), src = bank.filter(q => q.cls === c); tr.append(el('td', 'Class ' + c), ...Object.keys(TYPES).map(k => el('td', String(src.filter(q => q.sec === k).length))), el('td', String(src.length))); tb.append(tr); });
+  if (!bank.length){ const tr = el('tr'); tr.append(el('td', 'No questions yet.')); tb.append(tr); }
+  const hf = $('hFolders'); hf.textContent = '';
+  folderList().forEach(f => { const n = bank.filter(q => q.fd === f).length; if (!n) return; const b = el('button', `${f} (${n})`); b.type = 'button'; b.onclick = () => { go('bank'); $('lFd').value = f; renderList(); }; hf.append(b); });
+}
 /* ---------- MAKE ---------- */
 const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } };
-function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && (!S.chapters.length || S.chapters.includes(q.ch))); }
-function chaptersInUse(){ const all = [...new Set(bank.filter(q => q.cls === S.cls).map(q => q.ch))].sort(); return S.chapters.length ? S.chapters.filter(c => all.includes(c)) : all; }
+function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && inFd(q) && (!S.chapters.length || S.chapters.includes(q.ch))); }
+function chaptersInUse(){ const all = [...new Set(bank.filter(q => q.cls === S.cls && inFd(q)).map(q => q.ch))].sort(); return S.chapters.length ? S.chapters.filter(c => all.includes(c)) : all; }
 function fillPresetSelect(){
   const g = $('myPats'); g.textContent = '';
   (S.myPats || []).forEach(x => { const o = el('option', x.name); o.value = 'my:' + x.id; g.append(o); });
@@ -778,12 +906,16 @@ function fillMake(){
   $('instrOn').checked = S.instrOn; $('instr').classList.toggle('hide', !S.instrOn); $('instr').value = S.instr;
   $('style').value = S.style; $('kccBox').classList.toggle('hide', S.style !== 'kcc');
   for (const id of ['testName','testNo','chNo','chName','topics']) $(id).value = S[id] || '';
-  $('coverOn').checked = S.coverOn; $('coverHint').textContent = cover ? '' : 'No cover page added yet. Add it in Settings → Cover page.';
-  const chs = [...new Set(bank.filter(q => q.cls === S.cls).map(q => q.ch))].sort();
+  $('arOnce').checked = S.arCodes !== false; $('coverOn').checked = S.coverOn; $('coverHint').textContent = cover ? '' : 'No cover page added yet. Add it in Settings → Cover page.';
+  S.fdSel = (S.fdSel || []).filter(f => f === '' ? bank.some(q => !q.fd) : folderList().includes(f));
+  const fp = $('fdPick'); fp.textContent = '';
+  [...folderList(), ...(bank.some(q => !q.fd) ? [''] : [])].forEach(f => { const n = bank.filter(q => q.cls === S.cls && (q.fd || '') === f).length; if (!n && !S.fdSel.includes(f)) return; const l = el('label'); const i = el('input'); i.type = 'checkbox'; i.checked = S.fdSel.includes(f); i.onchange = () => { S.fdSel = i.checked ? [...S.fdSel, f] : S.fdSel.filter(x => x !== f); saveS(); fillMake(); }; l.append(i, document.createTextNode(`${f || 'Unsorted'} (${n})`)); fp.append(l); });
+  if (!fp.children.length) fp.append(el('span', 'No questions for this class yet.', 'hint'));
+  const chs = [...new Set(bank.filter(q => q.cls === S.cls && inFd(q)).map(q => q.ch))].sort();
   S.chapters = S.chapters.filter(c => chs.includes(c));
   const cc = $('chapChips'); cc.textContent = '';
   if (!chs.length) cc.append(el('span','No questions for this class yet. Add some in the Question bank.','hint'));
-  chs.forEach(c => { const l = el('label'); const i = el('input'); i.type = 'checkbox'; i.checked = S.chapters.includes(c); i.onchange = () => { S.chapters = i.checked ? [...S.chapters, c] : S.chapters.filter(x => x !== c); saveS(); fillMake(); }; l.append(i, document.createTextNode(`${c} (${bank.filter(q => q.cls === S.cls && q.ch === c).length})`)); cc.append(l); });
+  chs.forEach(c => { const l = el('label'); const i = el('input'); i.type = 'checkbox'; i.checked = S.chapters.includes(c); i.onchange = () => { S.chapters = i.checked ? [...S.chapters, c] : S.chapters.filter(x => x !== c); saveS(); fillMake(); }; l.append(i, document.createTextNode(`${c} (${bank.filter(q => q.cls === S.cls && inFd(q) && q.ch === c).length})`)); cc.append(l); });
   renderSecBody();
   for (const b of $('pickSeg').children) b.classList.toggle('on', b.dataset.v === S.pick);
   $('pickHint').textContent = {random:'Questions are picked at random from your bank, using the pattern below.', choose:'Tick the exact questions you want in the list below. Marks per question come from the pattern.', blueprint:'Type how many questions you want from each chapter in each section, in the blueprint below.'}[S.pick];
@@ -828,7 +960,7 @@ function renderChoose(){
   const chs = [...new Set(bank.filter(q => q.cls === S.cls).map(q => q.ch))].sort(), cc = $('cCh'), keep = cc.value;
   cc.textContent = ''; const a0 = el('option', 'All chapters'); a0.value = ''; cc.append(a0); chs.forEach(c => { const o = el('option', c); o.value = c; cc.append(o); }); cc.value = chs.includes(keep) ? keep : '';
   const f = {ch:cc.value, sec:$('cSec').value, find:$('cFind').value.trim().toLowerCase()}, set = new Set(S.chosen);
-  const rows = bank.filter(q => q.cls === S.cls && (!f.ch || q.ch === f.ch) && (!f.sec || q.sec === f.sec) && (!f.find || q.q.toLowerCase().includes(f.find)) && (!chooseOnly || set.has(q.id)))
+  const rows = bank.filter(q => q.cls === S.cls && inFd(q) && (!f.ch || q.ch === f.ch) && (!f.sec || q.sec === f.sec) && (!f.find || q.q.toLowerCase().includes(f.find)) && (!chooseOnly || set.has(q.id)))
     .sort((x, y) => x.sec.localeCompare(y.sec) || x.ch.localeCompare(y.ch));
   const list = $('cList'); list.textContent = '';
   if (!rows.length) list.append(el('p', 'No questions here. Change the filters, or add questions in the Question bank.', 'hint'));
@@ -853,7 +985,7 @@ function renderBp(){
   chaptersInUse().forEach(c => {
     const tr = el('tr'); tr.append(el('td', c)); S.bp[c] = S.bp[c] || {};
     keys.forEach(k => {
-      const td = el('td'), i = el('input'), have = bank.filter(q => q.cls === S.cls && q.ch === c && q.sec === k).length;
+      const td = el('td'), i = el('input'), have = bank.filter(q => q.cls === S.cls && inFd(q) && q.ch === c && q.sec === k).length;
       i.type = 'number'; i.min = 0; i.max = 40; i.value = S.bp[c][k] || ''; i.placeholder = '0'; i.setAttribute('aria-label', `${c}, section ${k}`);
       const hv = el('span', `(${have})`, 'have');
       i.oninput = () => { S.bp[c][k] = Math.max(0, +i.value || 0); saveS(); hv.style.color = S.bp[c][k] > have ? 'var(--red)' : ''; bpTotal(); renderSecBody(); };
@@ -892,6 +1024,7 @@ $('instr').oninput = () => { S.instr = $('instr').value; saveS(); renderPaper();
 $('style').onchange = () => { S.style = $('style').value; if (S.style === 'kcc'){ S.cols = 2; S.instrOn = true; } saveS(); fillMake(); };
 for (const id of ['testName','testNo','chNo','chName','topics']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); renderPaper(); });
 $('coverOn').onchange = () => { S.coverOn = $('coverOn').checked; saveS(); renderPaper(); };
+$('arOnce').onchange = () => { S.arCodes = $('arOnce').checked; saveS(); renderPaper(); };
 $('patSave').onclick = () => { $('patNameRow').classList.toggle('hide'); $('patName').value = S.title || ''; $('patName').focus(); };
 $('patOk').onclick = () => {
   const name = $('patName').value.trim(); if (!name) return $('patName').focus();
@@ -977,7 +1110,7 @@ $('build').onclick = () => {
   if (S.pick === 'choose' && S.setMode === 'different' && S.sets > 1) warn.push('With “Choose myself”, the extra sets use the same questions shuffled');
   for (let i = 0; i < S.sets; i++){
     if (i > 0 && (S.setMode === 'shuffle' || S.pick === 'choose')){ paper.sets.push(shuffledCopy(paper.sets[0], SETS[i])); continue; }
-    if (S.pick === 'choose'){ const cq = chosenQs(); paper.sets.push({label:SETS[i], sections:secs.map(s => ({key:s.key, marks:s.marks, qs:cq.filter(q => q.sec === s.key).map(clone)}))}); continue; }
+    if (S.pick === 'choose'){ const cq = chosenQs(); paper.sets.push({label:SETS[i], sections:secs.map(s => ({key:s.key, marks:s.marks, qs:(x => x.filter(q => !q.ar).concat(x.filter(q => q.ar)))(cq.filter(q => q.sec === s.key)).map(clone)}))}); continue; }
     const sel = S.pick === 'blueprint' ? pickBlueprint(secs, inPaper) : pickSet(secs, inPaper, i === 0), set = {label:SETS[i], sections:[]};
     for (const s of secs){
       let qs = sel[s.key];
@@ -1011,7 +1144,10 @@ function swap(si, qi){
   sec.qs[qi] = pick; sec.qs = sec.qs.filter(q => !q.ar).concat(sec.qs.filter(q => q.ar)); status('Question swapped.'); afterEdit();
 }
 function secNote(key, n, m){ return S.mode === 'test' ? `This section has ${n} ${TYPES[key][0]} carrying ${m} ${m === 1 ? 'mark' : 'marks'} each.` : TYPES[key][0]; }
-function mcqAns(q){ return `(${'abcd'[q.correct]}) ${q.options[q.correct]}`; }
+function mcqAns(q){ return q.ar ? `(${'abcd'[q.correct]})` : `(${'abcd'[q.correct]}) ${q.options[q.correct]}`; }
+const arOnce = q => !!q.ar && S.arCodes !== false;
+const arCodes = up => { const L = up ? 'ABCD' : 'abcd'; return `(${L[0]}) Both A and R are true and R is the correct explanation of A.  (${L[1]}) Both A and R are true, but R is not the correct explanation of A.  (${L[2]}) A is true, but R is false.  (${L[3]}) A is false, but R is true.`; };
+const AR_LAB = /(Assertion\s*\(A\)\s*:|Reason\s*\(R\)\s*:)/;
 function paperMarks(){ return paper ? paper.sets[0].sections.reduce((t, s) => t + s.qs.length * s.marks, 0) : total(); }
 function renderPaper(){
   const p = $('paper'); p.textContent = ''; p.classList.toggle('two', S.cols === 2);
@@ -1040,11 +1176,13 @@ function renderPaper(){
   set.sections.forEach((sec, si) => {
     if (S.style === 'kcc'){ const hi = new Image(); hi.className = 'sech'; hi.alt = `Section ${sec.key}`; hi.src = drawSecHead(sec.key, sec.qs.length, sec.marks).data; body.append(hi); }
     else body.append(el('div', `SECTION ${sec.key}`, 'sh'), el('div', secNote(sec.key, sec.qs.length, sec.marks), 'sn'));
+    let arDone = false;
     sec.qs.forEach((q, qi) => {
+      if (arOnce(q) && !arDone){ arDone = true; const d = el('div', null, 'arc'); d.append(el('b', 'Assertion – Reason  '), el('i', 'Codes: ' + arCodes(S.style === 'kcc'))); body.append(d); }
       const row = el('div', null, 'q');
       row.append(el('span', `${++n}.`, 'n'), elM('span', q.q, 'tx'), el('span', S.showMarks && S.mode === 'test' ? (S.style === 'kcc' ? `[${sec.marks} Mark${sec.marks > 1 ? 's' : ''}]` : `[${sec.marks}]`) : '', 'm'));
       if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; im.className = 'fig'; im.style.width = Math.min(100, q.img.size * 9) + '%'; row.append(im); }
-      if (q.options){ const o = el('div', null, 'opts'); q.options.forEach((x, i) => { const sp = el('span', null, 'op'); sp.append(el('span', `(${(S.style === 'kcc' ? 'ABCD' : 'abcd')[i]})`), elM('span', x)); o.append(sp); }); row.append(o); }
+      if (q.options && !arOnce(q)){ const o = el('div', null, 'opts'); q.options.forEach((x, i) => { const sp = el('span', null, 'op'); sp.append(el('span', `(${(S.style === 'kcc' ? 'ABCD' : 'abcd')[i]})`), elM('span', x)); o.append(sp); }); row.append(o); }
       if (showAns) row.append(elM('div', 'Ans: ' + (q.options ? mcqAns(q) : q.answer) + (q.solution ? '\n' + q.solution : ''), 'ans'));
       if (editable()){
         const a = el('div', null, 'acts');
@@ -1086,7 +1224,7 @@ function openEditor(row, sec, qi){
 /* ---------- My papers: drafts and generated history ---------- */
 let papers = [], pFilter = 'all';
 function savePapers(){ (useLS ? Promise.resolve(store('kccPapers', papers)) : IDB.set('papers', papers)).catch(() => status('Could not save to My papers. Phone storage may be full.', true)); }
-const SNAP = ['bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid'];
+const SNAP = ['fdSel','arCodes','bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid'];
 const snapshot = () => { const o = {}; SNAP.forEach(k => o[k] = S[k] === undefined ? null : clone(S[k])); return o; };
 function stripPaper(pp){ const c = clone(pp); delete c.pid; c.sets.forEach(st => st.sections.forEach(x => x.qs.forEach(q => { if (q.img) q.img = {ref:true, size:q.img.size}; }))); return c; }
 function restorePaper(pp){
@@ -1207,6 +1345,7 @@ $('fSave').onclick = () => {
   if (!editId && !dupOk){ const d = bank.find(x => norm(x.q) === norm(q)); if (d){ dupOk = true; $('fStatus').textContent = `This question is already in your bank (${d.ch}, Section ${d.sec}). Tap Save again to add it anyway.`; return; } }
   const old = bank.find(x => x.id === editId);
   const item = {id:editId || uid(), cls:$('fCls').value, sec, ch, diff:$('fDiff').value, marks:SEC_MARKS[sec], q, answer:$('fAns').value.trim(), solution:$('fSol').value.trim()};
+  if ($('fFd').value) item.fd = $('fFd').value; if ($('fYr').value.trim()) item.yr = $('fYr').value.trim();
   if (formImg) item.img = formImg;
   if (old){ if (old.used) item.used = old.used; if (old.last) item.last = old.last; }
   if (sec === 'A'){
@@ -1220,7 +1359,7 @@ $('fSave').onclick = () => {
   clearForm(); $('fCh').value = item.ch; renderList();
 };
 function editQ(q){
-  editId = q.id; $('fCls').value = q.cls; $('fSec').value = q.sec; $('fDiff').value = q.diff || 'Medium'; $('fCh').value = q.ch; $('fQ').value = q.q;
+  editId = q.id; fillFolderSelects(); $('fFd').value = q.fd || ''; $('fYr').value = q.yr || ''; $('fCls').value = q.cls; $('fSec').value = q.sec; $('fDiff').value = q.diff || 'Medium'; $('fCh').value = q.ch; $('fQ').value = q.q;
   $('fAns').value = q.answer || ''; $('fSol').value = q.solution || '';
   [0,1,2,3].forEach(i => $('fO'+i).value = q.options ? (q.options[i] || '') : ''); $('fCor').value = q.correct || 0; $('fAr').checked = !!q.ar;
   formImg = q.img ? clone(q.img) : null; showFormImg();
@@ -1228,15 +1367,15 @@ function editQ(q){
   $('fQ').scrollIntoView({behavior:'smooth', block:'center'});
 }
 let lastDeleted = null;
-function filters(){ return {cls:$('lCls').value, sec:$('lSec').value, ch:$('lCh').value, diff:$('lDiff').value, find:$('lFind').value.trim().toLowerCase()}; }
-function shown(){ const f = filters(); return bank.filter(q => (!f.cls || q.cls === f.cls) && (!f.sec || q.sec === f.sec) && (!f.ch || q.ch === f.ch) && (!f.diff || (q.diff || 'Medium') === f.diff) && (!f.find || q.q.toLowerCase().includes(f.find))); }
+function filters(){ return {cls:$('lCls').value, sec:$('lSec').value, ch:$('lCh').value, diff:$('lDiff').value, fd:$('lFd').value, find:$('lFind').value.trim().toLowerCase()}; }
+function shown(){ const f = filters(); return bank.filter(q => (f.fd === '*' || (q.fd || '') === f.fd) && (!f.cls || q.cls === f.cls) && (!f.sec || q.sec === f.sec) && (!f.ch || q.ch === f.ch) && (!f.diff || (q.diff || 'Medium') === f.diff) && (!f.find || q.q.toLowerCase().includes(f.find))); }
 function lStatus(t, undo){
   const p = $('lStatus'); p.textContent = t;
   if (undo){ const u = el('button', 'Undo', 'small'); u.style.marginLeft = '8px'; u.onclick = () => { if (!lastDeleted) return; bank = bank.concat(lastDeleted); lastDeleted = null; saveBank(); lStatus('Restored.'); renderList(); }; p.append(u); }
 }
 function renderOverview(){
   const cls = $('lCls').value, f = filters(), keys = Object.keys(TYPES);
-  const src = bank.filter(q => !cls || q.cls === cls);
+  const fdv = $('lFd').value, src = bank.filter(q => (!cls || q.cls === cls) && (fdv === '*' || (q.fd || '') === fdv));
   const groups = {};
   src.forEach(q => { const k = (cls ? '' : q.cls + '|') + q.ch; (groups[k] = groups[k] || {cls:q.cls, ch:q.ch, n:{}}).n[q.sec] = (groups[k].n[q.sec] || 0) + 1; });
   const t = $('overview'); t.textContent = '';
@@ -1259,10 +1398,12 @@ function renderOverview(){
   if (!src.length){ t.textContent = ''; const tr = el('tr'), td = el('td', 'No questions yet.'); tr.append(td); t.append(tr); }
 }
 function renderList(){
+  fillFolderSelects();
   const chs = [...new Set(bank.filter(q => !$('lCls').value || q.cls === $('lCls').value).map(q => q.ch))].sort(), lc = $('lCh'), keep = lc.value;
   lc.textContent = ''; lc.append(el('option', 'All chapters')); lc.firstChild.value = '';
   chs.forEach(c => { const o = el('option', c); o.value = c; lc.append(o); }); lc.value = chs.includes(keep) ? keep : '';
   const rows = shown().sort((a, b) => a.cls.localeCompare(b.cls) || a.ch.localeCompare(b.ch) || a.sec.localeCompare(b.sec));
+  renderFolders();
   $('bankCount').textContent = `Your bank · ${bank.length} questions`;
   renderOverview();
   $('delShown').textContent = rows.length ? `Delete ${rows.length} shown` : 'Delete shown'; delete $('delShown').dataset.sure;
@@ -1274,7 +1415,7 @@ function renderList(){
     const g = `${q.ch} · Class ${q.cls} · Section ${q.sec}`;
     if (g !== grp){ grp = g; const n = rows.filter(x => x.ch === q.ch && x.cls === q.cls && x.sec === q.sec).length; list.append(el('div', `${q.ch} (Class ${q.cls}) · Section ${q.sec} – ${TYPES[q.sec][0]} · ${n}`, 'grp')); }
     const it = el('div', null, 'item' + (S.picks.includes(q.id) ? ' picked' : ''));
-    it.append(el('div', `${q.ar ? 'Assertion–Reason · ' : ''}${q.diff || 'Medium'}${q.used ? ` · used ${q.used}× (last ${new Date(q.last).toLocaleDateString('en-IN')})` : ' · not used yet'}`, 'tag'), elM('div', q.q, 'tx'));
+    it.append(el('div', `${q.fd ? q.fd + (q.yr ? ' ' + q.yr : '') + ' · ' : ''}${q.ar ? 'Assertion–Reason · ' : ''}${q.diff || 'Medium'}${q.used ? ` · used ${q.used}× (last ${new Date(q.last).toLocaleDateString('en-IN')})` : ' · not used yet'}`, 'tag'), elM('div', q.q, 'tx'));
     if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; it.append(im); }
     const b = el('div', null, 'b');
     const pk = el('button', S.picks.includes(q.id) ? 'Must use ✓' : 'Must use', 'small'); pk.onclick = () => { S.picks = S.picks.includes(q.id) ? S.picks.filter(x => x !== q.id) : [...S.picks, q.id]; saveS(); renderList(); };
@@ -1284,10 +1425,11 @@ function renderList(){
   });
   if (rows.length > 300) list.append(el('p', `Showing 300 of ${rows.length}. Use the filters to narrow down.`, 'hint'));
 }
-for (const id of ['lCls','lSec','lCh','lDiff']) $(id).onchange = () => { lStatus(''); renderList(); };
+for (const id of ['lCls','lSec','lCh','lDiff','lFd']) $(id).onchange = () => { lStatus(''); renderList(); };
 $('lFind').oninput = renderList;
+$('fdAdd').onclick = () => { const n = $('fdNew').value.trim(); if (!n) return $('fdNew').focus(); if (!folderList().includes(n)){ S.folders = (S.folders || []).concat(n); saveS(); } $('fdNew').value = ''; lStatus(`Folder “${n}” is ready. Choose it when you add or import questions.`); renderList(); };
 document.querySelector('.jump').onclick = e => { const id = e.target.dataset.j; if (id) $(id).closest('.card').scrollIntoView({behavior:'smooth'}); };
-$('clearF').onclick = () => { for (const id of ['lCls','lSec','lCh','lDiff']) $(id).value = ''; $('lFind').value = ''; lStatus(''); renderList(); };
+$('clearF').onclick = () => { $('lFd').value = '*'; for (const id of ['lCls','lSec','lCh','lDiff']) $(id).value = ''; $('lFind').value = ''; lStatus(''); renderList(); };
 $('delShown').onclick = () => {
   const b = $('delShown'), rows = shown(); if (!rows.length) return;
   if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = `Tap again to delete ${rows.length}`; return; }
@@ -1302,17 +1444,17 @@ $('testShown').onclick = () => {
   document.querySelector('#nav [data-p=make]').click(); setTimeout(() => $('preset').scrollIntoView({behavior:'smooth', block:'center'}), 50);
 };
 $('mvGo').onclick = () => {
-  const rows = shown(), ch = $('mvCh').value.trim(), cls = $('mvCls').value, sec = $('mvSec').value, diff = $('mvDiff').value;
+  const rows = shown(), ch = $('mvCh').value.trim(), cls = $('mvCls').value, sec = $('mvSec').value, diff = $('mvDiff').value, fd = $('mvFd').value;
   if (!rows.length) return lStatus('No questions shown.');
-  if (!ch && !cls && !sec && !diff) return lStatus('Type a new chapter name or choose a class, section or level.');
+  if (!ch && !cls && !sec && !diff && fd === '*') return lStatus('Type a new chapter name or choose a class, section, level or folder.');
   let moved = 0, skipped = 0;
   rows.forEach(q => {
     if (sec && q.options && sec !== 'A'){ skipped++; }
-    if (ch) q.ch = ch; if (cls) q.cls = cls; if (diff) q.diff = diff;
+    if (ch) q.ch = ch; if (cls) q.cls = cls; if (diff) q.diff = diff; if (fd !== '*'){ if (fd) q.fd = fd; else delete q.fd; }
     if (sec && !(q.options && sec !== 'A')){ q.sec = sec; q.marks = SEC_MARKS[sec]; }
     moved++;
   });
-  saveBank(); $('mvCh').value = ''; $('mvCls').value = ''; $('mvSec').value = ''; $('mvDiff').value = '';
+  saveBank(); $('mvCh').value = ''; $('mvCls').value = ''; $('mvSec').value = ''; $('mvDiff').value = ''; $('mvFd').value = '*';
   if (ch) { $('lCh').value = ''; }
   lStatus(`${moved} questions updated.` + (skipped ? ` ${skipped} MCQs kept in Section A.` : '')); fillChapList(); renderList();
 };
@@ -1349,6 +1491,7 @@ $('bAdd').onclick = () => {
     const isMcq = x.options.length >= 4;
     const sec = isMcq ? 'A' : (secSel === 'auto' ? 'C' : secSel);
     const item = {id:uid(), cls, ch, sec, diff:'Medium', marks:SEC_MARKS[sec], q:x.q, answer:x.answer, solution:x.solution};
+    if ($('bFd').value) item.fd = $('bFd').value; if ($('bYr').value.trim()) item.yr = $('bYr').value.trim();
     if (isMcq){
       item.options = x.options.slice(0, 4);
       const l = (x.answer.match(/^\(?([a-d])\b/i) || [])[1];
@@ -1364,7 +1507,7 @@ $('bAdd').onclick = () => {
 
 /* ---------- SETUP ---------- */
 function fillSetup(){ showCover(); $('inst').value = S.inst; $('line2').value = S.line2; $('teacher').value = S.teacher; for (const id of ['subject','phone','brand','slogan']) $(id).value = S[id] || ''; $('logoInfo').textContent = S.logo ? 'Logo added.' : 'No logo.'; }
-for (const id of ['inst','line2','teacher','subject','phone','brand','slogan']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); });
+for (const id of ['inst','line2','teacher','subject','phone','brand','slogan']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); brand(); });
 $('hKcc').onclick = () => { [S.inst, S.line2, S.teacher] = HEADERS.kcc; saveS(); fillSetup(); };
 $('hDev').onclick = () => { [S.inst, S.line2, S.teacher] = HEADERS.dev; saveS(); fillSetup(); };
 $('logo').onchange = e => {
@@ -1372,10 +1515,10 @@ $('logo').onchange = e => {
   const img = new Image(); img.onload = () => {
     const s = Math.min(1, 320 / Math.max(img.width, img.height)), c = document.createElement('canvas');
     c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    S.logo = {data:c.toDataURL('image/png'), w:c.width, h:c.height}; saveS(); fillSetup(); URL.revokeObjectURL(img.src);
+    S.logo = {data:c.toDataURL('image/png'), w:c.width, h:c.height}; saveS(); fillSetup(); brand(); URL.revokeObjectURL(img.src);
   }; img.src = URL.createObjectURL(f); e.target.value = '';
 };
-$('logoDel').onclick = () => { S.logo = null; saveS(); fillSetup(); };
+$('logoDel').onclick = () => { S.logo = null; saveS(); fillSetup(); brand(); };
 function showCover(){ $('coverBox').classList.toggle('hide', !cover); if (cover) $('coverPrev').src = cover.data; }
 $('cover').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1393,13 +1536,13 @@ function markUsed(){
   bank.forEach(q => { if (ids.has(q.id)){ q.used = (q.used || 0) + 1; q.last = now; } }); saveBank();
 }
 function saveFile(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
-$('bkSave').onclick = () => { const d = new Date().toISOString().slice(0,10); saveFile(new Blob([JSON.stringify({app:'kcc-test-maker', v:1, bank, settings:S}, null, 1)], {type:'application/json'}), `question-bank-backup-${d}.json`); $('bkStatus').textContent = 'Backup downloaded.'; };
+$('bkSave').onclick = () => { const d = new Date().toISOString().slice(0,10); saveFile(new Blob([JSON.stringify({app:'kcc-test-maker', v:1, bank, settings:S}, null, 1)], {type:'application/json'}), `question-bank-backup-${d}.json`); $('bkStatus').textContent = 'Backup downloaded.'; S.lastBackup = Date.now(); saveS(); if (!$('p-home').classList.contains('hide')) renderHome(); };
 $('bkLoad').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const j = JSON.parse(await f.text()); if (!Array.isArray(j.bank)) throw 0;
     const have = new Set(bank.map(q => q.id)); const add = j.bank.filter(q => q && q.id && q.q && !have.has(q.id));
-    bank = add.concat(bank); saveBank();
+    migrateFolders(add); bank = add.concat(bank); saveBank();
     if (j.settings && j.settings.inst){ S = Object.assign(S, j.settings); saveS(); fillSetup(); }
     $('bkStatus').textContent = `Restored. ${add.length} new questions added (duplicates skipped).`;
   } catch(err) { $('bkStatus').textContent = 'That file is not a backup from this tool.'; }
@@ -1534,6 +1677,8 @@ function r(text, o = {}){
 }
 // text with $maths$ → Word runs + real Word equations
 function rm(text, o = {}){ return TeX.split(text).map(p => { if (p.m == null) return r(p.t, o); try { return TeX.omml(p.m, o.sz); } catch(e) { return r('$' + p.m + '$', o); } }).join(''); }
+function arRm(text, o = {}){ return String(text).split(AR_LAB).map((t, i) => i % 2 ? r(t, {...o, b:true}) : rm(t, o)).join(''); }
+function arPara(up){ return para(r(' Assertion – Reason ', {b:true, sz:21, color:'1B2A5E', shd:'F5C518'}) + r('   Codes: ', {b:true, i:true, sz:18}) + r(arCodes(up), {i:true, sz:18}), {before:40, after:60, keep:true}); }
 function para(runs, o = {}){
   const tabs = o.tabs ? `<w:tabs>${o.tabs.map(([v,pos]) => `<w:tab w:val="${v}" w:pos="${Math.round(pos)}"/>`).join('')}</w:tabs>` : '';
   const ind = o.ind ? `<w:ind w:left="${o.ind[0]}" w:hanging="${o.ind[1]||0}"/>` : '';
@@ -1578,8 +1723,10 @@ function bodyXml(set, kind, CW){
     body += para(r(`SECTION ${sec.key}`, {b:true, sz:22}), {align:'center', before:100, after:0, keep:true});
     if (kind === 'paper') body += para(r(secNote(sec.key, sec.qs.length, sec.marks), {i:true, sz:19}), {align:'center', after:40, keep:true});
     if (kind === 'key' && sec.qs.every(q => q.options)){ body += para(r(sec.qs.map((q, i) => `${n + i + 1}. (${'abcd'[q.correct]})`).join('     '), {sz:21}), {after:60}); n += sec.qs.length; return; }
+    let arDone = false;
     sec.qs.forEach(q => {
       n++;
+      if (kind !== 'key' && arOnce(q)){ if (!arDone){ arDone = true; body += arPara(false); } q = {...q, options:null}; }
       if (kind === 'key'){
         body += para(r(`${n}.\t`, {b:true}) + rm(q.options ? mcqAns(q) : (q.answer || '—'), {b:true}), {ind:[425,425], tabs:[['left',425]], after:0});
         if (q.solution) body += para(rm(q.solution, {sz:20}), {ind:[425,0], after:60});
@@ -1587,7 +1734,7 @@ function bodyXml(set, kind, CW){
       }
       const marks = S.showMarks && S.mode === 'test' ? `\t[${sec.marks}]` : '';
       const more = !!(q.options || q.img);
-      body += para(r(`${n}.\t`, {b:true}) + rm(q.q) + r(marks, {b:true}), {ind:[425,425], tabs:[['left',425], ['right',CW]], after:more ? 0 : 60, keep:more});
+      body += para(r(`${n}.\t`, {b:true}) + (q.ar ? arRm(q.q) : rm(q.q)) + r(marks, {b:true}), {ind:[425,425], tabs:[['left',425], ['right',CW - 30]], after:more ? 0 : 60, keep:more});
       if (q.img){
         const maxW = Math.min((CW - 425) * 635, Math.round((q.img.size || 6) * 360000));
         body += para(fitImg(q.img, maxW, 3600000), {ind:[425,0], before:40, after:q.options ? 20 : 60, keep:!!q.options});
@@ -1595,8 +1742,8 @@ function bodyXml(set, kind, CW){
       if (q.options){
         const L = q.options.map((o, i) => `(${'abcd'[i]}) ${o}`), long = Math.max(...L.map(x => TeX.width(x))), step = (CW - 425) / 4, two = CW < W;
         if (long <= (two ? 11 : 30)) body += para(rm(L.join('\t')), {ind:[425,0], tabs:[1,2,3].map(i => ['left', 425 + step*i]), after:60});
-        else if (long <= (two ? 24 : 62)) body += para(rm(`${L[0]}\t${L[1]}\n${L[2]}\t${L[3] || ''}`), {ind:[425,0], tabs:[['left', 425 + step*2]], after:60});
-        else body += para(rm(L.join('\n')), {ind:[425,0], after:60});
+        else { const hc = step * 2 / CHW - 1.5, ok = (a, b) => TeX.width(L[a]) <= hc && TeX.width(L[b] || '') <= hc + 6;
+          body += para(rm((ok(0, 1) ? `${L[0]}\t${L[1]}` : `${L[0]}\n${L[1]}`) + '\n' + (ok(2, 3) ? `${L[2]}\t${L[3] || ''}` : `${L[2]}\n${L[3] || ''}`)), {ind:[425,0], tabs:[['left', 425 + step*2]], after:60}); }
       }
     });
   });
@@ -1624,9 +1771,9 @@ function omrXml(set){
 const NS = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
 const markBox = m => r(`\u00a0[${m}\u00a0Mark${m > 1 ? 's' : ''}]\u00a0`, {b:true, sz:19, bdr:'2E9E4F', shd:'F1FAF3'});
 const CHW = 108, MBW = 1150; // rough twips per character and width of a marks box
-const fitsAfter = (startTw, text, CW) => startTw + TeX.width(text) * CHW + MBW <= CW;
+const fitsAfter = (startTw, text, CW) => startTw + TeX.width(text) * CHW + MBW <= CW - 60;
 const lastLineFits = (text, lineW, CW, IND) => { const len = TeX.width(String(text).split('\n').pop()) * CHW, rem = len % lineW; return len < lineW ? IND + len + MBW <= CW : rem + MBW <= lineW; };
-const markPara = (m, CW, after) => para(markBox(m), {align:'right', before:0, after:after ?? 110});
+const markPara = (m, CW, after) => para(markBox(m), {align:'right', before:0, after:after ?? 80});
 function instrTable(){
   const lines = instrText().split('\n').map(l => l.replace(/^\s*(\d+[.)]|[•\-*])\s*/, '').trim()).filter(Boolean); if (!lines.length) return '';
   const w1 = 2300, none = '<w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/>';
@@ -1640,8 +1787,10 @@ function kccBody(set, CW){
   set.sections.forEach(sec => {
     const hi = DX.assets.sec[`${sec.key}:${sec.qs.length}:${sec.marks}`], cx = CW * 635;
     body += para(drawing(hi, cx, Math.round(cx * hi.h / hi.w)), {before:100, after:60, keep:true});
+    let arDone = false;
     sec.qs.forEach(q => {
       n++;
+      if (arOnce(q)){ if (!arDone){ arDone = true; body += arPara(true); } q = {...q, options:null}; }
       const num = r(` ${n}. `, {b:true, sz:21, bdr:'D7263D', shd:'FCE4E6'}) + r('\t');
       const lines = q.q.split('\n'), pi = lines.findIndex(l => /^\s*\((i|ii|iii|iv|v|vi)\)/i.test(l));
       const main = pi > 0 ? lines.slice(0, pi).join('\n') : q.q, parts = pi > 0 ? lines.slice(pi) : [];
@@ -1649,7 +1798,7 @@ function kccBody(set, CW){
       const partMarks = parts.some(l => /\[(\d+)\]\s*$/.test(l));
       const more = !!(q.options || q.img || parts.length);
       const inlineM = !q.options && !parts.length && !q.img && showM, fitM = inlineM && lastLineFits((sec.key === 'E' ? 'Case Study : ' : '') + main, CW - IND, CW, IND);
-      body += para(num + lab + rm(main) + (fitM ? r('\t') + markBox(sec.marks) : ''), {ind:[IND, IND], tabs:[['left', IND], ['right', CW]], after:more || (inlineM && !fitM) ? 30 : 110, keep:more || (inlineM && !fitM)});
+      body += para(num + lab + (q.ar ? arRm(main) : rm(main)) + (fitM ? r('\t') + markBox(sec.marks) : ''), {ind:[IND, IND], tabs:[['left', IND], ['right', CW - 30]], after:more || (inlineM && !fitM) ? 20 : 80, keep:more || (inlineM && !fitM)});
       if (inlineM && !fitM) body += markPara(sec.marks, CW);
       if (q.img && !q.options && !parts.length && showM) { /* marks after figure */ }
       if (q.img){ const maxW = Math.min((CW - IND) * 635, Math.round((q.img.size || 6) * 360000)); const tail = !q.options && !parts.length; body += para(fitImg(q.img, maxW, 3600000), {ind:[IND, 0], before:30, after:tail && !showM ? 110 : 30, keep:!tail || showM}); if (tail && showM) body += markPara(sec.marks, CW); }
@@ -1657,17 +1806,17 @@ function kccBody(set, CW){
         const m = l.match(/\s*\[(\d+)\]\s*$/), txt = m ? l.slice(0, m.index) : l, mm = txt.match(/^\s*(\([ivx]+\))\s*(.*)$/i);
         const lastP = i === parts.length - 1, mv = showM ? (m ? +m[1] : (lastP && !partMarks ? sec.marks : 0)) : 0;
         const body1 = mm ? mm[2] : txt, fit = mv && lastLineFits(body1, CW - IND - 420, CW, IND + 420);
-        body += para(rm((mm ? mm[1] + '\t' + mm[2] : txt)) + (mv && fit ? r('\t') + markBox(mv) : ''), {ind:[IND + 420, 420], tabs:[['left', IND + 420], ['right', CW]], after:lastP && (!mv || fit) ? 110 : 20, keep:!lastP || (mv && !fit)});
+        body += para(rm((mm ? mm[1] + '\t' + mm[2] : txt)) + (mv && fit ? r('\t') + markBox(mv) : ''), {ind:[IND + 420, 420], tabs:[['left', IND + 420], ['right', CW - 30]], after:lastP && (!mv || fit) ? 80 : 20, keep:!lastP || (mv && !fit)});
         if (mv && !fit) body += markPara(mv, CW, lastP ? 110 : 30);
       });
       if (q.options){
         const L = q.options.map((o, i) => `(${'ABCD'[i]}) ${o}`), long = Math.max(...L.map(x => TeX.width(x))), half = IND + (CW - IND) / 2, step = (CW - IND) / 4;
         const two = CW < W; let txt, tabs, lastStart, lastTxt;
         if (long <= (two ? 9 : 24)){ txt = L.join('\t'); tabs = [1, 2, 3].map(i => ['left', IND + step * i]); lastStart = IND + step * 3; lastTxt = L[3]; }
-        else if (long <= (two ? 22 : 52)){ txt = `${L[0]}\t${L[1]}\n${L[2]}\t${L[3] || ''}`; tabs = [['left', half]]; lastStart = half; lastTxt = L[3] || ''; }
-        else { txt = L.join('\n'); tabs = []; lastStart = IND; lastTxt = L[3] || ''; }
+        else { const hc = (half - IND) / CHW - 1.5, ok = (a, b) => TeX.width(L[a]) <= hc && TeX.width(L[b] || '') <= hc + 6, p1 = ok(0, 1), p2 = ok(2, 3);
+          txt = (p1 ? `${L[0]}\t${L[1]}` : `${L[0]}\n${L[1]}`) + '\n' + (p2 ? `${L[2]}\t${L[3] || ''}` : `${L[2]}\n${L[3] || ''}`); tabs = [['left', half]]; lastStart = p2 ? half : IND; lastTxt = L[3] || ''; }
         const fit = showM && fitsAfter(lastStart, lastTxt, CW);
-        body += para(rm(txt) + (fit ? r('\t') + markBox(sec.marks) : ''), {ind:[IND, 0], tabs:tabs.concat([['right', CW]]), after:showM && !fit ? 20 : 110, keep:showM && !fit});
+        body += para(rm(txt) + (fit ? r('\t') + markBox(sec.marks) : ''), {ind:[IND, 0], tabs:tabs.concat([['right', CW - 30]]), after:showM && !fit ? 10 : 80, keep:showM && !fit});
         if (showM && !fit) body += markPara(sec.marks, CW);
       }
     });
@@ -1836,13 +1985,14 @@ function pdfCss(kcc){
   .pp-sh{text-align:center;font-weight:700;margin-top:2.5mm;break-after:avoid}
   .pp-sn{text-align:center;font-style:italic;font-size:9.5pt;margin-bottom:1mm;break-after:avoid}
   .pp-sech{display:block;width:100%;margin:2.5mm 0 1.5mm;break-after:avoid}
-  .pp-q{display:grid;grid-template-columns:7.5mm minmax(0,1fr);column-gap:1.5mm;margin:0 0 2.2mm;break-inside:avoid;align-items:baseline}
+  .pp-q{display:grid;grid-template-columns:7.5mm minmax(0,1fr);column-gap:1.5mm;margin:0 0 1.6mm;break-inside:avoid;align-items:baseline}
   .pp-n{font-weight:700}.pp-tx{white-space:pre-wrap}
   .pp-m{font-weight:700;white-space:nowrap;float:right;margin-left:2mm}
   .pp-opts>.pp-m{display:block;float:none;margin-left:auto;min-width:0!important;padding:0;align-self:end}
   .pp-k .pp-n{border:1pt solid ${C.red};background:${C.pink};border-radius:1mm;text-align:center;height:max-content;font:700 10pt "Segoe UI",Roboto,sans-serif;padding:0.3mm 0}
   .pp-k .pp-m{border:1pt solid ${C.green};background:${C.mint};border-radius:1mm;padding:0 1.2mm;font:700 9pt "Segoe UI",Roboto,sans-serif;height:max-content}
   .pp-case{background:${C.yel};font-weight:700}
+  .pp-arc{font-size:9.5pt;line-height:1.3;margin:1.5mm 0 1.8mm;break-after:avoid}.pp-arc>b{background:${C.yel};color:${C.navy};font-size:10.5pt}
   .pp-part{display:grid;grid-template-columns:7mm minmax(0,1fr);column-gap:1.5mm;margin-top:0.8mm}
   .pp-fig{display:block;margin:1.5mm 0}
   .pp-opts{display:flex;flex-wrap:wrap;row-gap:0.6mm;margin-top:0.8mm}
@@ -1856,8 +2006,9 @@ function pdfCss(kcc){
 function pdfSecNote(key, n, m){ return secNote(key, n, m); }
 function pdfOpts(q, kcc, two, qm){
   const L = q.options.map((o, i) => `(${(kcc ? 'ABCD' : 'abcd')[i]}) ${o}`), long = Math.max(...L.map(x => TeX.width(x)));
-  const cls = long <= (two ? 10 : 26) ? 'c4' : long <= (two ? 19 : 52) ? 'c2' : 'c1';
-  return `<div class="pp-opts ${cls}">${q.options.map((o, i) => `<span><span>(${(kcc ? 'ABCD' : 'abcd')[i]})</span><span>${mh(o)}</span></span>`).join('')}${qm || ''}</div>`;
+  const cls = long <= (two ? 10 : 26) ? 'c4' : 'c2';
+  const last = false;
+  return `<div class="pp-opts ${cls}">${q.options.map((o, i) => `<span><span>(${(kcc ? 'ABCD' : 'abcd')[i]})</span><span>${mh(o)}${last && i === 3 ? qm : ''}</span></span>`).join('')}${last ? '' : qm || ''}</div>`;
 }
 function pdfBody(set, kcc, A, two){
   let h = '', n = 0; const showM = S.showMarks && S.mode === 'test';
@@ -1865,12 +2016,14 @@ function pdfBody(set, kcc, A, two){
   set.sections.forEach(sec => {
     h += kcc ? `<img class="pp-sech" alt="" src="${A.sec[`${sec.key}:${sec.qs.length}:${sec.marks}`].data}">`
              : `<div class="pp-sh">SECTION ${sec.key}</div><div class="pp-sn">${escH(pdfSecNote(sec.key, sec.qs.length, sec.marks))}</div>`;
+    let arDone = false;
     sec.qs.forEach(q => {
       n++;
+      if (arOnce(q)){ if (!arDone){ arDone = true; h += `<div class="pp-arc"><b>&nbsp;Assertion – Reason&nbsp;</b> <i><b>Codes:</b> ${escH(arCodes(kcc))}</i></div>`; } q = {...q, options:null}; }
       let main = q.q, parts = [];
       if (kcc){ const lines = q.q.split('\n'), pi = lines.findIndex(l => /^\s*\((i|ii|iii|iv|v|vi)\)/i.test(l)); if (pi > 0){ main = lines.slice(0, pi).join('\n'); parts = lines.slice(pi); } }
       const partMarks = parts.some(l => /\[(\d+)\]\s*$/.test(l));
-      let b = (kcc && sec.key === 'E' ? '<span class="pp-case">Case Study :</span> ' : '') + `<span class="pp-tx">${mh(main)}</span>`;
+      let b = (kcc && sec.key === 'E' ? '<span class="pp-case">Case Study :</span> ' : '') + `<span class="pp-tx">${q.ar ? mh(main).replace(/(Assertion\s*\(A\)\s*:|Reason\s*\(R\)\s*:)/g, '<b>$1</b>') : mh(main)}</span>`;
       if (q.img) b += `<img class="pp-fig" alt="" src="${q.img.data}" style="width:${q.img.size || 6}cm">`;
       parts.forEach((l, i) => {
         const m = l.match(/\s*\[(\d+)\]\s*$/), txt = m ? l.slice(0, m.index) : l, mm = txt.match(/^\s*(\([ivx]+\))\s*(.*)$/i);
@@ -2215,6 +2368,7 @@ function saveReview(){
   let n = 0, noKey = 0;
   review.filter(r => r.keep && r.q.trim()).forEach(r => {
     const item = {id:uid(), cls, ch:r.ch || ch, sec:r.sec, diff:'Medium', marks:SEC_MARKS[r.sec], q:r.q.trim(), answer:(r.answer || '').trim(), solution:(r.solution || '').trim()};
+    if ($('pFd').value) item.fd = $('pFd').value; if ($('pYr').value.trim()) item.yr = $('pYr').value.trim();
     if (r.sec === 'A'){
       const opts = (r.options || []).map(o => (o || '').trim());
       if (opts.length !== 4 || opts.some(o => !o)) return;
@@ -2234,7 +2388,7 @@ $('rCancel').onclick = () => { review = []; $('reviewCard').classList.add('hide'
 $('pCls').onchange = () => { $('fCls').value = $('pCls').value; fillChapList(); };
 window.__kcc.parsePdfLines = parsePdfLines; window.__kcc.pageLines = pageLines; window.__kcc.dropRepeats = dropRepeats;
 
-loadData().then(() => { fillChapList(); mcqShow(); fillMake(); });
+loadData().then(() => { fillFolderSelects(); fillChapList(); mcqShow(); fillMake(); renderHome(); });
 fontsReady();
 }
 </script>
