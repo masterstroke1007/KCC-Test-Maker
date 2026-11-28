@@ -6,7 +6,7 @@
 <title>Test & Worksheet Maker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+Math&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#1b2f6b">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -88,6 +88,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 .cov{text-align:center;font:600 13px system-ui,sans-serif;color:#1b2f6b;background:#eef2fa;border-radius:6px;padding:6px;margin-bottom:10px}
 @media(min-width:700px){.paper.two .pbody{column-count:2;column-gap:22px;column-rule:1px solid #bbb}.paper.two .q{break-inside:avoid}}
 .dup{color:var(--red);font-weight:600}
+.opts .op{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:5px;align-items:baseline}
 .pick{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;align-items:start}.pick input{margin-top:3px}
 .badge{display:inline-block;font:600 12px system-ui,sans-serif;padding:1px 8px;border-radius:10px;background:var(--panel);color:var(--blue);margin-right:6px}.badge.d{background:#fde7c8;color:#7a4a00}
 .bp input{width:46px;min-height:36px;padding:4px;font-size:15px;text-align:center}.bp td{white-space:nowrap}.bp .have{font-size:11px;color:var(--soft);display:block}
@@ -114,7 +115,15 @@ pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);bo
   .sec input[type=number]{width:52px}
   .card{padding:14px 12px}
 }
-@media print{body *{visibility:hidden}.paper,.paper *{visibility:visible}.paper{position:absolute;left:0;top:0;box-shadow:none}.paper button{display:none}}
+math{font-family:math,"Cambria Math","Noto Sans Math",serif}
+.mbar{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:5px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:thin}
+.mbar button{white-space:nowrap;min-height:38px;min-width:42px;padding:2px 9px;font:600 15px "Segoe UI",Roboto,system-ui,sans-serif;border-radius:8px}
+.mbar button:first-child{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.mprev{background:#fff;color:#111;border:1px dashed var(--line);border-radius:9px;padding:8px 10px;margin-top:8px;font:16px/1.6 Cambria,Georgia,serif;white-space:pre-wrap;overflow-x:auto}
+.mprev .mph{font:600 12px system-ui,sans-serif;color:#5b6378;margin-bottom:2px}
+#printRoot{display:none}
+@media print{body:not(.haspdf) *{visibility:hidden}body:not(.haspdf) .paper,body:not(.haspdf) .paper *{visibility:visible}body:not(.haspdf) .paper{position:absolute;left:0;top:0;box-shadow:none}.paper button{display:none}
+  body.haspdf>*:not(#printRoot){display:none!important}body.haspdf #printRoot{display:block}body.haspdf{background:#fff;margin:0}}
 </style>
 </head>
 <body>
@@ -204,6 +213,8 @@ pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);bo
     <div class="seg" id="colsSeg"><button data-v="1">One column</button><button data-v="2">Two columns</button></div>
     <label class="chk"><input type="checkbox" id="instrOn"> Print general instructions</label>
     <textarea id="instr" class="hide" placeholder="Leave empty for automatic CBSE-style instructions, or type your own, one per line."></textarea>
+    <label style="margin-top:12px">Colours</label>
+    <div class="seg" id="bwSeg"><button data-v="0">Colour</button><button data-v="1">Black &amp; white</button></div>
     <label class="chk"><input type="checkbox" id="coverOn"> Add cover page (one before each set)</label>
     <p class="hint" id="coverHint"></p>
   </div>
@@ -213,6 +224,7 @@ pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);bo
 <section>
   <div class="bar"><div class="seg grow" id="tabs"></div><label class="chk" style="margin:0"><input type="checkbox" id="showAns"> Show answers</label></div>
   <div class="bar"><button id="saveDraft">Save as draft</button><span class="hint grow" id="savedNote"></span></div>
+  <div class="bar"><span class="hint" style="margin:0">File type</span><div class="seg grow" id="fmtSeg"><button data-v="docx">Word (.docx)</button><button data-v="pdf">PDF</button></div></div>
   <div class="bar dl"><button id="dlPaper">Download paper</button><button id="dlKey">Download answer key</button><button id="dlOmr">Download MCQ answer sheet</button></div>
   <div class="bar dl hide" id="shBar"><button id="shPaper">Share paper</button><button id="shKey">Share answer key</button><button id="shOmr">Share MCQ sheet</button></div>
   <p class="status" id="status2" aria-live="polite"></p>
@@ -247,7 +259,7 @@ pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);bo
     <p id="doneText"></p>
     <button class="main full" id="makeFromPdf">Make a test from these questions</button>
   </div>
-  <div class="card">
+  <div class="card mform">
     <h2 id="formTitle">Add a question</h2>
     <div class="row3">
       <div><label for="fCls">Class</label><select id="fCls"><option value="X">X</option><option value="XII">XII</option></select></div>
@@ -256,6 +268,8 @@ pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);bo
     </div>
     <label for="fCh">Chapter</label><input type="text" id="fCh" list="chapList">
     <label for="fQ">Question (use Enter for new lines)</label><textarea id="fQ"></textarea>
+    <div id="fTools"><div id="fBar"></div><div class="mprev hide" id="fPrev" aria-live="polite"></div></div>
+    <p class="hint" style="margin-top:2px">Maths: tap a key above, or type LaTeX between $ signs, e.g. <code>$x^2$</code>, <code>$\frac{1}{2}$</code>. The keys work in every box of this form.</p>
     <label for="fImg">Figure / diagram (optional)</label><input type="file" id="fImg" accept="image/*">
     <div class="figbox hide" id="fImgBox"><img id="fImgPrev" alt="Figure preview"><div class="bar"><select id="fImgSize" aria-label="Figure size" style="width:auto"><option value="4">Small figure</option><option value="6">Medium figure</option><option value="8">Large figure</option></select><button class="small" id="fImgDel">Remove figure</button></div></div>
     <div id="mcqBox">
@@ -286,7 +300,7 @@ Ans: b</pre>
     <textarea id="bText" style="min-height:160px"></textarea>
     <button class="main full" id="bAdd" style="margin-top:10px">Add all to bank</button>
     <p class="status" id="bStatus"></p>
-    <p class="hint">Tip: ask Claude or any AI to “write 10 questions in the Q: / (a) (b) (c) (d) / Ans: / Sol: format”, then paste the reply here.</p>
+    <p class="hint">Tip: ask Claude or any AI to “write 10 questions in the Q: / (a) (b) (c) (d) / Ans: / Sol: format, with maths in LaTeX between $ signs”, then paste the reply here.</p>
   </div>
 </section>
 <section>
@@ -378,6 +392,7 @@ Ans: b</pre>
 </main>
 
 <datalist id="chapList"></datalist>
+<div id="printRoot"></div>
 
 <script>
 {
@@ -405,6 +420,278 @@ function store(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return t
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 const norm = t => String(t || '').toLowerCase().replace(/[\s.,;:!?'"()\[\]{}–—\-_]+/g, '');
+/* ---------- Maths: type LaTeX between $ signs. Shown as MathML on screen/PDF and as real Word equations (OMML) in .docx ---------- */
+const TeX = (() => {
+  const SYM = {times:'×',div:'÷',pm:'±',mp:'∓',cdot:'·',le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',approx:'≈',equiv:'≡',sim:'∼',simeq:'≃',cong:'≅',propto:'∝',parallel:'∥',perp:'⊥',angle:'∠',triangle:'△',circ:'∘',degree:'°',therefore:'∴',because:'∵',in:'∈',notin:'∉',ni:'∋',subset:'⊂',subseteq:'⊆',supset:'⊃',supseteq:'⊇',cup:'∪',cap:'∩',setminus:'∖',to:'→',rightarrow:'→',leftarrow:'←',gets:'←',Rightarrow:'⇒',implies:'⇒',Leftarrow:'⇐',Leftrightarrow:'⇔',iff:'⇔',leftrightarrow:'↔',longrightarrow:'⟶',mapsto:'↦',forall:'∀',exists:'∃',neg:'¬',lnot:'¬',land:'∧',lor:'∨',wedge:'∧',vee:'∨',ast:'∗',star:'⋆',mid:'∣',nmid:'∤',ldots:'…',cdots:'⋯',dots:'…',vdots:'⋮',ddots:'⋱',prime:'′',nabla:'∇',partial:'∂',langle:'⟨',rangle:'⟩',lfloor:'⌊',rfloor:'⌋',lceil:'⌈',rceil:'⌉',gt:'>',lt:'<',colon:':',square:'□',checkmark:'✓',ll:'≪',gg:'≫',uparrow:'↑',downarrow:'↓',bot:'⊥',top:'⊤',oplus:'⊕',otimes:'⊗',bullet:'•','|':'‖','{':'{','}':'}','%':'%','#':'#','&':'&','_':'_',lbrace:'{',rbrace:'}',vert:'|',Vert:'‖'};
+  const ID = {alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ϵ',varepsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',vartheta:'ϑ',iota:'ι',kappa:'κ',lambda:'λ',mu:'μ',nu:'ν',xi:'ξ',pi:'π',varpi:'ϖ',rho:'ρ',sigma:'σ',varsigma:'ς',tau:'τ',upsilon:'υ',phi:'ϕ',varphi:'φ',chi:'χ',psi:'ψ',omega:'ω',ell:'ℓ',hbar:'ℏ'};
+  const UP = {Gamma:'Γ',Delta:'Δ',Theta:'Θ',Lambda:'Λ',Xi:'Ξ',Pi:'Π',Sigma:'Σ',Upsilon:'Υ',Phi:'Φ',Psi:'Ψ',Omega:'Ω',infty:'∞',emptyset:'∅',varnothing:'∅',aleph:'ℵ'};
+  const FN = new Set(['sin','cos','tan','cot','sec','csc','cosec','log','ln','lg','exp','lim','max','min','sup','inf','arg','det','gcd','lcm','hcf','sinh','cosh','tanh','coth','arcsin','arccos','arctan','deg','dim','ker','Pr']);
+  const LIMFN = new Set(['lim','max','min','sup','inf','det','gcd','Pr']);
+  const BIG = {sum:'∑',prod:'∏',coprod:'∐',int:'∫',iint:'∬',iiint:'∭',oint:'∮',bigcup:'⋃',bigcap:'⋂'};
+  const INTS = new Set(['∫','∬','∭','∮']);
+  const ACC = {vec:'vec',hat:'hat',widehat:'hat',bar:'bar',overline:'bar',tilde:'tilde',widetilde:'tilde',dot:'dot',ddot:'ddot',overrightarrow:'arrow',overleftrightarrow:'arrow2',underline:'under',overleftarrow:'larrow'};
+  const BB = {R:'ℝ',N:'ℕ',Z:'ℤ',Q:'ℚ',C:'ℂ',P:'ℙ'};
+  const SP = {',':'thin',':':'med','>':'med',';':'thick',' ':'thick',quad:'quad',qquad:'qquad',enspace:'med',thinspace:'thin'};
+  const IGNORE = new Set(['displaystyle','textstyle','limits','nolimits','big','Big','bigg','Bigg','bigl','bigr','Bigl','Bigr','biggl','biggr','Biggl','Biggr','!','left.','nonumber','notag','middle']);
+  const OPEN = new Set(['(','[','{','⟨','|','‖','⌊','⌈']);
+  const REL = new Set(['=','<','>','≤','≥','≠','≈','≡','∼','≃','≅','∝','→','⇒','⇔','⇐','←','↔',',',';','∈','⊂','⊆']);
+
+  function tokenize(s){
+    const t = []; let i = 0;
+    while (i < s.length){
+      const c = s[i];
+      if (c === '\\'){
+        let j = i + 1;
+        if (/[a-zA-Z]/.test(s[j] || '')){ while (j < s.length && /[a-zA-Z]/.test(s[j])) j++; t.push({c:s.slice(i + 1, j), p:i}); i = j; }
+        else { t.push({c:s[j] || '', p:i}); i = j + 1; }
+        continue;
+      }
+      if (/\s/.test(c)){ i++; continue; }
+      if (/[0-9.]/.test(c)){ let j = i; while (j < s.length && /[0-9]/.test(s[j])) j++; if (s[j] === '.' && /[0-9]/.test(s[j + 1] || '')){ j++; while (j < s.length && /[0-9]/.test(s[j])) j++; } if (j === i) j++; t.push({n:s.slice(i, j), p:i}); i = j; continue; }
+      t.push({ch:c, p:i}); i++;
+    }
+    return t;
+  }
+  function parse(src){
+    const S0 = String(src), T = tokenize(S0); let p = 0;
+    const peek = () => T[p], next = () => T[p++];
+    const isC = (tk, c) => tk && tk.c === c, isCh = (tk, c) => tk && tk.ch === c;
+    function group(){ // {...} or single atom
+      const tk = peek(); if (!tk) return {k:'row', c:[]};
+      if (tk.n != null && tk.n.length > 1 && /^[0-9]/.test(tk.n)){ const v = tk.n[0]; tk.n = tk.n.slice(1); tk.p++; return {k:'n', v}; } // \frac12, x^23
+      if (isCh(tk, '{')){ next(); const r = row(x => isCh(x, '}')); next(); return r; }
+      return atom() || {k:'row', c:[]};
+    }
+    function optArg(){ if (!isCh(peek(), '[')) return null; next(); const r = row(x => isCh(x, ']')); next(); return r; }
+    function rawText(){ // \text{...}: exact source, spaces kept
+      if (!isCh(peek(), '{')) return ''; const from = next().p + 1; let depth = 1, to = S0.length;
+      while (p < T.length){ const tk = next(); if (isCh(tk, '{')) depth++; if (isCh(tk, '}') && !--depth){ to = tk.p; break; } }
+      return S0.slice(from, to).replace(/\\([{}%$&#_ ])/g, '$1');
+    }
+    function delim(){ const tk = next(); if (!tk) return ''; if (tk.ch) return tk.ch === '.' ? '' : tk.ch; if (tk.c === '.') return ''; return SYM[tk.c] || ({lvert:'|',rvert:'|',lVert:'‖',rVert:'‖'})[tk.c] || ''; }
+    function env(){
+      const name = rawText().trim(); if (/^array$/.test(name) && isCh(peek(), '{')) rawText();
+      const rows = [[]]; let cell = [];
+      const stop = x => isC(x, 'end') || isC(x, '\\') || isCh(x, '&');
+      while (p < T.length){
+        const r = row(stop); cell = r;
+        const tk = next();
+        rows[rows.length - 1].push(cell);
+        if (!tk || isC(tk, 'end')){ rawText(); break; }
+        if (isC(tk, '\\')) rows.push([]);
+      }
+      if (rows.length > 1 && rows[rows.length - 1].length === 1 && !rows[rows.length - 1][0].c.length) rows.pop();
+      const F = {pmatrix:['(',')'],bmatrix:['[',']'],Bmatrix:['{','}'],vmatrix:['|','|'],Vmatrix:['‖','‖'],cases:['{',''],rcases:['','}']}[name.replace('*','')] || ['',''];
+      return {k:'mat', rows, l:F[0], r:F[1], align:/cases|align|array/.test(name) ? 'l' : 'c'};
+    }
+    function atom(){
+      const tk = next(); if (!tk) return null;
+      if (tk.n != null) return {k:'n', v:tk.n};
+      if (tk.ch != null){
+        const c = tk.ch;
+        if (c === '{'){ const r = row(x => isCh(x, '}')); next(); return r; }
+        if (/[a-zA-Z]/.test(c)) return {k:'i', v:c};
+        if (c === '-') return {k:'o', v:'−'};
+        if (c === "'") return {k:'o', v:'′'};
+        if (c === '*') return {k:'o', v:'∗'};
+        if (c === '~') return {k:'sp', w:'thick'};
+        return {k:'o', v:c};
+      }
+      const c = tk.c;
+      if (c === 'frac' || c === 'dfrac' || c === 'tfrac' || c === 'cfrac'){ const n = group(), d = group(); return {k:'frac', n, d}; }
+      if (c === 'binom' || c === 'dbinom' || c === 'tbinom'){ const n = group(), d = group(); return {k:'frac', n, d, binom:true}; }
+      if (c === 'sqrt'){ const deg = optArg(); return {k:'sqrt', e:group(), deg}; }
+      if (c === 'text' || c === 'textrm' || c === 'mbox' || c === 'textit' || c === 'textbf') return {k:'t', v:rawText()};
+      if (c === 'mathrm' || c === 'operatorname' || c === 'mathbf' || c === 'boldsymbol' || c === 'bf' || c === 'rm'){ const g = group(); return {k:'up', e:g}; }
+      if (c === 'mathbb'){ const s = rawText(); return {k:'i', v:[...s].map(x => BB[x] || x).join(''), up:true}; }
+      if (c === 'mathcal' || c === 'mathit') return group();
+      if (c in ACC) return {k:'acc', a:ACC[c], e:group()};
+      if (c === 'overset' || c === 'stackrel'){ const o = group(), b = group(); return {k:'uo', b, over:o}; }
+      if (c === 'underset'){ const u = group(), b = group(); return {k:'uo', b, under:u}; }
+      if (c === 'left'){ const l = delim(); const e = row(x => isC(x, 'right')); next(); const r = delim(); return {k:'fence', l, r, e}; }
+      if (c === 'right') return null;
+      if (c === 'begin') return env();
+      if (c in SP) return {k:'sp', w:SP[c]};
+      if (IGNORE.has(c)) return {k:'row', c:[]};
+      if (c in BIG) return {k:'o', v:BIG[c], big:true};
+      if (FN.has(c)) return {k:'fn', v:c};
+      if (c in ID) return {k:'i', v:ID[c]};
+      if (c in UP) return {k:'i', v:UP[c], up:true};
+      if (c in SYM) return {k:'o', v:SYM[c]};
+      if (c === '\\') return {k:'sp', w:'thick'};
+      if (c === '$') return {k:'o', v:'$'};
+      return {k:'t', v:c};
+    }
+    function row(stop){
+      const c = [];
+      while (p < T.length && !stop(peek())){
+        if (isCh(peek(), '}') || isC(peek(), 'right') || isC(peek(), 'end')){ if (stop === END) { next(); continue; } break; }
+        let a = atom(); if (!a) continue;
+        // scripts
+        let sub = null, sup = null;
+        for (;;){
+          const tk = peek();
+          if (isCh(tk, '^')){ next(); sup = group(); continue; }
+          if (isCh(tk, '_')){ next(); sub = group(); continue; }
+          if (isCh(tk, "'")){ next(); sup = sup ? {k:'row', c:[sup, {k:'o', v:'′'}]} : {k:'o', v:'′'}; continue; }
+          break;
+        }
+        if (sub || sup){
+          const lim = (a.k === 'o' && a.big && !INTS.has(a.v)) || (a.k === 'fn' && LIMFN.has(a.v));
+          a = lim ? {k:'uo', b:a, under:sub, over:sup} : {k:'scr', b:a, sub, sup};
+        }
+        c.push(a);
+      }
+      return {k:'row', c:space(c)};
+    }
+    const END = () => false;
+    return row(END);
+  }
+  const core = n => n.k === 'scr' || n.k === 'uo' ? core(n.b) : n;
+  function space(c){ // thin space after sin, cos, log, lim ... unless a bracket follows
+    const out = [];
+    c.forEach((n, i) => {
+      out.push(n); const nx = c[i + 1];
+      if (core(n).k === 'fn' && nx && nx.k !== 'sp' && nx.k !== 'fence' && nx.k !== 'mat' && !(nx.k === 'o' && OPEN.has(nx.v)) && !(nx.k === 'scr' && nx.b.k === 'o')) out.push({k:'sp', w:'thin'});
+    });
+    return out;
+  }
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  /* ----- MathML for screen and PDF ----- */
+  const SPW = {thin:'0.17em', med:'0.22em', thick:'0.28em', quad:'1em', qquad:'2em'};
+  const ACCM = {vec:['→', false], hat:['^', false], bar:['‾', true], tilde:['~', false], dot:['˙', false], ddot:['¨', false], arrow:['→', true], arrow2:['↔', true], larrow:['←', true]};
+  function mml(n){
+    const R = x => x.k === 'row' ? `<mrow>${x.c.map(mml).join('')}</mrow>` : mml(x);
+    switch (n.k){
+      case 'row': return n.c.length === 1 ? mml(n.c[0]) : `<mrow>${n.c.map(mml).join('')}</mrow>`;
+      case 'i': return n.up || [...n.v].length > 1 ? `<mi mathvariant="normal">${esc(n.v)}</mi>` : `<mi>${esc(n.v)}</mi>`;
+      case 'fn': return `<mi>${esc(n.v)}</mi>`;
+      case 'n': return `<mn>${esc(n.v)}</mn>`;
+      case 'o': return n.big ? `<mo largeop="true" movablelimits="${INTS.has(n.v) ? 'false' : 'true'}">${esc(n.v)}</mo>` : OPEN.has(n.v) || /[)\]}⟩⌋⌉]/.test(n.v) ? `<mo stretchy="false">${esc(n.v)}</mo>` : `<mo>${esc(n.v)}</mo>`;
+      case 't': return `<mtext>${esc(n.v.replace(/ /g, ' '))}</mtext>`;
+      case 'up': return upright(n.e, mml);
+      case 'sp': return `<mspace width="${SPW[n.w]}"/>`;
+      case 'frac': return n.binom ? `<mrow><mo>(</mo><mfrac linethickness="0">${R(n.n)}${R(n.d)}</mfrac><mo>)</mo></mrow>` : `<mfrac>${R(n.n)}${R(n.d)}</mfrac>`;
+      case 'sqrt': return n.deg ? `<mroot>${R(n.e)}${R(n.deg)}</mroot>` : `<msqrt>${R(n.e)}</msqrt>`;
+      case 'scr': return n.sub && n.sup ? `<msubsup>${R(n.b)}${R(n.sub)}${R(n.sup)}</msubsup>` : n.sub ? `<msub>${R(n.b)}${R(n.sub)}</msub>` : `<msup>${R(n.b)}${R(n.sup)}</msup>`;
+      case 'uo': return n.under && n.over ? `<munderover>${R(n.b)}${R(n.under)}${R(n.over)}</munderover>` : n.under ? `<munder>${R(n.b)}${R(n.under)}</munder>` : `<mover>${R(n.b)}${R(n.over)}</mover>`;
+      case 'acc': { if (n.a === 'under') return `<mrow style="border-bottom:0.065em solid;padding-bottom:0.08em">${mml(n.e)}</mrow>`; if (n.a === 'bar') return `<mrow style="border-top:0.065em solid;padding-top:0.1em">${mml(n.e)}</mrow>`; const [ch, st] = ACCM[n.a]; return `<mover accent="true">${R(n.e)}<mo stretchy="${st}">${ch}</mo></mover>`; }
+      case 'fence': return `<mrow>${n.l ? `<mo fence="true" stretchy="true">${esc(n.l)}</mo>` : ''}${R(n.e)}${n.r ? `<mo fence="true" stretchy="true">${esc(n.r)}</mo>` : ''}</mrow>`;
+      case 'mat': {
+        const al = n.align === 'l' ? ' style="text-align:left;padding-right:1em"' : '';
+        const t = `<mtable>${n.rows.map(r => `<mtr>${r.map(c => `<mtd${al}>${R(c)}</mtd>`).join('')}</mtr>`).join('')}</mtable>`;
+        return `<mrow>${n.l ? `<mo fence="true" stretchy="true">${esc(n.l)}</mo>` : ''}${t}${n.r ? `<mo fence="true" stretchy="true">${esc(n.r)}</mo>` : ''}</mrow>`;
+      }
+    }
+    return '';
+  }
+  function upright(e, f){ // \mathrm{...}: letters upright
+    const walk = x => x.k === 'i' ? {...x, up:true} : x.k === 'row' ? {k:'row', c:x.c.map(walk)} : x;
+    return f(walk(e));
+  }
+  const mathml = (src, display) => `<math${display ? ' display="block"' : ''} displaystyle="true">${mml(parse(src))}</math>`;
+
+  /* ----- OMML (Word equations) ----- */
+  const CHR = {vec:'⃗', hat:'̂', tilde:'̃', dot:'̇', ddot:'̈'};
+  function omml(src, sz){
+    const wr = sz ? `<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>` : '<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/></w:rPr>';
+    const run = (t, sty) => `<m:r>${sty ? `<m:rPr><m:sty m:val="${sty}"/></m:rPr>` : ''}${wr}<m:t xml:space="preserve">${esc(t)}</m:t></m:r>`;
+    const SPC = {thin:' ', med:' ', thick:' ', quad:' ', qquad:'  '};
+    const isNary = n => (n.k === 'o' && n.big) || ((n.k === 'scr' || n.k === 'uo') && n.b.k === 'o' && n.b.big);
+    function seq(list){
+      let out = '';
+      for (let i = 0; i < list.length; i++){
+        const n = list[i];
+        if (isNary(n)){
+          const op = n.k === 'o' ? n : n.b, sub = n.k === 'o' ? null : n.k === 'scr' ? n.sub : n.under, sup = n.k === 'o' ? null : n.k === 'scr' ? n.sup : n.over;
+          const body = []; let j = i + 1;
+          while (j < list.length && !(list[j].k === 'o' && REL.has(list[j].v))) body.push(list[j++]);
+          i = j - 1;
+          out += `<m:nary><m:naryPr><m:chr m:val="${op.v}"/><m:limLoc m:val="${INTS.has(op.v) ? 'subSup' : 'undOvr'}"/>${sub ? '' : '<m:subHide m:val="1"/>'}${sup ? '' : '<m:supHide m:val="1"/>'}</m:naryPr><m:sub>${sub ? X(sub) : ''}</m:sub><m:sup>${sup ? X(sup) : ''}</m:sup><m:e>${seq(body)}</m:e></m:nary>`;
+          continue;
+        }
+        out += X(n);
+      }
+      return out;
+    }
+    function X(n){
+      switch (n.k){
+        case 'row': return seq(n.c);
+        case 'i': return run(n.v, n.up || [...n.v].length > 1 ? 'p' : '');
+        case 'fn': return run(n.v, 'p');
+        case 'n': return run(n.v);
+        case 'o': return run(n.v);
+        case 't': return `<m:r><m:rPr><m:nor/></m:rPr>${wr.replace(/Cambria Math/g, 'Cambria')}<m:t xml:space="preserve">${esc(n.v)}</m:t></m:r>`;
+        case 'up': return upright(n.e, X);
+        case 'sp': return run(SPC[n.w]);
+        case 'frac': return n.binom ? `<m:d><m:dPr><m:begChr m:val="("/><m:endChr m:val=")"/></m:dPr><m:e><m:f><m:fPr><m:type m:val="noBar"/></m:fPr><m:num>${X(n.n)}</m:num><m:den>${X(n.d)}</m:den></m:f></m:e></m:d>` : `<m:f><m:num>${X(n.n)}</m:num><m:den>${X(n.d)}</m:den></m:f>`;
+        case 'sqrt': return n.deg ? `<m:rad><m:deg>${X(n.deg)}</m:deg><m:e>${X(n.e)}</m:e></m:rad>` : `<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>${X(n.e)}</m:e></m:rad>`;
+        case 'scr': return n.sub && n.sup ? `<m:sSubSup><m:e>${X(n.b)}</m:e><m:sub>${X(n.sub)}</m:sub><m:sup>${X(n.sup)}</m:sup></m:sSubSup>` : n.sub ? `<m:sSub><m:e>${X(n.b)}</m:e><m:sub>${X(n.sub)}</m:sub></m:sSub>` : `<m:sSup><m:e>${X(n.b)}</m:e><m:sup>${X(n.sup)}</m:sup></m:sSup>`;
+        case 'uo': {
+          let s = X(n.b);
+          if (n.under) s = `<m:limLow><m:e>${s}</m:e><m:lim>${X(n.under)}</m:lim></m:limLow>`;
+          if (n.over) s = `<m:limUpp><m:e>${s}</m:e><m:lim>${X(n.over)}</m:lim></m:limUpp>`;
+          return s;
+        }
+        case 'acc':
+          if (n.a === 'bar' || n.a === 'under') return `<m:bar><m:barPr><m:pos m:val="${n.a === 'bar' ? 'top' : 'bot'}"/></m:barPr><m:e>${X(n.e)}</m:e></m:bar>`;
+          if (n.a === 'arrow' || n.a === 'arrow2' || n.a === 'larrow') return `<m:groupChr><m:groupChrPr><m:chr m:val="${n.a === 'arrow' ? '→' : n.a === 'arrow2' ? '↔' : '←'}"/><m:pos m:val="top"/><m:vertJc m:val="bot"/></m:groupChrPr><m:e>${X(n.e)}</m:e></m:groupChr>`;
+          return `<m:acc><m:accPr><m:chr m:val="${CHR[n.a]}"/></m:accPr><m:e>${X(n.e)}</m:e></m:acc>`;
+        case 'fence': return `<m:d><m:dPr><m:begChr m:val="${esc(n.l)}"/><m:endChr m:val="${esc(n.r)}"/></m:dPr><m:e>${X(n.e)}</m:e></m:d>`;
+        case 'mat': {
+          const cols = Math.max(1, ...n.rows.map(r => r.length));
+          const m = `<m:m><m:mPr><m:mcs><m:mc><m:mcPr><m:count m:val="${cols}"/><m:mcJc m:val="${n.align === 'l' ? 'left' : 'center'}"/></m:mcPr></m:mc></m:mcs></m:mPr>${n.rows.map(r => `<m:mr>${Array.from({length:cols}, (_, i) => `<m:e>${r[i] ? X(r[i]) : ''}</m:e>`).join('')}</m:mr>`).join('')}</m:m>`;
+          return n.l || n.r ? `<m:d><m:dPr><m:begChr m:val="${esc(n.l)}"/><m:endChr m:val="${esc(n.r)}"/></m:dPr><m:e>${m}</m:e></m:d>` : m;
+        }
+      }
+      return '';
+    }
+    return `<m:oMath>${X(parse(src))}</m:oMath>`;
+  }
+
+  /* ----- rough printed width in characters (for laying out options and marks) ----- */
+  function wid(n){
+    switch (n.k){
+      case 'row': return n.c.reduce((t, x) => t + wid(x), 0);
+      case 'i': return [...n.v].length * 1.15;
+      case 'n': case 'fn': case 't': return [...n.v].length;
+      case 'o': return n.big ? 1.6 : /[=<>≤≥≠≈≡≅∼∥⊥∈⊂→⇒⇔]/.test(n.v) ? 2.8 : /[+−×÷±·∪∩]/.test(n.v) ? 2.3 : 1.2;
+      case 'up': return wid(n.e);
+      case 'sp': return n.w === 'quad' ? 2 : n.w === 'qquad' ? 4 : 0.3;
+      case 'frac': return Math.max(wid(n.n), wid(n.d)) * 0.85 + 0.6;
+      case 'sqrt': return wid(n.e) + 1 + (n.deg ? 0.5 : 0);
+      case 'scr': return wid(n.b) + Math.max(n.sub ? wid(n.sub) : 0, n.sup ? wid(n.sup) : 0) * 0.7;
+      case 'uo': return Math.max(wid(n.b), n.under ? wid(n.under) * 0.7 : 0, n.over ? wid(n.over) * 0.7 : 0);
+      case 'acc': return wid(n.e);
+      case 'fence': return wid(n.e) + 2;
+      case 'mat': { const cols = Math.max(1, ...n.rows.map(r => r.length)); let w = 2; for (let i = 0; i < cols; i++) w += Math.max(...n.rows.map(r => r[i] ? wid(r[i]) : 0)) + 1.5; return w; }
+    }
+    return 1;
+  }
+  // Split "text $maths$ text" into parts. \$ is a plain dollar sign. Maths stays on one line.
+  function split(s){
+    const out = [], re = /\\\$|\$\$([^$\n]+)\$\$|\$([^$\n]+)\$/g; let last = 0, m, buf = '';
+    s = String(s == null ? '' : s);
+    while ((m = re.exec(s))){
+      buf += s.slice(last, m.index); last = re.lastIndex;
+      if (m[0] === '\\$'){ buf += '$'; continue; }
+      if (buf) out.push({t:buf}); buf = '';
+      out.push({m:m[1] != null ? m[1] : m[2], d:m[1] != null});
+    }
+    buf += s.slice(last); if (buf) out.push({t:buf});
+    return out;
+  }
+  const has = s => /\$[^$\n]+\$/.test(String(s || ''));
+  const width = s => split(s).reduce((t, p) => t + (p.m != null ? Math.ceil(wid(parse(p.m))) : p.t.length), 0);
+  // plain text for searching and duplicate checks
+  return {parse, mathml, omml, split, has, width, mml};
+})();
+
+const escH = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function mh(text){ return TeX.split(text).map(p => { if (p.m == null) return escH(p.t); try { return TeX.mathml(p.m, p.d); } catch(e) { return escH('$' + p.m + '$'); } }).join(''); }
+function mx(text){ const t = document.createElement('template'); t.innerHTML = mh(text); return t.content; }
+function elM(tag, text, cls){ const e = el(tag, null, cls); e.append(mx(text)); return e; }
 
 const QE = 'Quadratic Equations';
 const SAMPLE = [
@@ -431,7 +718,7 @@ let bank = [], useLS = false, cover = null;
 const sampleBank = () => SAMPLE.map(q => ({id:uid(),cls:'X',ch:QE,diff:'Medium',marks:SEC_MARKS[q.sec],...q}));
 let S = Object.assign({mode:'test',cls:'X',title:'Class Test – Quadratic Equations',time:'',date:'',showMarks:true,sets:1,setMode:'shuffle',preset:'class20',secs:null,chapters:[],picks:[],inst:HEADERS.kcc[0],line2:HEADERS.kcc[1],teacher:HEADERS.kcc[2],logo:null,
   avoid:true,mix:{on:false,e:30,m:50,h:20},weights:{on:false,map:{}},cols:1,instrOn:false,instr:'',coverOn:false,myPats:[],
-  pick:'random',chosen:[],bp:{},style:'simple',testName:'Practice Test',testNo:'01',chNo:'',chName:'',topics:'',subject:'Mathematics',phone:'7011185598',brand:'KCC',slogan:'Be A Better Version of Your Self'}, load('kccSettings', {}));
+  pick:'random',chosen:[],bp:{},style:'simple',testName:'Practice Test',testNo:'01',chNo:'',chName:'',topics:'',subject:'Mathematics',phone:'7011185598',brand:'KCC',slogan:'Be A Better Version of Your Self',bw:false,fmt:'docx'}, load('kccSettings', {}));
 function applyPreset(p){
   S.preset = p;
   if (p.startsWith('my:')){
@@ -483,6 +770,9 @@ function fillMake(){
   for (const b of $('modeSeg').children) b.classList.toggle('on', b.dataset.v === S.mode);
   for (const b of $('setsSeg').children) b.classList.toggle('on', +b.dataset.v === S.sets);
   for (const b of $('colsSeg').children) b.classList.toggle('on', +b.dataset.v === S.cols);
+  for (const b of $('bwSeg').children) b.classList.toggle('on', +b.dataset.v === (S.bw ? 1 : 0));
+  for (const b of $('fmtSeg').children) b.classList.toggle('on', b.dataset.v === S.fmt);
+  $('shBar').classList.toggle('hide', !canShareFiles || S.fmt === 'pdf');
   $('avoid').checked = S.avoid; $('mixOn').checked = S.mix.on; $('mixRow').classList.toggle('hide', !S.mix.on);
   $('mixE').value = S.mix.e; $('mixM').value = S.mix.m; $('mixH').value = S.mix.h;
   $('instrOn').checked = S.instrOn; $('instr').classList.toggle('hide', !S.instrOn); $('instr').value = S.instr;
@@ -544,7 +834,7 @@ function renderChoose(){
   if (!rows.length) list.append(el('p', 'No questions here. Change the filters, or add questions in the Question bank.', 'hint'));
   rows.slice(0, 300).forEach(q => {
     const it = el('label', null, 'item pick' + (set.has(q.id) ? ' picked' : '')), cb = el('input'); cb.type = 'checkbox'; cb.checked = set.has(q.id);
-    const box = el('div'); box.append(el('div', `${q.ch} · Section ${q.sec} · ${q.diff || 'Medium'}${q.used ? ` · used ${q.used}×` : ''}`, 'tag'), el('div', q.q, 'tx'));
+    const box = el('div'); box.append(el('div', `${q.ch} · Section ${q.sec} · ${q.diff || 'Medium'}${q.used ? ` · used ${q.used}×` : ''}`, 'tag'), elM('div', q.q, 'tx'));
     if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; box.append(im); }
     cb.onchange = () => { S.chosen = cb.checked ? (S.chosen || []).concat(q.id) : S.chosen.filter(x => x !== q.id); it.classList.toggle('picked', cb.checked); saveS(); chooseCount(); renderSecBody(); };
     it.append(cb, box); list.append(it);
@@ -586,6 +876,8 @@ $('preset').onchange = () => { applyPreset($('preset').value); saveS(); fillMake
 $('modeSeg').onclick = e => { if (!e.target.dataset.v) return; S.mode = e.target.dataset.v; saveS(); fillMake(); };
 $('setsSeg').onclick = e => { if (!e.target.dataset.v) return; S.sets = +e.target.dataset.v; saveS(); fillMake(); };
 $('colsSeg').onclick = e => { if (!e.target.dataset.v) return; S.cols = +e.target.dataset.v; saveS(); fillMake(); };
+$('bwSeg').onclick = e => { if (!e.target.dataset.v) return; S.bw = e.target.dataset.v === '1'; saveS(); fillMake(); };
+$('fmtSeg').onclick = e => { if (!e.target.dataset.v) return; S.fmt = e.target.dataset.v; saveS(); fillMake(); status(S.fmt === 'pdf' ? 'PDF: the Download buttons open the print screen. Choose “Save as PDF” there.' : 'Word: the Download buttons save a .docx file.'); };
 $('avoid').onchange = () => { S.avoid = $('avoid').checked; saveS(); };
 $('mixOn').onchange = () => { S.mix.on = $('mixOn').checked; saveS(); fillMake(); };
 for (const [id, k] of [['mixE','e'],['mixM','m'],['mixH','h']]) $(id).oninput = () => { S.mix[k] = Math.max(0, +$(id).value || 0); saveS(); };
@@ -750,10 +1042,10 @@ function renderPaper(){
     else body.append(el('div', `SECTION ${sec.key}`, 'sh'), el('div', secNote(sec.key, sec.qs.length, sec.marks), 'sn'));
     sec.qs.forEach((q, qi) => {
       const row = el('div', null, 'q');
-      row.append(el('span', `${++n}.`, 'n'), el('span', q.q, 'tx'), el('span', S.showMarks && S.mode === 'test' ? (S.style === 'kcc' ? `[${sec.marks} Mark${sec.marks > 1 ? 's' : ''}]` : `[${sec.marks}]`) : '', 'm'));
+      row.append(el('span', `${++n}.`, 'n'), elM('span', q.q, 'tx'), el('span', S.showMarks && S.mode === 'test' ? (S.style === 'kcc' ? `[${sec.marks} Mark${sec.marks > 1 ? 's' : ''}]` : `[${sec.marks}]`) : '', 'm'));
       if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; im.className = 'fig'; im.style.width = Math.min(100, q.img.size * 9) + '%'; row.append(im); }
-      if (q.options){ const o = el('div', null, 'opts'); q.options.forEach((x, i) => o.append(el('span', `(${(S.style === 'kcc' ? 'ABCD' : 'abcd')[i]}) ${x}`))); row.append(o); }
-      if (showAns) row.append(el('div', 'Ans: ' + (q.options ? mcqAns(q) : q.answer) + (q.solution ? '\n' + q.solution : ''), 'ans'));
+      if (q.options){ const o = el('div', null, 'opts'); q.options.forEach((x, i) => { const sp = el('span', null, 'op'); sp.append(el('span', `(${(S.style === 'kcc' ? 'ABCD' : 'abcd')[i]})`), elM('span', x)); o.append(sp); }); row.append(o); }
+      if (showAns) row.append(elM('div', 'Ans: ' + (q.options ? mcqAns(q) : q.answer) + (q.solution ? '\n' + q.solution : ''), 'ans'));
       if (editable()){
         const a = el('div', null, 'acts');
         const ed = el('button', 'Edit'); ed.onclick = () => openEditor(row, sec, qi);
@@ -770,7 +1062,7 @@ function renderPaper(){
 $('showAns').onchange = renderPaper;
 function openEditor(row, sec, qi){
   const q = sec.qs[qi]; row.textContent = ''; const f = el('div', null, 'qedit');
-  const ta = el('textarea'); ta.value = q.q; ta.setAttribute('aria-label', 'Question text'); f.append(el('label', 'Question'), ta);
+  const ta = el('textarea'); ta.value = q.q; ta.setAttribute('aria-label', 'Question text'); f.append(el('label', 'Question'), ta, makeMathBar());
   const opts = []; let cor = null;
   if (q.options){
     f.append(el('label', 'Options'));
@@ -794,7 +1086,7 @@ function openEditor(row, sec, qi){
 /* ---------- My papers: drafts and generated history ---------- */
 let papers = [], pFilter = 'all';
 function savePapers(){ (useLS ? Promise.resolve(store('kccPapers', papers)) : IDB.set('papers', papers)).catch(() => status('Could not save to My papers. Phone storage may be full.', true)); }
-const SNAP = ['mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid'];
+const SNAP = ['bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid'];
 const snapshot = () => { const o = {}; SNAP.forEach(k => o[k] = S[k] === undefined ? null : clone(S[k])); return o; };
 function stripPaper(pp){ const c = clone(pp); delete c.pid; c.sets.forEach(st => st.sections.forEach(x => x.qs.forEach(q => { if (q.img) q.img = {ref:true, size:q.img.size}; }))); return c; }
 function restorePaper(pp){
@@ -858,13 +1150,55 @@ $('fImg').onchange = async e => { const f = e.target.files[0]; e.target.value = 
 $('fImgSize').onchange = () => { if (formImg) formImg.size = +$('fImgSize').value; };
 $('fImgDel').onclick = () => { formImg = null; showFormImg(); };
 $('fQ').addEventListener('input', () => { dupOk = false; });
+/* ---------- maths keyboard: buttons that type LaTeX for you, plus a live preview ---------- */
+const MKEYS = [
+  ['$ maths $','$|$'],['a/b','\\frac{|}{}'],['√','\\sqrt{|}'],['∛','\\sqrt[3]{|}'],['xⁿ','^{|}'],['x₁','_{|}'],['x²','^{2}|'],['( )','\\left( | \\right)'],
+  ['×','\\times |'],['÷','\\div |'],['±','\\pm |'],['≤','\\le |'],['≥','\\ge |'],['≠','\\ne |'],['°','^\\circ |'],['π','\\pi |'],['θ','\\theta |'],['α','\\alpha |'],['β','\\beta |'],['∞','\\infty |'],['→','\\to |'],
+  ['sin','\\sin |'],['cos','\\cos |'],['tan','\\tan |'],['sin⁻¹','\\sin^{-1} |'],['log','\\log |'],['lim','\\lim_{x \\to |} '],['d/dx','\\frac{d}{dx}|'],['dy/dx','\\frac{dy}{dx}|'],
+  ['∫','\\int | \\, dx'],['∫ₐᵇ','\\int_{|}^{} \\, dx'],['Σ','\\sum_{i=1}^{n} |'],['vec a','\\vec{|}'],['î','\\hat{|}'],['AB̄','\\overline{|}'],
+  ['∠','\\angle |'],['△','\\triangle |'],['∥','\\parallel |'],['⊥','\\perp |'],['≅','\\cong |'],['∼','\\sim |'],['∴','\\therefore |'],['∵','\\because |'],
+  ['∈','\\in |'],['∪','\\cup |'],['∩','\\cap |'],['ℝ','\\mathbb{R}|'],['[matrix]','\\begin{bmatrix} | & \\\\  & \\end{bmatrix}'],['|det|','\\begin{vmatrix} | & \\\\  & \\end{vmatrix}'],['{ cases','\\begin{cases} | & x \\ge 0 \\\\  & x < 0 \\end{cases}'],['text','\\text{|}']
+];
+let mField = null;
+document.addEventListener('focusin', e => {
+  const t = e.target; if (!((t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text')) && t.closest('.mform, .qedit'))) return;
+  mField = t;
+  // in the add-question form the keys and preview follow the box you are typing in
+  if (t.closest('.mform') && t.id !== 'fCh'){ const tools = $('fTools'), at = t.closest('.row') || t; if (at.nextElementSibling !== tools) at.after(tools); }
+});
+const inMath = (v, at) => (v.slice(0, at).replace(/\\\$/g, '').match(/\$/g) || []).length % 2 === 1;
+function mInsert(snip){
+  const f = mField; if (!f) return;
+  const s = f.selectionStart ?? f.value.length, e = f.selectionEnd ?? s, v = f.value, sel = v.slice(s, e);
+  const body = snip.replace(/\s+$/, ''), wrap = snip !== '$|$' && !inMath(v, s);
+  let t = body.includes('|') ? body.replace('|', sel + '\u0000') : body + sel + '\u0000';
+  if (wrap) t = '$' + t + '$';
+  const cur = s + t.indexOf('\u0000'); t = t.replace('\u0000', '');
+  f.value = v.slice(0, s) + t + v.slice(e); f.focus(); f.setSelectionRange(cur, cur);
+  f.dispatchEvent(new Event('input', {bubbles:true}));
+}
+function makeMathBar(){
+  const bar = el('div', null, 'mbar'); bar.setAttribute('aria-label', 'Maths keys');
+  MKEYS.forEach(([lab, snip]) => { const b = el('button', lab); b.type = 'button'; b.addEventListener('pointerdown', e => e.preventDefault()); b.onclick = () => mInsert(snip); bar.append(b); });
+  return bar;
+}
+function mPreview(box, fields){
+  const show = fields.filter(([, v]) => TeX.has(v));
+  box.textContent = ''; box.classList.toggle('hide', !show.length); if (!show.length) return;
+  box.append(el('div', 'Preview', 'mph'));
+  show.forEach(([lab, v]) => { const d = el('div'); if (lab) d.append(el('b', lab + ' ')); d.append(mx(v)); box.append(d); });
+}
+
+$('fBar').append(makeMathBar());
+const fPrev = () => mPreview($('fPrev'), [['Q:', $('fQ').value], ...($('fSec').value === 'A' ? [0,1,2,3].map(i => [`(${'abcd'[i]})`, $('fO' + i).value]) : []), ['Ans:', $('fAns').value], ['Sol:', $('fSol').value]]);
+for (const id of ['fQ','fO0','fO1','fO2','fO3','fAns','fSol']) $(id).addEventListener('input', fPrev);
 let editId = null;
 function fillChapList(){ const cls = $('fCls').value; $('chapList').textContent = ''; [...new Set([...CHAPTERS[cls], ...bank.map(q => q.ch)])].forEach(c => { const o = el('option'); o.value = c; $('chapList').append(o); }); }
 $('fCls').onchange = fillChapList; $('bCls').onchange = () => { $('fCls').value = $('bCls').value; fillChapList(); };
 const mcqShow = () => $('mcqBox').classList.toggle('hide', $('fSec').value !== 'A');
 $('fSec').onchange = mcqShow;
 $('fAr').onchange = () => { if ($('fAr').checked){ AR_OPTS.forEach((o, i) => $('fO'+i).value = o); if (!$('fQ').value) $('fQ').value = 'Assertion (A): \nReason (R): '; } };
-function clearForm(){ editId = null; formImg = null; dupOk = false; showFormImg(); ['fQ','fAns','fSol','fO0','fO1','fO2','fO3'].forEach(id => $(id).value = ''); $('fAr').checked = false; $('fCor').value = 0; $('formTitle').textContent = 'Add a question'; $('fSave').textContent = 'Save to bank'; }
+function clearForm(){ editId = null; formImg = null; dupOk = false; showFormImg(); ['fQ','fAns','fSol','fO0','fO1','fO2','fO3'].forEach(id => $(id).value = ''); fPrev(); $('fAr').checked = false; $('fCor').value = 0; $('formTitle').textContent = 'Add a question'; $('fSave').textContent = 'Save to bank'; }
 $('fClear').onclick = () => { clearForm(); $('fStatus').textContent = ''; };
 $('fSave').onclick = () => {
   const sec = $('fSec').value, q = $('fQ').value.trim(), ch = $('fCh').value.trim();
@@ -890,7 +1224,7 @@ function editQ(q){
   $('fAns').value = q.answer || ''; $('fSol').value = q.solution || '';
   [0,1,2,3].forEach(i => $('fO'+i).value = q.options ? (q.options[i] || '') : ''); $('fCor').value = q.correct || 0; $('fAr').checked = !!q.ar;
   formImg = q.img ? clone(q.img) : null; showFormImg();
-  $('formTitle').textContent = 'Edit question'; $('fSave').textContent = 'Update question'; mcqShow(); fillChapList();
+  $('formTitle').textContent = 'Edit question'; $('fSave').textContent = 'Update question'; mcqShow(); fillChapList(); fPrev();
   $('fQ').scrollIntoView({behavior:'smooth', block:'center'});
 }
 let lastDeleted = null;
@@ -940,7 +1274,7 @@ function renderList(){
     const g = `${q.ch} · Class ${q.cls} · Section ${q.sec}`;
     if (g !== grp){ grp = g; const n = rows.filter(x => x.ch === q.ch && x.cls === q.cls && x.sec === q.sec).length; list.append(el('div', `${q.ch} (Class ${q.cls}) · Section ${q.sec} – ${TYPES[q.sec][0]} · ${n}`, 'grp')); }
     const it = el('div', null, 'item' + (S.picks.includes(q.id) ? ' picked' : ''));
-    it.append(el('div', `${q.ar ? 'Assertion–Reason · ' : ''}${q.diff || 'Medium'}${q.used ? ` · used ${q.used}× (last ${new Date(q.last).toLocaleDateString('en-IN')})` : ' · not used yet'}`, 'tag'), el('div', q.q, 'tx'));
+    it.append(el('div', `${q.ar ? 'Assertion–Reason · ' : ''}${q.diff || 'Medium'}${q.used ? ` · used ${q.used}× (last ${new Date(q.last).toLocaleDateString('en-IN')})` : ' · not used yet'}`, 'tag'), elM('div', q.q, 'tx'));
     if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; it.append(im); }
     const b = el('div', null, 'b');
     const pk = el('button', S.picks.includes(q.id) ? 'Must use ✓' : 'Must use', 'small'); pk.onclick = () => { S.picks = S.picks.includes(q.id) ? S.picks.filter(x => x !== q.id) : [...S.picks, q.id]; saveS(); renderList(); };
@@ -1198,6 +1532,8 @@ function r(text, o = {}){
   const pr = `<w:rPr>${o.font?`<w:rFonts w:ascii="${o.font}" w:hAnsi="${o.font}" w:cs="${o.font}"/>`:''}${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.color?`<w:color w:val="${o.color}"/>`:''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}${o.bdr?`<w:bdr w:val="single" w:sz="8" w:space="0" w:color="${o.bdr}"/>`:''}${o.shd?`<w:shd w:val="clear" w:color="auto" w:fill="${o.shd}"/>`:''}</w:rPr>`;
   return String(text).split('\n').map((line, li) => (li ? `<w:r>${pr}<w:br/></w:r>` : '') + line.split('\t').map((seg, si) => (si ? `<w:r>${pr}<w:tab/></w:r>` : '') + (seg ? `<w:r>${pr}<w:t xml:space="preserve">${xe(seg)}</w:t></w:r>` : '')).join('')).join('');
 }
+// text with $maths$ → Word runs + real Word equations
+function rm(text, o = {}){ return TeX.split(text).map(p => { if (p.m == null) return r(p.t, o); try { return TeX.omml(p.m, o.sz); } catch(e) { return r('$' + p.m + '$', o); } }).join(''); }
 function para(runs, o = {}){
   const tabs = o.tabs ? `<w:tabs>${o.tabs.map(([v,pos]) => `<w:tab w:val="${v}" w:pos="${Math.round(pos)}"/>`).join('')}</w:tabs>` : '';
   const ind = o.ind ? `<w:ind w:left="${o.ind[0]}" w:hanging="${o.ind[1]||0}"/>` : '';
@@ -1245,22 +1581,22 @@ function bodyXml(set, kind, CW){
     sec.qs.forEach(q => {
       n++;
       if (kind === 'key'){
-        body += para(r(`${n}.\t`, {b:true}) + r(q.options ? mcqAns(q) : (q.answer || '—'), {b:true}), {ind:[425,425], tabs:[['left',425]], after:0});
-        if (q.solution) body += para(r(q.solution, {sz:20}), {ind:[425,0], after:60});
+        body += para(r(`${n}.\t`, {b:true}) + rm(q.options ? mcqAns(q) : (q.answer || '—'), {b:true}), {ind:[425,425], tabs:[['left',425]], after:0});
+        if (q.solution) body += para(rm(q.solution, {sz:20}), {ind:[425,0], after:60});
         return;
       }
       const marks = S.showMarks && S.mode === 'test' ? `\t[${sec.marks}]` : '';
       const more = !!(q.options || q.img);
-      body += para(r(`${n}.\t`, {b:true}) + r(q.q) + r(marks, {b:true}), {ind:[425,425], tabs:[['left',425], ['right',CW]], after:more ? 0 : 60, keep:more});
+      body += para(r(`${n}.\t`, {b:true}) + rm(q.q) + r(marks, {b:true}), {ind:[425,425], tabs:[['left',425], ['right',CW]], after:more ? 0 : 60, keep:more});
       if (q.img){
         const maxW = Math.min((CW - 425) * 635, Math.round((q.img.size || 6) * 360000));
         body += para(fitImg(q.img, maxW, 3600000), {ind:[425,0], before:40, after:q.options ? 20 : 60, keep:!!q.options});
       }
       if (q.options){
-        const L = q.options.map((o, i) => `(${'abcd'[i]}) ${o}`), long = Math.max(...L.map(x => x.length)), step = (CW - 425) / 4, two = CW < W;
-        if (long <= (two ? 11 : 30)) body += para(r(L.join('\t')), {ind:[425,0], tabs:[1,2,3].map(i => ['left', 425 + step*i]), after:60});
-        else if (long <= (two ? 24 : 62)) body += para(r(`${L[0]}\t${L[1]}\n${L[2]}\t${L[3] || ''}`), {ind:[425,0], tabs:[['left', 425 + step*2]], after:60});
-        else body += para(r(L.join('\n')), {ind:[425,0], after:60});
+        const L = q.options.map((o, i) => `(${'abcd'[i]}) ${o}`), long = Math.max(...L.map(x => TeX.width(x))), step = (CW - 425) / 4, two = CW < W;
+        if (long <= (two ? 11 : 30)) body += para(rm(L.join('\t')), {ind:[425,0], tabs:[1,2,3].map(i => ['left', 425 + step*i]), after:60});
+        else if (long <= (two ? 24 : 62)) body += para(rm(`${L[0]}\t${L[1]}\n${L[2]}\t${L[3] || ''}`), {ind:[425,0], tabs:[['left', 425 + step*2]], after:60});
+        else body += para(rm(L.join('\n')), {ind:[425,0], after:60});
       }
     });
   });
@@ -1285,11 +1621,11 @@ function omrXml(set){
   }
   return x + '</w:tbl>' + para(r(`Total MCQs: ${n}     Correct: ______     Marks: ______`, {b:true, sz:20}), {before:120});
 }
-const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+const NS = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
 const markBox = m => r(`\u00a0[${m}\u00a0Mark${m > 1 ? 's' : ''}]\u00a0`, {b:true, sz:19, bdr:'2E9E4F', shd:'F1FAF3'});
 const CHW = 108, MBW = 1150; // rough twips per character and width of a marks box
-const fitsAfter = (startTw, text, CW) => startTw + String(text).length * CHW + MBW <= CW;
-const lastLineFits = (text, lineW, CW, IND) => { const len = String(text).split('\n').pop().length * CHW, rem = len % lineW; return len < lineW ? IND + len + MBW <= CW : rem + MBW <= lineW; };
+const fitsAfter = (startTw, text, CW) => startTw + TeX.width(text) * CHW + MBW <= CW;
+const lastLineFits = (text, lineW, CW, IND) => { const len = TeX.width(String(text).split('\n').pop()) * CHW, rem = len % lineW; return len < lineW ? IND + len + MBW <= CW : rem + MBW <= lineW; };
 const markPara = (m, CW, after) => para(markBox(m), {align:'right', before:0, after:after ?? 110});
 function instrTable(){
   const lines = instrText().split('\n').map(l => l.replace(/^\s*(\d+[.)]|[•\-*])\s*/, '').trim()).filter(Boolean); if (!lines.length) return '';
@@ -1313,7 +1649,7 @@ function kccBody(set, CW){
       const partMarks = parts.some(l => /\[(\d+)\]\s*$/.test(l));
       const more = !!(q.options || q.img || parts.length);
       const inlineM = !q.options && !parts.length && !q.img && showM, fitM = inlineM && lastLineFits((sec.key === 'E' ? 'Case Study : ' : '') + main, CW - IND, CW, IND);
-      body += para(num + lab + r(main) + (fitM ? r('\t') + markBox(sec.marks) : ''), {ind:[IND, IND], tabs:[['left', IND], ['right', CW]], after:more || (inlineM && !fitM) ? 30 : 110, keep:more || (inlineM && !fitM)});
+      body += para(num + lab + rm(main) + (fitM ? r('\t') + markBox(sec.marks) : ''), {ind:[IND, IND], tabs:[['left', IND], ['right', CW]], after:more || (inlineM && !fitM) ? 30 : 110, keep:more || (inlineM && !fitM)});
       if (inlineM && !fitM) body += markPara(sec.marks, CW);
       if (q.img && !q.options && !parts.length && showM) { /* marks after figure */ }
       if (q.img){ const maxW = Math.min((CW - IND) * 635, Math.round((q.img.size || 6) * 360000)); const tail = !q.options && !parts.length; body += para(fitImg(q.img, maxW, 3600000), {ind:[IND, 0], before:30, after:tail && !showM ? 110 : 30, keep:!tail || showM}); if (tail && showM) body += markPara(sec.marks, CW); }
@@ -1321,17 +1657,17 @@ function kccBody(set, CW){
         const m = l.match(/\s*\[(\d+)\]\s*$/), txt = m ? l.slice(0, m.index) : l, mm = txt.match(/^\s*(\([ivx]+\))\s*(.*)$/i);
         const lastP = i === parts.length - 1, mv = showM ? (m ? +m[1] : (lastP && !partMarks ? sec.marks : 0)) : 0;
         const body1 = mm ? mm[2] : txt, fit = mv && lastLineFits(body1, CW - IND - 420, CW, IND + 420);
-        body += para(r((mm ? mm[1] + '\t' + mm[2] : txt)) + (mv && fit ? r('\t') + markBox(mv) : ''), {ind:[IND + 420, 420], tabs:[['left', IND + 420], ['right', CW]], after:lastP && (!mv || fit) ? 110 : 20, keep:!lastP || (mv && !fit)});
+        body += para(rm((mm ? mm[1] + '\t' + mm[2] : txt)) + (mv && fit ? r('\t') + markBox(mv) : ''), {ind:[IND + 420, 420], tabs:[['left', IND + 420], ['right', CW]], after:lastP && (!mv || fit) ? 110 : 20, keep:!lastP || (mv && !fit)});
         if (mv && !fit) body += markPara(mv, CW, lastP ? 110 : 30);
       });
       if (q.options){
-        const L = q.options.map((o, i) => `(${'ABCD'[i]}) ${o}`), long = Math.max(...L.map(x => x.length)), half = IND + (CW - IND) / 2, step = (CW - IND) / 4;
+        const L = q.options.map((o, i) => `(${'ABCD'[i]}) ${o}`), long = Math.max(...L.map(x => TeX.width(x))), half = IND + (CW - IND) / 2, step = (CW - IND) / 4;
         const two = CW < W; let txt, tabs, lastStart, lastTxt;
         if (long <= (two ? 9 : 24)){ txt = L.join('\t'); tabs = [1, 2, 3].map(i => ['left', IND + step * i]); lastStart = IND + step * 3; lastTxt = L[3]; }
         else if (long <= (two ? 22 : 52)){ txt = `${L[0]}\t${L[1]}\n${L[2]}\t${L[3] || ''}`; tabs = [['left', half]]; lastStart = half; lastTxt = L[3] || ''; }
         else { txt = L.join('\n'); tabs = []; lastStart = IND; lastTxt = L[3] || ''; }
         const fit = showM && fitsAfter(lastStart, lastTxt, CW);
-        body += para(r(txt) + (fit ? r('\t') + markBox(sec.marks) : ''), {ind:[IND, 0], tabs:tabs.concat([['right', CW]]), after:showM && !fit ? 20 : 110, keep:showM && !fit});
+        body += para(rm(txt) + (fit ? r('\t') + markBox(sec.marks) : ''), {ind:[IND, 0], tabs:tabs.concat([['right', CW]]), after:showM && !fit ? 20 : 110, keep:showM && !fit});
         if (showM && !fit) body += markPara(sec.marks, CW);
       }
     });
@@ -1387,7 +1723,7 @@ function documentXml(kind){
     if (two && !last) body += para('', {after:0, sect:sectPr(2, 'continuous')});
   });
   const finalSect = two ? sectPr(2, 'continuous') : sectPr(1);
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}${finalSect}</w:body></w:document>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}${finalSect}</w:body></w:document>`;
 }
 // minimal ZIP writer (stored, no compression) — Word opens it like any .docx
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -1415,7 +1751,8 @@ async function buildDocx(kind){
   if (kind === true) kind = 'key'; if (kind === false || !kind) kind = 'paper';
   W = KCC() ? 10754 : 10318;
   DX = {media:[], n:0, assets:KCC() ? await makeAssets(kind) : null};
-  const doc = documentXml(kind);
+  if (S.bw && DX.assets) DX.assets = await grayAssets(DX.assets);
+  const doc = bwXml(documentXml(kind));
   const extraCT = KCC() ? '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : '';
   const extraRel = KCC() ? '<Relationship Id="rIdHdr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdFtr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' : '';
   const files = [
@@ -1427,11 +1764,22 @@ async function buildDocx(kind){
   ];
   DX.media.forEach(m => files.push({name:'word/' + m.file, data:b64(m.data)}));
   if (KCC()){
-    files.push({name:'word/header1.xml', data:headerPart()}, {name:'word/footer1.xml', data:footerPart()});
+    files.push({name:'word/header1.xml', data:headerPart()}, {name:'word/footer1.xml', data:bwXml(footerPart())});
     files.push({name:'word/_rels/header1.xml.rels', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdWm" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/wm.png"/></Relationships>'});
     files.push({name:'word/media/wm.png', data:b64(DX.assets.wm.data)});
   }
   return makeZip(files);
+}
+// Black & white: grey the drawn header images and turn coloured text, boxes and shading into greys
+function grayOne(a){ return new Promise(ok => { const i = new Image(); i.onload = () => { const [c, g] = cv(i.width, i.height); g.filter = 'grayscale(1)'; g.drawImage(i, 0, 0); ok({data:c.toDataURL('image/png'), w:a.w, h:a.h}); }; i.onerror = () => ok(a); i.src = a.data; }); }
+async function grayAssets(A){ const sec = {}; for (const k in A.sec) sec[k] = await grayOne(A.sec[k]); return {mast:await Promise.all(A.mast.map(grayOne)), sec, wm:await grayOne(A.wm)}; }
+function bwXml(x){
+  if (!S.bw) return x;
+  return x.replace(/(<w:(color|shd|bdr|top|left|bottom|right|insideH|insideV)\b[^>]*?w:(val|fill|color)=")([0-9A-Fa-f]{6})"/g, (m, pre, tag, attr, hex) => {
+    const v = parseInt(hex, 16), l = (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255;
+    const g = tag === 'color' ? (l > 0.85 ? 'FFFFFF' : '000000') : Math.round(Math.min(245, 70 + l * 175)).toString(16).padStart(2, '0').repeat(3).toUpperCase();
+    return pre + g + '"';
+  });
 }
 const KIND_NAME = {paper:'', key:'-answer-key', omr:'-mcq-answer-sheet'}, KIND_MSG = {paper:'Paper', key:'Answer key', omr:'MCQ answer sheet'};
 function fileName(kind){ return ((S.title || 'maths-test').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'maths-test') + KIND_NAME[kind] + '.docx'; }
@@ -1446,14 +1794,176 @@ async function download(kind){
   try { saveFile(await buildDocx(kind), fileName(kind)); if (kind === 'paper'){ markUsed(); savePaper('done'); } status(KIND_MSG[kind] + ' downloaded.'); }
   catch(e) { status('Could not make the Word file. Please try again.', true); }
 }
-$('dlPaper').onclick = () => download('paper');
-$('dlKey').onclick = () => download('key');
-$('dlOmr').onclick = () => download('omr');
+$('dlPaper').onclick = () => S.fmt === 'pdf' ? makePdf('paper') : download('paper');
+$('dlKey').onclick = () => S.fmt === 'pdf' ? makePdf('key') : download('key');
+$('dlOmr').onclick = () => S.fmt === 'pdf' ? makePdf('omr') : download('omr');
+/* ---------- PDF: build an A4 print page and open the phone's print screen ("Save as PDF") ---------- */
+function pdfColours(){
+  return S.bw ? {navy:'#000', yel:'#c8c8c8', yel2:'#e2e2e2', cream:'#f2f2f2', red:'#000', pink:'#ececec', green:'#000', mint:'#f2f2f2', foot1:'#333', foot1t:'#fff', foot2:'#e0e0e0', foot3:'#c4c4c4', ink:'#000'}
+              : {navy:'#1b2a5e', yel:'#f5c518', yel2:'#f9df85', cream:'#fff6dc', red:'#d7263d', pink:'#fce4e6', green:'#2e9e4f', mint:'#f1faf3', foot1:'#1b2a5e', foot1t:'#fff', foot2:'#f9df85', foot3:'#f5c518', ink:'#111'};
+}
+const cssStr = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ') + '"';
+function pdfCss(kcc){
+  const C = pdfColours();
+  const page = kcc
+    ? `@page{size:A4;margin:8.5mm 10mm 16mm;
+        @bottom-left{content:${cssStr(`  ${S.brand || 'KCC'}  |  ${S.subject || 'Mathematics'} – Class ${S.cls}`)};background:${C.foot1};color:${C.foot1t};font:700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:33%;margin:3mm 0 4.5mm;padding-left:2mm;vertical-align:middle;text-align:left}
+        @bottom-center{content:${cssStr(S.slogan || '')};background:${C.foot2};color:${C.navy};font:italic 700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:47%;margin:3mm 0 4.5mm;vertical-align:middle}
+        @bottom-right{content:"Page " counter(page) " of " counter(pages);background:${C.foot3};color:${C.navy};font:700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:20%;margin:3mm 0 4.5mm;vertical-align:middle;text-align:center}}`
+    : `@page{size:A4;margin:12.7mm 14mm 14mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt Cambria,Georgia,serif;color:#555}}`;
+  return `${page}
+  @page cover{margin:0;@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}
+  #printRoot{font:11pt/1.4 Cambria,"Noto Serif",Georgia,serif;color:${C.ink};-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printRoot math{font-family:math,"Cambria Math","Noto Sans Math",serif;font-size:1.04em}
+  #printRoot img{max-width:100%}
+  .pp-bw img{filter:grayscale(1)}
+  .pp-set+.pp-set{break-before:page}
+  .pp-cover{page:cover;break-after:page;height:297mm;display:flex;align-items:center;justify-content:center}
+  .pp-cover img{width:210mm;height:297mm;object-fit:contain}
+  .pp-wm{position:fixed;left:50%;top:50%;width:90%;transform:translate(-50%,-50%);z-index:-1}
+  .pp-mast{display:block;width:100%;margin-bottom:2mm}
+  .pp-head{display:grid;grid-template-columns:22mm 1fr 22mm;align-items:center;text-align:center}
+  .pp-head img{width:20mm;height:20mm;object-fit:contain}
+  .pp-head b{display:block;font-size:16pt}.pp-head .l2{font-size:10pt}.pp-head .l3{font-weight:700}
+  .pp-meta{display:flex;justify-content:space-between;font-weight:700;border-bottom:1.2pt solid #000;padding:1.5mm 0;margin-top:1mm}
+  .pp-name{display:flex;justify-content:space-between;margin:2mm 0}
+  .pp-title{text-align:center;font-weight:700;font-size:12pt;margin:1.5mm 0 2mm}
+  .pp-gi{font-size:9.5pt;margin-bottom:2mm}.pp-gi div{padding-left:5mm;text-indent:-5mm}
+  .pp-ins{display:grid;grid-template-columns:40mm 1fr;background:${C.cream};margin:1mm 0 2mm;break-inside:avoid}
+  .pp-ins>b{display:flex;align-items:center;justify-content:center}.pp-ins>b span{background:${C.yel};color:${C.navy};font-style:italic;font-size:13pt;padding:0 2mm}
+  .pp-ins ul{margin:1.2mm 0;padding-left:5mm;font-size:10pt}
+  .pp-cols{column-count:2;column-gap:6.4mm;column-rule:0.75pt solid #000}
+  .pp-sh{text-align:center;font-weight:700;margin-top:2.5mm;break-after:avoid}
+  .pp-sn{text-align:center;font-style:italic;font-size:9.5pt;margin-bottom:1mm;break-after:avoid}
+  .pp-sech{display:block;width:100%;margin:2.5mm 0 1.5mm;break-after:avoid}
+  .pp-q{display:grid;grid-template-columns:7.5mm minmax(0,1fr);column-gap:1.5mm;margin:0 0 2.2mm;break-inside:avoid;align-items:baseline}
+  .pp-n{font-weight:700}.pp-tx{white-space:pre-wrap}
+  .pp-m{font-weight:700;white-space:nowrap;float:right;margin-left:2mm}
+  .pp-opts>.pp-m{display:block;float:none;margin-left:auto;min-width:0!important;padding:0;align-self:end}
+  .pp-k .pp-n{border:1pt solid ${C.red};background:${C.pink};border-radius:1mm;text-align:center;height:max-content;font:700 10pt "Segoe UI",Roboto,sans-serif;padding:0.3mm 0}
+  .pp-k .pp-m{border:1pt solid ${C.green};background:${C.mint};border-radius:1mm;padding:0 1.2mm;font:700 9pt "Segoe UI",Roboto,sans-serif;height:max-content}
+  .pp-case{background:${C.yel};font-weight:700}
+  .pp-part{display:grid;grid-template-columns:7mm minmax(0,1fr);column-gap:1.5mm;margin-top:0.8mm}
+  .pp-fig{display:block;margin:1.5mm 0}
+  .pp-opts{display:flex;flex-wrap:wrap;row-gap:0.6mm;margin-top:0.8mm}
+  .pp-opts>span{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:1.2mm;align-items:baseline;flex:0 1 auto;max-width:100%;padding-right:2mm;box-sizing:border-box}
+  .pp-opts.c4>span{min-width:22%}.pp-opts.c2>span{min-width:45%}.pp-opts.c1>span{min-width:100%}
+  .pp-sol{font-size:10pt;white-space:pre-wrap;margin:0.5mm 0 1.5mm 7.5mm}
+  .pp-keyrow{display:flex;flex-wrap:wrap;gap:1mm 6mm;margin-bottom:2mm}
+  .pp-omr{border-collapse:collapse;width:100%;margin-top:2mm}.pp-omr td{border-bottom:0.5pt solid #bbb;text-align:center;height:8mm;font-size:15pt}.pp-omr td.q{font:700 11pt Cambria,serif;text-align:right;padding-right:2mm}
+  .pp-omr{border:0.75pt solid #999}`;
+}
+function pdfSecNote(key, n, m){ return secNote(key, n, m); }
+function pdfOpts(q, kcc, two, qm){
+  const L = q.options.map((o, i) => `(${(kcc ? 'ABCD' : 'abcd')[i]}) ${o}`), long = Math.max(...L.map(x => TeX.width(x)));
+  const cls = long <= (two ? 10 : 26) ? 'c4' : long <= (two ? 19 : 52) ? 'c2' : 'c1';
+  return `<div class="pp-opts ${cls}">${q.options.map((o, i) => `<span><span>(${(kcc ? 'ABCD' : 'abcd')[i]})</span><span>${mh(o)}</span></span>`).join('')}${qm || ''}</div>`;
+}
+function pdfBody(set, kcc, A, two){
+  let h = '', n = 0; const showM = S.showMarks && S.mode === 'test';
+  const mk = m => kcc ? `[${m} Mark${m > 1 ? 's' : ''}]` : `[${m}]`;
+  set.sections.forEach(sec => {
+    h += kcc ? `<img class="pp-sech" alt="" src="${A.sec[`${sec.key}:${sec.qs.length}:${sec.marks}`].data}">`
+             : `<div class="pp-sh">SECTION ${sec.key}</div><div class="pp-sn">${escH(pdfSecNote(sec.key, sec.qs.length, sec.marks))}</div>`;
+    sec.qs.forEach(q => {
+      n++;
+      let main = q.q, parts = [];
+      if (kcc){ const lines = q.q.split('\n'), pi = lines.findIndex(l => /^\s*\((i|ii|iii|iv|v|vi)\)/i.test(l)); if (pi > 0){ main = lines.slice(0, pi).join('\n'); parts = lines.slice(pi); } }
+      const partMarks = parts.some(l => /\[(\d+)\]\s*$/.test(l));
+      let b = (kcc && sec.key === 'E' ? '<span class="pp-case">Case Study :</span> ' : '') + `<span class="pp-tx">${mh(main)}</span>`;
+      if (q.img) b += `<img class="pp-fig" alt="" src="${q.img.data}" style="width:${q.img.size || 6}cm">`;
+      parts.forEach((l, i) => {
+        const m = l.match(/\s*\[(\d+)\]\s*$/), txt = m ? l.slice(0, m.index) : l, mm = txt.match(/^\s*(\([ivx]+\))\s*(.*)$/i);
+        const mv = showM ? (m ? +m[1] : (i === parts.length - 1 && !partMarks ? sec.marks : 0)) : 0;
+        b += `<div class="pp-part"><span>${mm ? mm[1] : ''}</span><span class="pp-tx">${mh(mm ? mm[2] : txt)}${mv ? `<span class="pp-m">${mk(mv)}</span>` : ''}</span></div>`;
+      });
+      const qm = showM && !parts.length ? `<span class="pp-m">${mk(sec.marks)}</span>` : '';
+      if (q.options) b += pdfOpts(q, kcc, two, qm);
+      else if (qm) b += q.img ? `<div style="overflow:hidden">${qm}</div>` : qm;
+      h += `<div class="pp-q"><span class="pp-n">${n}.</span><div style="display:flow-root">${b}</div></div>`;
+    });
+  });
+  return h;
+}
+function pdfKey(set, kcc, A){
+  let h = '', n = 0;
+  set.sections.forEach(sec => {
+    h += `<div class="pp-sh">SECTION ${sec.key}</div>`;
+    if (sec.qs.every(q => q.options)){ h += `<div class="pp-keyrow">${sec.qs.map((q, i) => `<span><b>${n + i + 1}.</b> (${'abcd'[q.correct]})</span>`).join('')}</div>`; n += sec.qs.length; return; }
+    sec.qs.forEach(q => {
+      n++;
+      h += `<div class="pp-q" style="margin-bottom:0.5mm"><span class="pp-n">${n}.</span><b class="pp-tx">${mh(q.options ? mcqAns(q) : (q.answer || '—'))}</b></div>`;
+      if (q.solution) h += `<div class="pp-sol">${mh(q.solution)}</div>`;
+    });
+  });
+  return h;
+}
+function pdfOmr(set){
+  const mcq = set.sections.find(x => x.key === 'A'); if (!mcq || !mcq.qs.length) return '<p>This paper has no MCQs.</p>';
+  const n = mcq.qs.length, groups = 3, rows = Math.ceil(n / groups);
+  let h = '<p style="font-style:italic;font-size:10pt">Darken or tick the circle of the correct option. Use a blue or black pen.</p><table class="pp-omr">';
+  for (let r = 0; r < rows; r++){
+    h += '<tr>';
+    for (let g = 0; g < groups; g++){ const qn = g * rows + r + 1; h += qn > n ? '<td></td><td></td><td></td><td></td><td></td>' : `<td class="q">${qn}.</td><td>ⓐ</td><td>ⓑ</td><td>ⓒ</td><td>ⓓ</td>`; }
+    h += '</tr>';
+  }
+  return h + `</table><p style="font-weight:700;font-size:10pt;margin-top:4mm">Total MCQs: ${n}&nbsp;&nbsp;&nbsp;&nbsp; Correct: ______&nbsp;&nbsp;&nbsp;&nbsp; Marks: ______</p>`;
+}
+function pdfSimpleHead(set, kind){
+  let h = '<div class="pp-head">' + (S.logo ? `<img alt="" src="${S.logo.data}">` : '<span></span>') + `<div><b>${escH(S.inst)}</b>${S.line2 ? `<div class="l2">${escH(S.line2)}</div>` : ''}${S.teacher ? `<div class="l3">${escH(S.teacher)}</div>` : ''}</div><span></span></div>`;
+  const right = S.mode === 'test' && kind === 'paper' ? `M.M.: ${paperMarks()}${S.time ? '&nbsp;&nbsp;&nbsp; Time: ' + escH(S.time) : ''}` : (S.date ? `Date: ${escH(S.date)}` : '');
+  h += `<div class="pp-meta"><span>Class: ${escH(S.cls)}</span><span>Subject: Mathematics</span><span>${right}</span></div>`;
+  if ((S.mode === 'worksheet' && kind === 'paper') || kind === 'omr') h += '<div class="pp-name"><span>Name: ______________________________</span><span>Roll No.: ________</span></div>';
+  const label = kind === 'key' ? 'Answer Key: ' : kind === 'omr' ? 'MCQ Answer Sheet: ' : '';
+  h += `<div class="pp-title">${escH(label + (S.title || (S.mode === 'test' ? 'Test' : 'Worksheet')) + (paper.sets.length > 1 ? ` — ${set.label}` : ''))}</div>`;
+  const ins = kind === 'paper' ? instrText() : '';
+  if (ins) h += `<div class="pp-gi"><b>General Instructions:</b>${ins.split('\n').map(l => `<div>${escH(l)}</div>`).join('')}</div>`;
+  return h;
+}
+function pdfKccInstr(){
+  const lines = instrText().split('\n').map(l => l.replace(/^\s*(\d+[.)]|[•\-*])\s*/, '').trim()).filter(Boolean); if (!lines.length) return '';
+  return `<div class="pp-ins"><b><span>&nbsp;Instructions :&nbsp;</span></b><ul>${lines.map(l => `<li>${escH(l)}</li>`).join('')}</ul></div>`;
+}
+async function buildPdfPage(kind){
+  const kcc = KCC(), A = kcc ? await makeAssets(kind) : null, two = kind === 'paper' && S.cols === 2;
+  let h = '';
+  paper.sets.forEach((set, si) => {
+    h += '<section class="pp-set">';
+    if (kind === 'paper' && S.coverOn && cover) h += `<div class="pp-cover"><img alt="" src="${cover.data}"></div>`;
+    if (kcc){
+      h += `<img class="pp-mast" alt="" src="${A.mast[si].data}">`;
+      if (kind === 'paper' && S.instrOn) h += pdfKccInstr();
+      if (kind === 'omr') h += '<div class="pp-name"><span>Name: ______________________________</span><span>Roll No.: ________</span></div>';
+    } else h += pdfSimpleHead(set, kind);
+    const inner = kind === 'omr' ? pdfOmr(set) : kind === 'key' ? pdfKey(set, kcc, A) : pdfBody(set, kcc, A, two);
+    h += `<div class="${two ? 'pp-cols' : ''}${kcc ? ' pp-k' : ''}">${inner}</div></section>`;
+  });
+  const root = $('printRoot');
+  root.className = S.bw ? 'pp-bw' : '';
+  root.innerHTML = `<style>${pdfCss(kcc)}</style>${kcc ? `<img class="pp-wm" alt="" src="${A.wm.data}">` : ''}${h}`;
+  document.body.classList.add('haspdf');
+  await Promise.all([...root.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : 0));
+  return root;
+}
+let titleKeep = null;
+async function makePdf(kind){
+  if (!canMake(kind)) return;
+  status('Making the PDF…');
+  try { await buildPdfPage(kind); }
+  catch(e) { return status('Could not make the PDF. Please try again.', true); }
+  if (titleKeep == null) titleKeep = document.title;
+  document.title = fileName(kind).replace(/\.docx$/, '');
+  if (kind === 'paper'){ markUsed(); savePaper('done'); }
+  status('In the print screen, choose “Save as PDF” as the printer, then tap the PDF / download button. You can also print directly.');
+  setTimeout(() => { try { window.print(); } catch(e) { status('This browser cannot print. Open the app in Chrome and try again.', true); } }, 50);
+}
+window.addEventListener('afterprint', () => { if (titleKeep != null){ document.title = titleKeep; titleKeep = null; } });
+
 /* ---------- phone extras: share to WhatsApp etc., install, offline ---------- */
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 let canShareFiles = false;
 try { canShareFiles = !!(navigator.canShare && navigator.canShare({files:[new File(['x'], 't.docx', {type:DOCX})]})); } catch(e) {}
-if (canShareFiles) $('shBar').classList.remove('hide');
+if (canShareFiles && S.fmt !== 'pdf') $('shBar').classList.remove('hide');
 async function share(kind){
   if (!canMake(kind)) return;
   status('Making the Word file…');
@@ -1470,7 +1980,7 @@ $('install').onclick = async () => { if (!installEvt) return; installEvt.prompt(
 window.addEventListener('appinstalled', () => $('install').classList.add('hide'));
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
-window.__kcc = {buildDocx, parseBulk, get bank(){ return bank; }, S};
+window.__kcc = {TeX, buildPdfPage, buildDocx, parseBulk, get bank(){ return bank; }, S};
 
 /* ---------- PDF import ---------- */
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
