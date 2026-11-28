@@ -244,7 +244,7 @@ math{font-family:math,"Cambria Math","Noto Sans Math",serif}
     </div>
     <label for="pFile">Choose PDF</label>
     <input type="file" id="pFile" accept="application/pdf,.pdf">
-    <p class="hint">Works with typed PDFs (question papers, question banks). Needs internet the first time. Scanned photo PDFs can't be read; send those to Claude.</p>
+    <p class="hint">Set the Class first. Chapter names are read from the PDF when it has chapter headings; otherwise the name above is used. Works with typed PDFs, one or two columns. Needs internet the first time. Scanned photo PDFs can't be read; send those to Claude.</p>
     <p class="status" id="pStatus" aria-live="polite"></p>
   </div>
   <div class="card hide" id="reviewCard">
@@ -1994,10 +1994,37 @@ function loadPdfJs(){
   });
 }
 const SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','n':'ⁿ','+':'⁺','-':'⁻','−':'⁻'};
-function pageLines(items){
+function rowText(items, hMain){
+  items = items.slice().sort((a,b) => a.x - b.x);
+  const base = items.reduce((m, i) => i.h >= hMain * 0.9 && i.s.length > m.s.length ? i : m, items[0]).y;
+  const small = i => i.h < hMain * 0.85, used = new Set();
+  let out = '', end = null;
+  for (const i of items){
+    if (used.has(i)) continue;
+    let s = i.s;
+    const den = small(i) && i.y > base + hMain * 0.1 ? items.find(j => j !== i && !used.has(j) && small(j) && j.y < base + hMain * 0.05 && j.x < i.x + Math.max(i.w, 2) && j.x + Math.max(j.w, 2) > i.x) : null;
+    if (den){ used.add(den); s = (i.s.trim().length > 1 ? `(${i.s.trim()})` : i.s.trim()) + '/' + (den.s.trim().length > 1 ? `(${den.s.trim()})` : den.s.trim()); if (end !== null && i.x - end > hMain * 0.2 && !out.endsWith(' ')) out += ' '; out += s; end = Math.max(i.x + i.w, den.x + den.w); continue; }
+    if (i.h < hMain * 0.85 && i.y > base + hMain * 0.15 && /^[0-9n+\-−]{1,3}$/.test(s.trim())) s = [...s.trim()].map(c => SUP[c] || c).join('');
+    else if (end !== null && i.x - end > hMain * 0.2 && !out.endsWith(' ') && !s.startsWith(' ')) out += ' ';
+    out += s; end = i.x + i.w;
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+// Reads one page into lines. Two-column pages are read column by column (left first, then right).
+function pageLines(items, pageW){
   const its = items.filter(i => i.str && i.str.trim()).map(i => ({s:i.str, x:i.transform[4], y:i.transform[5], h:Math.abs(i.transform[3]) || i.height || 10, w:i.width || 0}));
   if (!its.length) return [];
   const hMain = its.map(i => i.h).sort((a,b) => a-b)[Math.floor(its.length/2)];
+  // stacked fractions: a small item with another small item right under it becomes "a/b"
+  const sm = its.filter(i => i.h < hMain * 0.88 && i.s.trim()), gone = new Set();
+  for (const n of sm.sort((a,b) => b.y - a.y)){
+    if (gone.has(n)) continue;
+    const cx = i => i.x + i.w / 2, d = !/^[−\-]\s*1$/.test(n.s.trim()) && sm.find(j => j !== n && !gone.has(j) && n.y - j.y > hMain * 0.45 && n.y - j.y < hMain * 1.3 && Math.abs(cx(j) - cx(n)) < Math.max(n.w, j.w) * 0.35 + 1.5 && Math.abs(j.h - n.h) < hMain * 0.15 && !/^[−\-]\s*1$/.test(j.s.trim()));
+    if (!d) continue;
+    const t = x => x.trim().length > 1 && !/^[\w.]+$/.test(x.trim()) ? `(${x.trim()})` : x.trim();
+    n.s = t(n.s) + '/' + t(d.s); n.y = (n.y + d.y) / 2 - hMain * 0.1; n.h = hMain; n.x = Math.min(n.x, d.x); n.w = Math.max(n.w, d.w); gone.add(d);
+  }
+  for (let k = its.length - 1; k >= 0; k--) if (gone.has(its[k])) its.splice(k, 1);
   its.sort((a,b) => b.y - a.y || a.x - b.x);
   const rows = [];
   for (const it of its){
@@ -2005,21 +2032,44 @@ function pageLines(items){
     if (row) row.items.push(it); else rows.push({y:it.y, items:[it]});
   }
   rows.sort((a,b) => b.y - a.y);
-  return rows.map(r => {
-    const items = r.items.sort((a,b) => a.x - b.x);
-    const base = items.reduce((m, i) => i.h >= hMain * 0.9 && i.s.length > m.s.length ? i : m, items[0]).y;
-    let out = '', end = null;
-    for (const i of items){
-      let s = i.s;
-      if (i.h < hMain * 0.85 && i.y > base + hMain * 0.15 && /^[0-9n+\-−]{1,3}$/.test(s.trim())) s = [...s.trim()].map(c => SUP[c] || c).join('');
-      else if (end !== null && i.x - end > hMain * 0.2 && !out.endsWith(' ') && !s.startsWith(' ')) out += ' ';
-      out += s; end = i.x + i.w;
+  const W = pageW || Math.max(...its.map(i => i.x + i.w));
+  // look for an empty vertical strip near the middle of the page
+  let g = null;
+  if (rows.length >= 8){
+    let best = null;
+    for (let x = W * 0.35; x <= W * 0.65; x += W / 200){
+      const cross = rows.filter(r => r.items.some(i => i.x < x - 1 && i.x + i.w > x + 1)).length;
+      if (!best || cross < best.cross || (cross === best.cross && Math.abs(x - W / 2) < Math.abs(best.x - W / 2))) best = {x, cross};
     }
-    return out.replace(/\s+/g, ' ').trim();
-  }).filter(Boolean);
+    const L = rows.filter(r => r.items.some(i => i.x + i.w <= best.x)), R = rows.filter(r => r.items.some(i => i.x >= best.x));
+    const optStart = R.filter(r => /^\(?[a-dA-D][).]/.test(rowText(r.items.filter(i => i.x >= best.x), hMain))).length;
+    if (best.cross <= rows.length * 0.2 && L.length >= rows.length * 0.3 && R.length >= rows.length * 0.3 && optStart < R.length * 0.5) g = best.x;
+  }
+  if (g === null) return rows.map(r => rowText(r.items, hMain)).filter(Boolean);
+  const out = []; let left = [], right = [];
+  const flush = () => { out.push(...left, ...right); left = []; right = []; };
+  for (const r of rows){
+    if (r.items.some(i => i.x < g - 1 && i.x + i.w > g + 1)){ flush(); out.push(rowText(r.items, hMain)); continue; }
+    const a = r.items.filter(i => i.x < g), b = r.items.filter(i => i.x >= g);
+    if (a.length) left.push(rowText(a, hMain)); if (b.length) right.push(rowText(b, hMain));
+  }
+  flush();
+  return out.filter(Boolean);
 }
+// Header and footer lines that repeat on many pages are removed.
+function dropRepeats(pages){
+  const key = l => l.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().toLowerCase(), cnt = {};
+  pages.forEach(p => new Set(p.map(key)).forEach(k => cnt[k] = (cnt[k] || 0) + 1));
+  const lim = Math.max(3, Math.ceil(pages.length * 0.3));
+  return pages.flatMap(p => p.filter(l => pages.length < 3 || cnt[key(l)] < lim));
+}
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function knownChapters(){ return [...new Set([...CHAPTERS.X, ...CHAPTERS.XII, ...bank.map(q => q.ch)])].filter(c => c && c.length > 3); }
 function parsePdfLines(lines){
-  const qs = []; let cur = null, mode = 'q', sec = null, last = 0, instr = false, keyText = '', inKey = false;
+  const qs = []; let cur = null, mode = 'q', sec = null, last = 0, instr = false, keyText = '', inKey = false, skip = false, ch = '';
+  const chs = knownChapters(), cn = t => t.toLowerCase().replace(/[^a-z ]/g, ' ').replace(/s\b/g, '').replace(/\s+/g, ''), chMap = new Map(chs.map(c => [cn(c), c]));
+  const chOf = l => { const t = l.replace(/^\s*(chapter|unit|ch\.?)\s*[-–:]?\s*/i, '').replace(/^\d{1,2}\s*[.):\-–]?\s*/, '').replace(/^chapter\s*/i, '').replace(/\s*\d{1,2}\s*$/, '').trim(); return t.length > 3 ? chMap.get(cn(t)) : undefined; };
+  const HEAD = /^(?:[A-E]\s+)?(?:section\s*[-–:]?\s*[A-E]\s*[-–:]?\s*)?(?:\(?\s*)?(multiple\s+choice\s+questions?|mcqs?|assertion\s*[–\-]\s*reason(?:\s+questions?)?|very\s+short\s+answer|short\s+answer|long\s+answer|case[\s-]*(?:study|based)[^.?]*?)\b[^.?]*$/i;
   const optRe = /(?:^|\s)(?:\(([a-dA-D])\)|([a-dA-D])[.)])\s+/g;
   const finish = () => {
     if (!cur) return;
@@ -2029,24 +2079,27 @@ function parsePdfLines(lines){
     if (cur.q) qs.push(cur); cur = null;
   };
   for (const line of lines){
-    if (inKey){ keyText += ' ' + line; continue; }
-    if (/^(page\s*\d+(\s*of\s*\d+)?|\d{1,3}|-\s*\d+\s*-)$/i.test(line)) continue;
+    if (inKey){ keyText += '\n' + line; continue; }
+    if (/^(page\s*\d+(\s*of\s*\d+)?|\d{1,3}|-\s*\d+\s*-|chapter)$/i.test(line) || /\bpage\s*\d+\s*of\s*\d+\s*$/i.test(line)) continue;
     if (/^(answer\s*key|answers?\s*(sheet|key)?|solutions?|hints?\s*(and|&)\s*solutions?)\s*[:.\-]?\s*$/i.test(line) && qs.length + (cur ? 1 : 0) > 2){ finish(); inKey = true; continue; }
     if (/general\s+instructions/i.test(line)){ finish(); instr = true; continue; }
+    const c = !/^\d{1,3}\s*[.)]\s*\S+.*[?=]/.test(line) && line.length < 70 ? chOf(line) : null;
+    if (c){ finish(); ch = c; last = 0; sec = null; skip = false; instr = false; continue; }
     let m = line.match(/^SECTION\s*[-–:]?\s*([A-E])\b/i);
-    if (m){ finish(); sec = m[1].toUpperCase(); instr = false; last = 0; continue; }
+    if (m && line.length < 60){ finish(); sec = m[1].toUpperCase(); instr = false; last = 0; skip = false; continue; }
+    if (HEAD.test(line) && line.length < 90 && !/^\d/.test(line)){ finish(); skip = false; if (/choice|mcq|assertion/i.test(line)) sec = 'A'; continue; }
+    if (/^codes?\s*:/i.test(line)){ finish(); skip = true; continue; }
     m = line.match(/^(?:Q(?:ue(?:stion)?)?\s*\.?\s*(?:No\.?)?\s*)?(\d{1,3})\s*[.):]\s*(.*)$/i) || line.match(/^Q\s*\.?\s*(\d{1,3})\s+(.*)$/i);
     if (m && !instr){
       const n = +m[1];
       if (n === last + 1 || n === last + 2 || n === 1 || last === 0){
-        finish(); cur = {num:n, q:'', opts:[], answer:'', solution:'', sec, marks:0}; last = n; mode = 'q';
+        finish(); skip = false; cur = {num:n, q:'', opts:[], answer:'', solution:'', sec, marks:0, ch}; last = n; mode = 'q';
         const rest = m[2] || '';
         if (rest) line_into(rest);
         continue;
       }
     }
-    if (instr) continue;
-    if (!cur) continue;
+    if (instr || skip || !cur) continue;
     line_into(line);
   }
   finish();
@@ -2061,7 +2114,7 @@ function parsePdfLines(lines){
     while ((mm = optRe.exec(text))) { const raw = mm[1] || mm[2]; all.push({i:mm.index + (mm[0].match(/^\s/) ? 1 : 0), end:mm.index + mm[0].length, l:raw.toLowerCase(), up:raw !== raw.toLowerCase()}); }
     const marks = []; let want = cur.opts.length;
     for (const k of all){ if (want < 4 && k.l === 'abcd'[want] && (cur.optUp === undefined || k.up === cur.optUp || marks.length === 0 && want === 0) && (marks.length || k.i === 0)){ marks.push(k); want++; } }
-    if (marks.length && marks[0].i === 0){
+    if (marks.length && marks[0].i === 0 && !(/assertion\s*\(a\)/i.test(cur.q) && marks[0].l === 'a' && cur.opts.length === 0 && /^\(?A\)?\s*(is|and|:)/.test(text))){
       if (cur.optUp === undefined) cur.optUp = marks[0].up;
       marks.forEach((k, j) => cur.opts.push(text.slice(k.end, j + 1 < marks.length ? marks[j+1].i : undefined).trim()));
       return;
@@ -2073,12 +2126,22 @@ function parsePdfLines(lines){
     const nl = cur.opts.length || /^\((i|ii|iii|iv|v|vi)\)|^Reason\b|^OR$/i.test(t) || /^OR$/.test(cur.q.split('\n').pop());
     cur.q += (cur.q ? (nl ? '\n' : ' ') : '') + t;
   }
-  // answer key like "1. (b) 2. (c)"
-  const key = {}; let km; const kre = /(\d{1,3})\s*[.)\-:]?\s*\(?([a-dA-D])\)?(?=[\s,;]|$)/g;
-  while ((km = kre.exec(keyText))) key[+km[1]] = km[2].toLowerCase();
+  // answer key like "1. (b) 2. (c)", optionally split by chapter headings
+  const key = {}, kre = /(\d{1,3})\s*[.)\-:]?\s*\(?([a-dA-D])\)?(?=[\s,;]|$)/g;
+  const pat = c => c.split(/\s+/).map(w => escRe(w.replace(/s$/i, '')) + 's?').join('\\s+');
+  const parts = chs.length ? keyText.split(new RegExp('(' + chs.slice().sort((a, b) => b.length - a.length).map(pat).join('|') + ')', 'i')) : [keyText];
+  let kch = '';
+  parts.forEach((p, i) => {
+    if (i % 2 === 1){ kch = (chMap.get(cn(p)) || p).toLowerCase(); return; }
+    let km; kre.lastIndex = 0; const t = p.replace(/\d{1,2}\s*\.\s*$/, '');
+    while ((km = kre.exec(t))){ const k = kch + '|' + km[1]; if (!(k in key)) key[k] = km[2].toLowerCase(); }
+  });
+  const keyFor = q => key[(q.ch || '').toLowerCase() + '|' + q.num] || key['|' + q.num];
   return qs.map(q => {
     let marks = q.marks || 0, mm = q.q.match(/[\[(]\s*(\d)\s*(?:marks?)?\s*[\])]\s*$/i);
     if (mm && !/\((i|ii|iii|iv|v|vi)\)[^\n]*$/i.test(q.q.split('\n').pop())){ marks = marks || +mm[1]; q.q = q.q.slice(0, mm.index).trim(); }
+    const isAR = !q.options && /assertion\s*\(a\)/i.test(q.q) && /reason\s*\(r\)/i.test(q.q);
+    if (isAR){ q.options = AR_OPTS.slice(); q.q = q.q.replace(/\s*\n?\s*(Reason\s*\(R\))/i, '\n$1'); }
     let s = q.sec;
     if (q.options) s = 'A';
     else if (!s || s === 'A'){
@@ -2087,12 +2150,12 @@ function parsePdfLines(lines){
       else if (/\(i\)/.test(q.q) && /\(ii\)/.test(q.q) && words > 50) s = 'E';
       else s = words < 30 ? 'B' : words < 70 ? 'C' : 'D';
     }
-    const o = {keep:true, sec:s, q:q.q.replace(/[ \t]+/g, ' ').trim(), answer:q.answer.trim(), solution:q.solution.trim()};
+    const o = {keep:true, sec:s, q:q.q.replace(/[ \t]+/g, ' ').trim(), answer:q.answer.trim(), solution:q.solution.trim(), ch:q.ch || ''};
     if (q.options){
-      o.options = q.options; o.ar = /assertion/i.test(q.q) && /reason/i.test(q.q);
-      const l = (q.answer.match(/^\(?([a-d])\b/i) || [])[1] || key[q.num];
+      o.options = q.options; o.ar = isAR || (/assertion/i.test(q.q) && /reason/i.test(q.q));
+      const l = (q.answer.match(/^\(?([a-d])\b/i) || [])[1] || keyFor(q);
       o.correct = l ? 'abcd'.indexOf(l.toLowerCase()) : -1; o.answer = '';
-    } else if (!o.answer && key[q.num] === undefined) {}
+    }
     return o;
   });
 }
@@ -2103,13 +2166,15 @@ $('pFile').onchange = async e => {
   try {
     ps('Opening PDF…'); const lib = await loadPdfJs();
     const doc = await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
-    let lines = [];
-    for (let p = 1; p <= doc.numPages; p++){ ps(`Reading page ${p} of ${doc.numPages}…`); const pg = await doc.getPage(p); lines = lines.concat(pageLines((await pg.getTextContent()).items)); }
+    const pages = [];
+    for (let p = 1; p <= doc.numPages; p++){ ps(`Reading page ${p} of ${doc.numPages}…`); const pg = await doc.getPage(p); pages.push(pageLines((await pg.getTextContent()).items, pg.view[2] - pg.view[0])); }
+    const lines = dropRepeats(pages);
     if (lines.join('').replace(/\s/g, '').length < 40){ ps('This PDF has no typed text (it is a scan or photo). Send it to Claude in the chat and you will get a backup file to restore instead.'); return; }
     review = parsePdfLines(lines);
     { const keys = new Set(bank.map(q => norm(q.q))); review.forEach(r => { if (keys.has(norm(r.q))){ r.dup = true; r.keep = false; } }); }
     if (!review.length){ ps('Could not find numbered questions in this PDF. Questions should start with 1. 2. 3. or Q1, Q2.'); return; }
-    ps(`Found ${review.length} questions in ${doc.numPages} pages.`); showReview();
+    const nch = new Set(review.map(r => r.ch).filter(Boolean)).size, nk = review.filter(r => r.options && r.correct >= 0).length, nm = review.filter(r => r.options).length;
+    ps(`Found ${review.length} questions in ${doc.numPages} pages` + (nch ? ` across ${nch} chapters (chapter names taken from the PDF)` : '') + (nm ? `. Answers found for ${nk} of ${nm} MCQs.` : '.')); showReview();
   } catch(err) {
     ps(err && err.message === 'net' ? 'Could not load the PDF reader. Connect to the internet and try again.' : 'Could not read this PDF. It may be locked or damaged.');
   }
@@ -2127,7 +2192,7 @@ function showReview(){
     const sel = el('select'); sel.style.width = 'auto'; sel.style.minHeight = '38px';
     Object.keys(TYPES).forEach(k => { const o = el('option', `${k} · ${TYPES[k][1]}`); o.value = k; sel.append(o); }); sel.value = r.sec;
     sel.onchange = () => { r.sec = sel.value; if (r.sec === 'A' && !r.options){ r.options = ['','','','']; r.correct = -1; } showReview(); };
-    top.append(keep, el('b', `Q${i+1}`), sel); if (r.dup) top.append(el('span', 'Already in bank', 'dup')); it.append(top);
+    top.append(keep, el('b', `Q${i+1}`), sel); if (r.ch) top.append(el('span', r.ch, 'tag')); if (r.dup) top.append(el('span', 'Already in bank', 'dup')); it.append(top);
     const ta = el('textarea'); ta.value = r.q; ta.style.minHeight = '70px'; ta.setAttribute('aria-label', 'Question text'); ta.oninput = () => r.q = ta.value; it.append(ta);
     if (r.sec === 'A'){
       if (!r.options) { r.options = ['','','','']; r.correct = -1; }
@@ -2146,10 +2211,10 @@ function showReview(){
 }
 function saveReview(){
   const ch = $('pCh').value.trim(), cls = $('pCls').value;
-  if (!ch){ $('pStatus').textContent = 'Type a chapter / name first.'; $('pCh').scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  if (!ch && review.some(r => r.keep && !r.ch)){ $('pStatus').textContent = 'Type a chapter / name first.'; $('pCh').scrollIntoView({behavior:'smooth', block:'center'}); return; }
   let n = 0, noKey = 0;
   review.filter(r => r.keep && r.q.trim()).forEach(r => {
-    const item = {id:uid(), cls, ch, sec:r.sec, diff:'Medium', marks:SEC_MARKS[r.sec], q:r.q.trim(), answer:(r.answer || '').trim(), solution:(r.solution || '').trim()};
+    const item = {id:uid(), cls, ch:r.ch || ch, sec:r.sec, diff:'Medium', marks:SEC_MARKS[r.sec], q:r.q.trim(), answer:(r.answer || '').trim(), solution:(r.solution || '').trim()};
     if (r.sec === 'A'){
       const opts = (r.options || []).map(o => (o || '').trim());
       if (opts.length !== 4 || opts.some(o => !o)) return;
@@ -2157,16 +2222,17 @@ function saveReview(){
     }
     bank.push(item); n++;
   });
-  saveBank(); review = [];
+  saveBank(); const review0 = review; review = [];
   $('reviewCard').classList.add('hide'); $('doneCard').classList.remove('hide');
-  $('doneText').textContent = `${n} questions saved to “${ch}” (Class ${cls}).` + (noKey ? ` ${noKey} MCQ(s) had no answer in the PDF and were set to (a); fix them with Edit in the list below.` : '') + ' MCQs with empty options were skipped.';
-  $('makeFromPdf').onclick = () => { S.cls = cls; S.chapters = [ch]; saveS(); document.querySelector('#nav [data-p=make]').click(); setTimeout(() => $('preset').scrollIntoView({behavior:'smooth', block:'center'}), 50); };
+  const chList = [...new Set(review0.filter(r => r.keep).map(r => r.ch || ch))];
+  $('doneText').textContent = `${n} questions saved to ${chList.length > 1 ? chList.length + ' chapters' : '“' + chList[0] + '”'} (Class ${cls}).` + (noKey ? ` ${noKey} MCQ(s) had no answer in the PDF and were set to (a); fix them with Edit in the list below.` : '') + ' MCQs with empty options were skipped.';
+  $('makeFromPdf').onclick = () => { S.cls = cls; S.chapters = chList; saveS(); document.querySelector('#nav [data-p=make]').click(); setTimeout(() => $('preset').scrollIntoView({behavior:'smooth', block:'center'}), 50); };
   $('pStatus').textContent = ''; renderList(); $('doneCard').scrollIntoView({behavior:'smooth'});
 }
 $('rSave').onclick = saveReview; $('rSave2').onclick = saveReview;
 $('rCancel').onclick = () => { review = []; $('reviewCard').classList.add('hide'); $('pStatus').textContent = ''; };
 $('pCls').onchange = () => { $('fCls').value = $('pCls').value; fillChapList(); };
-window.__kcc.parsePdfLines = parsePdfLines; window.__kcc.pageLines = pageLines;
+window.__kcc.parsePdfLines = parsePdfLines; window.__kcc.pageLines = pageLines; window.__kcc.dropRepeats = dropRepeats;
 
 loadData().then(() => { fillChapList(); mcqShow(); fillMake(); });
 fontsReady();
