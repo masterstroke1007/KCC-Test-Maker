@@ -178,6 +178,9 @@ html.lk body>*:not(#lockScr){visibility:hidden}html.lk #lockScr{display:flex!imp
 #bkToast{position:relative;margin:10px auto;background:#fff4cc;color:#1b2a5e;border:1px solid #e9cf6a;border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 6px 20px #0003;max-width:640px;margin:0 auto}
 #bkToast span{flex:1 1 220px;font-size:14px}#bkToast.hide{display:none}
 #bkToast{width:calc(100% - 20px)}
+#fbToast{margin:10px auto;background:#e8ecf8;color:#1b2a5e;border:1px solid #9fb0e0;border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 6px 20px #0003;max-width:640px;width:calc(100% - 20px)}
+#fbToast span{flex:1 1 220px;font-size:14px}#fbToast.hide{display:none}
+.cloudok{color:#2e9e4f;font-weight:700}
 /* ----- KCC look: navy, gold, cream ----- */
 .top{background:#1b2a5e;color:#fff;border-bottom:4px solid var(--gold);padding:10px max(4vw,14px) 0}
 .brand{display:flex;align-items:center;gap:12px}
@@ -242,6 +245,7 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
   <div class="nav" id="nav"><button data-p="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button data-p="make"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Make paper</span></button><button data-p="bank"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Question bank</span></button><button data-p="papers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>My papers</span></button><button data-p="stud"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>Class</span></button><button data-p="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Settings</span></button></div>
 </header>
 <div id="bkToast" class="hide" role="status"><span><b>Backup due.</b> Your data is only on this phone. Save a copy to Google Drive or WhatsApp.</span><button type="button" id="bkToastGo" class="main small">Save now</button><button type="button" id="bkToastLater" class="small">Later</button></div>
+<div id="fbToast" class="hide" role="status"><span id="fbToastText"></span><button type="button" id="fbToastGo" class="main small">Bring it to this phone</button><button type="button" id="fbToastLater" class="small">Later</button></div>
 
 <!-- ============ HOME ============ -->
 <main class="wrap one" id="p-home">
@@ -803,6 +807,20 @@ Level: Hard</pre>
     </div>
     <p class="status" id="pinStatus"></p>
   </div>
+  <div class="card" id="fbCard">
+    <h2>Cloud backup (Firebase)</h2>
+    <p class="hint">Log in with your Google ID and everything (questions, papers, students, marks, attendance, planner) is saved in your own Firebase cloud automatically. On a new phone, open the app, paste the same config and log in with the same ID to get it all back.</p>
+    <p class="total" id="fbState"></p>
+    <div id="fbSetup">
+      <label for="fbCfg">Firebase config (Firebase → Project settings → Your apps → Config)</label>
+      <textarea id="fbCfg" style="min-height:120px" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;AIza…&quot;,&#10;  authDomain: &quot;….firebaseapp.com&quot;,&#10;  projectId: &quot;…&quot;,&#10;  appId: &quot;…&quot;&#10;};"></textarea>
+      <div class="bar" style="margin-top:6px"><button class="main" id="fbCfgSave">Save config</button><button class="small hide" id="fbCfgCancel">Cancel</button></div>
+    </div>
+    <div class="bar"><button class="main hide" id="fbLogin">Log in with Google</button><button class="main hide" id="fbSync">Save to cloud now</button><button class="hide" id="fbRestore">Get data from cloud</button><button class="small hide" id="fbOut">Log out</button><button class="small hide" id="fbCfgEdit">Change config</button></div>
+    <label class="chk hide" id="fbAutoRow"><input type="checkbox" id="fbAuto"> Save to cloud automatically (about a minute after every change)</label>
+    <p class="hint" id="fbCloud"></p>
+    <p class="status" id="fbStatus" aria-live="polite"></p>
+  </div>
   <div class="card">
     <h2>Automatic backup</h2>
     <p class="hint">Every day the app keeps a copy of everything inside itself (last 7 days), and one more before big changes such as restoring a backup or deleting many questions. Use these if something goes wrong. They are lost if the phone is lost, so also save a copy outside.</p>
@@ -1125,7 +1143,7 @@ function mx(text){ const t = document.createElement('template'); t.innerHTML = m
 function elM(tag, text, cls){ const e = el(tag, null, cls); e.append(mx(text)); return e; }
 /* ---------- DESIGN STUDIO: Question Bank booklet and Revision booklet ---------- */
 let notes = {};
-function saveNotes(){ (useLS ? Promise.resolve(store('kccNotes', notes)) : IDB.set('notes', notes)).catch(() => status('Could not save notes.', true)); }
+function saveNotes(){ fbMark(); (useLS ? Promise.resolve(store('kccNotes', notes)) : IDB.set('notes', notes)).catch(() => status('Could not save notes.', true)); }
 const isBook = () => S.mode === 'qb' || S.mode === 'rev';
 const BOOK_NAME = {qb:'Question Bank', rev:'Revision Booklet'};
 const GROUP_NAME = {A:'Multiple Choice Questions', AR:'Assertion – Reason Questions', B:'Very Short Answer Questions (2 Marks)', C:'Short Answer Questions (3 Marks)', D:'Long Answer Questions (5 Marks)', E:'Case Study Questions (4 Marks)'};
@@ -1322,8 +1340,9 @@ function applyPreset(p){
   const P = PRESETS[p]; S.mode = P.mode; S.time = P.time; S.secs = {}; for (const k in P.secs){ const [on,c,m,o] = P.secs[k]; S.secs[k] = {on:!!on,count:c,marks:m,or:o || 0}; }
 }
 if (!S.secs) applyPreset(S.preset);
-function saveS(){ if (!store('kccSettings', S)) status('Could not save settings (browser storage is full or blocked).', true); }
+function saveS(){ fbMark(); if (!store('kccSettings', S)) status('Could not save settings (browser storage is full or blocked).', true); }
 function saveBank(){
+  fbMark();
   if (useLS){ if (!store('kccBank', bank)) alertBank(); return; }
   IDB.set('bank', bank).catch(alertBank);
 }
@@ -1384,7 +1403,7 @@ $('nav').addEventListener('click', e => {
   for (const b of $('nav').children) b.classList.toggle('on', b.dataset.p === p);
   for (const id of ['home','make','bank','papers','stud','setup']) $('p-'+id).classList.toggle('hide', id !== p);
   window.scrollTo(0, 0);
-  if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers') renderPapers();
+  if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers') renderPapers();
 });
 
 /* ---------- HOME: dashboard ---------- */
@@ -1411,7 +1430,7 @@ function renderHome(){
    ['Save backup', () => $('bkShare').click()], ['Restore backup', () => { go('setup'); setTimeout(() => $('bkLoad').scrollIntoView({behavior:'smooth', block:'center'}), 60); }]]
     .forEach(([l, f], i) => { const b = el('button', l, i < 2 ? 'main' : ''); b.onclick = f; q.append(b); });
   const days = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 864e5) : null, bk = $('hBackup');
-  bk.classList.toggle('hide', !(bank.length && (days === null || days >= 7)));
+  bk.classList.toggle('hide', cloudFresh() || !(bank.length && (days === null || days >= 7)));
   bk.textContent = ''; bk.append(el('b', days === null ? 'No backup yet. ' : `Last backup ${days} days ago. `), document.createTextNode('Your questions, students and marks are kept only on this phone. Tap “Save backup” and keep it in Google Drive or WhatsApp.'));
   homeToday();
   const r = $('hRecent'); r.textContent = '';
@@ -1857,7 +1876,7 @@ function openEditor(row, sec, qi){
 }
 /* ---------- My papers: drafts and generated history ---------- */
 let papers = [], pFilter = 'all';
-function savePapers(){ (useLS ? Promise.resolve(store('kccPapers', papers)) : IDB.set('papers', papers)).catch(() => status('Could not save to My papers. Phone storage may be full.', true)); }
+function savePapers(){ fbMark(); (useLS ? Promise.resolve(store('kccPapers', papers)) : IDB.set('papers', papers)).catch(() => status('Could not save to My papers. Phone storage may be full.', true)); }
 const SNAP = ['bkGroup','bkMax','bkAns','bkSol','bkTags','font','fsz','margin','space','spStyle','wsType','tpSel','tagSel','keepQ','fdSel','arCodes','bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid'];
 const snapshot = () => { const o = {}; SNAP.forEach(k => o[k] = S[k] === undefined ? null : clone(S[k])); return o; };
 const allQs = pp => [...pp.sets.flatMap(st => st.sections.flatMap(x => x.qs)), ...(pp.chapters || []).flatMap(c => c.groups.flatMap(g => g.qs))];
@@ -2203,12 +2222,11 @@ function saveFile(blob, name){ const a = document.createElement('a'); a.href = U
 function backupBlob(){ return new Blob([JSON.stringify({app:'kcc-test-maker', v:2, bank, settings:S, papers:papers.map(p => p), students, results, plan, notes}, null, 1)], {type:'application/json'}); }
 $('bkShare').onclick = async () => { const d = ymd(), f = new File([backupBlob()], `kcc-backup-${d}.json`, {type:'application/json'}); try { if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:'KCC backup ' + d}); S.lastBackup = Date.now(); saveS(); $('bkStatus').textContent = 'Backup shared. Choose Google Drive or WhatsApp (“Message yourself”) to keep it safe.'; } else { $('bkSave').click(); $('bkStatus').textContent = 'This phone cannot share files from here, so the backup was downloaded. Upload it to Google Drive from your Downloads.'; } } catch(e) { if (e && e.name !== 'AbortError') $('bkStatus').textContent = 'Could not share. Use Download backup.'; } };
 $('bkSave').onclick = () => { const d = new Date().toISOString().slice(0,10); saveFile(new Blob([JSON.stringify({app:'kcc-test-maker', v:2, bank, settings:S, papers:papers.map(p => p), students, results, plan, notes}, null, 1)], {type:'application/json'}), `kcc-backup-${d}.json`); $('bkStatus').textContent = 'Backup downloaded.'; S.lastBackup = Date.now(); delete S.bkSnooze; saveS(); $('bkToast').classList.add('hide'); if (!$('p-home').classList.contains('hide')) renderHome(); };
-$('bkLoad').onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  try {
-    const j = JSON.parse(await f.text()); if (!Array.isArray(j.bank)) throw 0;
+// add everything from a backup (file or cloud) that this phone does not have yet; nothing here is deleted
+async function mergeBackup(j){
+    if (!j || !Array.isArray(j.bank)) throw 0;
     await makeSnap('before').catch(() => {});
-    const have = new Set(bank.map(q => q.id)); const add = j.bank.filter(q => q && q.id && q.q && !have.has(q.id));
+    const have = new Set(bank.map(q => q.id)), haveT = new Set(bank.map(q => norm(q.q))); const add = j.bank.filter(q => q && q.id && q.q && !have.has(q.id) && !haveT.has(norm(q.q)));
     migrateFolders(add); bank = add.concat(bank); saveBank();
     let ns = 0, nr = 0, np = 0;
     if (Array.isArray(j.students)){ const h = new Set(students.map(x => x.id)); const a = j.students.filter(x => x && x.id && !h.has(x.id)); students = students.concat(a); ns = a.length; saveStudents(); }
@@ -2217,8 +2235,12 @@ $('bkLoad').onchange = async e => {
     if (j.notes && typeof j.notes === 'object'){ notes = Object.assign({}, j.notes, notes); saveNotes(); }
     if (Array.isArray(j.papers)){ const h = new Set(papers.map(x => x.id)); const a = j.papers.filter(x => x && x.id && !h.has(x.id)); papers = papers.concat(a); np = a.length; savePapers(); }
     if (j.settings && j.settings.inst){ S = Object.assign(S, j.settings); saveS(); fillSetup(); }
-    $('bkStatus').textContent = `Restored. ${add.length} new questions` + (ns ? `, ${ns} students` : '') + (nr ? `, ${nr} results` : '') + (np ? `, ${np} papers` : '') + ' added (duplicates skipped).';
-  } catch(err) { $('bkStatus').textContent = 'That file is not a backup from this tool.'; }
+    return `${add.length} new questions` + (ns ? `, ${ns} students` : '') + (nr ? `, ${nr} results` : '') + (np ? `, ${np} papers` : '');
+}
+$('bkLoad').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const j = JSON.parse(await f.text()); $('bkStatus').textContent = `Restored. ${await mergeBackup(j)} added (duplicates skipped).`; }
+  catch(err) { $('bkStatus').textContent = 'That file is not a backup from this tool.'; }
   e.target.value = '';
 };
 
@@ -2878,8 +2900,8 @@ window.__kcc = {TeX, buildPdfPage, buildDocx, parseBulk, get bank(){ return bank
 
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
-function saveStudents(){ (useLS ? Promise.resolve(store('kccStudents', students)) : IDB.set('students', students)).catch(() => status('Could not save students. Phone storage may be full.', true)); }
-function saveResults(){ (useLS ? Promise.resolve(store('kccResults', results)) : IDB.set('results', results)).catch(() => status('Could not save marks. Phone storage may be full.', true)); }
+function saveStudents(){ fbMark(); (useLS ? Promise.resolve(store('kccStudents', students)) : IDB.set('students', students)).catch(() => status('Could not save students. Phone storage may be full.', true)); }
+function saveResults(){ fbMark(); (useLS ? Promise.resolve(store('kccResults', results)) : IDB.set('results', results)).catch(() => status('Could not save marks. Phone storage may be full.', true)); }
 const CLS = ['IX','X','XI','XII'];
 const byRoll = (a, b) => (parseFloat(a.roll) || 1e9) - (parseFloat(b.roll) || 1e9) || String(a.roll || '').localeCompare(String(b.roll || '')) || a.name.localeCompare(b.name);
 const batches = cls => [...new Set(students.filter(s => !cls || s.cls === cls).map(s => s.batch).filter(Boolean))].sort();
@@ -3189,7 +3211,7 @@ function printReport(inner, title){
 
 /* ---------- ATTENDANCE and PLANNER ---------- */
 let plan = {tt:[], syl:{}, hw:[], rem:[], att:{}};
-function savePlan(){ (useLS ? Promise.resolve(store('kccPlan', plan)) : IDB.set('plan', plan)).catch(() => status('Could not save the planner. Phone storage may be full.', true)); }
+function savePlan(){ fbMark(); (useLS ? Promise.resolve(store('kccPlan', plan)) : IDB.set('plan', plan)).catch(() => status('Could not save the planner. Phone storage may be full.', true)); }
 const ymd = d => { const x = d ? new Date(d) : new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 const showDate = s => s ? new Date(s + 'T00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'}) : '';
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -3400,6 +3422,7 @@ function renderSnaps(){
 }
 // reminder to keep a copy outside the phone
 function backupDueCheck(){
+  if (cloudFresh()) return false;
   const every = +(S.bkEvery ?? 7), sq = new Set(SAMPLE.map(x => x.q)); if (!every || !(students.length || papers.length || bank.some(q => !sq.has(q.q)))) return false;
   const due = !S.lastBackup || Date.now() - S.lastBackup >= every * 864e5;
   if (due && !S.bkSnooze || (due && Date.now() > S.bkSnooze)) { $('bkToast').classList.remove('hide'); return true; }
@@ -3408,6 +3431,161 @@ function backupDueCheck(){
 $('bkToastGo').onclick = () => { $('bkToast').classList.add('hide'); $('bkShare').click(); };
 $('bkToastLater').onclick = () => { $('bkToast').classList.add('hide'); S.bkSnooze = Date.now() + 864e5; saveS(); };
 $('bkEvery').onchange = () => { S.bkEvery = +$('bkEvery').value; saveS(); };
+
+/* ---------- CLOUD BACKUP & SYNC (Firebase): Google login; all app data kept in Firestore under users/{uid}/backup ---------- */
+// The whole app data is gzipped and saved in pieces of 900,000 characters (a Firestore document holds up to 1 MB).
+// A new copy is written first; the "meta" document is switched to it last, so a half-finished save never spoils the cloud copy.
+const FB_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/', FB_KEY = 'kccFb', CHUNK = 900000;
+let fbS = Object.assign({cfg:null, auto:true, last:0, dev:''}, load(FB_KEY, {}));
+if (!fbS.dev){ fbS.dev = uid(); store(FB_KEY, fbS); }
+let fbUser = null, fbBusy = false, fbTimer = null, fbReady = null, fbCfgOpen = false, fbMeta0 = null, fbDirty = !!load('kccFbDirty', false);
+const saveFb = () => store(FB_KEY, fbS);
+const canGz = typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
+function cloudFresh(){ return !!(fbS.cfg && fbS.last && Date.now() - fbS.last < 3 * 864e5); }
+function fbMsg(t, err){ const p = $('fbStatus'); if (!p) return; p.textContent = t; p.classList.toggle('err', !!err); }
+function fbMark(){
+  if (!fbDirty){ fbDirty = true; store('kccFbDirty', true); }
+  if (!fbUser || fbS.auto === false) return;
+  clearTimeout(fbTimer); fbTimer = setTimeout(() => { if (fbDirty) fbUpload(); }, 60000);
+}
+function parseFbCfg(t){
+  const o = {}; String(t || '').replace(/["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g, (m, k, v) => { o[k] = v.trim(); return m; });
+  return o.apiKey && o.projectId && o.appId ? {apiKey:o.apiKey, authDomain:o.authDomain || o.projectId + '.firebaseapp.com', projectId:o.projectId, storageBucket:o.storageBucket || '', messagingSenderId:o.messagingSenderId || '', appId:o.appId} : null;
+}
+function fbScript(src){ return new Promise((ok, bad) => { const old = document.querySelector(`script[src="${src}"]`); if (old && old.dataset.ok) return ok(); const s = document.createElement('script'); s.src = src; s.onload = () => { s.dataset.ok = 1; ok(); }; s.onerror = () => { s.remove(); bad({code:'net'}); }; document.head.append(s); }); }
+function fbErr(e){
+  const c = String((e && (e.code || e.message)) || e || '');
+  if (c === 'net') return 'Could not load Firebase. Connect to the internet and try again. (Your data is safe on this phone.)';
+  if (/unauthorized-domain/.test(c)) return `This website is not allowed yet. In Firebase → Authentication → Settings → Authorized domains, add: ${location.hostname}`;
+  if (/popup-closed|cancelled-popup|user-cancelled/.test(c)) return 'Login was cancelled.';
+  if (/operation-not-allowed|configuration-not-found/.test(c)) return 'Google login is not switched on. Firebase → Authentication → Sign-in method → Google → Enable → Save.';
+  if (/api-key|invalid-api-key/.test(c)) return 'The Firebase config is not right. Copy it again from Firebase → Project settings.';
+  if (/permission-denied|insufficient permissions/i.test(c)) return 'Firebase refused to save. Paste the security rules in Firestore Database → Rules and tap Publish.';
+  if (/not-found|failed-precondition/.test(c)) return 'The cloud database is not made yet. Firebase → Firestore Database → Create database.';
+  if (/timeout|unavailable|network/.test(c)) return 'No internet right now. Everything is safe on this phone; it will go to the cloud later.';
+  if (c === 'incomplete') return 'The cloud copy is incomplete (a save was interrupted). Save to cloud again from the other phone.';
+  return 'Cloud problem: ' + c;
+}
+const withTO = (p, ms) => Promise.race([p, new Promise((_, bad) => setTimeout(() => bad({code:'timeout'}), ms))]);
+function fbInit(){
+  if (fbReady) return fbReady;
+  if (!fbS.cfg) return Promise.reject({code:'nocfg'});
+  fbReady = (async () => {
+    await fbScript(FB_SDK + 'firebase-app-compat.js');
+    await fbScript(FB_SDK + 'firebase-auth-compat.js'); await fbScript(FB_SDK + 'firebase-firestore-compat.js');
+    if (!firebase.apps.length) firebase.initializeApp(fbS.cfg);
+    try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch(e) {}
+    try { await firebase.auth().getRedirectResult(); } catch(e) { fbMsg(fbErr(e), true); }
+    await new Promise(ok => firebase.auth().onAuthStateChanged(u => { const was = fbUser && fbUser.uid; fbUser = u; fillFbUI(); if (u && u.uid !== was) fbAfterLogin(); ok(); }));
+  })();
+  fbReady.catch(() => { fbReady = null; });
+  return fbReady;
+}
+const fbCol = () => firebase.firestore().collection('users').doc(fbUser.uid).collection('backup');
+async function fbMeta(){ const d = await withTO(fbCol().doc('meta').get(), 25000); fbMeta0 = d.exists ? d.data() : null; fbCloudInfo(); return fbMeta0; }
+async function gz(str){ const u = new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+async function gunz(b){ const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+const otherNewer = m => !!(m && m.dev !== fbS.dev && m.at > (fbS.last || 0));
+async function fbUpload(){
+  if (!fbUser || fbBusy) return false;
+  fbBusy = true; clearTimeout(fbTimer); fillFbUI();
+  try {
+    fbMsg('Saving to cloud…');
+    let meta = await fbMeta();
+    if (otherNewer(meta)){ await fbPull(meta, true); meta = fbMeta0; }   // another phone saved after us: take its data in first
+    const json = JSON.stringify(allData()), body = canGz ? await gz(json) : json, ver = uid(), n = Math.max(1, Math.ceil(body.length / CHUNK));
+    for (let i = 0; i < n; i++){ if (n > 1) fbMsg(`Saving to cloud… part ${i + 1} of ${n}`); await withTO(fbCol().doc(`${ver}_${i}`).set({ver, i, d:body.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000); }
+    const at = Date.now();
+    await withTO(fbCol().doc('meta').set({ver, n, z:canGz, at, dev:fbS.dev, size:json.length, nq:bank.length, ns:students.length, np:papers.length, nr:results.length}), 30000);
+    if (meta && meta.ver && meta.ver !== ver) for (let i = 0; i < (meta.n || 0); i++) fbCol().doc(`${meta.ver}_${i}`).delete().catch(() => {});
+    fbMeta0 = {ver, n, z:canGz, at, dev:fbS.dev, nq:bank.length, ns:students.length, np:papers.length, nr:results.length};
+    fbS.last = at; saveFb(); fbDirty = false; store('kccFbDirty', false); clearTimeout(fbTimer);
+    fbMsg('Saved to cloud ✓'); $('hBackup') && !$('p-home').classList.contains('hide') && renderHome(); $('bkToast').classList.add('hide');
+    return true;
+  } catch(e) { fbMsg(fbErr(e), true); return false; }
+  finally { fbBusy = false; fillFbUI(); }
+}
+async function fbPull(meta, quiet){
+  meta = meta || await fbMeta(); if (!meta) { fbMsg('There is nothing in the cloud yet.'); return ''; }
+  let body = '';
+  for (let i = 0; i < meta.n; i++){ fbMsg(`Reading the cloud copy… ${meta.n > 1 ? `part ${i + 1} of ${meta.n}` : ''}`); const d = await withTO(fbCol().doc(`${meta.ver}_${i}`).get(), 90000); if (!d.exists) throw {code:'incomplete'}; body += d.data().d; }
+  const j = JSON.parse(meta.z ? await gunz(body) : body), got = await mergeBackup(j);
+  fbS.last = Math.max(fbS.last || 0, meta.at); saveFb();
+  if (!quiet){ fillSetup(); const on = document.querySelector('#nav button.on'); if (on && on.dataset.p !== 'setup') on.click(); else { fillMake(); fillFbUI(); } }
+  else if (!$('p-home').classList.contains('hide')) renderHome();
+  return got;
+}
+async function fbAfterLogin(){
+  try {
+    const meta = await fbMeta();
+    if (otherNewer(meta)){ $('fbToastText').textContent = `Your cloud has data saved from another phone on ${new Date(meta.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}: ${meta.nq} questions, ${meta.ns} students, ${meta.np} papers.`; $('fbToast').classList.remove('hide'); }
+    else if (!meta || fbDirty) fbUpload();
+  } catch(e) { fbMsg(fbErr(e), true); }
+}
+function fbCloudInfo(){
+  const p = $('fbCloud'); if (!p) return; const m = fbMeta0;
+  p.textContent = !fbUser ? '' : !m ? 'Nothing saved in the cloud yet.' : `Cloud copy: ${new Date(m.at).toLocaleString('en-IN', {day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit'})} · ${m.nq} questions · ${m.np} papers · ${m.ns} students · ${m.nr || 0} results · saved from ${m.dev === fbS.dev ? 'this phone' : 'another phone'}`;
+}
+function fillFbUI(){
+  if (!$('fbCard')) return;
+  const has = !!fbS.cfg, on = !!fbUser;
+  $('fbSetup').classList.toggle('hide', has && !fbCfgOpen); $('fbCfgCancel').classList.toggle('hide', !has);
+  $('fbLogin').classList.toggle('hide', !has || on); $('fbCfgEdit').classList.toggle('hide', !has || on || fbCfgOpen);
+  for (const id of ['fbSync','fbRestore','fbOut','fbAutoRow']) $(id).classList.toggle('hide', !on);
+  $('fbSync').disabled = fbBusy; $('fbRestore').disabled = fbBusy; $('fbAuto').checked = fbS.auto !== false;
+  const st = $('fbState'); st.textContent = '';
+  if (!has) st.textContent = 'Step 1: paste the Firebase config and tap Save config.';
+  else if (!on) st.textContent = 'Step 2: log in with your Google ID.';
+  else { st.append(el('span', '☁ Cloud backup is ON', 'cloudok'), document.createTextNode(` · ${fbUser.email || fbUser.displayName || ''}`)); if (fbS.last) st.append(el('div', `Last saved from this phone: ${new Date(fbS.last).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}${fbDirty ? ' · new changes waiting' : ''}`, 'hint')); }
+  fbCloudInfo();
+}
+$('fbCfgSave').onclick = () => {
+  const c = parseFbCfg($('fbCfg').value);
+  if (!c) return fbMsg('That is not a Firebase config. It must have apiKey, projectId and appId. Copy the whole “firebaseConfig” block.', true);
+  const changed = !fbS.cfg || fbS.cfg.projectId !== c.projectId || fbS.cfg.apiKey !== c.apiKey;
+  fbS.cfg = c; saveFb(); fbCfgOpen = false; $('fbCfg').value = '';
+  if (changed && window.firebase && firebase.apps.length){ fillFbUI(); return fbMsg('Config saved. Close the app fully and open it again to use the new project.'); }
+  fbMsg(`Config saved (project “${c.projectId}”). Loading…`); fillFbUI();
+  fbInit().then(() => fbMsg(fbUser ? '' : 'Ready. Now tap “Log in with Google”.')).catch(e => fbMsg(fbErr(e), true));
+};
+$('fbCfgEdit').onclick = () => { fbCfgOpen = true; fillFbUI(); $('fbCfg').focus(); };
+$('fbCfgCancel').onclick = () => { fbCfgOpen = false; fillFbUI(); };
+$('fbLogin').onclick = async () => {
+  fbMsg('Opening Google login…');
+  try {
+    await fbInit(); const pv = new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({prompt:'select_account'});
+    try { await firebase.auth().signInWithPopup(pv); }
+    catch(e) { if (/popup-blocked|operation-not-supported|web-storage/.test(e.code || '')) await firebase.auth().signInWithRedirect(pv); else throw e; }
+    fbMsg('Logged in ✓');
+  } catch(e) { fbMsg(fbErr(e), true); }
+};
+$('fbSync').onclick = () => fbUpload();
+$('fbRestore').onclick = async () => {
+  const b = $('fbRestore'); if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again to bring cloud data here'; return; }
+  delete b.dataset.sure; b.textContent = 'Get data from cloud'; if (fbBusy) return;
+  fbBusy = true; fillFbUI();
+  try { const got = await fbPull(null, false); if (got) fbMsg(`Done. From the cloud: ${got} added to this phone (things already here were kept).`); }
+  catch(e) { fbMsg(fbErr(e), true); }
+  finally { fbBusy = false; fillFbUI(); }
+};
+$('fbOut').onclick = async () => {
+  const b = $('fbOut'); if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again to log out'; return; }
+  delete b.dataset.sure; b.textContent = 'Log out';
+  if (fbDirty) await fbUpload();
+  try { await firebase.auth().signOut(); } catch(e) {}
+  fbUser = null; fbMeta0 = null; fillFbUI(); fbMsg('Logged out. Data stays on this phone; cloud saving is stopped.');
+};
+$('fbAuto').onchange = () => { fbS.auto = $('fbAuto').checked; saveFb(); if (fbS.auto && fbDirty) fbMark(); };
+$('fbToastGo').onclick = async () => {
+  $('fbToast').classList.add('hide'); if (fbBusy) return; fbBusy = true;
+  try { const got = await fbPull(fbMeta0, false); fbBusy = false; status(`Cloud data brought to this phone: ${got}.`); fbMsg(`From the cloud: ${got} added.`); await fbUpload(); }
+  catch(e) { fbMsg(fbErr(e), true); go('setup'); }
+  finally { fbBusy = false; fillFbUI(); }
+};
+$('fbToastLater').onclick = () => $('fbToast').classList.add('hide');
+document.addEventListener('visibilitychange', () => { if (document.hidden && fbUser && fbDirty && fbS.auto !== false) fbUpload(); });
+window.addEventListener('online', () => { if (fbUser && fbDirty && fbS.auto !== false) fbUpload(); });
+window.__kcc.fb = {parseFbCfg, gz, gunz, mergeBackup, get state(){ return fbS; }};
 
 /* ---------- IMAGES: every A4 page as a PNG (for WhatsApp, status, printing a single page) ---------- */
 const MM = 96 / 25.4; // px per mm
@@ -3921,7 +4099,7 @@ $('rCancel').onclick = () => { review = []; $('reviewCard').classList.add('hide'
 $('pCls').onchange = () => { $('fCls').value = $('pCls').value; fillChapList(); };
 window.__kcc.parsePdfLines = parsePdfLines; window.__kcc.pageLines = pageLines; window.__kcc.dropRepeats = dropRepeats;
 
-loadData().then(async () => { try { snaps = (useLS ? [] : (await IDB.get('snaps'))) || []; } catch(e) { snaps = []; } setTimeout(() => { autoSnap(); backupDueCheck(); }, 1500); $('ntBar').append(makeMathBar()); fillFolderSelects(); fillChapList(); renderFormTags(); mcqShow(); fillMake(); renderHome(); });
+loadData().then(async () => { try { snaps = (useLS ? [] : (await IDB.get('snaps'))) || []; } catch(e) { snaps = []; } setTimeout(() => { autoSnap(); backupDueCheck(); }, 1500); if (fbS.cfg) fbInit().catch(e => fbMsg(fbErr(e), true)); $('ntBar').append(makeMathBar()); fillFolderSelects(); fillChapList(); renderFormTags(); mcqShow(); fillMake(); renderHome(); });
 fontsReady();
 }
 </script>
