@@ -404,6 +404,12 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
     <p class="hint">Students see this paper on their phones exactly as it prints, and can save it as PDF.</p>
     <label for="pbTitle">Title students will see</label><input type="text" id="pbTitle">
     <div class="row"><div><label for="pbCls">Class</label><select id="pbCls"><option value="IX">IX</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="pbBatch">Batch (optional)</label><input type="text" id="pbBatch" list="batchList" placeholder="All batches"></div></div>
+    <div id="pbModeBox"><label for="pbMode">How students use it</label>
+    <select id="pbMode"><option value="view">Read &amp; save as PDF</option><option value="online">Online test – students tick MCQs on the phone</option></select>
+    <div id="pbOnBox" class="hide">
+      <div class="row"><div><label for="pbMins">Time (minutes)</label><input type="number" id="pbMins" min="1" max="300" value="20"></div><div><label for="pbRes">Score to students</label><select id="pbRes"><option value="instant">Right after they submit</option><option value="later">After I release answers</option></select></div></div>
+      <p class="hint">MCQs are checked automatically. Other questions show on the phone for students to write in their copy; add those marks later in Class → Enter marks. Each student can submit only once, after logging in with their PIN.</p>
+    </div></div>
     <div id="pbAnsBox"><label for="pbAns">Answer key &amp; solutions</label>
     <select id="pbAns"><option value="later">Upload now, show after the test (I will switch it on)</option><option value="now">Show to students now</option><option value="no">Don't share answers</option></select>
     <label class="chk"><input type="checkbox" id="pbSol" checked> Include detailed solutions</label></div>
@@ -659,6 +665,13 @@ Level: Hard</pre>
       </div>
       <div class="bar" style="margin-top:8px"><input type="text" id="slFind" class="grow" placeholder="Search name, roll or phone" aria-label="Search students"><label class="chk" style="margin:0"><input type="checkbox" id="slArch"> Show left students</label></div>
       <div class="list" id="slList"></div>
+    </div>
+    <div class="card" id="pinCard" style="margin-top:14px">
+      <h2>Student login (PINs)</h2>
+      <p class="hint">Every student gets a 4-digit PIN. On the student page they log in with Class, Roll no. and PIN, and see only their own class. Students need a roll number. Cloud backup must be on.</p>
+      <p class="total" id="pinInfo"></p>
+      <div class="bar"><button class="main" id="pinMake">Make PINs &amp; upload</button><button class="small" id="pinCopy">Copy PIN list</button></div>
+      <p class="status" id="pinStatus" aria-live="polite"></p>
     </div>
   </div>
 
@@ -2935,7 +2948,7 @@ window.__kcc = {TeX, buildPdfPage, buildDocx, parseBulk, get bank(){ return bank
 
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
-function saveStudents(){ fbMark(); (useLS ? Promise.resolve(store('kccStudents', students)) : IDB.set('students', students)).catch(() => status('Could not save students. Phone storage may be full.', true)); }
+function saveStudents(){ fbMark(); pinMark(); (useLS ? Promise.resolve(store('kccStudents', students)) : IDB.set('students', students)).catch(() => status('Could not save students. Phone storage may be full.', true)); }
 function saveResults(){ fbMark(); (useLS ? Promise.resolve(store('kccResults', results)) : IDB.set('results', results)).catch(() => status('Could not save marks. Phone storage may be full.', true)); }
 const CLS = ['IX','X','XI','XII'];
 const byRoll = (a, b) => (parseFloat(a.roll) || 1e9) - (parseFloat(b.roll) || 1e9) || String(a.roll || '').localeCompare(String(b.roll || '')) || a.name.localeCompare(b.name);
@@ -2966,7 +2979,7 @@ function renderStud(){
   for (const b of $('stTabs').children) b.classList.toggle('on', b.dataset.v === stTab);
   for (const t of ['list','att','marks','res','ana','plan']) $('st-' + t).classList.toggle('hide', t !== stTab);
   fillBatchUI();
-  if (stTab === 'list') renderStuList(); if (stTab === 'marks') fillTestSelect(); if (stTab === 'res') renderResult(); if (stTab === 'ana') renderAnalysis(); if (stTab === 'att') renderAtt(); if (stTab === 'plan') renderPlan();
+  if (stTab === 'list'){ renderStuList(); pinInfo(); } if (stTab === 'marks') fillTestSelect(); if (stTab === 'res') renderResult(); if (stTab === 'ana') renderAnalysis(); if (stTab === 'att') renderAtt(); if (stTab === 'plan') renderPlan();
 }
 $('stTabs').onclick = e => { const v = e.target.dataset.v; if (!v) return; stTab = v; renderStud(); };
 /* --- student list --- */
@@ -3007,19 +3020,21 @@ function renderStuList(){
   $('stCount').textContent = `Students · ${students.filter(s => !s.left).length}`;
   const list = $('slList'); list.textContent = '';
   if (!rows.length) list.append(el('p', students.length ? 'No students match.' : 'No students yet. Add them above.', 'hint'));
+  pinInfo();
   rows.forEach(s => {
     const it = el('div', null, 'item stu' + (s.left ? ' left' : '')), top = el('div');
     it.append(avatar(s));
     top.append(el('b', `${s.roll ? s.roll + '. ' : ''}${s.name}`)); if (s.left) top.append(el('span', 'Left', 'badge d'));
     const tests = results.filter(r => r.marks[s.id] && !r.marks[s.id].ab && r.marks[s.id].total != null);
     const avg = tests.length ? Math.round(tests.reduce((t, r) => t + pct(r.marks[s.id].total, r.max), 0) / tests.length) : null;
-    it.append(top, el('div', `Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}${s.broll ? ' · Board roll ' + s.broll : ''}${s.phone ? ' · ' + s.phone : ''}${tests.length ? ` · ${tests.length} test${tests.length > 1 ? 's' : ''}, average ${avg}%` : ''}`, 'tag'));
+    it.append(top, el('div', `Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}${s.broll ? ' · Board roll ' + s.broll : ''}${s.phone ? ' · ' + s.phone : ''}${tests.length ? ` · ${tests.length} test${tests.length > 1 ? 's' : ''}, average ${avg}%` : ''}${s.pin ? ' · PIN ' + s.pin : ''}`, 'tag'));
     const b = el('div', null, 'b');
     const ed = el('button', 'Edit', 'small'); ed.onclick = () => { editStu = s.id; stuPhoto = s.photo || null; $('sName').value = s.name; $('sRoll').value = s.roll || ''; $('sBRoll').value = s.broll || ''; showStuPhoto(); $('sCls').value = s.cls; $('sBatch').value = s.batch || ''; $('sPhone').value = s.phone || ''; $('sParent').value = s.parent || ''; $('sNote').value = s.note || ''; $('sfTitle').textContent = 'Edit student'; $('sSave').textContent = 'Update student'; $('sName').scrollIntoView({behavior:'smooth', block:'center'}); };
     const rp = el('button', 'Report', 'small'); rp.onclick = () => { stTab = 'ana'; anTab = 'stu'; $('anCls').value = s.cls; renderStud(); $('anStuSel').value = s.id; renderStuAna(); };
     const lv = el('button', s.left ? 'Back in class' : 'Mark as left', 'small'); lv.onclick = () => { s.left = !s.left; saveStudents(); renderStuList(); };
     const del = el('button', 'Delete', 'small'); del.onclick = () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again (marks also go)'; return; } makeSnap('before').catch(() => {}); students = students.filter(x => x.id !== s.id); results.forEach(r => delete r.marks[s.id]); saveStudents(); saveResults(); renderStuList(); };
     b.append(ed, rp, lv, del);
+    if (s.pin && !s.left){ const sp = el('button', 'Send PIN', 'small'); sp.onclick = () => sendPin(s); const np = el('button', 'New PIN', 'small'); np.onclick = () => { if (!np.dataset.sure){ np.dataset.sure = 1; np.textContent = 'Tap again: old PIN stops'; return; } newPin(s); }; b.append(sp, np); }
     if (s.phone){ const w = el('a', 'WhatsApp', 'small btnlink'); w.href = 'https://wa.me/' + (s.phone.replace(/\D/g, '').length === 10 ? '91' : '') + s.phone.replace(/\D/g, ''); w.target = '_blank'; w.rel = 'noopener'; b.append(w); }
     it.append(b); list.append(it);
   });
@@ -3637,21 +3652,58 @@ service cloud.firestore {
     function isTeacher() {
       return request.auth != null && request.auth.token.email == '${email}';
     }
+    function bindPath() { return /databases/$(database)/documents/bind/$(request.auth.uid); }
+    function me() { return get(bindPath()).data; }
+    function isStudent() {
+      return request.auth != null && exists(bindPath())
+        && exists(/databases/$(database)/documents/keys/$(me().k));
+    }
+    function myClass(c) { return isStudent() && me().cls == c; }
+    function pubOf(id) { return get(/databases/$(database)/documents/pub/$(id)).data; }
+    function keyOf(k) { return get(/databases/$(database)/documents/keys/$(k)).data; }
+    function submitted(id) {
+      return exists(/databases/$(database)/documents/subs/$(id + '_' + me().sid));
+    }
+
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
-    match /site/{doc} {
+    match /site/{d} {
       allow read: if true;
       allow write: if isTeacher();
     }
+    match /keys/{k} {
+      allow get: if true;
+      allow list, write: if isTeacher();
+    }
+    match /bind/{u} {
+      allow read, delete: if request.auth != null && request.auth.uid == u;
+      allow create, update: if request.auth != null && request.auth.uid == u
+        && exists(/databases/$(database)/documents/keys/$(request.resource.data.k))
+        && keyOf(request.resource.data.k).sid == request.resource.data.sid
+        && keyOf(request.resource.data.k).cls == request.resource.data.cls;
+    }
     match /pub/{id} {
-      allow read: if true;
+      allow read: if isTeacher() || myClass(resource.data.cls);
       allow write: if isTeacher();
     }
     match /pub/{id}/parts/{part} {
-      allow read: if part.matches('(paper|file)_[0-9]+') || isTeacher()
-        || get(/databases/$(database)/documents/pub/$(id)).data.ans == true;
       allow write: if isTeacher();
+      allow read: if isTeacher() || (myClass(pubOf(id).cls) && (
+        part.matches('(paper|file|quiz)_[0-9]+')
+        || pubOf(id).ans == true
+        || (pubOf(id).instant == true && submitted(id))));
+    }
+    match /subs/{sub} {
+      allow get: if isTeacher() || (isStudent() && sub.matches('.*_' + me().sid));
+      allow list: if isTeacher() || (isStudent() && resource.data.sid == me().sid);
+      allow create: if isStudent()
+        && request.resource.data.sid == me().sid
+        && sub == request.resource.data.pub + '_' + me().sid
+        && pubOf(request.resource.data.pub).online == true
+        && pubOf(request.resource.data.pub).open == true
+        && myClass(pubOf(request.resource.data.pub).cls);
+      allow update, delete: if isTeacher();
     }
   }
 }`; }
@@ -3667,7 +3719,7 @@ function doneBar(id, x){ const b = $(id); b.textContent = ''; b.classList.remove
 $('pubOpen').onclick = () => {
   if (!paper) return status('Make the paper first.', true);
   const bk = !!paper.booklet; $('pubBox').classList.remove('hide'); $('pbDone').classList.add('hide');
-  $('pbTitle').value = paperName(); $('pbCls').value = S.cls; $('pbAnsBox').classList.toggle('hide', bk);
+  $('pbTitle').value = paperName(); $('pbCls').value = S.cls; $('pbAnsBox').classList.toggle('hide', bk); $('pbModeBox').classList.toggle('hide', bk); if (bk) $('pbMode').value = 'view'; $('pbMins').value = minsOf(S.time); $('pbOnBox').classList.toggle('hide', $('pbMode').value !== 'online');
   $('pbStatus').textContent = ''; $('pbStatus').classList.remove('err'); pubReady('pbStatus');
   $('pubBox').scrollIntoView({behavior:'smooth', block:'start'});
 };
@@ -3675,18 +3727,22 @@ $('pbCancel').onclick = () => $('pubBox').classList.add('hide');
 $('pbGo').onclick = async () => {
   if (!paper || !pubReady('pbStatus')) return;
   const ps = (t, e) => { $('pbStatus').textContent = t; $('pbStatus').classList.toggle('err', !!e); };
-  const bk = !!paper.booklet, ans = bk ? 'no' : $('pbAns').value, go = $('pbGo');
+  const bk = !!paper.booklet, ans = bk ? 'no' : $('pbAns').value, go = $('pbGo'), online = !bk && $('pbMode').value === 'online';
+  if (online && !paper.sets[0].sections.some(sec => sec.qs.some(q => q.options))) return ps('This paper has no MCQs, so it cannot be an online test. Choose “Read & save as PDF”.', true);
+  if (online && !students.some(st => st.pin && st.cls === $('pbCls').value)) return ps(`No Class ${$('pbCls').value} student has a PIN yet, so nobody could log in. Class → Students → Student login (PINs) → Make PINs & upload.`, true);
   const kinds = ['paper'].concat(ans === 'no' ? [] : ['key'].concat($('pbSol').checked ? ['sol'] : []));
   const NAME = {paper:bk ? 'booklet' : 'paper', key:'answer key', sol:'solutions'};
   go.disabled = true; $('pbDone').classList.add('hide');
   try {
     const id = uid(), ref = PUBC().doc(id), has = {};
     for (const k of kinds){ ps(`Preparing the ${NAME[k]}…`); const h = await pageHtml(k); ps(`Uploading the ${NAME[k]}…`); has[k] = await putPart(ref, k, canGz ? await gz(h) : h); }
+    if (online){ ps('Uploading the online test…'); for (const [k, v] of [['quiz', quizData()], ['qkey', quizKey()]]){ const j = JSON.stringify(v); has[k] = await putPart(ref, k, canGz ? await gz(j) : j); } }
+    markUsed(); savePaper('done');
     const x = {title:$('pbTitle').value.trim() || paperName(), cls:$('pbCls').value, batch:$('pbBatch').value.trim(), kind:'paper', type:bk ? BOOK_NAME[paper.booklet] : S.mode === 'worksheet' ? 'Worksheet' : 'Test', at:Date.now(), ans:ans === 'now', has, z:canGz,
-      marks:bk ? 0 : paperMarks(), nq:bk ? paper.n : paper.sets[0].sections.reduce((t, s) => t + s.qs.length, 0), sets:bk ? 1 : paper.sets.length, note:''};
-    await withTO(ref.set(x), 30000); x.id = id; siteInfo();
-    markUsed(); savePaper('done'); pubList = null;
-    ps(`Published ✓ Students of Class ${x.cls} can see it now.` + (ans === 'later' ? ' Answers stay hidden until you tap “Show answers” in My papers → Student portal.' : ''));
+      marks:bk ? 0 : paperMarks(), nq:bk ? paper.n : paper.sets[0].sections.reduce((t, s) => t + s.qs.length, 0), sets:bk ? 1 : paper.sets.length, note:'', instant:online && $('pbRes').value === 'instant', online, open:online, paperId:paper.pid || null};
+    if (online){ x.type = 'Online test'; x.mins = Math.max(1, Math.min(300, +$('pbMins').value || 20)); x.mcq = paper.sets[0].sections.reduce((t, s) => t + s.qs.filter(q => q.options).length, 0); }
+    await withTO(ref.set(x), 30000); x.id = id; siteInfo(); pubList = null;
+    ps(`Published ✓ Students of Class ${x.cls} can see it now.` + (online ? ` Online test is open (${x.mins} minutes). Close it from My papers → Student portal when the time is over; tap “Get results” there.` : '') + (ans === 'later' ? ' Answers stay hidden until you tap “Show answers” in My papers → Student portal.' : ''));
     doneBar('pbDone', x);
   } catch(e) { ps(spErr(e), true); }
   finally { go.disabled = false; document.body.classList.remove('haspdf'); }
@@ -3706,8 +3762,9 @@ async function renderPortal(force){
   pubList.forEach(x => {
     const it = el('div', null, 'item'), top = el('div'), hasAns = !!(x.has && (x.has.key || x.has.sol));
     top.append(el('span', x.type || 'File', 'badge'), el('b', x.title)); it.append(top);
-    it.append(el('div', `${new Date(x.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})} · Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}${hasAns ? (x.ans ? ' · answers shown to students' : ' · answers hidden') : ''}`, 'tag'));
+    it.append(el('div', `${new Date(x.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})} · Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}${x.online ? ` · ${x.mins} min · ${x.open ? 'OPEN' : 'closed'}` : ''}${hasAns ? (x.ans ? ' · answers shown to students' : ' · answers hidden') : ''}`, 'tag'));
     const b = el('div', null, 'b'), sh = el('button', 'Share', 'small'); sh.onclick = () => shareText(pubMsg(x)); b.append(sh);
+    if (x.online){ const gr = el('button', 'Get results', 'small main'); gr.onclick = () => getResults(x); const oc = el('button', x.open ? 'Close test' : 'Reopen test', 'small'); oc.onclick = async () => { oc.disabled = true; try { await withTO(PUBC().doc(x.id).update({open:!x.open}), 20000); x.open = !x.open; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); oc.disabled = false; } }; b.append(gr, oc); }
     if (hasAns){ const a = el('button', x.ans ? 'Hide answers' : 'Show answers', 'small' + (x.ans ? '' : ' main')); a.onclick = async () => { a.disabled = true; try { await withTO(PUBC().doc(x.id).update({ans:!x.ans}), 20000); x.ans = !x.ans; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); a.disabled = false; } }; b.append(a); }
     const del = el('button', 'Delete', 'small'); del.onclick = async () => {
       if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again to delete'; return; } del.disabled = true;
@@ -3735,13 +3792,84 @@ $('spUpGo').onclick = async () => {
     else { const u = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); data = btoa(s); mime = 'application/pdf'; }
     const id = uid(), ref = PUBC().doc(id); ps('Uploading…');
     const n = await putPart(ref, 'file', data);
-    const x = {title:$('spTitle').value.trim() || f.name.replace(/\.[^.]+$/, ''), cls:$('spCls').value, batch:$('spBatch').value.trim(), kind:'file', type:isPdf ? 'PDF' : 'Photo', at:Date.now(), ans:false, has:{file:n}, z:false, mime, fname:isPdf ? f.name : f.name.replace(/\.[^.]+$/, '') + (mime === 'image/png' ? '.png' : '.jpg'), size:f.size, note:$('spNote').value.trim()};
+    const x = {title:$('spTitle').value.trim() || f.name.replace(/\.[^.]+$/, ''), cls:$('spCls').value, batch:$('spBatch').value.trim(), kind:'file', type:isPdf ? 'PDF' : 'Photo', at:Date.now(), ans:false, instant:false, has:{file:n}, z:false, mime, fname:isPdf ? f.name : f.name.replace(/\.[^.]+$/, '') + (mime === 'image/png' ? '.png' : '.jpg'), size:f.size, note:$('spNote').value.trim()};
     await withTO(ref.set(x), 30000); x.id = id; siteInfo();
     ps(`Published ✓ Students of Class ${x.cls} can see “${x.title}” now.`); doneBar('spDone', x);
     $('spFile').value = ''; $('spTitle').value = ''; $('spNote').value = ''; pubList = null; renderPortal(true);
   } catch(e) { ps(spErr(e), true); }
   finally { go.disabled = false; }
 };
+
+/* ---------- STUDENT LOGIN: a 4-digit PIN per student. keys/{class}_{roll}_{pin} lets the student page log in. ---------- */
+const rollId = r => String(r || '').trim().toUpperCase().replace(/[\/\s]+/g, '-');
+const keyId = s => `${s.cls}_${rollId(s.roll)}_${s.pin}`;
+let keyTimer = null;
+function randPin(s){ for (let t = 0; t < 50; t++){ const p = String(1000 + crypto.getRandomValues(new Uint16Array(1))[0] % 9000); if (!students.some(o => o !== s && o.cls === s.cls && rollId(o.roll) === rollId(s.roll) && o.pin === p)) return p; } return String(1000 + Math.floor(Math.random() * 9000)); }
+function keysWanted(){ const m = {}; students.filter(s => !s.left && s.pin && rollId(s.roll)).forEach(s => m[keyId(s)] = {sid:s.id, name:s.name, roll:rollId(s.roll), cls:s.cls, batch:s.batch || ''}); return m; }
+async function syncKeys(){
+  if (!fbUser) throw {code:'nologin'};
+  const col = firebase.firestore().collection('keys'), want = keysWanted(), have = {};
+  (await withTO(col.get(), 25000)).docs.forEach(d => have[d.id] = d.data());
+  const same = (a, b) => a && b && ['sid','name','roll','cls','batch'].every(k => a[k] === b[k]);
+  let n = 0;
+  for (const id in have) if (!want[id]){ await withTO(col.doc(id).delete(), 20000); n++; }
+  for (const id in want) if (!same(want[id], have[id])){ await withTO(col.doc(id).set(want[id]), 20000); n++; }
+  store('kccKeysAt', Date.now()); return n;
+}
+function pinMark(){ if (!fbUser || !students.some(s => s.pin)) return; clearTimeout(keyTimer); keyTimer = setTimeout(() => syncKeys().then(() => pinInfo()).catch(() => {}), 4000); }
+function pinInfo(){
+  const box = $('pinInfo'); if (!box) return;
+  const act = students.filter(s => !s.left), withPin = act.filter(s => s.pin), noRoll = act.filter(s => !rollId(s.roll)).length;
+  box.textContent = act.length ? `${withPin.length} of ${act.length} students have a PIN.` + (noRoll ? ` ${noRoll} have no roll number (add one to give a PIN).` : '') : 'Add students first.';
+  $('pinMake').textContent = withPin.length && withPin.length >= act.length - noRoll ? 'Upload PINs again' : 'Make PINs & upload';
+}
+const pinMsg = s => `*${S.inst || 'KCC'} – Student login*\nName: ${s.name}\nClass: ${s.cls}   Roll no.: ${rollId(s.roll)}\nPIN: ${s.pin}\nOpen: ${fbS.cfg ? stuLink() : ''}\nKeep your PIN secret.`;
+function sendPin(s){ const ph = (s.phone || s.parent || '').replace(/\D/g, ''), txt = encodeURIComponent(pinMsg(s)); window.open(ph ? `https://wa.me/${ph.length === 10 ? '91' + ph : ph}?text=${txt}` : `https://wa.me/?text=${txt}`, '_blank'); }
+async function newPin(s){ s.pin = randPin(s); saveStudents(); renderStuList(); $('pinStatus').textContent = `New PIN for ${s.name}: ${s.pin}. Uploading…`; try { await syncKeys(); $('pinStatus').textContent = `New PIN for ${s.name}: ${s.pin} ✓ The old PIN no longer works. Tap “Send PIN”.`; } catch(e) { $('pinStatus').textContent = e.code === 'nologin' ? 'Saved on the phone. Log in to cloud backup (Settings) to upload it.' : spErr(e); } }
+$('pinMake').onclick = async () => {
+  const ps = (t, e) => { $('pinStatus').textContent = t; $('pinStatus').classList.toggle('err', !!e); };
+  if (!fbS.cfg || !fbUser) return ps('First turn on cloud backup and log in: Settings → Cloud backup (Firebase).', true);
+  let made = 0; students.filter(s => !s.left && !s.pin && rollId(s.roll)).forEach(s => { s.pin = randPin(s); made++; });
+  if (made) saveStudents(); renderStuList(); pinInfo(); clearTimeout(keyTimer);
+  ps('Uploading…'); $('pinMake').disabled = true;
+  try { await syncKeys(); ps(`Done ✓ ${made ? made + ' new PINs made. ' : ''}Students can log in now. Use “Send PIN” on each student to send it on WhatsApp.`); }
+  catch(e) { ps(e.code === 'nologin' ? 'Log in to cloud backup first.' : spErr(e), true); }
+  finally { $('pinMake').disabled = false; }
+};
+$('pinCopy').onclick = async () => {
+  const rows = students.filter(s => !s.left && s.pin).sort((a, b) => CLS.indexOf(a.cls) - CLS.indexOf(b.cls) || byRoll(a, b)).map(s => `Class ${s.cls}${s.batch ? ' ' + s.batch : ''} · Roll ${rollId(s.roll)} · ${s.name} · PIN ${s.pin}`);
+  if (!rows.length) return ($('pinStatus').textContent = 'No PINs yet.');
+  try { await navigator.clipboard.writeText(rows.join('\n')); $('pinStatus').textContent = `${rows.length} PINs copied (for your own record; don't post them in a group).`; } catch(e) {}
+};
+
+/* ---------- ONLINE TEST: quiz (no answers) + qkey (answers, locked by rules) + submissions in subs/{pub}_{student} ---------- */
+const minsOf = t => { const s = String(t || ''), h = s.match(/(\d+(?:\.\d+)?)\s*(½)?\s*h/i), m = s.match(/(\d+)\s*m/i); return h ? Math.round((+h[1] + (h[2] ? 0.5 : 0)) * 60) : m ? +m[1] : 20; };
+function quizData(){ let n = 0; return {secs:paper.sets[0].sections.map(sec => ({key:sec.key, marks:sec.marks, qs:sec.qs.map(q => { const o = {n:++n, h:mh(qText(q))}; if (q.options) o.o = q.options.map(x => mh(x)); if (q.ar) o.ar = 1; if (q.img) o.img = q.img.data; return o; })}))}; }
+function quizKey(){ const all = paper.sets[0].sections.flatMap(sec => sec.qs.map(q => ({q, sec}))); let n = 0; return {c:all.map(x => x.q.options ? x.q.correct : null), a:all.map(x => mh(keyAns(x.q))), qs:all.map(x => ({n:++n, max:x.sec.marks, sec:x.sec.key, ch:x.q.ch || '', tp:x.q.tp || '', diff:x.q.diff || 'Medium'}))}; }
+$('pbMode').onchange = () => $('pbOnBox').classList.toggle('hide', $('pbMode').value !== 'online');
+async function readPart(x, k){ let s = ''; for (let i = 0; i < x.has[k]; i++){ const d = await withTO(PUBC().doc(x.id).collection('parts').doc(`${k}_${i}`).get(), 60000); if (!d.exists) throw {code:'incomplete'}; s += d.data().d; } return x.z ? gunz(s) : s; }
+async function getResults(x){
+  const ps = (t, e) => { $('spStatus').textContent = t; $('spStatus').classList.toggle('err', !!e); };
+  ps('Reading submissions…');
+  try {
+    const kq = JSON.parse(await readPart(x, 'qkey')), subs = (await withTO(firebase.firestore().collection('subs').where('pub', '==', x.id).get(), 25000)).docs.map(d => d.data());
+    let r = results.find(y => y.pubId === x.id);
+    if (!r){ r = {id:uid(), pubId:x.id, paperId:x.paperId || null, name:x.title, cls:x.cls, batch:x.batch || '', date:x.at, dateText:new Date(x.at).toLocaleDateString('en-IN'), max:kq.qs.reduce((t, q) => t + q.max, 0), qs:kq.qs, marks:{}, mode:'qw'}; results.push(r); }
+    let n = 0, unknown = 0;
+    subs.forEach(s => {
+      if (!students.some(st => st.id === s.sid)){ unknown++; return; }
+      const m = r.marks[s.sid] = r.marks[s.sid] || {}; m.q = m.q || []; m.ab = false; m.online = s.at;
+      kq.c.forEach((c, k) => { if (c != null) m.q[k] = s.ans[k] === c ? kq.qs[k].max : 0; });
+      m.total = calcTotal(m, r); n++;
+    });
+    r.mode = 'qw'; saveResults();
+    const cls = students.filter(s => !s.left && s.cls === x.cls && (!x.batch || s.batch === x.batch)).length;
+    ps(`${n} of ${cls} students submitted. MCQ marks are filled in Class → Results` + (kq.c.some(c => c == null) ? '; add marks of the other questions in Enter marks (question-wise).' : '.') + (unknown ? ` ${unknown} submission(s) from deleted students skipped.` : ''));
+    const b = $('spDone'); b.textContent = ''; b.classList.remove('hide');
+    const o = el('button', 'Open result', 'main small'); o.onclick = () => { stTab = 'res'; go('stud'); $('rsTest').value = r.id; renderResult(); }; b.append(o);
+    if (kq.c.some(c => c == null)){ const e2 = el('button', 'Enter other marks', 'small'); e2.onclick = () => { stTab = 'marks'; go('stud'); fillTestSelect(); $('mtTest').value = 'r:' + r.id; mtTestChanged(); $('mtOpen').click(); }; b.append(e2); }
+  } catch(e) { ps(spErr(e), true); }
+}
 
 /* ---------- IMAGES: every A4 page as a PNG (for WhatsApp, status, printing a single page) ---------- */
 const MM = 96 / 25.4; // px per mm

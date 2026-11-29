@@ -10,63 +10,99 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+Math&display=swap" rel="stylesheet">
 <style>
-/* Student page of KCC Teacher Pro: shows what the teacher published. No login, nothing is stored except the chosen class. */
-:root{--bg:#faf7ee;--ink:#141a2b;--soft:#5b6378;--panel:#fff;--line:#e3dcc6;--navy:#1b2a5e;--gold:#f5c518;--red:#d7263d;color-scheme:light}
+/* Student page of KCC Teacher Pro: log in with Class + Roll no. + PIN, read what the teacher published, take online tests. */
+:root{--bg:#faf7ee;--ink:#141a2b;--soft:#5b6378;--panel:#fff;--line:#e3dcc6;--navy:#1b2a5e;--gold:#f5c518;--red:#d7263d;--green:#2e9e4f;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,system-ui,sans-serif}
 .top{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold);padding:12px 14px}
 .brand{display:flex;align-items:center;gap:12px;max-width:820px;margin:0 auto}
 .logo{flex:none;width:48px;height:48px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font:italic 800 17px "Barlow Condensed",sans-serif;overflow:hidden;border:2px solid #fff}
 .logo.img{background:#fff}.logo img{width:100%;height:100%;object-fit:contain}
+.bt{flex:1;min-width:0}
 h1{margin:0;font:800 24px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.3px}
 .sub{font-size:13px;color:var(--gold);font-weight:600}
 main{max-width:820px;margin:0 auto;padding:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 h2{font:800 22px "Barlow Condensed",sans-serif;color:var(--navy);margin:0 0 6px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;font:18px inherit;font-family:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:48px}
 button,.btn{font:600 15px inherit;font-family:inherit;min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 button.main,.btn.main{background:var(--gold);border-color:#e0b300;color:var(--navy);font-weight:700}
 button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+button:disabled{opacity:.55}
+.full{width:100%}
 :focus-visible{outline:3px solid var(--navy);outline-offset:2px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:38px;border-radius:20px;padding:4px 14px}
 .list{display:grid;gap:10px}
 .item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:10px 12px;min-height:0}
+.item.test{border-left-color:var(--red)}
 .item b{display:block;font-size:17px;color:var(--navy)}
 .item .tag{font-size:13px;color:var(--soft);font-weight:500}
 .item .note{font-size:14px;margin-top:2px;font-weight:500}
 .badge{display:inline-block;font:700 12px system-ui,sans-serif;padding:1px 8px;border-radius:10px;background:#e8ecf8;color:var(--navy);margin-right:6px;vertical-align:middle}
-.badge.ans{background:#e3f5e8;color:#14532d}
+.badge.ans,.badge.done{background:#e3f5e8;color:#14532d}.badge.live{background:#fde7ea;color:#8b1022}
 .hint{font-size:14px;color:var(--soft);margin:6px 0}
 .err{color:var(--red);font-weight:600}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grow{flex:1}
+.who{font-size:13px;color:#d6dcf0;margin-top:2px}
+.who button{min-height:28px;padding:0 8px;font-size:12px;background:transparent;color:#fff;border-color:#ffffff60;margin-left:6px}
 .vtop{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
 .vtitle{font:800 20px "Barlow Condensed",sans-serif;color:var(--navy);margin:4px 0}
+.timer{font:800 22px "Barlow Condensed",sans-serif;color:var(--navy);background:var(--gold);border-radius:9px;padding:2px 12px}.timer.low{background:var(--red);color:#fff}
 .hide{display:none!important}
+math{font-family:math,"Cambria Math","Noto Sans Math",serif}
+/* test */
+.qz{background:#fff;color:#111;border-radius:6px;padding:12px;margin-top:10px;font:16px/1.55 Cambria,Georgia,serif}
+.qsec{font:800 18px "Barlow Condensed",sans-serif;color:var(--navy);border-bottom:2px solid var(--gold);margin:14px 0 6px}
+.qq{padding:8px 0 12px;border-bottom:1px solid #eee}
+.qh{white-space:pre-wrap}.qh b.n{color:var(--red);margin-right:4px}
+.qq img{max-width:100%;display:block;margin:6px 0}
+.opts{display:grid;gap:6px;margin-top:8px}
+.opt{justify-content:flex-start;text-align:left;width:100%;font:16px/1.4 Cambria,Georgia,serif;padding:8px 10px;min-height:46px;gap:8px;white-space:normal}
+.opt i{flex:none;font-style:normal;font-weight:700;width:28px;height:28px;border-radius:50%;border:2px solid var(--navy);display:grid;place-items:center;font-family:system-ui;font-size:14px}
+.opt.sel{background:#e8ecf8;border-color:var(--navy)}.opt.sel i{background:var(--navy);color:#fff}
+.opt.right{background:#e3f5e8;border-color:var(--green)}.opt.right i{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{background:#fde7ea;border-color:var(--red)}.opt.wrong i{background:var(--red);border-color:var(--red);color:#fff}
+.write{font:600 13px system-ui,sans-serif;color:var(--soft);margin-top:6px}
+.score{text-align:center;padding:10px}.score b{display:block;font:800 44px "Barlow Condensed",sans-serif;color:var(--navy)}
+.qa{font:600 13px system-ui,sans-serif;margin-top:4px}
 #printRoot{display:none}
-body.viewing #printRoot{display:block;background:#fff;color:#111;max-width:820px;margin:10px auto 40px;padding:14px 12px;box-shadow:0 1px 2px #0002,0 8px 28px #1b2f6b22;border-radius:4px;overflow-x:auto}
+body.viewing #printRoot.show{display:block;background:#fff;color:#111;max-width:820px;margin:10px auto 40px;padding:14px 12px;box-shadow:0 1px 2px #0002,0 8px 28px #1b2f6b22;border-radius:4px;overflow-x:auto}
 body.viewing main>*:not(#viewer){display:none}
 #printRoot .imgfile{display:block;max-width:100%;margin:auto}
 @media screen{#printRoot .pp-wm{display:none}}
 @media screen and (max-width:700px){#printRoot .pp-cols{column-count:1!important;column-rule:none!important}#printRoot .pp-cover img{width:100%;height:auto}#printRoot .pp-cover{height:auto}}
-@media print{body>*:not(#printRoot){display:none!important}body{background:#fff;margin:0}body.viewing #printRoot{display:block;box-shadow:none;margin:0;padding:0;max-width:none;border-radius:0}}
+@media print{body>*:not(#printRoot){display:none!important}body{background:#fff;margin:0}body.viewing #printRoot.show{display:block;box-shadow:none;margin:0;padding:0;max-width:none;border-radius:0}}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><div class="logo" id="logo">KCC</div><div><h1 id="inst">Student Corner</h1><div class="sub" id="subl">Tests · Worksheets · Notes</div></div></div></header>
+<header class="top"><div class="brand"><div class="logo" id="logo">KCC</div><div class="bt"><h1 id="inst">Student Corner</h1><div class="sub" id="subl">Tests · Worksheets · Notes</div><div class="who hide" id="who"><span id="whoTxt"></span><button id="logout">Log out</button></div></div></div></header>
 <main>
   <div class="card" id="noLink"><h2>Link not complete</h2><p>Please open the full link your teacher sent on WhatsApp.</p></div>
+  <section id="login" class="hide">
+    <div class="card">
+      <h2>Log in</h2>
+      <p class="hint">Use the Class, Roll no. and PIN your teacher sent you.</p>
+      <label for="lgCls">Class</label><select id="lgCls"><option value="IX">IX</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select>
+      <label for="lgRoll">Roll no.</label><input id="lgRoll" inputmode="numeric" autocomplete="off">
+      <label for="lgPin">PIN</label><input id="lgPin" inputmode="numeric" maxlength="4" autocomplete="off" type="password">
+      <button class="main full" id="lgGo" style="margin-top:12px">Log in</button>
+      <p class="hint" id="lgMsg" aria-live="polite"></p>
+    </div>
+  </section>
   <section id="home" class="hide">
-    <div class="card"><h2>Your class</h2><div class="chips" id="clsChips"></div><p class="hint" id="count"></p></div>
     <div class="list" id="list"></div>
     <p class="hint" id="status" aria-live="polite"></p>
+    <div class="bar"><button id="reload" class="small">↻ Refresh</button></div>
     <p class="hint">Tip: Chrome menu ⋮ → “Add to Home screen” to keep this page like an app.</p>
   </section>
   <section id="viewer" class="hide">
     <div class="vtop">
-      <div class="bar"><button id="back">‹ Back</button><span class="grow"></span><button class="main" id="print">Save as PDF / Print</button></div>
+      <div class="bar"><button id="back">‹ Back</button><span class="grow"></span><span class="timer hide" id="timer"></span><button class="main" id="print">Save as PDF / Print</button></div>
       <div class="vtitle" id="vTitle"></div>
       <div class="bar" id="vTabs"></div>
       <p class="hint" id="vStatus" aria-live="polite"></p>
     </div>
+    <div id="test"></div>
   </section>
 </main>
 <div id="printRoot"></div>
@@ -75,72 +111,103 @@ body.viewing main>*:not(#viewer){display:none}
 const $ = id => document.getElementById(id);
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
-const CLS = ['IX','X','XI','XII'];
-let note = '', titleKeep = null, db = null, items = [], cls = localStorage.getItem('stuCls') || '', cur = null, cache = {}, pdfUrl = null;
+const LS = {get:k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }, set:(k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }, del:k => { try { localStorage.removeItem(k); } catch(e) {} }};
+let db = null, auth = null, me = null, items = [], done = {}, cur = null, cache = {}, pdfUrl = null, note = '', titleKeep = null, tick = null;
+const rollId = r => String(r || '').trim().toUpperCase().replace(/[\/\s]+/g, '-');
 // link: student.html#c=<config>&id=<item>
 const hp = new URLSearchParams(location.hash.slice(1));
 let cfg = null;
-try { if (hp.get('c')){ const j = JSON.parse(atob(hp.get('c').replace(/-/g, '+').replace(/_/g, '/'))); if (j.k && j.p && j.a){ cfg = j; localStorage.setItem('stuCfg', JSON.stringify(j)); } } } catch(e) {}
-if (!cfg) try { cfg = JSON.parse(localStorage.getItem('stuCfg')); } catch(e) {}
+try { if (hp.get('c')){ const j = JSON.parse(atob(hp.get('c').replace(/-/g, '+').replace(/_/g, '/'))); if (j.k && j.p && j.a){ cfg = j; LS.set('stuCfg', j); } } } catch(e) {}
+if (!cfg) cfg = LS.get('stuCfg');
 const linkFor = id => location.href.split('#')[0] + '#c=' + btoa(JSON.stringify(cfg)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_') + (id ? '&id=' + id : '');
-const script = src => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad({code:'net'}); document.head.append(s); });
+const script = src => new Promise((ok, bad) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad({code:'net'}); document.head.append(s); });
 const withTO = (p, ms) => Promise.race([p, new Promise((_, bad) => setTimeout(() => bad({code:'timeout'}), ms))]);
 const msg = (id, t, err) => { $(id).textContent = t; $(id).classList.toggle('err', !!err); };
-function errText(e){ const c = String((e && (e.code || e.message)) || e); if (c === 'net' || /timeout|unavailable|network/.test(c)) return 'No internet. Connect and pull down to refresh.'; if (/permission/.test(c)) return 'This is not available yet. Ask your teacher.'; return 'Something went wrong: ' + c; }
+function errText(e){ const c = String((e && (e.code || e.message)) || e); if (c === 'net' || /timeout|unavailable|network/.test(c)) return 'No internet. Connect and tap Refresh.'; if (/operation-not-allowed|admin-restricted/.test(c)) return 'Login is not switched on yet. Please tell sir.'; if (/permission/.test(c)) return 'Not allowed. Log out and log in again with your PIN.'; return 'Something went wrong: ' + c; }
 async function gunz(b){ const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
 const when = t => new Date(t).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+function show(id){ for (const s of ['noLink','login','home']) $(s).classList.toggle('hide', s !== id); }
 
 async function start(){
-  if (!cfg) return;
-  $('noLink').classList.add('hide'); $('home').classList.remove('hide');
+  if (!cfg) return show('noLink');
+  { const c = LS.get('stuCls'); if (c) $('lgCls').value = c; }
+  try {
+    if (!(window.firebase && firebase.auth && firebase.firestore)){ await script(SDK + 'firebase-app-compat.js'); await script(SDK + 'firebase-auth-compat.js'); await script(SDK + 'firebase-firestore-compat.js'); }
+    if (!firebase.apps.length) firebase.initializeApp({apiKey:cfg.k, authDomain:cfg.p + '.firebaseapp.com', projectId:cfg.p, appId:cfg.a});
+    db = firebase.firestore(); auth = firebase.auth();
+    withTO(db.collection('site').doc('info').get(), 20000).then(d => { if (!d.exists) return; const s = d.data(); if (s.inst){ $('inst').textContent = s.inst; document.title = s.inst + ' – Student Corner'; } $('subl').textContent = [s.teacher, 'Student Corner'].filter(Boolean).join(' · '); const lg = $('logo'); if (s.logo){ lg.textContent = ''; const i = new Image(); i.src = s.logo; i.alt = ''; lg.append(i); lg.classList.add('img'); } else lg.textContent = s.brand || 'KCC'; }).catch(() => {});
+    await new Promise(ok => { const un = auth.onAuthStateChanged(() => { un(); ok(); }); });
+    const saved = LS.get('stuLogin');
+    if (saved && saved.k){ try { await bind(saved); return home(); } catch(e) { if (/permission/.test(String(e.code || e))){ LS.del('stuLogin'); show('login'); return msg('lgMsg', 'Your PIN was changed. Please log in again.', true); } throw e; } }
+    show('login');
+  } catch(e) { show('login'); msg('lgMsg', errText(e), true); }
+}
+async function bind(k){ // connect this phone's anonymous login to the student (rules check the key exists)
+  if (!auth.currentUser) await withTO(auth.signInAnonymously(), 25000);
+  const d = await withTO(db.collection('keys').doc(k.k).get(), 20000); if (!d.exists) throw {code:'permission-denied'};
+  const s = d.data(); await withTO(db.collection('bind').doc(auth.currentUser.uid).set({k:k.k, sid:s.sid, cls:s.cls, at:Date.now()}), 20000);
+  me = {k:k.k, sid:s.sid, cls:s.cls, batch:s.batch || '', name:s.name, roll:s.roll}; LS.set('stuLogin', me);
+}
+$('lgGo').onclick = async () => {
+  const cls = $('lgCls').value, roll = rollId($('lgRoll').value), pin = $('lgPin').value.trim();
+  if (!roll || !/^\d{4}$/.test(pin)) return msg('lgMsg', 'Type your roll no. and 4-digit PIN.', true);
+  $('lgGo').disabled = true; msg('lgMsg', 'Checking…'); LS.set('stuCls', cls);
+  try { const k = `${cls}_${roll}_${pin}`, d = await withTO(db.collection('keys').doc(k).get(), 20000); if (!d.exists){ msg('lgMsg', 'Roll no. or PIN is not right. Check the message from sir.', true); return; } await bind({k}); $('lgPin').value = ''; home(); }
+  catch(e) { msg('lgMsg', errText(e), true); }
+  finally { $('lgGo').disabled = false; }
+};
+$('logout').onclick = async () => { if (me) $('lgCls').value = me.cls; $('lgRoll').value = ''; $('lgPin').value = ''; msg('lgMsg', ''); try { await db.collection('bind').doc(auth.currentUser.uid).delete(); } catch(e) {} LS.del('stuLogin'); me = null; items = []; $('who').classList.add('hide'); close(); show('login'); };
+async function home(){
+  show('home'); $('who').classList.remove('hide'); $('whoTxt').textContent = `${me.name} · Class ${me.cls}${me.batch ? ' ' + me.batch : ''} · Roll ${me.roll}`;
   msg('status', 'Loading…');
   try {
-    if (!window.firebase){ await script(SDK + 'firebase-app-compat.js'); await script(SDK + 'firebase-firestore-compat.js'); }
-    if (!firebase.apps.length) firebase.initializeApp({apiKey:cfg.k, authDomain:cfg.p + '.firebaseapp.com', projectId:cfg.p, appId:cfg.a});
-    db = firebase.firestore();
-    withTO(db.collection('site').doc('info').get(), 20000).then(d => { if (!d.exists) return; const s = d.data(); if (s.inst){ $('inst').textContent = s.inst; document.title = s.inst + ' – Student Corner'; } $('subl').textContent = [s.teacher, 'Student Corner'].filter(Boolean).join(' · '); const lg = $('logo'); if (s.logo){ lg.textContent = ''; const i = new Image(); i.src = s.logo; i.alt = ''; lg.append(i); lg.classList.add('img'); } else lg.textContent = s.brand || 'KCC'; }).catch(() => {});
-    const q = await withTO(db.collection('pub').orderBy('at', 'desc').limit(100).get(), 25000);
-    items = q.docs.map(d => ({id:d.id, ...d.data()}));
+    const q = await withTO(db.collection('pub').where('cls', '==', me.cls).get(), 25000);
+    items = q.docs.map(d => ({id:d.id, ...d.data()})).filter(x => !x.batch || x.batch === me.batch).sort((a, b) => b.at - a.at);
+    const sq = await withTO(db.collection('subs').where('sid', '==', me.sid).get(), 25000).catch(() => null);
+    done = {}; if (sq) sq.docs.forEach(d => done[d.data().pub] = d.data());
     msg('status', ''); renderList();
-    const want = new URLSearchParams(location.hash.slice(1)).get('id'); if (want){ const x = items.find(y => y.id === want); if (x) open(x, false); else msg('status', 'That item was removed by the teacher.', true); }
+    const want = new URLSearchParams(location.hash.slice(1)).get('id'); if (want && !cur){ const x = items.find(y => y.id === want); if (x) open(x, false); else msg('status', 'That item is not available for your class, or sir removed it.', true); }
   } catch(e) { msg('status', errText(e), true); }
 }
+$('reload').onclick = () => home();
 function renderList(){
-  const cc = $('clsChips'); cc.textContent = '';
-  [['', 'All'], ...CLS.map(c => [c, 'Class ' + c])].forEach(([v, l]) => { const b = el('button', l); if (v === cls) b.className = 'on'; b.onclick = () => { cls = v; localStorage.setItem('stuCls', v); renderList(); }; cc.append(b); });
-  const rows = items.filter(x => !cls || x.cls === cls), list = $('list'); list.textContent = '';
-  $('count').textContent = `${rows.length} item${rows.length === 1 ? '' : 's'}`;
-  if (!rows.length) list.append(el('p', items.length ? 'Nothing for this class yet.' : 'Nothing published yet.', 'hint'));
-  rows.forEach(x => {
-    const b = el('button', null, 'item'), t = el('div'); t.append(el('span', x.type || 'File', 'badge')); if (x.ans && x.has && (x.has.key || x.has.sol)) t.append(el('span', 'Answers', 'badge ans'));
-    b.append(t, el('b', x.title), el('div', `${when(x.at)} · Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}`, 'tag'));
+  const list = $('list'); list.textContent = '';
+  if (!items.length) list.append(el('p', 'Nothing for your class yet.', 'hint'));
+  items.forEach(x => {
+    const b = el('button', null, 'item' + (x.online ? ' test' : '')), t = el('div'); t.append(el('span', x.type || 'File', 'badge'));
+    if (x.online) t.append(done[x.id] ? el('span', 'Submitted ✓', 'badge done') : x.open ? el('span', 'Open now', 'badge live') : el('span', 'Closed', 'badge'));
+    if (x.ans && x.has && (x.has.key || x.has.sol)) t.append(el('span', 'Answers', 'badge ans'));
+    b.append(t, el('b', x.title), el('div', `${when(x.at)}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}${x.online ? ` · ${x.mins} min` : ''}`, 'tag'));
     if (x.note) b.append(el('div', x.note, 'note'));
     b.onclick = () => open(x, true); list.append(b);
   });
 }
-const TAB = {paper:'Question paper', key:'Answer key', sol:'Solutions', file:'File'};
+const TAB = {result:'My result', paper:'Question paper', key:'Answer key', sol:'Solutions', file:'File'};
 function open(x, push){
   cur = x; if (push) history.pushState({id:x.id}, '', linkFor(x.id));
   document.body.classList.add('viewing'); $('viewer').classList.remove('hide'); $('vTitle').textContent = x.title; window.scrollTo(0, 0);
-  const tabs = $('vTabs'); tabs.textContent = '';
-  const parts = x.kind === 'file' ? ['file'] : ['paper', ...(x.ans ? ['key', 'sol'].filter(k => x.has && x.has[k]) : [])];
-  if (parts.length > 1) parts.forEach(k => { const b = el('button', TAB[k]); b.dataset.k = k; b.onclick = () => show(k); tabs.append(b); });
-  note = x.kind !== 'file' && !x.ans && x.has && (x.has.key || x.has.sol) ? 'Answers will open here after the test.' : ''; msg('vStatus', note);
-  $('print').classList.toggle('hide', x.kind === 'file' && x.mime === 'application/pdf');
-  show(parts[0]);
+  if (x.online && !done[x.id]) return testIntro(x);
+  const parts = x.kind === 'file' ? ['file'] : [...(x.online ? ['result'] : []), 'paper', ...(x.ans ? ['key', 'sol'].filter(k => x.has && x.has[k]) : [])];
+  tabs(parts);
+  note = x.kind !== 'file' && !x.ans && x.has && (x.has.key || x.has.sol) ? 'Answers will open here after sir releases them.' : ''; msg('vStatus', note);
+  showPart(parts[0]);
 }
+function tabs(parts){ const t = $('vTabs'); t.textContent = ''; if (parts.length > 1) parts.forEach(k => { const b = el('button', TAB[k]); b.dataset.k = k; b.onclick = () => showPart(k); t.append(b); }); }
 async function part(x, k){
   const key = x.id + '|' + k; if (cache[key]) return cache[key];
-  let s = ''; for (let i = 0; i < x.has[k]; i++){ if (x.has[k] > 1) msg('vStatus', `Loading… ${Math.round(i / x.has[k] * 100)}%`); const d = await withTO(db.collection('pub').doc(x.id).collection('parts').doc(`${k}_${i}`).get(), 60000); if (!d.exists) throw {code:'gone'}; s += d.data().d; }
+  let s = ''; for (let i = 0; i < x.has[k]; i++){ const d = await withTO(db.collection('pub').doc(x.id).collection('parts').doc(`${k}_${i}`).get(), 60000); if (!d.exists) throw {code:'gone'}; s += d.data().d; }
   if (x.z) s = await gunz(s); return cache[key] = s;
 }
-async function show(k){
+async function showPart(k){
   const x = cur; for (const b of $('vTabs').children) b.classList.toggle('on', b.dataset.k === k);
-  const root = $('printRoot'); root.className = ''; root.innerHTML = '<p style="text-align:center;color:#666;font-family:system-ui">Loading…</p>';
+  const root = $('printRoot'), test = $('test'); root.className = ''; root.innerHTML = ''; test.textContent = '';
+  $('print').classList.toggle('hide', k === 'result' || (x.kind === 'file' && x.mime === 'application/pdf'));
+  if (k === 'result') return showResult(x);
+  root.classList.add('show'); root.innerHTML = '<p style="text-align:center;color:#666;font-family:system-ui">Loading…</p>';
   try {
     const s = await part(x, k); if (cur !== x) return;
+    root.innerHTML = '';
     if (x.kind === 'file'){
-      root.innerHTML = '';
       if (x.mime === 'application/pdf'){
         const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
         if (pdfUrl) URL.revokeObjectURL(pdfUrl); pdfUrl = URL.createObjectURL(new Blob([u], {type:'application/pdf'}));
@@ -152,12 +219,82 @@ async function show(k){
       } else { const im = new Image(); im.src = s; im.alt = x.title; im.className = 'imgfile'; root.append(im); if (x.note) root.append(el('p', x.note)); }
     } else {
       const t = document.createElement('template'); t.innerHTML = s; const inner = t.content.querySelector('#printRoot');
-      root.innerHTML = ''; if (inner){ root.className = inner.className; while (inner.firstChild) root.append(inner.firstChild); } else root.innerHTML = s;
+      if (inner){ root.className = inner.className + ' show'; while (inner.firstChild) root.append(inner.firstChild); } else root.innerHTML = s;
     }
     msg('vStatus', note);
-  } catch(e) { root.innerHTML = ''; msg('vStatus', e && e.code === 'gone' ? 'The teacher removed this.' : errText(e), true); }
+  } catch(e) { root.innerHTML = ''; msg('vStatus', e && e.code === 'gone' ? 'Sir removed this.' : errText(e), true); }
 }
-function close(){ cur = null; document.body.classList.remove('viewing'); $('viewer').classList.add('hide'); $('printRoot').innerHTML = ''; document.title = $('inst').textContent; }
+/* ---------- online test ---------- */
+const ansKey = x => `ans_${x.id}_${me.sid}`, startKey = x => `start_${x.id}_${me.sid}`;
+function testIntro(x){
+  tabs([]); $('print').classList.add('hide'); $('printRoot').className = ''; $('printRoot').innerHTML = '';
+  const box = $('test'); box.textContent = ''; msg('vStatus', '');
+  const c = el('div', null, 'card');
+  if (!x.open){ c.append(el('h2', 'This test is closed'), el('p', 'Sir has closed this test. Ask sir if you missed it.')); box.append(c); return; }
+  const started = LS.get(startKey(x));
+  c.append(el('h2', started ? 'Continue your test' : 'Online test'), el('p', `${x.nq} questions · ${x.marks} marks · ${x.mins} minutes`), el('p', `${x.mcq} MCQs: tap the right option. Other questions: write them in your copy.`, 'hint'), el('p', 'You can submit only once. When the time is over, the test is submitted by itself.', 'hint'));
+  const go = el('button', started ? 'Continue' : 'Start test', 'main full'); go.onclick = () => runTest(x); c.append(go); box.append(c);
+}
+async function runTest(x){
+  const box = $('test'); box.textContent = ''; msg('vStatus', 'Loading the test…');
+  let qz; try { qz = JSON.parse(await part(x, 'quiz')); } catch(e) { return msg('vStatus', errText(e), true); }
+  if (cur !== x) return;
+  msg('vStatus', '');
+  if (!LS.get(startKey(x))) LS.set(startKey(x), Date.now());
+  const ans = LS.get(ansKey(x)) || [], all = qz.secs.flatMap(s => s.qs);
+  const wrap = el('div', null, 'qz');
+  qz.secs.forEach(sec => {
+    wrap.append(el('div', `Section ${sec.key} · ${sec.marks} mark${sec.marks > 1 ? 's' : ''} each`, 'qsec'));
+    sec.qs.forEach(q => {
+      const k = q.n - 1, d = el('div', null, 'qq'), h = el('div', null, 'qh'); h.innerHTML = `<b class="n">${q.n}.</b>` + q.h; d.append(h);
+      if (q.img){ const im = new Image(); im.src = q.img; im.alt = 'Figure'; d.append(im); }
+      if (q.o){ const o = el('div', null, 'opts'); q.o.forEach((t, i) => { const b = el('button', null, 'opt' + (ans[k] === i ? ' sel' : '')); b.type = 'button'; b.innerHTML = `<i>${'ABCD'[i]}</i><span>${t}</span>`; b.onclick = () => { ans[k] = ans[k] === i ? null : i; LS.set(ansKey(x), ans); [...o.children].forEach((c, j) => c.classList.toggle('sel', ans[k] === j)); count(); }; o.append(b); }); d.append(o); }
+      else d.append(el('div', '✍ Write this answer in your copy.', 'write'));
+      wrap.append(d);
+    });
+  });
+  const sub = el('button', 'Submit test', 'main full'); sub.style.marginTop = '14px';
+  const left = () => all.filter(q => q.o && ans[q.n - 1] == null).length;
+  const count = () => { delete sub.dataset.sure; sub.textContent = 'Submit test'; msg('vStatus', `${all.filter(q => q.o).length - left()} of ${all.filter(q => q.o).length} MCQs answered`); };
+  sub.onclick = () => { if (!sub.dataset.sure){ sub.dataset.sure = 1; const l = left(); sub.textContent = (l ? `${l} MCQ${l > 1 ? 's' : ''} not answered. ` : '') + 'Tap again to submit (only once)'; return; } submit(x, all, ans, false); };
+  wrap.append(sub); box.append(wrap); count();
+  // timer
+  const end = LS.get(startKey(x)) + x.mins * 60000, tm = $('timer'); tm.classList.remove('hide'); clearInterval(tick);
+  const t = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); tm.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; tm.classList.toggle('low', s <= 60); if (!s){ clearInterval(tick); submit(x, all, ans, true); } };
+  t(); tick = setInterval(t, 1000);
+}
+let sending = false;
+async function submit(x, all, ans, auto){
+  if (sending || done[x.id]) return; sending = true; clearInterval(tick);
+  msg('vStatus', auto ? 'Time is over. Submitting…' : 'Submitting…');
+  const rec = {pub:x.id, sid:me.sid, name:me.name, roll:me.roll, cls:me.cls, batch:me.batch, ans:all.map(q => q.o ? (ans[q.n - 1] ?? null) : null), at:Date.now(), started:LS.get(startKey(x)) || null, auto:!!auto};
+  for (let t = 0; t < 4; t++){
+    try { await withTO(db.collection('subs').doc(`${x.id}_${me.sid}`).set(rec), 25000); done[x.id] = rec; LS.del(ansKey(x)); LS.del(startKey(x)); sending = false; $('timer').classList.add('hide'); renderList(); open(x, false); return; }
+    catch(e) { const c = String(e.code || e); if (/permission/.test(c)){ sending = false; $('timer').classList.add('hide'); return msg('vStatus', 'Could not submit: the test is closed, or it was already submitted. Show this screen to sir.', true); } msg('vStatus', `No internet. Trying again… (${t + 1})`, true); await new Promise(r => setTimeout(r, 4000)); }
+  }
+  sending = false; msg('vStatus', 'Could not submit because there is no internet. Your answers are saved on this phone. Connect and tap Submit again.', true);
+}
+async function showResult(x){
+  const box = $('test'), r = done[x.id]; box.textContent = ''; if (!r) return;
+  const c = el('div', null, 'card'); box.append(c);
+  c.append(el('h2', 'Submitted ✓'), el('p', `On ${new Date(r.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}${r.auto ? ' (time over)' : ''}`, 'hint'));
+  if (!(x.instant || x.ans)){ c.append(el('p', 'Your score will show here when sir releases the answers.')); return; }
+  let qz, kq; try { qz = JSON.parse(await part(x, 'quiz')); kq = JSON.parse(await part(x, 'qkey')); } catch(e) { c.append(el('p', /permission/.test(String(e.code || e)) ? 'Your score will show here when sir releases the answers.' : errText(e), /permission/.test(String(e.code || e)) ? '' : 'err')); return; }
+  if (cur !== x) return;
+  const all = qz.secs.flatMap(s => s.qs.map(q => ({...q, m:s.marks}))), mcq = all.filter(q => q.o);
+  const got = mcq.reduce((t, q) => t + (r.ans[q.n - 1] === kq.c[q.n - 1] ? q.m : 0), 0), max = mcq.reduce((t, q) => t + q.m, 0), right = mcq.filter(q => r.ans[q.n - 1] === kq.c[q.n - 1]).length;
+  const sc = el('div', null, 'score'); sc.append(el('b', `${got} / ${max}`), el('span', `MCQ marks · ${right} right, ${mcq.length - right - mcq.filter(q => r.ans[q.n - 1] == null).length} wrong, ${mcq.filter(q => r.ans[q.n - 1] == null).length} not answered`)); c.append(sc);
+  if (all.length > mcq.length) c.append(el('p', 'Marks of the written questions will be added by sir.', 'hint'));
+  const wrap = el('div', null, 'qz'); wrap.append(el('div', 'Check your answers', 'qsec'));
+  mcq.forEach(q => {
+    const k = q.n - 1, d = el('div', null, 'qq'), h = el('div', null, 'qh'); h.innerHTML = `<b class="n">${q.n}.</b>` + q.h; d.append(h);
+    if (q.img){ const im = new Image(); im.src = q.img; im.alt = 'Figure'; d.append(im); }
+    const o = el('div', null, 'opts'); q.o.forEach((t, i) => { const b = el('div', null, 'btn opt' + (i === kq.c[k] ? ' right' : i === r.ans[k] ? ' wrong' : '')); b.innerHTML = `<i>${'ABCD'[i]}</i><span>${t}</span>`; o.append(b); }); d.append(o);
+    d.append(el('div', r.ans[k] == null ? 'Not answered' : r.ans[k] === kq.c[k] ? '✓ Right' : '✗ Wrong', 'qa')); wrap.append(d);
+  });
+  box.append(wrap);
+}
+function close(){ cur = null; clearInterval(tick); $('timer').classList.add('hide'); document.body.classList.remove('viewing'); $('viewer').classList.add('hide'); $('printRoot').innerHTML = ''; $('printRoot').className = ''; $('test').textContent = ''; }
 $('back').onclick = () => { if (history.state && history.state.id) history.back(); else { close(); history.replaceState(null, '', linkFor()); } };
 window.addEventListener('popstate', () => { const id = new URLSearchParams(location.hash.slice(1)).get('id'); const x = id && items.find(y => y.id === id); if (x) open(x, false); else close(); });
 $('print').onclick = () => { if (!cur) return; if (titleKeep == null) titleKeep = document.title; document.title = cur.title.replace(/[^\w\- ]+/g, '').trim() || 'paper'; setTimeout(() => { try { window.print(); } catch(e) {} }, 50); };
