@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Corner</title>
+<meta name="theme-color" content="#1b2a5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+Math&display=swap" rel="stylesheet">
+<style>
+/* Student page of KCC Teacher Pro: shows what the teacher published. No login, nothing is stored except the chosen class. */
+:root{--bg:#faf7ee;--ink:#141a2b;--soft:#5b6378;--panel:#fff;--line:#e3dcc6;--navy:#1b2a5e;--gold:#f5c518;--red:#d7263d;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,system-ui,sans-serif}
+.top{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold);padding:12px 14px}
+.brand{display:flex;align-items:center;gap:12px;max-width:820px;margin:0 auto}
+.logo{flex:none;width:48px;height:48px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font:italic 800 17px "Barlow Condensed",sans-serif;overflow:hidden;border:2px solid #fff}
+.logo.img{background:#fff}.logo img{width:100%;height:100%;object-fit:contain}
+h1{margin:0;font:800 24px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.3px}
+.sub{font-size:13px;color:var(--gold);font-weight:600}
+main{max-width:820px;margin:0 auto;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font:800 22px "Barlow Condensed",sans-serif;color:var(--navy);margin:0 0 6px}
+button,.btn{font:600 15px inherit;font-family:inherit;min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.main,.btn.main{background:var(--gold);border-color:#e0b300;color:var(--navy);font-weight:700}
+button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:38px;border-radius:20px;padding:4px 14px}
+.list{display:grid;gap:10px}
+.item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:10px 12px;min-height:0}
+.item b{display:block;font-size:17px;color:var(--navy)}
+.item .tag{font-size:13px;color:var(--soft);font-weight:500}
+.item .note{font-size:14px;margin-top:2px;font-weight:500}
+.badge{display:inline-block;font:700 12px system-ui,sans-serif;padding:1px 8px;border-radius:10px;background:#e8ecf8;color:var(--navy);margin-right:6px;vertical-align:middle}
+.badge.ans{background:#e3f5e8;color:#14532d}
+.hint{font-size:14px;color:var(--soft);margin:6px 0}
+.err{color:var(--red);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vtop{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.vtitle{font:800 20px "Barlow Condensed",sans-serif;color:var(--navy);margin:4px 0}
+.hide{display:none!important}
+#printRoot{display:none}
+body.viewing #printRoot{display:block;background:#fff;color:#111;max-width:820px;margin:10px auto 40px;padding:14px 12px;box-shadow:0 1px 2px #0002,0 8px 28px #1b2f6b22;border-radius:4px;overflow-x:auto}
+body.viewing main>*:not(#viewer){display:none}
+#printRoot .imgfile{display:block;max-width:100%;margin:auto}
+@media screen{#printRoot .pp-wm{display:none}}
+@media screen and (max-width:700px){#printRoot .pp-cols{column-count:1!important;column-rule:none!important}#printRoot .pp-cover img{width:100%;height:auto}#printRoot .pp-cover{height:auto}}
+@media print{body>*:not(#printRoot){display:none!important}body{background:#fff;margin:0}body.viewing #printRoot{display:block;box-shadow:none;margin:0;padding:0;max-width:none;border-radius:0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><div class="logo" id="logo">KCC</div><div><h1 id="inst">Student Corner</h1><div class="sub" id="subl">Tests · Worksheets · Notes</div></div></div></header>
+<main>
+  <div class="card" id="noLink"><h2>Link not complete</h2><p>Please open the full link your teacher sent on WhatsApp.</p></div>
+  <section id="home" class="hide">
+    <div class="card"><h2>Your class</h2><div class="chips" id="clsChips"></div><p class="hint" id="count"></p></div>
+    <div class="list" id="list"></div>
+    <p class="hint" id="status" aria-live="polite"></p>
+    <p class="hint">Tip: Chrome menu ⋮ → “Add to Home screen” to keep this page like an app.</p>
+  </section>
+  <section id="viewer" class="hide">
+    <div class="vtop">
+      <div class="bar"><button id="back">‹ Back</button><span class="grow"></span><button class="main" id="print">Save as PDF / Print</button></div>
+      <div class="vtitle" id="vTitle"></div>
+      <div class="bar" id="vTabs"></div>
+      <p class="hint" id="vStatus" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+<div id="printRoot"></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const CLS = ['IX','X','XI','XII'];
+let note = '', titleKeep = null, db = null, items = [], cls = localStorage.getItem('stuCls') || '', cur = null, cache = {}, pdfUrl = null;
+// link: student.html#c=<config>&id=<item>
+const hp = new URLSearchParams(location.hash.slice(1));
+let cfg = null;
+try { if (hp.get('c')){ const j = JSON.parse(atob(hp.get('c').replace(/-/g, '+').replace(/_/g, '/'))); if (j.k && j.p && j.a){ cfg = j; localStorage.setItem('stuCfg', JSON.stringify(j)); } } } catch(e) {}
+if (!cfg) try { cfg = JSON.parse(localStorage.getItem('stuCfg')); } catch(e) {}
+const linkFor = id => location.href.split('#')[0] + '#c=' + btoa(JSON.stringify(cfg)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_') + (id ? '&id=' + id : '');
+const script = src => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad({code:'net'}); document.head.append(s); });
+const withTO = (p, ms) => Promise.race([p, new Promise((_, bad) => setTimeout(() => bad({code:'timeout'}), ms))]);
+const msg = (id, t, err) => { $(id).textContent = t; $(id).classList.toggle('err', !!err); };
+function errText(e){ const c = String((e && (e.code || e.message)) || e); if (c === 'net' || /timeout|unavailable|network/.test(c)) return 'No internet. Connect and pull down to refresh.'; if (/permission/.test(c)) return 'This is not available yet. Ask your teacher.'; return 'Something went wrong: ' + c; }
+async function gunz(b){ const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+const when = t => new Date(t).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+
+async function start(){
+  if (!cfg) return;
+  $('noLink').classList.add('hide'); $('home').classList.remove('hide');
+  msg('status', 'Loading…');
+  try {
+    if (!window.firebase){ await script(SDK + 'firebase-app-compat.js'); await script(SDK + 'firebase-firestore-compat.js'); }
+    if (!firebase.apps.length) firebase.initializeApp({apiKey:cfg.k, authDomain:cfg.p + '.firebaseapp.com', projectId:cfg.p, appId:cfg.a});
+    db = firebase.firestore();
+    withTO(db.collection('site').doc('info').get(), 20000).then(d => { if (!d.exists) return; const s = d.data(); if (s.inst){ $('inst').textContent = s.inst; document.title = s.inst + ' – Student Corner'; } $('subl').textContent = [s.teacher, 'Student Corner'].filter(Boolean).join(' · '); const lg = $('logo'); if (s.logo){ lg.textContent = ''; const i = new Image(); i.src = s.logo; i.alt = ''; lg.append(i); lg.classList.add('img'); } else lg.textContent = s.brand || 'KCC'; }).catch(() => {});
+    const q = await withTO(db.collection('pub').orderBy('at', 'desc').limit(100).get(), 25000);
+    items = q.docs.map(d => ({id:d.id, ...d.data()}));
+    msg('status', ''); renderList();
+    const want = new URLSearchParams(location.hash.slice(1)).get('id'); if (want){ const x = items.find(y => y.id === want); if (x) open(x, false); else msg('status', 'That item was removed by the teacher.', true); }
+  } catch(e) { msg('status', errText(e), true); }
+}
+function renderList(){
+  const cc = $('clsChips'); cc.textContent = '';
+  [['', 'All'], ...CLS.map(c => [c, 'Class ' + c])].forEach(([v, l]) => { const b = el('button', l); if (v === cls) b.className = 'on'; b.onclick = () => { cls = v; localStorage.setItem('stuCls', v); renderList(); }; cc.append(b); });
+  const rows = items.filter(x => !cls || x.cls === cls), list = $('list'); list.textContent = '';
+  $('count').textContent = `${rows.length} item${rows.length === 1 ? '' : 's'}`;
+  if (!rows.length) list.append(el('p', items.length ? 'Nothing for this class yet.' : 'Nothing published yet.', 'hint'));
+  rows.forEach(x => {
+    const b = el('button', null, 'item'), t = el('div'); t.append(el('span', x.type || 'File', 'badge')); if (x.ans && x.has && (x.has.key || x.has.sol)) t.append(el('span', 'Answers', 'badge ans'));
+    b.append(t, el('b', x.title), el('div', `${when(x.at)} · Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}`, 'tag'));
+    if (x.note) b.append(el('div', x.note, 'note'));
+    b.onclick = () => open(x, true); list.append(b);
+  });
+}
+const TAB = {paper:'Question paper', key:'Answer key', sol:'Solutions', file:'File'};
+function open(x, push){
+  cur = x; if (push) history.pushState({id:x.id}, '', linkFor(x.id));
+  document.body.classList.add('viewing'); $('viewer').classList.remove('hide'); $('vTitle').textContent = x.title; window.scrollTo(0, 0);
+  const tabs = $('vTabs'); tabs.textContent = '';
+  const parts = x.kind === 'file' ? ['file'] : ['paper', ...(x.ans ? ['key', 'sol'].filter(k => x.has && x.has[k]) : [])];
+  if (parts.length > 1) parts.forEach(k => { const b = el('button', TAB[k]); b.dataset.k = k; b.onclick = () => show(k); tabs.append(b); });
+  note = x.kind !== 'file' && !x.ans && x.has && (x.has.key || x.has.sol) ? 'Answers will open here after the test.' : ''; msg('vStatus', note);
+  $('print').classList.toggle('hide', x.kind === 'file' && x.mime === 'application/pdf');
+  show(parts[0]);
+}
+async function part(x, k){
+  const key = x.id + '|' + k; if (cache[key]) return cache[key];
+  let s = ''; for (let i = 0; i < x.has[k]; i++){ if (x.has[k] > 1) msg('vStatus', `Loading… ${Math.round(i / x.has[k] * 100)}%`); const d = await withTO(db.collection('pub').doc(x.id).collection('parts').doc(`${k}_${i}`).get(), 60000); if (!d.exists) throw {code:'gone'}; s += d.data().d; }
+  if (x.z) s = await gunz(s); return cache[key] = s;
+}
+async function show(k){
+  const x = cur; for (const b of $('vTabs').children) b.classList.toggle('on', b.dataset.k === k);
+  const root = $('printRoot'); root.className = ''; root.innerHTML = '<p style="text-align:center;color:#666;font-family:system-ui">Loading…</p>';
+  try {
+    const s = await part(x, k); if (cur !== x) return;
+    if (x.kind === 'file'){
+      root.innerHTML = '';
+      if (x.mime === 'application/pdf'){
+        const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        if (pdfUrl) URL.revokeObjectURL(pdfUrl); pdfUrl = URL.createObjectURL(new Blob([u], {type:'application/pdf'}));
+        const box = el('div'); box.style.cssText = 'text-align:center;padding:20px 6px;font-family:system-ui';
+        box.append(el('p', `PDF file · ${(x.size / 1048576).toFixed(1)} MB`));
+        const a = el('a', 'Download PDF', 'btn main'); a.href = pdfUrl; a.download = x.fname || (x.title + '.pdf');
+        const o = el('a', 'Open', 'btn'); o.href = pdfUrl; o.target = '_blank'; o.rel = 'noopener'; o.style.marginLeft = '8px';
+        box.append(a, o); if (x.note) box.append(el('p', x.note)); root.append(box);
+      } else { const im = new Image(); im.src = s; im.alt = x.title; im.className = 'imgfile'; root.append(im); if (x.note) root.append(el('p', x.note)); }
+    } else {
+      const t = document.createElement('template'); t.innerHTML = s; const inner = t.content.querySelector('#printRoot');
+      root.innerHTML = ''; if (inner){ root.className = inner.className; while (inner.firstChild) root.append(inner.firstChild); } else root.innerHTML = s;
+    }
+    msg('vStatus', note);
+  } catch(e) { root.innerHTML = ''; msg('vStatus', e && e.code === 'gone' ? 'The teacher removed this.' : errText(e), true); }
+}
+function close(){ cur = null; document.body.classList.remove('viewing'); $('viewer').classList.add('hide'); $('printRoot').innerHTML = ''; document.title = $('inst').textContent; }
+$('back').onclick = () => { if (history.state && history.state.id) history.back(); else { close(); history.replaceState(null, '', linkFor()); } };
+window.addEventListener('popstate', () => { const id = new URLSearchParams(location.hash.slice(1)).get('id'); const x = id && items.find(y => y.id === id); if (x) open(x, false); else close(); });
+$('print').onclick = () => { if (!cur) return; if (titleKeep == null) titleKeep = document.title; document.title = cur.title.replace(/[^\w\- ]+/g, '').trim() || 'paper'; setTimeout(() => { try { window.print(); } catch(e) {} }, 50); };
+window.addEventListener('afterprint', () => { if (titleKeep != null){ document.title = titleKeep; titleKeep = null; } });
+start();
+}
+</script>
+</body>
+</html>

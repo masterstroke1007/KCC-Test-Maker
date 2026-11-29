@@ -395,10 +395,21 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
 </section>
 <section>
   <div class="bar"><div class="seg grow" id="tabs"></div><label class="chk" style="margin:0"><input type="checkbox" id="showAns"> Show answers</label></div>
-  <div class="bar"><button id="saveDraft">Save as draft</button><button id="aiPaper" class="small">Copy all questions for AI solutions</button><span class="hint grow" id="savedNote"></span></div>
+  <div class="bar"><button id="saveDraft">Save as draft</button><button id="aiPaper" class="small">Copy all questions for AI solutions</button><button id="pubOpen" class="small">Publish for students</button><span class="hint grow" id="savedNote"></span></div>
   <div class="bar"><span class="hint" style="margin:0">File type</span><div class="seg grow" id="fmtSeg"><button data-v="docx">Word (.docx)</button><button data-v="pdf">PDF</button><button data-v="png">Image (PNG)</button></div></div>
   <div class="bar dl"><button id="dlPaper">Download paper</button><button id="dlKey">Download answer key</button><button id="dlOmr">Download MCQ answer sheet</button><button id="dlSol">Download solutions</button><button id="dlMs">Download marking scheme</button></div>
   <div class="bar dl hide" id="shBar"><button id="shPaper">Share paper</button><button id="shKey">Share answer key</button><button id="shOmr">Share MCQ sheet</button><button id="shSol">Share solutions</button><button id="shMs">Share marking scheme</button></div>
+  <div class="card hide" id="pubBox">
+    <h2>Publish for students</h2>
+    <p class="hint">Students see this paper on their phones exactly as it prints, and can save it as PDF.</p>
+    <label for="pbTitle">Title students will see</label><input type="text" id="pbTitle">
+    <div class="row"><div><label for="pbCls">Class</label><select id="pbCls"><option value="IX">IX</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="pbBatch">Batch (optional)</label><input type="text" id="pbBatch" list="batchList" placeholder="All batches"></div></div>
+    <div id="pbAnsBox"><label for="pbAns">Answer key &amp; solutions</label>
+    <select id="pbAns"><option value="later">Upload now, show after the test (I will switch it on)</option><option value="now">Show to students now</option><option value="no">Don't share answers</option></select>
+    <label class="chk"><input type="checkbox" id="pbSol" checked> Include detailed solutions</label></div>
+    <div class="bar" style="margin-top:10px"><button class="main grow" id="pbGo">Publish</button><button id="pbCancel">Cancel</button></div>
+    <p class="status" id="pbStatus" aria-live="polite"></p><div class="bar hide" id="pbDone"></div>
+  </div>
   <div class="card hide" id="pngBox" aria-live="polite"></div>
   <p class="status" id="status2" aria-live="polite"></p>
   <div class="paper" id="paper"></div>
@@ -570,6 +581,29 @@ Level: Hard</pre>
 <!-- ============ SETUP ============ -->
 <main class="wrap one hide" id="p-papers">
 <section style="max-width:760px">
+  <div class="card" id="spCard">
+    <h2>Student portal</h2>
+    <p class="hint">What you publish here, students see on their phones with the student link. Answers show only when you switch them on.</p>
+    <div id="spNeed" class="warnc" style="padding:10px;border-radius:10px;margin-top:8px">First turn on cloud backup and log in: Settings → Cloud backup (Firebase).</div>
+    <div id="spBody" class="hide">
+      <div class="bar" style="margin-top:8px"><button class="main" id="spShare">Share student link on WhatsApp</button><button class="small" id="spCopy">Copy link</button></div>
+      <details style="margin-top:8px"><summary style="font-weight:600;cursor:pointer">Upload a PDF or photo for students</summary>
+        <label for="spTitle">Title</label><input type="text" id="spTitle" placeholder="e.g. Chapter 4 notes">
+        <div class="row"><div><label for="spCls">Class</label><select id="spCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="spBatch">Batch (optional)</label><input type="text" id="spBatch" list="batchList" placeholder="All batches"></div></div>
+        <label for="spNote">Note for students (optional)</label><input type="text" id="spNote" placeholder="e.g. Solve by Monday">
+        <label for="spFile">File (PDF up to 8 MB, or a photo)</label><input type="file" id="spFile" accept="application/pdf,.pdf,image/*">
+        <button class="main full" id="spUpGo" style="margin-top:8px">Publish this file</button>
+      </details>
+      <p class="status" id="spStatus" aria-live="polite"></p><div class="bar hide" id="spDone"></div>
+      <div class="bar" style="margin:10px 0 4px"><b class="grow">Published</b><button class="small" id="spReload">Refresh</button></div>
+      <div class="list" id="spList"></div>
+      <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Rules for the student portal (paste once in Firebase)</summary>
+        <p class="hint">Firebase → Firestore Database → Rules: remove everything, paste these, tap Publish. Only your Google ID can publish; students can only read.</p>
+        <textarea id="spRules" readonly style="min-height:200px;font:12px monospace"></textarea>
+        <button class="small" id="spRulesCopy" style="margin-top:6px">Copy rules</button>
+      </details>
+    </div>
+  </div>
   <div class="card">
     <h2>My papers</h2>
     <p class="hint">Papers are saved here automatically when you download or share them. Use “Save as draft” to keep an unfinished paper.</p>
@@ -1403,7 +1437,7 @@ $('nav').addEventListener('click', e => {
   for (const b of $('nav').children) b.classList.toggle('on', b.dataset.p === p);
   for (const id of ['home','make','bank','papers','stud','setup']) $('p-'+id).classList.toggle('hide', id !== p);
   window.scrollTo(0, 0);
-  if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers') renderPapers();
+  if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); }
 });
 
 /* ---------- HOME: dashboard ---------- */
@@ -1909,7 +1943,8 @@ function renderPapers(){
     const b = el('div', null, 'b'), op = el('button', 'Open', 'small'), cp = el('button', 'Make a copy', 'small'), del = el('button', 'Delete', 'small');
     op.onclick = () => openPaper(x, false); cp.onclick = () => openPaper(x, true);
     del.onclick = () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again to delete'; return; } papers = papers.filter(y => y.id !== x.id); savePapers(); renderPapers(); };
-    b.append(op, cp, del);
+    const pb = el('button', 'Publish for students', 'small'); pb.onclick = () => { openPaper(x, false); setTimeout(() => $('pubOpen').click(), 120); };
+    b.append(op, cp, pb, del);
     if ((x.versions || []).length){ const vb = el('button', `Older versions (${x.versions.length})`, 'small'); vb.onclick = () => { const box = it.querySelector('.vers'); if (box){ box.remove(); return; } const d = el('div', null, 'vers'); x.versions.forEach((v, i) => { const r = el('div', null, 'bar'); r.append(el('span', `${new Date(v.date).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})} · ${v.marks} marks · ${v.nq} questions`, 'grow')); const o = el('button', 'Open as copy', 'small'); o.onclick = () => openPaper({...x, name:x.name + ' (older)', settings:v.settings, paper:v.paper}, true); r.append(o); d.append(r); }); it.append(d); }; b.append(vb); }
     it.append(b); list.append(it);
   });
@@ -3476,7 +3511,7 @@ function fbInit(){
     if (!firebase.apps.length) firebase.initializeApp(fbS.cfg);
     try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch(e) {}
     try { await firebase.auth().getRedirectResult(); } catch(e) { fbMsg(fbErr(e), true); }
-    await new Promise(ok => firebase.auth().onAuthStateChanged(u => { const was = fbUser && fbUser.uid; fbUser = u; fillFbUI(); if (u && u.uid !== was) fbAfterLogin(); ok(); }));
+    await new Promise(ok => firebase.auth().onAuthStateChanged(u => { const was = fbUser && fbUser.uid; fbUser = u; fillFbUI(); if (u && u.uid !== was) fbAfterLogin(); if (!$('p-papers').classList.contains('hide')) renderPortal(); ok(); }));
   })();
   fbReady.catch(() => { fbReady = null; });
   return fbReady;
@@ -3586,6 +3621,127 @@ $('fbToastLater').onclick = () => $('fbToast').classList.add('hide');
 document.addEventListener('visibilitychange', () => { if (document.hidden && fbUser && fbDirty && fbS.auto !== false) fbUpload(); });
 window.addEventListener('online', () => { if (fbUser && fbDirty && fbS.auto !== false) fbUpload(); });
 window.__kcc.fb = {parseFbCfg, gz, gunz, mergeBackup, get state(){ return fbS; }};
+
+/* ---------- STUDENT PORTAL: papers and files go to Firestore "pub"; students read them on student.html (no login) ---------- */
+// pub/{id}: title, class, type, date, has:{paper,key,sol,file → number of pieces}, ans (answers visible?)
+// pub/{id}/parts/{part}_{i}: the page itself (gzipped HTML) or the file, in pieces. Rules hide key/sol pieces until ans is true.
+const PUBC = () => firebase.firestore().collection('pub');
+let pubList = null;
+function stuLink(id){
+  const c = fbS.cfg, h = btoa(JSON.stringify({k:c.apiKey, p:c.projectId, a:c.appId})).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  return new URL('student.html', location.href.split('#')[0].split('?')[0]).href + '#c=' + h + (id ? '&id=' + id : '');
+}
+function pubRules(email){ return `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isTeacher() {
+      return request.auth != null && request.auth.token.email == '${email}';
+    }
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /site/{doc} {
+      allow read: if true;
+      allow write: if isTeacher();
+    }
+    match /pub/{id} {
+      allow read: if true;
+      allow write: if isTeacher();
+    }
+    match /pub/{id}/parts/{part} {
+      allow read: if part.matches('(paper|file)_[0-9]+') || isTeacher()
+        || get(/databases/$(database)/documents/pub/$(id)).data.ans == true;
+      allow write: if isTeacher();
+    }
+  }
+}`; }
+function spErr(e){ const m = fbErr(e); return /refused/.test(m) ? 'Firebase refused. Open “Rules for the student portal” (bottom of the Student portal card), copy them, paste in Firebase → Firestore Database → Rules and tap Publish.' : m; }
+function pubReady(id){ if (fbS.cfg && fbUser) return true; const p = $(id); p.textContent = 'First turn on cloud backup and log in: Settings → Cloud backup (Firebase).'; p.classList.add('err'); return false; }
+async function putPart(ref, part, str){ const n = Math.max(1, Math.ceil(str.length / CHUNK)); for (let i = 0; i < n; i++) await withTO(ref.collection('parts').doc(`${part}_${i}`).set({d:str.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000); return n; }
+function siteInfo(){ return withTO(firebase.firestore().collection('site').doc('info').set({inst:S.inst || '', line2:S.line2 || '', teacher:S.teacher || '', phone:S.phone || '', slogan:S.slogan || '', brand:S.brand || 'KCC', logo:S.logo ? S.logo.data : '', at:Date.now()}), 30000).catch(() => {}); }
+async function pageHtml(kind){ const root = await buildPdfPage(kind), h = `<div id="printRoot" class="${root.className}">${root.innerHTML}</div>`; root.innerHTML = ''; document.body.classList.remove('haspdf'); return h; }
+const shareText = async txt => { try { if (navigator.share) await navigator.share({text:txt}); else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch(e) {} };
+const pubMsg = x => `*${x.title}*\nClass ${x.cls}${x.batch ? ' · ' + x.batch : ''} · ${x.type}${x.note ? '\n' + x.note : ''}\nOpen here: ${stuLink(x.id)}`;
+function doneBar(id, x){ const b = $(id); b.textContent = ''; b.classList.remove('hide'); const s = el('button', 'Share on WhatsApp', 'main small'); s.onclick = () => shareText(pubMsg(x)); const c = el('button', 'Copy link', 'small'); c.onclick = async () => { try { await navigator.clipboard.writeText(stuLink(x.id)); c.textContent = 'Copied ✓'; } catch(e) {} }; b.append(s, c); }
+/* --- publish the paper that is open in Make paper --- */
+$('pubOpen').onclick = () => {
+  if (!paper) return status('Make the paper first.', true);
+  const bk = !!paper.booklet; $('pubBox').classList.remove('hide'); $('pbDone').classList.add('hide');
+  $('pbTitle').value = paperName(); $('pbCls').value = S.cls; $('pbAnsBox').classList.toggle('hide', bk);
+  $('pbStatus').textContent = ''; $('pbStatus').classList.remove('err'); pubReady('pbStatus');
+  $('pubBox').scrollIntoView({behavior:'smooth', block:'start'});
+};
+$('pbCancel').onclick = () => $('pubBox').classList.add('hide');
+$('pbGo').onclick = async () => {
+  if (!paper || !pubReady('pbStatus')) return;
+  const ps = (t, e) => { $('pbStatus').textContent = t; $('pbStatus').classList.toggle('err', !!e); };
+  const bk = !!paper.booklet, ans = bk ? 'no' : $('pbAns').value, go = $('pbGo');
+  const kinds = ['paper'].concat(ans === 'no' ? [] : ['key'].concat($('pbSol').checked ? ['sol'] : []));
+  const NAME = {paper:bk ? 'booklet' : 'paper', key:'answer key', sol:'solutions'};
+  go.disabled = true; $('pbDone').classList.add('hide');
+  try {
+    const id = uid(), ref = PUBC().doc(id), has = {};
+    for (const k of kinds){ ps(`Preparing the ${NAME[k]}…`); const h = await pageHtml(k); ps(`Uploading the ${NAME[k]}…`); has[k] = await putPart(ref, k, canGz ? await gz(h) : h); }
+    const x = {title:$('pbTitle').value.trim() || paperName(), cls:$('pbCls').value, batch:$('pbBatch').value.trim(), kind:'paper', type:bk ? BOOK_NAME[paper.booklet] : S.mode === 'worksheet' ? 'Worksheet' : 'Test', at:Date.now(), ans:ans === 'now', has, z:canGz,
+      marks:bk ? 0 : paperMarks(), nq:bk ? paper.n : paper.sets[0].sections.reduce((t, s) => t + s.qs.length, 0), sets:bk ? 1 : paper.sets.length, note:''};
+    await withTO(ref.set(x), 30000); x.id = id; siteInfo();
+    markUsed(); savePaper('done'); pubList = null;
+    ps(`Published ✓ Students of Class ${x.cls} can see it now.` + (ans === 'later' ? ' Answers stay hidden until you tap “Show answers” in My papers → Student portal.' : ''));
+    doneBar('pbDone', x);
+  } catch(e) { ps(spErr(e), true); }
+  finally { go.disabled = false; document.body.classList.remove('haspdf'); }
+};
+/* --- Student portal card (My papers) --- */
+async function renderPortal(force){
+  const on = !!(fbS.cfg && fbUser); $('spNeed').classList.toggle('hide', on); $('spBody').classList.toggle('hide', !on); if (!on) return;
+  $('spRules').value = pubRules(fbUser.email || '');
+  const box = $('spList');
+  if (!pubList || force){
+    box.textContent = ''; box.append(el('p', 'Loading…', 'hint'));
+    try { const q = await withTO(PUBC().orderBy('at', 'desc').limit(100).get(), 25000); pubList = q.docs.map(d => ({id:d.id, ...d.data()})); }
+    catch(e) { box.textContent = ''; box.append(el('p', spErr(e), 'status err')); return; }
+  }
+  box.textContent = '';
+  if (!pubList.length) box.append(el('p', 'Nothing published yet. Make a paper and tap “Publish for students”, or upload a file above.', 'hint'));
+  pubList.forEach(x => {
+    const it = el('div', null, 'item'), top = el('div'), hasAns = !!(x.has && (x.has.key || x.has.sol));
+    top.append(el('span', x.type || 'File', 'badge'), el('b', x.title)); it.append(top);
+    it.append(el('div', `${new Date(x.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})} · Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}${hasAns ? (x.ans ? ' · answers shown to students' : ' · answers hidden') : ''}`, 'tag'));
+    const b = el('div', null, 'b'), sh = el('button', 'Share', 'small'); sh.onclick = () => shareText(pubMsg(x)); b.append(sh);
+    if (hasAns){ const a = el('button', x.ans ? 'Hide answers' : 'Show answers', 'small' + (x.ans ? '' : ' main')); a.onclick = async () => { a.disabled = true; try { await withTO(PUBC().doc(x.id).update({ans:!x.ans}), 20000); x.ans = !x.ans; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); a.disabled = false; } }; b.append(a); }
+    const del = el('button', 'Delete', 'small'); del.onclick = async () => {
+      if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again to delete'; return; } del.disabled = true;
+      try { await withTO(PUBC().doc(x.id).delete(), 20000); for (const k in (x.has || {})) for (let i = 0; i < x.has[k]; i++) PUBC().doc(x.id).collection('parts').doc(`${k}_${i}`).delete().catch(() => {}); pubList = pubList.filter(y => y.id !== x.id); renderPortal(); }
+      catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); del.disabled = false; }
+    };
+    b.append(del); it.append(b); box.append(it);
+  });
+}
+$('spReload').onclick = () => renderPortal(true);
+$('spShare').onclick = () => shareText(`*${S.inst || 'KCC'} – Student corner*\nTests, worksheets and notes from ${S.teacher || 'your teacher'}. Open this link and keep it saved:\n${stuLink()}`);
+$('spCopy').onclick = async () => { try { await navigator.clipboard.writeText(stuLink()); $('spCopy').textContent = 'Copied ✓'; } catch(e) { $('spStatus').textContent = stuLink(); } };
+$('spRulesCopy').onclick = async () => { try { await navigator.clipboard.writeText($('spRules').value); $('spRulesCopy').textContent = 'Copied ✓'; } catch(e) { $('spRules').select(); } };
+$('spUpGo').onclick = async () => {
+  if (!pubReady('spStatus')) return;
+  const ps = (t, e) => { $('spStatus').textContent = t; $('spStatus').classList.toggle('err', !!e); };
+  const f = $('spFile').files[0]; if (!f) return ps('Choose a PDF or photo first.', true);
+  const isImg = /^image\//.test(f.type), isPdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
+  if (!isImg && !isPdf) return ps('Only a PDF or a photo can be published.', true);
+  if (isPdf && f.size > 8e6) return ps('This PDF is bigger than 8 MB. Make it smaller first (for example on ilovepdf.com → Compress PDF), then try again.', true);
+  const go = $('spUpGo'); go.disabled = true; $('spDone').classList.add('hide');
+  try {
+    ps('Reading the file…'); let data, mime;
+    if (isImg){ data = (await readImage(f, 1800, 0.85)).data; mime = data.slice(5, data.indexOf(';')); }
+    else { const u = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); data = btoa(s); mime = 'application/pdf'; }
+    const id = uid(), ref = PUBC().doc(id); ps('Uploading…');
+    const n = await putPart(ref, 'file', data);
+    const x = {title:$('spTitle').value.trim() || f.name.replace(/\.[^.]+$/, ''), cls:$('spCls').value, batch:$('spBatch').value.trim(), kind:'file', type:isPdf ? 'PDF' : 'Photo', at:Date.now(), ans:false, has:{file:n}, z:false, mime, fname:isPdf ? f.name : f.name.replace(/\.[^.]+$/, '') + (mime === 'image/png' ? '.png' : '.jpg'), size:f.size, note:$('spNote').value.trim()};
+    await withTO(ref.set(x), 30000); x.id = id; siteInfo();
+    ps(`Published ✓ Students of Class ${x.cls} can see “${x.title}” now.`); doneBar('spDone', x);
+    $('spFile').value = ''; $('spTitle').value = ''; $('spNote').value = ''; pubList = null; renderPortal(true);
+  } catch(e) { ps(spErr(e), true); }
+  finally { go.disabled = false; }
+};
 
 /* ---------- IMAGES: every A4 page as a PNG (for WhatsApp, status, printing a single page) ---------- */
 const MM = 96 / 25.4; // px per mm
