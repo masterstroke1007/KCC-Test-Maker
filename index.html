@@ -407,9 +407,10 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
     <label for="pbTitle">Title students will see</label><input type="text" id="pbTitle">
     <div class="row"><div><label for="pbCls">Class</label><select id="pbCls"><option value="IX">IX</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="pbBatch">Batch (optional)</label><input type="text" id="pbBatch" list="batchList" placeholder="All batches"></div></div>
     <div id="pbModeBox"><label for="pbMode">How students use it</label>
-    <select id="pbMode"><option value="view">Read &amp; save as PDF</option><option value="online">Online test – students tick MCQs on the phone</option></select>
+    <select id="pbMode"><option value="view">Read &amp; save as PDF</option><option value="online">Online test – timer, one try only</option><option value="practice">Practice worksheet – no timer, try many times</option></select>
     <div id="pbOnBox" class="hide">
-      <div class="row"><div><label for="pbMins">Time (minutes)</label><input type="number" id="pbMins" min="1" max="300" value="20"></div><div><label for="pbRes">Score to students</label><select id="pbRes"><option value="instant">Right after they submit</option><option value="later">After I release answers</option></select></div></div>
+      <div class="row" id="pbTimeRow"><div><label for="pbMins">Time (minutes)</label><input type="number" id="pbMins" min="1" max="300" value="20"></div><div><label for="pbRes">Score to students</label><select id="pbRes"><option value="instant">Right after they submit</option><option value="later">After I release answers</option></select></div></div>
+      <p class="hint hide" id="pbPracHint">Practice: no timer. Students see right and wrong answers after each try and can try again as many times as they like. Their first try comes to you in “Get results”.</p>
       <p class="hint">MCQs are checked automatically. Other questions show on the phone for students to write in their copy; add those marks later in Class → Enter marks. Each student can submit only once, after logging in with their PIN.</p>
     </div></div>
     <div id="pbAnsBox"><label for="pbAns">Answer key &amp; solutions</label>
@@ -603,6 +604,13 @@ Level: Hard</pre>
         <p class="status" id="nbStatus" aria-live="polite"></p>
         <div class="list" id="nbList"></div>
       </details>
+      <details style="margin-top:8px" id="vdDet"><summary style="font-weight:600;cursor:pointer">YouTube videos</summary>
+        <p class="hint">Paste the link of a video or a playlist from YouTube (Share → Copy link). Students of that class see it with its chapter and can watch it inside their page.</p>
+        <label for="vdUrl">YouTube link</label><input type="text" id="vdUrl" inputmode="url" placeholder="https://youtu.be/…">
+        <label for="vdTitle">Title</label><input type="text" id="vdTitle" placeholder="e.g. Quadratic Equations – Part 1">
+        <div class="row"><div><label for="vdCls">Class</label><select id="vdCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="vdCh">Chapter</label><select id="vdCh"></select></div></div>
+        <button class="main full" id="vdGo" style="margin-top:8px">Add video</button>
+      </details>
       <details style="margin-top:8px"><summary style="font-weight:600;cursor:pointer">Upload a PDF or photo for students</summary>
         <label for="spTitle">Title</label><input type="text" id="spTitle" placeholder="e.g. Chapter 4 notes">
         <div class="row"><div><label for="spCls">Class</label><select id="spCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="spBatch">Batch (optional)</label><input type="text" id="spBatch" list="batchList" placeholder="All batches"></div></div>
@@ -619,6 +627,20 @@ Level: Hard</pre>
         <button class="small" id="spRulesCopy" style="margin-top:6px">Copy rules</button>
       </details>
     </div>
+  </div>
+  <div class="card" id="lbCard">
+    <h2>Paper library</h2>
+    <p class="hint">Ready-made papers kept as they are: CBSE previous years, sample papers, mock tests, pre-boards. Keep the answers / marking scheme with each one.</p>
+    <div class="row"><select id="lbCls" aria-label="Class"><option value="">All classes</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select><select id="lbFolder" aria-label="Folder"></select></div>
+    <details style="margin-top:8px" id="lbAddDet"><summary style="font-weight:600;cursor:pointer">Add a paper</summary>
+      <label for="lbTitle">Title</label><input type="text" id="lbTitle" placeholder="e.g. CBSE 2025 Standard – 30/1/1">
+      <div class="row"><div><label for="lbFold">Folder</label><select id="lbFold"></select></div><div><label for="lbC">Class</label><select id="lbC"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="lbYear">Year</label><input type="text" id="lbYear" inputmode="numeric" placeholder="2025"></div></div>
+      <label for="lbQ">Question paper (PDF)</label><input type="file" id="lbQ" accept="application/pdf,.pdf">
+      <label for="lbA">Answers / marking scheme (PDF, optional)</label><input type="file" id="lbA" accept="application/pdf,.pdf">
+      <button class="main full" id="lbSave" style="margin-top:8px">Save in library</button>
+    </details>
+    <p class="status" id="lbStatus" aria-live="polite"></p><div class="bar hide" id="lbDone"></div>
+    <div class="list" id="lbList"></div>
   </div>
   <div class="card">
     <h2>My papers</h2>
@@ -1459,9 +1481,9 @@ async function loadData(){
   try {
     let b = await IDB.get('bank');
     if (!Array.isArray(b)){ b = load('kccBank', null) || sampleBank(); await IDB.set('bank', b); try { localStorage.removeItem('kccBank'); } catch(e) {} }
-    bank = b; cover = (await IDB.get('cover')) || null; papers = (await IDB.get('papers')) || []; students = (await IDB.get('students')) || []; results = (await IDB.get('results')) || []; plan = Object.assign(plan, (await IDB.get('plan')) || {}); notes = (await IDB.get('notes')) || {}; arch = (await IDB.get('arch')) || [];
+    bank = b; cover = (await IDB.get('cover')) || null; papers = (await IDB.get('papers')) || []; students = (await IDB.get('students')) || []; results = (await IDB.get('results')) || []; plan = Object.assign(plan, (await IDB.get('plan')) || {}); notes = (await IDB.get('notes')) || {}; arch = (await IDB.get('arch')) || []; libs = (await IDB.get('lib')) || [];
     if (migrateFolders(bank)) await IDB.set('bank', bank);
-  } catch(e) { useLS = true; bank = load('kccBank', null) || sampleBank(); papers = load('kccPapers', []); students = load('kccStudents', []); results = load('kccResults', []); plan = Object.assign(plan, load('kccPlan', {})); notes = load('kccNotes', {}); arch = load('kccArch', []); }
+  } catch(e) { useLS = true; bank = load('kccBank', null) || sampleBank(); papers = load('kccPapers', []); students = load('kccStudents', []); results = load('kccResults', []); plan = Object.assign(plan, load('kccPlan', {})); notes = load('kccNotes', {}); arch = load('kccArch', []); libs = load('kccLib', []); }
 }
 /* ---------- folders: NCERT, Exemplar, PYQ ... (q.fd = folder, q.yr = year / paper) ---------- */
 const FOLDERS = ['NCERT','NCERT Exemplar','PYQ','CBSE Sample Paper','KCC Material','Other'];
@@ -1513,7 +1535,7 @@ $('nav').addEventListener('click', e => {
   for (const id of ['home','make','bank','papers','stud','setup']) $('p-'+id).classList.toggle('hide', id !== p);
   window.scrollTo(0, 0);
   if (viewArch && p !== 'stud') exitArch();
-  if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); }
+  if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); renderLib(); }
 });
 
 /* ---------- HOME: dashboard ---------- */
@@ -2342,6 +2364,7 @@ async function mergeBackup(j){
     let ns = 0, nr = 0, np = 0;
     if (Array.isArray(j.students)){ const h = new Set(students.map(x => x.id)); const a = j.students.filter(x => x && x.id && !h.has(x.id)); students = students.concat(a); ns = a.length; saveStudents(); }
     if (Array.isArray(j.results)){ const h = new Set(results.map(x => x.id)); const a = j.results.filter(x => x && x.id && !h.has(x.id)); results = results.concat(a); nr = a.length; saveResults(); }
+    if (Array.isArray(j.libs)){ const h = new Set(libs.map(a => a.id)); const add = j.libs.filter(a => a && a.id && !h.has(a.id)); if (add.length){ libs = libs.concat(add); saveLibs(); } }
     if (Array.isArray(j.arch)){ const h = new Set(arch.map(a => a.ses)); const add = j.arch.filter(a => a && a.ses && !h.has(a.ses)); if (add.length){ arch = arch.concat(add); saveArch(); } }
     if (j.plan && typeof j.plan === 'object'){ for (const k of ['tt','hw','rem']) if (Array.isArray(j.plan[k])){ const h = new Set(plan[k].map(x => x.id)); plan[k] = plan[k].concat(j.plan[k].filter(x => x && !h.has(x.id))); } plan.att = Object.assign({}, j.plan.att || {}, plan.att); plan.syl = Object.assign({}, j.plan.syl || {}, plan.syl); savePlan(); }
     if (j.notes && typeof j.notes === 'object'){ notes = Object.assign({}, j.notes, notes); saveNotes(); }
@@ -3568,6 +3591,102 @@ $('nbPost').onclick = async () => {
   finally { $('nbPost').disabled = false; }
 };
 
+/* ---------- YOUTUBE VIDEOS for students: a pub item of kind 'video' (no file parts) ---------- */
+function ytParse(u){
+  u = String(u || '').trim(); const list = (u.match(/[?&]list=([\w-]+)/) || [])[1] || '';
+  const id = (u.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/) || [])[1] || '';
+  return id || list ? {id, list} : null;
+}
+function fillVdCh(){ const sel = $('vdCh'), keep = sel.value; sel.textContent = ''; [...(CHAPTERS[$('vdCls').value] || []), 'Other'].forEach(c => { const o = el('option', c); o.value = c; sel.append(o); }); if ([...sel.options].some(o => o.value === keep)) sel.value = keep; }
+$('vdCls').onchange = fillVdCh;
+$('vdGo').onclick = async () => {
+  if (!pubReady('spStatus')) return;
+  const ps = (t, e) => { $('spStatus').textContent = t; $('spStatus').classList.toggle('err', !!e); };
+  const y = ytParse($('vdUrl').value); if (!y) return ps('That is not a YouTube link. In YouTube tap Share → Copy link, and paste it here.', true);
+  const title = $('vdTitle').value.trim(); if (!title) return ps('Write a title for the video.', true);
+  $('vdGo').disabled = true;
+  try {
+    const id = uid(), x = {title, cls:$('vdCls').value, batch:'', kind:'video', type:y.id ? 'Video' : 'Playlist', at:Date.now(), ans:false, instant:false, has:{}, z:false, ch:$('vdCh').value, yt:y.id, list:y.list, note:''};
+    await withTO(PUBC().doc(id).set(x), 20000); x.id = id; siteInfo();
+    $('vdUrl').value = ''; $('vdTitle').value = ''; ps(`Added ✓ Class ${x.cls} students can watch “${title}” now.`); doneBar('spDone', x); pubList = null; renderPortal(true);
+  } catch(e) { ps(spErr(e), true); }
+  finally { $('vdGo').disabled = false; }
+};
+fillVdCh();
+
+/* ---------- PAPER LIBRARY: ready-made PDFs kept as they are. List in the backup; files on the phone + in users/{uid}/libf (own cloud, existing rules) ---------- */
+var libs = [];
+const LIBF = ['Previous year (PYQ)', 'CBSE sample paper', 'Mock test', 'Pre-board', 'Other'];
+function saveLibs(){ (useLS ? Promise.resolve(store('kccLib', libs)) : IDB.set('lib', libs)).catch(() => status('Could not save the library list.', true)); fbMark(); }
+const libCol = () => firebase.firestore().collection('users').doc(fbUser.uid).collection('libf');
+async function fileB64(f){ const u = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+const b64Blob = (b, type = 'application/pdf') => { const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], {type}); };
+async function libGet(x, part){
+  const k = `lf_${x.id}_${part}`; let d = useLS ? null : await IDB.get(k); if (d) return d;
+  if (!x.n || !x.n[part]) throw {code:'nofile'}; if (!fbUser) throw {code:'nologin'};
+  let s = ''; for (let i = 0; i < x.n[part]; i++){ $('lbStatus').textContent = `Getting it from your cloud… ${x.n[part] > 1 ? `${i + 1}/${x.n[part]}` : ''}`; const doc = await withTO(libCol().doc(`${x.id}_${part}_${i}`).get(), 60000); if (!doc.exists) throw {code:'incomplete'}; s += doc.data().d; }
+  $('lbStatus').textContent = ''; if (!useLS) IDB.set(k, s).catch(() => {}); return s;
+}
+async function libUpload(x){
+  if (!fbUser) return false; const n = {};
+  for (const part of ['q', 'a']){ if (!x[part + 's']) continue; const d = await libGet(x, part), c = Math.max(1, Math.ceil(d.length / CHUNK)); for (let i = 0; i < c; i++) await withTO(libCol().doc(`${x.id}_${part}_${i}`).set({d:d.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000); n[part] = c; }
+  x.n = n; saveLibs(); return true;
+}
+const libErr = e => e && e.code === 'nologin' ? 'This file is in your cloud. Log in to cloud backup (Settings) to open it on this phone.' : e && e.code === 'nofile' ? 'This file is not on this phone and was never saved to the cloud.' : spErr(e);
+function fillLibSel(){
+  const f = $('lbFolder'), keep = f.value; f.textContent = ''; const a = el('option', 'All folders'); a.value = ''; f.append(a); LIBF.forEach(x => { const o = el('option', x); o.value = x; f.append(o); }); f.value = keep;
+  const g = $('lbFold'); if (!g.options.length) LIBF.forEach(x => { const o = el('option', x); o.value = x; g.append(o); });
+}
+function renderLib(){
+  fillLibSel(); const c = $('lbCls').value, f = $('lbFolder').value, box = $('lbList'); box.textContent = '';
+  const rows = libs.filter(x => (!c || x.cls === c) && (!f || x.folder === f)).sort((a, b) => LIBF.indexOf(a.folder) - LIBF.indexOf(b.folder) || String(b.year || '').localeCompare(String(a.year || '')) || a.title.localeCompare(b.title));
+  if (!rows.length) box.append(el('p', libs.length ? 'No paper in this folder.' : 'No papers yet. Tap “Add a paper”.', 'hint'));
+  let last = null;
+  rows.forEach(x => {
+    if (x.folder !== last){ last = x.folder; const h = el('div', `${x.folder} · ${rows.filter(y => y.folder === x.folder).length}`, 'tag'); h.style.cssText = 'font-weight:700;margin-top:6px'; box.append(h); }
+    const it = el('div', null, 'item'); it.append(el('b', x.title), el('div', `Class ${x.cls}${x.year ? ' · ' + x.year : ''} · paper ${(x.qs / 1048576).toFixed(1)} MB${x.as ? ` · answers ${(x.as / 1048576).toFixed(1)} MB` : ' · no answers'} · ${x.n ? '☁ in cloud' : 'only on this phone'}${x.pub ? ' · published' : ''}`, 'tag'));
+    const b = el('div', null, 'b');
+    const open = (part, label) => { const o = el('button', label, 'small' + (part === 'q' ? ' main' : '')); o.onclick = async () => { try { const u = URL.createObjectURL(b64Blob(await libGet(x, part))); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.download = `${x.title}${part === 'a' ? ' – answers' : ''}.pdf`.replace(/[\\/:*?"<>|]+/g, '-'); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } catch(e) { $('lbStatus').textContent = libErr(e); } }; return o; };
+    b.append(open('q', 'Open paper')); if (x.as) b.append(open('a', 'Open answers'));
+    const sh = el('button', 'Share', 'small'); sh.onclick = async () => { try { const files = [new File([b64Blob(await libGet(x, 'q'))], `${x.title}.pdf`.replace(/[\\/:*?"<>|]+/g, '-'), {type:'application/pdf'})]; if (x.as) files.push(new File([b64Blob(await libGet(x, 'a'))], `${x.title} – answers.pdf`.replace(/[\\/:*?"<>|]+/g, '-'), {type:'application/pdf'})); if (navigator.canShare && navigator.canShare({files})) await navigator.share({files, title:x.title}); else $('lbStatus').textContent = 'This phone cannot share files from here. Use “Open paper” and share it from there.'; } catch(e) { if (e && e.name !== 'AbortError') $('lbStatus').textContent = libErr(e); } }; b.append(sh);
+    const pb = el('button', x.pub ? 'Publish again' : 'Publish for students', 'small'); pb.onclick = () => libPublish(x, pb); b.append(pb);
+    if (!x.n){ const up = el('button', 'Save to cloud', 'small'); up.onclick = async () => { if (!fbUser) return ($('lbStatus').textContent = 'Log in to cloud backup (Settings) first.'); up.disabled = true; $('lbStatus').textContent = 'Saving to your cloud…'; try { await libUpload(x); $('lbStatus').textContent = `“${x.title}” is saved in your cloud ✓`; renderLib(); } catch(e) { $('lbStatus').textContent = libErr(e); up.disabled = false; } }; b.append(up); }
+    const del = el('button', 'Delete', 'small'); del.onclick = async () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again to delete'; return; } libs = libs.filter(y => y.id !== x.id); saveLibs(); if (!useLS) for (const p of ['q', 'a']) IDB.set(`lf_${x.id}_${p}`, null).catch(() => {}); if (x.n && fbUser) for (const p in x.n) for (let i = 0; i < x.n[p]; i++) libCol().doc(`${x.id}_${p}_${i}`).delete().catch(() => {}); renderLib(); }; b.append(del);
+    it.append(b); box.append(it);
+  });
+}
+for (const id of ['lbCls', 'lbFolder']) $(id).onchange = renderLib;
+$('lbSave').onclick = async () => {
+  const ps = (t, e) => { $('lbStatus').textContent = t; $('lbStatus').classList.toggle('err', !!e); };
+  if (useLS) return ps('This browser has blocked the app’s full storage, so PDFs cannot be kept here.', true);
+  const q = $('lbQ').files[0], a = $('lbA').files[0], isPdf = f => f && (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name));
+  if (!isPdf(q)) return ps('Choose the question paper PDF.', true); if (a && !isPdf(a)) return ps('The answers file must be a PDF.', true);
+  if (q.size > 8e6 || (a && a.size > 8e6)) return ps('Each PDF must be under 8 MB. Make it smaller first (for example ilovepdf.com → Compress PDF).', true);
+  const title = $('lbTitle').value.trim() || q.name.replace(/\.pdf$/i, '');
+  $('lbSave').disabled = true; ps('Saving…');
+  try {
+    const x = {id:uid(), title, folder:$('lbFold').value, cls:$('lbC').value, year:$('lbYear').value.trim(), at:Date.now(), qs:q.size, as:a ? a.size : 0, n:null};
+    await IDB.set(`lf_${x.id}_q`, await fileB64(q)); if (a) await IDB.set(`lf_${x.id}_a`, await fileB64(a));
+    libs.push(x); saveLibs(); $('lbQ').value = ''; $('lbA').value = ''; $('lbTitle').value = '';
+    if (fbUser){ ps('Saved on the phone. Saving to your cloud…'); try { await libUpload(x); ps(`“${title}” saved on the phone and in your cloud ✓`); } catch(e) { ps(`Saved on the phone. Cloud copy failed: ${libErr(e)} Tap “Save to cloud” on it later.`, true); } }
+    else ps(`“${title}” saved on this phone ✓ Turn on cloud backup to keep a cloud copy too.`);
+    $('lbCls').value = ''; $('lbFolder').value = ''; renderLib();
+  } catch(e) { ps('Could not save. The phone storage may be full.', true); }
+  finally { $('lbSave').disabled = false; }
+};
+async function libPublish(x, btn){
+  if (!pubReady('lbStatus')) return; btn.disabled = true; $('lbStatus').classList.remove('err');
+  try {
+    $('lbStatus').textContent = 'Publishing…'; const id = uid(), ref = PUBC().doc(id), has = {file:await putPart(ref, 'file', await libGet(x, 'q'))};
+    if (x.as) has.key = await putPart(ref, 'key', await libGet(x, 'a'));
+    const p = {title:x.title, cls:x.cls, batch:'', kind:'file', type:x.folder === 'Other' ? 'Paper' : x.folder, at:Date.now(), ans:false, instant:false, has, z:false, mime:'application/pdf', fname:`${x.title}.pdf`.replace(/[\\/:*?"<>|]+/g, '-'), size:x.qs, note:x.year ? `Year ${x.year}` : ''};
+    await withTO(ref.set(p), 30000); p.id = id; siteInfo(); x.pub = id; saveLibs(); pubList = null;
+    $('lbStatus').textContent = `Published ✓ Class ${x.cls} students can see it.` + (x.as ? ' The answers stay hidden until you tap “Show answers” in Student portal.' : '');
+    doneBar('lbDone', p); renderLib();
+  } catch(e) { $('lbStatus').textContent = libErr(e); $('lbStatus').classList.add('err'); }
+  finally { btn.disabled = false; }
+}
+
 /* ---------- ATTENDANCE and PLANNER ---------- */
 let plan = {tt:[], syl:{}, hw:[], rem:[], att:{}};
 function savePlan(){ if (viewArch) return roNote(); fbMark(); (useLS ? Promise.resolve(store('kccPlan', plan)) : IDB.set('plan', plan)).catch(() => status('Could not save the planner. Phone storage may be full.', true)); }
@@ -3749,8 +3868,8 @@ if (lockCfg) showLock('unlock');
 
 /* ---------- AUTOMATIC BACKUP: daily copies inside the app + reminder to save outside ---------- */
 let snaps = [];
-const allData = () => viewArch ? {app:'kcc-test-maker', v:2, bank, settings:S, papers, students:live.students, results:live.results, plan:Object.assign({}, plan, {att:live.att, syl:live.syl, hw:live.hw}), notes, arch}
-  : {app:'kcc-test-maker', v:2, bank, settings:S, papers, students, results, plan, notes, arch};
+const allData = () => viewArch ? {app:'kcc-test-maker', v:2, bank, settings:S, papers, students:live.students, results:live.results, plan:Object.assign({}, plan, {att:live.att, syl:live.syl, hw:live.hw}), notes, arch, libs}
+  : {app:'kcc-test-maker', v:2, bank, settings:S, papers, students, results, plan, notes, arch, libs};
 async function saveSnaps(){ try { if (!useLS) await IDB.set('snaps', snaps); } catch(e) { snaps = snaps.slice(0, Math.max(1, snaps.length - 2)); try { await IDB.set('snaps', snaps); } catch(e2) {} } }
 async function makeSnap(why){
   if (useLS) return;
@@ -3774,8 +3893,8 @@ function renderSnaps(){
     rs.onclick = async () => {
       if (!rs.dataset.sure){ rs.dataset.sure = 1; rs.textContent = 'Tap again: everything now will be replaced'; return; }
       await makeSnap('before');
-      try { const j = JSON.parse(x.data); bank = j.bank || []; papers = j.papers || []; students = j.students || []; results = j.results || []; plan = Object.assign({tt:[], syl:{}, hw:[], rem:[], att:{}}, j.plan || {}); notes = j.notes || {}; if (Array.isArray(j.arch)) arch = j.arch; if (j.settings) { S = Object.assign(S, j.settings); saveS(); }
-        saveBank(); savePapers(); saveStudents(); saveResults(); savePlan(); saveNotes(); saveArch(); fillSetup(); fillMake(); renderSnaps();
+      try { const j = JSON.parse(x.data); bank = j.bank || []; papers = j.papers || []; students = j.students || []; results = j.results || []; plan = Object.assign({tt:[], syl:{}, hw:[], rem:[], att:{}}, j.plan || {}); notes = j.notes || {}; if (Array.isArray(j.arch)) arch = j.arch; if (Array.isArray(j.libs)) libs = j.libs; if (j.settings) { S = Object.assign(S, j.settings); saveS(); }
+        saveBank(); savePapers(); saveStudents(); saveResults(); savePlan(); saveNotes(); saveArch(); saveLibs(); fillSetup(); fillMake(); renderSnaps();
         $('snapStatus').textContent = `Done. The app is back to ${new Date(x.at).toLocaleString('en-IN')}. (A copy of what you had just now was kept, in case you change your mind.)`;
       } catch(e) { $('snapStatus').textContent = 'That copy could not be read.'; }
     };
@@ -4032,7 +4151,7 @@ function doneBar(id, x){ const b = $(id); b.textContent = ''; b.classList.remove
 $('pubOpen').onclick = () => {
   if (!paper) return status('Make the paper first.', true);
   const bk = !!paper.booklet; $('pubBox').classList.remove('hide'); $('pbDone').classList.add('hide');
-  $('pbTitle').value = paperName(); $('pbCls').value = S.cls; $('pbAnsBox').classList.toggle('hide', bk); $('pbModeBox').classList.toggle('hide', bk); if (bk) $('pbMode').value = 'view'; $('pbMins').value = minsOf(S.time); $('pbOnBox').classList.toggle('hide', $('pbMode').value !== 'online');
+  $('pbTitle').value = paperName(); $('pbCls').value = S.cls; $('pbAnsBox').classList.toggle('hide', bk); $('pbModeBox').classList.toggle('hide', bk); if (bk) $('pbMode').value = 'view'; $('pbMins').value = minsOf(S.time); $('pbMode').onchange();
   $('pbStatus').textContent = ''; $('pbStatus').classList.remove('err'); pubReady('pbStatus');
   $('pubBox').scrollIntoView({behavior:'smooth', block:'start'});
 };
@@ -4040,7 +4159,7 @@ $('pbCancel').onclick = () => $('pubBox').classList.add('hide');
 $('pbGo').onclick = async () => {
   if (!paper || !pubReady('pbStatus')) return;
   const ps = (t, e) => { $('pbStatus').textContent = t; $('pbStatus').classList.toggle('err', !!e); };
-  const bk = !!paper.booklet, ans = bk ? 'no' : $('pbAns').value, go = $('pbGo'), online = !bk && $('pbMode').value === 'online';
+  const bk = !!paper.booklet, ans = bk ? 'no' : $('pbAns').value, go = $('pbGo'), practice = !bk && $('pbMode').value === 'practice', online = !bk && ($('pbMode').value === 'online' || practice);
   if (online && !paper.sets[0].sections.some(sec => sec.qs.some(q => q.options))) return ps('This paper has no MCQs, so it cannot be an online test. Choose “Read & save as PDF”.', true);
   if (online && !students.some(st => st.pin && st.cls === $('pbCls').value)) return ps(`No Class ${$('pbCls').value} student has a PIN yet, so nobody could log in. Class → Students → Student login (PINs) → Make PINs & upload.`, true);
   const kinds = ['paper'].concat(ans === 'no' ? [] : ['key'].concat($('pbSol').checked ? ['sol'] : []));
@@ -4053,9 +4172,10 @@ $('pbGo').onclick = async () => {
     markUsed(); savePaper('done');
     const x = {title:$('pbTitle').value.trim() || paperName(), cls:$('pbCls').value, batch:$('pbBatch').value.trim(), kind:'paper', type:bk ? BOOK_NAME[paper.booklet] : S.mode === 'worksheet' ? 'Worksheet' : 'Test', at:Date.now(), ans:ans === 'now', has, z:canGz,
       marks:bk ? 0 : paperMarks(), nq:bk ? paper.n : paper.sets[0].sections.reduce((t, s) => t + s.qs.length, 0), sets:bk ? 1 : paper.sets.length, note:'', instant:online && $('pbRes').value === 'instant', online, open:online, paperId:paper.pid || null};
-    if (online){ x.type = 'Online test'; x.mins = Math.max(1, Math.min(300, +$('pbMins').value || 20)); x.mcq = paper.sets[0].sections.reduce((t, s) => t + s.qs.filter(q => q.options).length, 0); }
+    if (practice){ x.practice = true; x.ans = true; x.instant = true; }
+    if (online){ x.type = practice ? 'Practice' : 'Online test'; x.mins = practice ? 0 : Math.max(1, Math.min(300, +$('pbMins').value || 20)); x.mcq = paper.sets[0].sections.reduce((t, s) => t + s.qs.filter(q => q.options).length, 0); }
     await withTO(ref.set(x), 30000); x.id = id; siteInfo(); pubList = null;
-    ps(`Published ✓ Students of Class ${x.cls} can see it now.` + (online ? ` Online test is open (${x.mins} minutes). Close it from My papers → Student portal when the time is over; tap “Get results” there.` : '') + (ans === 'later' ? ' Answers stay hidden until you tap “Show answers” in My papers → Student portal.' : ''));
+    ps(`Published ✓ Students of Class ${x.cls} can see it now.` + (practice ? ' Practice is open: students can try as many times as they like.' : '') + (online && !practice ? ` Online test is open (${x.mins} minutes). Close it from My papers → Student portal when the time is over; tap “Get results” there.` : '') + (ans === 'later' && !practice ? ' Answers stay hidden until you tap “Show answers” in My papers → Student portal.' : ''));
     doneBar('pbDone', x);
   } catch(e) { ps(spErr(e), true); }
   finally { go.disabled = false; document.body.classList.remove('haspdf'); }
@@ -4075,9 +4195,9 @@ async function renderPortal(force){
   pubList.forEach(x => {
     const it = el('div', null, 'item'), top = el('div'), hasAns = !!(x.has && (x.has.key || x.has.sol));
     top.append(el('span', x.type || 'File', 'badge'), el('b', x.title)); it.append(top);
-    it.append(el('div', `${new Date(x.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})} · Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}${x.online ? ` · ${x.mins} min · ${x.open ? 'OPEN' : 'closed'}` : ''}${hasAns ? (x.ans ? ' · answers shown to students' : ' · answers hidden') : ''}`, 'tag'));
+    it.append(el('div', `${new Date(x.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})} · Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}${x.online ? ` · ${x.practice ? 'practice' : x.mins + ' min'} · ${x.open ? 'OPEN' : 'closed'}` : ''}${x.kind === 'video' ? ` · ${x.ch || ''}` : ''}${hasAns ? (x.ans ? ' · answers shown to students' : ' · answers hidden') : ''}`, 'tag'));
     const b = el('div', null, 'b'), sh = el('button', 'Share', 'small'); sh.onclick = () => shareText(pubMsg(x)); b.append(sh);
-    if (x.online){ const gr = el('button', 'Get results', 'small main'); gr.onclick = () => getResults(x); const oc = el('button', x.open ? 'Close test' : 'Reopen test', 'small'); oc.onclick = async () => { oc.disabled = true; try { await withTO(PUBC().doc(x.id).update({open:!x.open}), 20000); x.open = !x.open; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); oc.disabled = false; } }; b.append(gr, oc); }
+    if (x.online){ const gr = el('button', 'Get results', 'small main'); gr.onclick = () => getResults(x); const oc = el('button', x.open ? (x.practice ? 'Close practice' : 'Close test') : 'Reopen', 'small'); oc.onclick = async () => { oc.disabled = true; try { await withTO(PUBC().doc(x.id).update({open:!x.open}), 20000); x.open = !x.open; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); oc.disabled = false; } }; b.append(gr, oc); }
     if (hasAns){ const a = el('button', x.ans ? 'Hide answers' : 'Show answers', 'small' + (x.ans ? '' : ' main')); a.onclick = async () => { a.disabled = true; try { await withTO(PUBC().doc(x.id).update({ans:!x.ans}), 20000); x.ans = !x.ans; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); a.disabled = false; } }; b.append(a); }
     const del = el('button', 'Delete', 'small'); del.onclick = async () => {
       if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again to delete'; return; } del.disabled = true;
@@ -4159,7 +4279,7 @@ $('pinCopy').onclick = async () => {
 const minsOf = t => { const s = String(t || ''), h = s.match(/(\d+(?:\.\d+)?)\s*(½)?\s*h/i), m = s.match(/(\d+)\s*m/i); return h ? Math.round((+h[1] + (h[2] ? 0.5 : 0)) * 60) : m ? +m[1] : 20; };
 function quizData(){ let n = 0; return {secs:paper.sets[0].sections.map(sec => ({key:sec.key, marks:sec.marks, qs:sec.qs.map(q => { const o = {n:++n, h:mh(qText(q))}; if (q.options) o.o = q.options.map(x => mh(x)); if (q.ar) o.ar = 1; if (q.img) o.img = q.img.data; return o; })}))}; }
 function quizKey(){ const all = paper.sets[0].sections.flatMap(sec => sec.qs.map(q => ({q, sec}))); let n = 0; return {c:all.map(x => x.q.options ? x.q.correct : null), a:all.map(x => mh(keyAns(x.q))), qs:all.map(x => ({n:++n, max:x.sec.marks, sec:x.sec.key, ch:x.q.ch || '', tp:x.q.tp || '', diff:x.q.diff || 'Medium'}))}; }
-$('pbMode').onchange = () => $('pbOnBox').classList.toggle('hide', $('pbMode').value !== 'online');
+$('pbMode').onchange = () => { const m = $('pbMode').value; $('pbOnBox').classList.toggle('hide', m === 'view'); $('pbTimeRow').classList.toggle('hide', m === 'practice'); $('pbPracHint').classList.toggle('hide', m !== 'practice'); };
 async function readPart(x, k){ let s = ''; for (let i = 0; i < x.has[k]; i++){ const d = await withTO(PUBC().doc(x.id).collection('parts').doc(`${k}_${i}`).get(), 60000); if (!d.exists) throw {code:'incomplete'}; s += d.data().d; } return x.z ? gunz(s) : s; }
 async function getResults(x){
   const ps = (t, e) => { $('spStatus').textContent = t; $('spStatus').classList.toggle('err', !!e); };
