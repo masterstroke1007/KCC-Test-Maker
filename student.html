@@ -29,6 +29,8 @@ input,select{width:100%;font:18px inherit;font-family:inherit;color:var(--ink);b
 button,.btn{font:600 15px inherit;font-family:inherit;min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 button.main,.btn.main{background:var(--gold);border-color:#e0b300;color:var(--navy);font-weight:700}
 button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+#kinds button{min-height:38px;border-radius:20px;padding:4px 14px}
+.item.vid{border-left-color:#d7263d}.vbox{position:relative;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden;margin-top:10px}.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 button:disabled{opacity:.55}
 .full{width:100%}
 :focus-visible{outline:3px solid var(--navy);outline-offset:2px}
@@ -90,6 +92,8 @@ body.viewing main>*:not(#viewer){display:none}
     </div>
   </section>
   <section id="home" class="hide">
+    <div class="card hide" id="notes" style="background:#fff8d6;border-color:#f5c518"><h2>📢 Notices</h2><div id="noteList"></div></div>
+    <div class="chips" id="kinds" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
     <div class="list" id="list"></div>
     <p class="hint" id="status" aria-live="polite"></p>
     <div class="bar"><button id="reload" class="small">↻ Refresh</button></div>
@@ -112,7 +116,7 @@ const $ = id => document.getElementById(id);
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const LS = {get:k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }, set:(k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }, del:k => { try { localStorage.removeItem(k); } catch(e) {} }};
-let db = null, auth = null, me = null, items = [], done = {}, cur = null, cache = {}, pdfUrl = null, note = '', titleKeep = null, tick = null;
+let kind = LS.get('stuKind') || '', db = null, auth = null, me = null, items = [], done = {}, cur = null, cache = {}, pdfUrl = null, note = '', titleKeep = null, tick = null;
 const rollId = r => String(r || '').trim().toUpperCase().replace(/[\/\s]+/g, '-');
 // link: student.html#c=<config>&id=<item>
 const hp = new URLSearchParams(location.hash.slice(1));
@@ -160,6 +164,12 @@ $('logout').onclick = async () => { if (me) $('lgCls').value = me.cls; $('lgRoll
 async function home(){
   show('home'); $('who').classList.remove('hide'); $('whoTxt').textContent = `${me.name} · Class ${me.cls}${me.batch ? ' ' + me.batch : ''} · Roll ${me.roll}`;
   msg('status', 'Loading…');
+  withTO(db.collection('site').doc('notices').get(), 20000).then(d => {
+    const t0 = new Date(), today = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`, box = $('noteList'); box.textContent = '';
+    const rows = (d.exists ? d.data().list || [] : []).filter(n => n.until >= today && (!n.cls || n.cls === me.cls) && (!n.batch || n.batch === me.batch)).sort((a, b) => b.at - a.at);
+    rows.forEach(n => { const p = el('p', n.text); p.style.cssText = 'margin:6px 0;white-space:pre-wrap;font-weight:500'; box.append(p); });
+    $('notes').classList.toggle('hide', !rows.length);
+  }).catch(() => {});
   try {
     const q = await withTO(db.collection('pub').where('cls', '==', me.cls).get(), 25000);
     items = q.docs.map(d => ({id:d.id, ...d.data()})).filter(x => !x.batch || x.batch === me.batch).sort((a, b) => b.at - a.at);
@@ -170,26 +180,39 @@ async function home(){
   } catch(e) { msg('status', errText(e), true); }
 }
 $('reload').onclick = () => home();
+const kindOf = x => x.kind === 'video' ? 'video' : x.online ? 'test' : 'read';
 function renderList(){
+  const kc = $('kinds'); kc.textContent = '';
+  [['', 'All'], ['test', 'Tests & practice'], ['read', 'Papers & notes'], ['video', 'Videos']].forEach(([v, l]) => { const n = items.filter(x => !v || kindOf(x) === v).length; if (v && !n) return; const b = el('button', `${l} (${n})`); if (kind === v) b.className = 'on'; b.onclick = () => { kind = v; LS.set('stuKind', v); renderList(); }; kc.append(b); });
+  if (kind && !items.some(x => kindOf(x) === kind)) kind = '';
   const list = $('list'); list.textContent = '';
   if (!items.length) list.append(el('p', 'Nothing for your class yet.', 'hint'));
-  items.forEach(x => {
-    const b = el('button', null, 'item' + (x.online ? ' test' : '')), t = el('div'); t.append(el('span', x.type || 'File', 'badge'));
-    if (x.online) t.append(done[x.id] ? el('span', 'Submitted ✓', 'badge done') : x.open ? el('span', 'Open now', 'badge live') : el('span', 'Closed', 'badge'));
+  items.filter(x => !kind || kindOf(x) === kind).forEach(x => {
+    const b = el('button', null, 'item' + (x.online ? ' test' : x.kind === 'video' ? ' vid' : '')), t = el('div'); t.append(el('span', (x.kind === 'video' ? '▶ ' : '') + (x.type || 'File'), 'badge'));
+    if (x.online) t.append(done[x.id] ? el('span', x.practice ? 'Tried ✓' : 'Submitted ✓', 'badge done') : x.open ? el('span', x.practice ? 'Practice' : 'Open now', 'badge live') : el('span', 'Closed', 'badge'));
     if (x.ans && x.has && (x.has.key || x.has.sol)) t.append(el('span', 'Answers', 'badge ans'));
-    b.append(t, el('b', x.title), el('div', `${when(x.at)}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}${x.online ? ` · ${x.mins} min` : ''}`, 'tag'));
+    b.append(t, el('b', x.title), el('div', `${x.ch ? x.ch + ' · ' : ''}${when(x.at)}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}${x.online && !x.practice ? ` · ${x.mins} min` : ''}`, 'tag'));
     if (x.note) b.append(el('div', x.note, 'note'));
     b.onclick = () => open(x, true); list.append(b);
   });
 }
-const TAB = {result:'My result', paper:'Question paper', key:'Answer key', sol:'Solutions', file:'File'};
+const TAB = {result:'My result', paper:'Question paper', key:'Answer key', sol:'Solutions', file:'Paper'};
+function showVideo(x){
+  tabs([]); $('print').classList.add('hide'); $('printRoot').className = ''; $('printRoot').innerHTML = ''; msg('vStatus', x.ch || '');
+  const box = $('test'); box.textContent = '';
+  const src = x.yt ? `https://www.youtube-nocookie.com/embed/${x.yt}?rel=0&modestbranding=1${x.list ? '&list=' + x.list : ''}` : `https://www.youtube-nocookie.com/embed/videoseries?list=${x.list}`;
+  const v = el('div', null, 'vbox'), f = document.createElement('iframe'); f.src = src; f.title = x.title; f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.loading = 'lazy'; v.append(f);
+  const a = el('a', 'Open in YouTube app', 'btn'); a.href = x.yt ? `https://youtu.be/${x.yt}${x.list ? '?list=' + x.list : ''}` : `https://www.youtube.com/playlist?list=${x.list}`; a.target = '_blank'; a.rel = 'noopener'; a.style.marginTop = '10px';
+  box.append(v, a);
+}
 function open(x, push){
   cur = x; if (push) history.pushState({id:x.id}, '', linkFor(x.id));
   document.body.classList.add('viewing'); $('viewer').classList.remove('hide'); $('vTitle').textContent = x.title; window.scrollTo(0, 0);
+  if (x.kind === 'video') return showVideo(x);
   if (x.online && !done[x.id]) return testIntro(x);
-  const parts = x.kind === 'file' ? ['file'] : [...(x.online ? ['result'] : []), 'paper', ...(x.ans ? ['key', 'sol'].filter(k => x.has && x.has[k]) : [])];
+  const parts = x.kind === 'file' ? ['file', ...(x.ans && x.has && x.has.key ? ['key'] : [])] : [...(x.online ? ['result'] : []), 'paper', ...(x.ans ? ['key', 'sol'].filter(k => x.has && x.has[k]) : [])];
   tabs(parts);
-  note = x.kind !== 'file' && !x.ans && x.has && (x.has.key || x.has.sol) ? 'Answers will open here after sir releases them.' : ''; msg('vStatus', note);
+  note = !x.ans && x.has && (x.has.key || x.has.sol) ? 'Answers will open here after sir releases them.' : ''; msg('vStatus', note);
   showPart(parts[0]);
 }
 function tabs(parts){ const t = $('vTabs'); t.textContent = ''; if (parts.length > 1) parts.forEach(k => { const b = el('button', TAB[k]); b.dataset.k = k; b.onclick = () => showPart(k); t.append(b); }); }
@@ -213,7 +236,7 @@ async function showPart(k){
         if (pdfUrl) URL.revokeObjectURL(pdfUrl); pdfUrl = URL.createObjectURL(new Blob([u], {type:'application/pdf'}));
         const box = el('div'); box.style.cssText = 'text-align:center;padding:20px 6px;font-family:system-ui';
         box.append(el('p', `PDF file · ${(x.size / 1048576).toFixed(1)} MB`));
-        const a = el('a', 'Download PDF', 'btn main'); a.href = pdfUrl; a.download = x.fname || (x.title + '.pdf');
+        const a = el('a', 'Download PDF', 'btn main'); a.href = pdfUrl; a.download = (k === 'key' ? 'Answers - ' : '') + (x.fname || (x.title + '.pdf'));
         const o = el('a', 'Open', 'btn'); o.href = pdfUrl; o.target = '_blank'; o.rel = 'noopener'; o.style.marginLeft = '8px';
         box.append(a, o); if (x.note) box.append(el('p', x.note)); root.append(box);
       } else { const im = new Image(); im.src = s; im.alt = x.title; im.className = 'imgfile'; root.append(im); if (x.note) root.append(el('p', x.note)); }
@@ -232,6 +255,7 @@ function testIntro(x){
   const c = el('div', null, 'card');
   if (!x.open){ c.append(el('h2', 'This test is closed'), el('p', 'Sir has closed this test. Ask sir if you missed it.')); box.append(c); return; }
   const started = LS.get(startKey(x));
+  if (x.practice){ c.append(el('h2', started ? 'Continue practice' : 'Practice worksheet'), el('p', `${x.nq} questions · ${x.mcq} MCQs · no time limit`), el('p', 'Tick the MCQs and tap Check. You will see right and wrong answers, and you can try again as many times as you like. Your first try goes to sir.', 'hint')); const g = el('button', started ? 'Continue' : 'Start', 'main full'); g.onclick = () => runTest(x); c.append(g); box.append(c); return; }
   c.append(el('h2', started ? 'Continue your test' : 'Online test'), el('p', `${x.nq} questions · ${x.marks} marks · ${x.mins} minutes`), el('p', `${x.mcq} MCQs: tap the right option. Other questions: write them in your copy.`, 'hint'), el('p', 'You can submit only once. When the time is over, the test is submitted by itself.', 'hint'));
   const go = el('button', started ? 'Continue' : 'Start test', 'main full'); go.onclick = () => runTest(x); c.append(go); box.append(c);
 }
@@ -253,18 +277,21 @@ async function runTest(x){
       wrap.append(d);
     });
   });
-  const sub = el('button', 'Submit test', 'main full'); sub.style.marginTop = '14px';
+  const subText = x.practice ? 'Check my answers' : 'Submit test', sub = el('button', subText, 'main full'); sub.style.marginTop = '14px';
   const left = () => all.filter(q => q.o && ans[q.n - 1] == null).length;
-  const count = () => { delete sub.dataset.sure; sub.textContent = 'Submit test'; msg('vStatus', `${all.filter(q => q.o).length - left()} of ${all.filter(q => q.o).length} MCQs answered`); };
-  sub.onclick = () => { if (!sub.dataset.sure){ sub.dataset.sure = 1; const l = left(); sub.textContent = (l ? `${l} MCQ${l > 1 ? 's' : ''} not answered. ` : '') + 'Tap again to submit (only once)'; return; } submit(x, all, ans, false); };
+  const count = () => { delete sub.dataset.sure; sub.textContent = subText; msg('vStatus', `${all.filter(q => q.o).length - left()} of ${all.filter(q => q.o).length} MCQs answered`); };
+  sub.onclick = () => { if (!sub.dataset.sure){ sub.dataset.sure = 1; const l = left(); sub.textContent = (l ? `${l} MCQ${l > 1 ? 's' : ''} not answered. ` : '') + (x.practice ? 'Tap again to check' : 'Tap again to submit (only once)'); return; } submit(x, all, ans, false); };
   wrap.append(sub); box.append(wrap); count();
+  if (x.practice) return;
   // timer
   const end = LS.get(startKey(x)) + x.mins * 60000, tm = $('timer'); tm.classList.remove('hide'); clearInterval(tick);
   const t = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); tm.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; tm.classList.toggle('low', s <= 60); if (!s){ clearInterval(tick); submit(x, all, ans, true); } };
   t(); tick = setInterval(t, 1000);
 }
 let sending = false;
+const pracKey = x => `prac_${x.id}_${me.sid}`;
 async function submit(x, all, ans, auto){
+  if (x.practice && done[x.id]){ const rec = {ans:all.map(q => q.o ? (ans[q.n - 1] ?? null) : null), at:Date.now()}; const pk = LS.get(pracKey(x)) || {tries:1}; pk.tries++; pk.last = rec; LS.set(pracKey(x), pk); LS.del(ansKey(x)); LS.del(startKey(x)); open(x, false); return; }
   if (sending || done[x.id]) return; sending = true; clearInterval(tick);
   msg('vStatus', auto ? 'Time is over. Submitting…' : 'Submitting…');
   const rec = {pub:x.id, sid:me.sid, name:me.name, roll:me.roll, cls:me.cls, batch:me.batch, ans:all.map(q => q.o ? (ans[q.n - 1] ?? null) : null), at:Date.now(), started:LS.get(startKey(x)) || null, auto:!!auto};
@@ -275,9 +302,10 @@ async function submit(x, all, ans, auto){
   sending = false; msg('vStatus', 'Could not submit because there is no internet. Your answers are saved on this phone. Connect and tap Submit again.', true);
 }
 async function showResult(x){
-  const box = $('test'), r = done[x.id]; box.textContent = ''; if (!r) return;
+  const box = $('test'), pk = x.practice ? LS.get(pracKey(x)) : null, r = (pk && pk.last) || done[x.id]; box.textContent = ''; if (!r) return;
   const c = el('div', null, 'card'); box.append(c);
-  c.append(el('h2', 'Submitted ✓'), el('p', `On ${new Date(r.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}${r.auto ? ' (time over)' : ''}`, 'hint'));
+  if (x.practice){ const again = el('button', 'Practice again', 'main full'); again.onclick = () => { LS.del(ansKey(x)); LS.del(startKey(x)); tabs([]); runTest(x); }; c.append(el('h2', `Try ${pk ? pk.tries : 1}`), again); }
+  else c.append(el('h2', 'Submitted ✓'), el('p', `On ${new Date(r.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}${r.auto ? ' (time over)' : ''}`, 'hint'));
   if (!(x.instant || x.ans)){ c.append(el('p', 'Your score will show here when sir releases the answers.')); return; }
   let qz, kq; try { qz = JSON.parse(await part(x, 'quiz')); kq = JSON.parse(await part(x, 'qkey')); } catch(e) { c.append(el('p', /permission/.test(String(e.code || e)) ? 'Your score will show here when sir releases the answers.' : errText(e), /permission/.test(String(e.code || e)) ? '' : 'err')); return; }
   if (cur !== x) return;

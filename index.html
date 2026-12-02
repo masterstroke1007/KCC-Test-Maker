@@ -181,6 +181,8 @@ html.lk body>*:not(#lockScr){visibility:hidden}html.lk #lockScr{display:flex!imp
 #fbToast{margin:10px auto;background:#e8ecf8;color:#1b2a5e;border:1px solid #9fb0e0;border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 6px 20px #0003;max-width:640px;width:calc(100% - 20px)}
 #fbToast span{flex:1 1 220px;font-size:14px}#fbToast.hide{display:none}
 .cloudok{color:#2e9e4f;font-weight:700}
+.fsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.fsum div{background:#f6f2e4;border-radius:10px;padding:8px 10px}.fsum b{display:block;font:800 22px 'Barlow Condensed',sans-serif;color:#1b2a5e}.fsum span{font-size:12px;color:#5b6378}.fsum .bad b{color:#d7263d}
+.fdue{color:#d7263d;font-weight:700}.fok{color:#2e9e4f;font-weight:700}.phist{font-size:14px;margin-top:6px;border-top:1px dashed #e3dcc6;padding-top:6px}.phist div{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:3px 0}
 /* ----- KCC look: navy, gold, cream ----- */
 .top{background:#1b2a5e;color:#fff;border-bottom:4px solid var(--gold);padding:10px max(4vw,14px) 0}
 .brand{display:flex;align-items:center;gap:12px}
@@ -405,9 +407,10 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
     <label for="pbTitle">Title students will see</label><input type="text" id="pbTitle">
     <div class="row"><div><label for="pbCls">Class</label><select id="pbCls"><option value="IX">IX</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="pbBatch">Batch (optional)</label><input type="text" id="pbBatch" list="batchList" placeholder="All batches"></div></div>
     <div id="pbModeBox"><label for="pbMode">How students use it</label>
-    <select id="pbMode"><option value="view">Read &amp; save as PDF</option><option value="online">Online test – students tick MCQs on the phone</option></select>
+    <select id="pbMode"><option value="view">Read &amp; save as PDF</option><option value="online">Online test – timer, one try only</option><option value="practice">Practice worksheet – no timer, try many times</option></select>
     <div id="pbOnBox" class="hide">
-      <div class="row"><div><label for="pbMins">Time (minutes)</label><input type="number" id="pbMins" min="1" max="300" value="20"></div><div><label for="pbRes">Score to students</label><select id="pbRes"><option value="instant">Right after they submit</option><option value="later">After I release answers</option></select></div></div>
+      <div class="row" id="pbTimeRow"><div><label for="pbMins">Time (minutes)</label><input type="number" id="pbMins" min="1" max="300" value="20"></div><div><label for="pbRes">Score to students</label><select id="pbRes"><option value="instant">Right after they submit</option><option value="later">After I release answers</option></select></div></div>
+      <p class="hint hide" id="pbPracHint">Practice: no timer. Students see right and wrong answers after each try and can try again as many times as they like. Their first try comes to you in “Get results”.</p>
       <p class="hint">MCQs are checked automatically. Other questions show on the phone for students to write in their copy; add those marks later in Class → Enter marks. Each student can submit only once, after logging in with their PIN.</p>
     </div></div>
     <div id="pbAnsBox"><label for="pbAns">Answer key &amp; solutions</label>
@@ -593,6 +596,21 @@ Level: Hard</pre>
     <div id="spNeed" class="warnc" style="padding:10px;border-radius:10px;margin-top:8px">First turn on cloud backup and log in: Settings → Cloud backup (Firebase).</div>
     <div id="spBody" class="hide">
       <div class="bar" style="margin-top:8px"><button class="main" id="spShare">Share student link on WhatsApp</button><button class="small" id="spCopy">Copy link</button></div>
+      <details style="margin-top:8px" id="nbDet"><summary style="font-weight:600;cursor:pointer">Notice board <span id="nbCount"></span></summary>
+        <p class="hint">Students see these at the top of their page after logging in. A notice goes away by itself after its last date.</p>
+        <label for="nbText">Notice</label><textarea id="nbText" style="min-height:70px" placeholder="e.g. Sunday 7 Dec: extra class 9 am to 11 am"></textarea>
+        <div class="row"><div><label for="nbCls">For</label><select id="nbCls"><option value="">All classes</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select></div><div><label for="nbBatch">Batch (optional)</label><input type="text" id="nbBatch" list="batchList" placeholder="All batches"></div><div><label for="nbUntil">Show until</label><input type="date" id="nbUntil"></div></div>
+        <div class="bar" style="margin-top:8px"><button class="main grow" id="nbPost">Post notice</button></div>
+        <p class="status" id="nbStatus" aria-live="polite"></p>
+        <div class="list" id="nbList"></div>
+      </details>
+      <details style="margin-top:8px" id="vdDet"><summary style="font-weight:600;cursor:pointer">YouTube videos</summary>
+        <p class="hint">Paste the link of a video or a playlist from YouTube (Share → Copy link). Students of that class see it with its chapter and can watch it inside their page.</p>
+        <label for="vdUrl">YouTube link</label><input type="text" id="vdUrl" inputmode="url" placeholder="https://youtu.be/…">
+        <label for="vdTitle">Title</label><input type="text" id="vdTitle" placeholder="e.g. Quadratic Equations – Part 1">
+        <div class="row"><div><label for="vdCls">Class</label><select id="vdCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="vdCh">Chapter</label><select id="vdCh"></select></div></div>
+        <button class="main full" id="vdGo" style="margin-top:8px">Add video</button>
+      </details>
       <details style="margin-top:8px"><summary style="font-weight:600;cursor:pointer">Upload a PDF or photo for students</summary>
         <label for="spTitle">Title</label><input type="text" id="spTitle" placeholder="e.g. Chapter 4 notes">
         <div class="row"><div><label for="spCls">Class</label><select id="spCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="spBatch">Batch (optional)</label><input type="text" id="spBatch" list="batchList" placeholder="All batches"></div></div>
@@ -610,6 +628,20 @@ Level: Hard</pre>
       </details>
     </div>
   </div>
+  <div class="card" id="lbCard">
+    <h2>Paper library</h2>
+    <p class="hint">Ready-made papers kept as they are: CBSE previous years, sample papers, mock tests, pre-boards. Keep the answers / marking scheme with each one.</p>
+    <div class="row"><select id="lbCls" aria-label="Class"><option value="">All classes</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select><select id="lbFolder" aria-label="Folder"></select></div>
+    <details style="margin-top:8px" id="lbAddDet"><summary style="font-weight:600;cursor:pointer">Add a paper</summary>
+      <label for="lbTitle">Title</label><input type="text" id="lbTitle" placeholder="e.g. CBSE 2025 Standard – 30/1/1">
+      <div class="row"><div><label for="lbFold">Folder</label><select id="lbFold"></select></div><div><label for="lbC">Class</label><select id="lbC"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="lbYear">Year</label><input type="text" id="lbYear" inputmode="numeric" placeholder="2025"></div></div>
+      <label for="lbQ">Question paper (PDF)</label><input type="file" id="lbQ" accept="application/pdf,.pdf">
+      <label for="lbA">Answers / marking scheme (PDF, optional)</label><input type="file" id="lbA" accept="application/pdf,.pdf">
+      <button class="main full" id="lbSave" style="margin-top:8px">Save in library</button>
+    </details>
+    <p class="status" id="lbStatus" aria-live="polite"></p><div class="bar hide" id="lbDone"></div>
+    <div class="list" id="lbList"></div>
+  </div>
   <div class="card">
     <h2>My papers</h2>
     <p class="hint">Papers are saved here automatically when you download or share them. Use “Save as draft” to keep an unfinished paper.</p>
@@ -623,7 +655,17 @@ Level: Hard</pre>
 <!-- ============ STUDENTS, MARKS, RESULTS, ANALYSIS ============ -->
 <main class="wrap one hide" id="p-stud">
 <section class="home">
-  <div class="seg" id="stTabs" style="margin-bottom:12px"><button data-v="list" class="on">Students</button><button data-v="att">Attendance</button><button data-v="marks">Enter marks</button><button data-v="res">Results</button><button data-v="ana">Analysis</button><button data-v="plan">Planner</button></div>
+  <div class="card" id="sesCard" style="padding:10px 14px;margin-bottom:12px">
+    <div class="bar"><span class="grow">Session <b id="sesNow"></b></span><select id="sesView" aria-label="Session to view" style="width:auto"></select><button class="small" id="sesNew">Start new session</button></div>
+    <p class="status hide" id="sesRo" style="margin:6px 0 0"></p>
+    <div id="sesBox" class="hide" style="margin-top:8px">
+      <label for="sesName">New session</label><input type="text" id="sesName" placeholder="e.g. 2027-28">
+      <label class="chk"><input type="checkbox" id="sesPromote" checked> Move students up one class (IX→X, X→XI, XI→XII). Class XII students are marked as left (passed out).</label>
+      <p class="hint">All marks, attendance, fees received, homework and syllabus progress of this session are kept safely: pick the old session in the box above any time to see them (read only). The new session starts with empty marks and attendance. Students, question bank, papers and timetable stay.</p>
+      <div class="bar"><button class="main grow" id="sesGo">Start new session</button><button id="sesCancel">Cancel</button></div>
+    </div>
+  </div>
+  <div class="seg" id="stTabs" style="margin-bottom:12px"><button data-v="list" class="on">Students</button><button data-v="att">Attendance</button><button data-v="marks">Enter marks</button><button data-v="res">Results</button><button data-v="ana">Analysis</button><button data-v="plan">Planner</button><button data-v="fees">Fees</button></div>
 
   <div id="st-list">
     <div class="twocol">
@@ -637,10 +679,12 @@ Level: Hard</pre>
           <div><label for="sBatch">Batch</label><input type="text" id="sBatch" list="batchList" placeholder="e.g. Morning"></div>
           <div><label for="sPhone">Phone</label><input type="text" id="sPhone" inputmode="tel"></div>
           <div><label for="sParent">Parent phone</label><input type="text" id="sParent" inputmode="tel"></div>
+          <div><label for="sAadhaar">Aadhaar no.</label><input type="text" id="sAadhaar" inputmode="numeric" maxlength="14" placeholder="12 digits, optional" autocomplete="off"></div>
         </div>
+        <p class="hint" style="margin-top:2px">Aadhaar stays only on your phone and your private cloud backup; it is never sent to the student page. Lists show only the last 4 digits.</p>
         <label for="sNote">Note (optional)</label><input type="text" id="sNote" placeholder="e.g. school name, admission date">
         <label>Photo (optional)</label>
-        <div class="photorow"><div class="avatar big" id="sPhotoPrev" aria-hidden="true"></div><div class="bar" style="margin:0"><label class="btnfile"><input type="file" id="sPhoto" accept="image/*">Take / choose photo</label><button type="button" class="small hide" id="sPhotoDel">Remove photo</button></div></div>
+        <div class="photorow"><div class="avatar big" id="sPhotoPrev" aria-hidden="true"></div><div class="bar" style="margin:0"><label class="btnfile"><input type="file" id="sCam" accept="image/*" capture="user">📷 Camera</label><label class="btnfile"><input type="file" id="sPhoto" accept="image/*">Gallery</label><button type="button" class="small hide" id="sPhotoDel">Remove photo</button></div></div>
         <div class="bar" style="margin-top:10px"><button class="main grow" id="sSave">Save student</button><button id="sClear">Clear</button></div>
         <p class="status" id="sStatus"></p>
       </div>
@@ -671,7 +715,7 @@ Level: Hard</pre>
       <p class="hint">Every student gets a 4-digit PIN. On the student page they log in with Class, Roll no. and PIN, and see only their own class. Students need a roll number. Cloud backup must be on.</p>
       <p class="total" id="pinInfo"></p>
       <div class="bar"><button class="main" id="pinMake">Make PINs &amp; upload</button><button class="small" id="pinCopy">Copy PIN list</button></div>
-      <p class="status" id="pinStatus" aria-live="polite"></p>
+      <p class="status" id="spinStatus" aria-live="polite"></p>
     </div>
   </div>
 
@@ -744,6 +788,8 @@ Level: Hard</pre>
       <p class="hint">Everyone is present unless you tap them. Tap a name to mark absent; tap again for present. Saved as you tap.</p>
       <div class="attgrid" id="atList"></div>
       <p class="total" id="atSum"></p>
+      <div class="bar" id="atAbBar"></div>
+      <div class="list hide" id="atAbList" style="margin-top:8px"></div>
     </div>
     <div class="card">
       <h2>Monthly attendance</h2>
@@ -752,6 +798,42 @@ Level: Hard</pre>
     </div>
   </div>
 
+  <div id="st-fees" class="hide">
+    <div class="card">
+      <h2>Fees · session <span id="fcSes"></span></h2>
+      <div class="row">
+        <select id="fcCls" aria-label="Class"><option value="">All classes</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select>
+        <select id="fcBatch" aria-label="Batch"><option value="">All batches</option></select>
+        <select id="fcShow" aria-label="Show"><option value="all">All students</option><option value="due">Fees pending</option><option value="noplan">No fee plan yet</option></select>
+      </div>
+      <div class="fsum" id="fcSum"></div>
+      <div class="bar"><button class="small" id="fcPlanAll">Fee plan for a whole class</button><button class="small main" id="fcRemind">Reminders to all pending</button><button class="small" id="fcCsv">Download Excel (CSV)</button></div>
+      <p class="status" id="fcStatus" aria-live="polite"></p>
+    </div>
+    <div class="card hide" id="fpBox">
+      <h2 id="fpTitle">Fee plan</h2>
+      <div class="seg" id="fpType"><button data-v="y" class="on">Yearly total (installments)</button><button data-v="m">Monthly</button></div>
+      <div id="fpY">
+        <div class="row"><div><label for="fpTotal">Total fees for the year (₹)</label><input type="number" id="fpTotal" inputmode="numeric" min="0"></div><div><label for="fpN">Installments</label><select id="fpN"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div></div>
+        <div class="row"><div><label for="fpFirst">1st installment due on</label><input type="date" id="fpFirst"></div><div><label for="fpGap">Gap between installments</label><select id="fpGap"><option value="1">1 month</option><option value="2">2 months</option><option value="3" selected>3 months</option><option value="4">4 months</option></select></div></div>
+      </div>
+      <div id="fpM" class="hide">
+        <div class="row"><div><label for="fpAmt">Fees per month (₹)</label><input type="number" id="fpAmt" inputmode="numeric" min="0"></div><div><label for="fpFrom">From month</label><input type="month" id="fpFrom"></div><div><label for="fpDay">Due by date</label><select id="fpDay"><option>1</option><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div></div>
+      </div>
+      <p class="hint" id="fpPrev"></p>
+      <label class="chk hide" id="fpOverRow"><input type="checkbox" id="fpOver"> Also change students who already have a plan</label>
+      <div class="bar" style="margin-top:8px"><button class="main grow" id="fpSave">Save plan</button><button class="small hide" id="fpDel">Remove plan</button><button id="fpCancel">Cancel</button></div>
+    </div>
+    <div class="card hide" id="pyBox">
+      <h2 id="pyTitle">Fees received</h2>
+      <p class="hint" id="pyInfo"></p>
+      <div class="row"><div><label for="pyAmt">Amount (₹)</label><input type="number" id="pyAmt" inputmode="numeric" min="1"></div><div><label for="pyDate">Date</label><input type="date" id="pyDate"></div><div><label for="pyMode">Mode</label><select id="pyMode"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option><option>Other</option></select></div></div>
+      <label for="pyNote">Note / UPI ref. no. (optional)</label><input type="text" id="pyNote">
+      <div class="bar" style="margin-top:8px"><button class="main grow" id="pySave">Save &amp; make receipt</button><button id="pyCancel">Cancel</button></div>
+    </div>
+    <div class="card hide" id="frBox"><h2>Fee reminders</h2><p class="hint">Tap WhatsApp or SMS for each student; the message is ready, you only press Send. Ticked ones are done today.</p><div class="list" id="frList"></div><button id="frClose" class="small" style="margin-top:8px">Close</button></div>
+    <div class="list" id="fcList"></div>
+  </div>
   <div id="st-plan" class="hide">
     <div class="seg" id="plTabs" style="margin-bottom:10px"><button data-v="tt" class="on">Timetable</button><button data-v="syl">Syllabus</button><button data-v="hw">Homework</button><button data-v="rem">Tests &amp; reminders</button></div>
     <div id="pl-tt">
@@ -802,7 +884,9 @@ Level: Hard</pre>
           <div><label for="rmBatch">Batch</label><input type="text" id="rmBatch" list="batchList"></div>
         </div>
         <label for="rmText">What</label><input type="text" id="rmText" placeholder="e.g. Unit Test 2 – Chapters 3, 4">
+        <label class="chk"><input type="checkbox" id="rmNb" checked> Also show on the students' notice board (needs cloud backup on)</label>
         <button class="main full" id="rmSave" style="margin-top:8px">Save</button>
+        <p class="status" id="rmStatus" aria-live="polite"></p>
       </div>
       <div class="card"><h2>Coming up</h2><div class="list" id="rmList"></div><details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Past</summary><div class="list" id="rmPast"></div></details></div>
     </div>
@@ -1397,9 +1481,9 @@ async function loadData(){
   try {
     let b = await IDB.get('bank');
     if (!Array.isArray(b)){ b = load('kccBank', null) || sampleBank(); await IDB.set('bank', b); try { localStorage.removeItem('kccBank'); } catch(e) {} }
-    bank = b; cover = (await IDB.get('cover')) || null; papers = (await IDB.get('papers')) || []; students = (await IDB.get('students')) || []; results = (await IDB.get('results')) || []; plan = Object.assign(plan, (await IDB.get('plan')) || {}); notes = (await IDB.get('notes')) || {};
+    bank = b; cover = (await IDB.get('cover')) || null; papers = (await IDB.get('papers')) || []; students = (await IDB.get('students')) || []; results = (await IDB.get('results')) || []; plan = Object.assign(plan, (await IDB.get('plan')) || {}); notes = (await IDB.get('notes')) || {}; arch = (await IDB.get('arch')) || []; libs = (await IDB.get('lib')) || [];
     if (migrateFolders(bank)) await IDB.set('bank', bank);
-  } catch(e) { useLS = true; bank = load('kccBank', null) || sampleBank(); papers = load('kccPapers', []); students = load('kccStudents', []); results = load('kccResults', []); plan = Object.assign(plan, load('kccPlan', {})); notes = load('kccNotes', {}); }
+  } catch(e) { useLS = true; bank = load('kccBank', null) || sampleBank(); papers = load('kccPapers', []); students = load('kccStudents', []); results = load('kccResults', []); plan = Object.assign(plan, load('kccPlan', {})); notes = load('kccNotes', {}); arch = load('kccArch', []); libs = load('kccLib', []); }
 }
 /* ---------- folders: NCERT, Exemplar, PYQ ... (q.fd = folder, q.yr = year / paper) ---------- */
 const FOLDERS = ['NCERT','NCERT Exemplar','PYQ','CBSE Sample Paper','KCC Material','Other'];
@@ -1450,7 +1534,8 @@ $('nav').addEventListener('click', e => {
   for (const b of $('nav').children) b.classList.toggle('on', b.dataset.p === p);
   for (const id of ['home','make','bank','papers','stud','setup']) $('p-'+id).classList.toggle('hide', id !== p);
   window.scrollTo(0, 0);
-  if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); }
+  if (viewArch && p !== 'stud') exitArch();
+  if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); renderLib(); }
 });
 
 /* ---------- HOME: dashboard ---------- */
@@ -2267,9 +2352,9 @@ function markUsed(){
   bank.forEach(q => { if (ids.has(q.id)){ q.used = (q.used || 0) + 1; q.last = now; } }); saveBank();
 }
 function saveFile(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
-function backupBlob(){ return new Blob([JSON.stringify({app:'kcc-test-maker', v:2, bank, settings:S, papers:papers.map(p => p), students, results, plan, notes}, null, 1)], {type:'application/json'}); }
+function backupBlob(){ return new Blob([JSON.stringify(allData(), null, 1)], {type:'application/json'}); }
 $('bkShare').onclick = async () => { const d = ymd(), f = new File([backupBlob()], `kcc-backup-${d}.json`, {type:'application/json'}); try { if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:'KCC backup ' + d}); S.lastBackup = Date.now(); saveS(); $('bkStatus').textContent = 'Backup shared. Choose Google Drive or WhatsApp (“Message yourself”) to keep it safe.'; } else { $('bkSave').click(); $('bkStatus').textContent = 'This phone cannot share files from here, so the backup was downloaded. Upload it to Google Drive from your Downloads.'; } } catch(e) { if (e && e.name !== 'AbortError') $('bkStatus').textContent = 'Could not share. Use Download backup.'; } };
-$('bkSave').onclick = () => { const d = new Date().toISOString().slice(0,10); saveFile(new Blob([JSON.stringify({app:'kcc-test-maker', v:2, bank, settings:S, papers:papers.map(p => p), students, results, plan, notes}, null, 1)], {type:'application/json'}), `kcc-backup-${d}.json`); $('bkStatus').textContent = 'Backup downloaded.'; S.lastBackup = Date.now(); delete S.bkSnooze; saveS(); $('bkToast').classList.add('hide'); if (!$('p-home').classList.contains('hide')) renderHome(); };
+$('bkSave').onclick = () => { const d = new Date().toISOString().slice(0,10); saveFile(backupBlob(), `kcc-backup-${d}.json`); $('bkStatus').textContent = 'Backup downloaded.'; S.lastBackup = Date.now(); delete S.bkSnooze; saveS(); $('bkToast').classList.add('hide'); if (!$('p-home').classList.contains('hide')) renderHome(); };
 // add everything from a backup (file or cloud) that this phone does not have yet; nothing here is deleted
 async function mergeBackup(j){
     if (!j || !Array.isArray(j.bank)) throw 0;
@@ -2279,6 +2364,8 @@ async function mergeBackup(j){
     let ns = 0, nr = 0, np = 0;
     if (Array.isArray(j.students)){ const h = new Set(students.map(x => x.id)); const a = j.students.filter(x => x && x.id && !h.has(x.id)); students = students.concat(a); ns = a.length; saveStudents(); }
     if (Array.isArray(j.results)){ const h = new Set(results.map(x => x.id)); const a = j.results.filter(x => x && x.id && !h.has(x.id)); results = results.concat(a); nr = a.length; saveResults(); }
+    if (Array.isArray(j.libs)){ const h = new Set(libs.map(a => a.id)); const add = j.libs.filter(a => a && a.id && !h.has(a.id)); if (add.length){ libs = libs.concat(add); saveLibs(); } }
+    if (Array.isArray(j.arch)){ const h = new Set(arch.map(a => a.ses)); const add = j.arch.filter(a => a && a.ses && !h.has(a.ses)); if (add.length){ arch = arch.concat(add); saveArch(); } }
     if (j.plan && typeof j.plan === 'object'){ for (const k of ['tt','hw','rem']) if (Array.isArray(j.plan[k])){ const h = new Set(plan[k].map(x => x.id)); plan[k] = plan[k].concat(j.plan[k].filter(x => x && !h.has(x.id))); } plan.att = Object.assign({}, j.plan.att || {}, plan.att); plan.syl = Object.assign({}, j.plan.syl || {}, plan.syl); savePlan(); }
     if (j.notes && typeof j.notes === 'object'){ notes = Object.assign({}, j.notes, notes); saveNotes(); }
     if (Array.isArray(j.papers)){ const h = new Set(papers.map(x => x.id)); const a = j.papers.filter(x => x && x.id && !h.has(x.id)); papers = papers.concat(a); np = a.length; savePapers(); }
@@ -2948,8 +3035,57 @@ window.__kcc = {TeX, buildPdfPage, buildDocx, parseBulk, get bank(){ return bank
 
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
-function saveStudents(){ fbMark(); pinMark(); (useLS ? Promise.resolve(store('kccStudents', students)) : IDB.set('students', students)).catch(() => status('Could not save students. Phone storage may be full.', true)); }
-function saveResults(){ fbMark(); (useLS ? Promise.resolve(store('kccResults', results)) : IDB.set('results', results)).catch(() => status('Could not save marks. Phone storage may be full.', true)); }
+/* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */
+var arch = [], viewArch = null, live = null;
+function saveArch(){ (useLS ? Promise.resolve(store('kccArch', arch)) : IDB.set('arch', arch)).catch(() => status('Could not save old sessions. Phone storage may be full.', true)); fbMark(); }
+const sesName = (d = new Date()) => { const y = d.getFullYear() - (d.getMonth() < 3 ? 1 : 0); return `${y}-${String((y + 1) % 100).padStart(2, '0')}`; };
+const nextSes = s => { const y = parseInt(s) || new Date().getFullYear(); return `${y + 1}-${String((y + 2) % 100).padStart(2, '0')}`; };
+if (!S.session) S.session = sesName();
+function roNote(){ status(`You are looking at the old session ${viewArch.ses}. Nothing can be changed there. Choose the current session at the top of Class.`, true); }
+function enterArch(a){
+  if (!viewArch) live = {students, results, att:plan.att, syl:plan.syl, hw:plan.hw};
+  viewArch = a; students = a.students || []; results = a.results || []; plan.att = a.att || {}; plan.syl = a.syl || {}; plan.hw = a.hw || [];
+}
+function exitArch(){ if (!viewArch) return; students = live.students; results = live.results; plan.att = live.att; plan.syl = live.syl; plan.hw = live.hw; viewArch = null; live = null; curRes = null; }
+function renderSes(){
+  $('sesNow').textContent = viewArch ? viewArch.ses + ' (old)' : S.session;
+  const sel = $('sesView'); sel.textContent = '';
+  const o = el('option', `${S.session} (current)`); o.value = ''; sel.append(o);
+  arch.slice().sort((a, b) => b.ses.localeCompare(a.ses)).forEach(a => { const x = el('option', `${a.ses} (old, read only)`); x.value = a.ses; sel.append(x); });
+  sel.value = viewArch ? viewArch.ses : ''; sel.classList.toggle('hide', !arch.length);
+  const ro = $('sesRo'); ro.classList.toggle('hide', !viewArch); ro.textContent = viewArch ? `Old session ${viewArch.ses}: ${viewArch.students.filter(s => !s.left).length} students, ${viewArch.results.length} tests. Read only.` : '';
+  $('sesNew').classList.toggle('hide', !!viewArch);
+  for (const id of ['pinCard']) $(id).classList.toggle('hide', !!viewArch);
+  document.querySelector('#st-list .twocol').classList.toggle('hide', !!viewArch);
+}
+$('sesView').onchange = () => { const v = $('sesView').value; if (!v) exitArch(); else enterArch(arch.find(a => a.ses === v)); $('sesBox').classList.add('hide'); curRes = null; renderStud(); };
+$('sesNew').onclick = () => { $('sesBox').classList.toggle('hide'); $('sesName').value = nextSes(S.session); delete $('sesGo').dataset.sure; $('sesGo').textContent = 'Start new session'; };
+$('sesCancel').onclick = () => $('sesBox').classList.add('hide');
+$('sesGo').onclick = async () => {
+  const name = $('sesName').value.trim(), b = $('sesGo');
+  if (!/^\d{4}-\d{2,4}$/.test(name)) return status('Write the session like 2027-28.', true);
+  if (name === S.session || arch.some(a => a.ses === name)) return status(`Session ${name} already exists.`, true);
+  if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = `Tap again to close ${S.session} and start ${name}`; return; }
+  await makeSnap('before').catch(() => {});
+  arch = arch.filter(a => a.ses !== S.session).concat({ses:S.session, at:Date.now(), students:JSON.parse(JSON.stringify(students)), results:JSON.parse(JSON.stringify(results)), att:plan.att, syl:plan.syl, hw:plan.hw});
+  let up = 0, out = 0;
+  if ($('sesPromote').checked) students.forEach(s => { if (s.left) return; if (s.cls === 'XII'){ s.left = true; out++; } else { s.cls = CLS[CLS.indexOf(s.cls) + 1]; up++; } });
+  const old = S.session, shift = (parseInt(name) || 0) - (parseInt(old) || 0);
+  students.forEach(s => { s.pays = []; delete s.remind; if (s.fee && s.fee.t === 'y' && s.fee.first) s.fee.first = (parseInt(s.fee.first) + shift) + s.fee.first.slice(4); if (s.fee && s.fee.t === 'm') s.fee.from = `${parseInt(name)}-04`; });
+  S.session = name; S.rcpt = 0; results = []; curRes = null; plan.att = {}; plan.syl = {}; plan.hw = [];
+  saveArch(); saveS(); saveStudents(); saveResults(); savePlan();
+  $('sesBox').classList.add('hide'); renderStud();
+  status(`Session ${name} started. ${old} is kept under Old sessions.` + (up ? ` ${up} students moved up a class.` : '') + (out ? ` ${out} Class XII students marked as left.` : '') + (students.some(s => s.pin) ? ' PINs were updated for the new classes.' : ''));
+};
+// Aadhaar check: 12 digits, does not start with 0 or 1, Verhoeff check digit
+function aadhaarOk(n){
+  if (!/^[2-9]\d{11}$/.test(n)) return false;
+  const d = [[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+  const p = [[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+  let c = 0; n.split('').reverse().forEach((x, i) => { c = d[c][p[i % 8][+x]]; }); return c === 0;
+}
+function saveStudents(){ if (viewArch) return roNote(); fbMark(); pinMark(); (useLS ? Promise.resolve(store('kccStudents', students)) : IDB.set('students', students)).catch(() => status('Could not save students. Phone storage may be full.', true)); }
+function saveResults(){ if (viewArch) return roNote(); fbMark(); (useLS ? Promise.resolve(store('kccResults', results)) : IDB.set('results', results)).catch(() => status('Could not save marks. Phone storage may be full.', true)); }
 const CLS = ['IX','X','XI','XII'];
 const byRoll = (a, b) => (parseFloat(a.roll) || 1e9) - (parseFloat(b.roll) || 1e9) || String(a.roll || '').localeCompare(String(b.roll || '')) || a.name.localeCompare(b.name);
 const batches = cls => [...new Set(students.filter(s => !cls || s.cls === cls).map(s => s.batch).filter(Boolean))].sort();
@@ -2959,7 +3095,7 @@ const num = v => { const x = parseFloat(String(v).replace(',', '.')); return isF
 let stTab = 'list', editStu = null, stuPhoto = null;
 function avatar(s, cls){ const a = el('div', null, 'avatar' + (cls ? ' ' + cls : '')); if (s && s.photo){ const i = new Image(); i.src = s.photo; i.alt = ''; a.append(i); } else a.textContent = s ? s.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() : ''; return a; }
 function showStuPhoto(){ const p = $('sPhotoPrev'); p.textContent = ''; if (stuPhoto){ const i = new Image(); i.src = stuPhoto; i.alt = ''; p.append(i); } else p.textContent = ($('sName').value.trim().split(/\s+/).map(w => w[0] || '').slice(0, 2).join('') || '?').toUpperCase(); $('sPhotoDel').classList.toggle('hide', !stuPhoto); }
-$('sPhoto').onchange = async e => {
+$('sCam').onchange = $('sPhoto').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try { const img = await loadImg(URL.createObjectURL(f)), sz = 240, k = Math.min(img.width, img.height), [c, g] = cv(sz, sz);
     g.fillStyle = '#fff'; g.fillRect(0, 0, sz, sz); g.drawImage(img, (img.width - k) / 2, (img.height - k) / 2 * 0.6, k, k, 0, 0, sz, sz);
@@ -2976,19 +3112,22 @@ function fillBatchUI(){
   }
 }
 function renderStud(){
+  renderSes();
   for (const b of $('stTabs').children) b.classList.toggle('on', b.dataset.v === stTab);
-  for (const t of ['list','att','marks','res','ana','plan']) $('st-' + t).classList.toggle('hide', t !== stTab);
+  for (const t of ['list','att','marks','res','ana','plan','fees']) $('st-' + t).classList.toggle('hide', t !== stTab);
   fillBatchUI();
-  if (stTab === 'list'){ renderStuList(); pinInfo(); } if (stTab === 'marks') fillTestSelect(); if (stTab === 'res') renderResult(); if (stTab === 'ana') renderAnalysis(); if (stTab === 'att') renderAtt(); if (stTab === 'plan') renderPlan();
+  if (stTab === 'list'){ renderStuList(); pinInfo(); } if (stTab === 'marks') fillTestSelect(); if (stTab === 'res') renderResult(); if (stTab === 'ana') renderAnalysis(); if (stTab === 'att') renderAtt(); if (stTab === 'plan') renderPlan(); if (stTab === 'fees') renderFees();
 }
 $('stTabs').onclick = e => { const v = e.target.dataset.v; if (!v) return; stTab = v; renderStud(); };
 /* --- student list --- */
-function clearStuForm(){ editStu = null; stuPhoto = null; ['sName','sRoll','sBRoll','sPhone','sParent','sNote'].forEach(id => $(id).value = ''); showStuPhoto(); $('sfTitle').textContent = 'Add a student'; $('sSave').textContent = 'Save student'; }
+function clearStuForm(){ editStu = null; stuPhoto = null; ['sName','sRoll','sBRoll','sPhone','sParent','sNote','sAadhaar'].forEach(id => $(id).value = ''); showStuPhoto(); $('sfTitle').textContent = 'Add a student'; $('sSave').textContent = 'Save student'; }
 $('sClear').onclick = () => { clearStuForm(); $('sStatus').textContent = ''; };
 $('sSave').onclick = () => {
   const name = $('sName').value.trim(); if (!name) return ($('sStatus').textContent = 'Type the name first.');
   const rec = {id:editStu || uid(), name, roll:$('sRoll').value.trim(), broll:$('sBRoll').value.trim(), cls:$('sCls').value, batch:$('sBatch').value.trim(), phone:$('sPhone').value.trim(), parent:$('sParent').value.trim(), note:$('sNote').value.trim()};
   if (stuPhoto) rec.photo = stuPhoto;
+  const ad = $('sAadhaar').value.replace(/\D/g, '');
+  if (ad){ if (!aadhaarOk(ad)){ $('sStatus').textContent = 'That is not a valid Aadhaar number. Check all 12 digits again, or leave it empty.'; return; } if (students.some(s => s.id !== rec.id && s.aadhaar === ad)){ $('sStatus').textContent = 'This Aadhaar number is already saved for another student.'; return; } rec.aadhaar = ad; }
   if (rec.broll && students.some(s => s.id !== rec.id && s.broll === rec.broll)){ $('sStatus').textContent = `Board roll no. ${rec.broll} is already given to another student.`; return; }
   const old = students.find(s => s.id === rec.id); if (old){ rec.left = old.left; rec.added = old.added; } else rec.added = Date.now();
   if (!old && rec.roll && students.some(s => s.cls === rec.cls && (s.batch || '') === rec.batch && s.roll === rec.roll && !s.left)){ $('sStatus').textContent = `Roll ${rec.roll} is already used in this class/batch. Change the roll no.`; return; }
@@ -3027,14 +3166,15 @@ function renderStuList(){
     top.append(el('b', `${s.roll ? s.roll + '. ' : ''}${s.name}`)); if (s.left) top.append(el('span', 'Left', 'badge d'));
     const tests = results.filter(r => r.marks[s.id] && !r.marks[s.id].ab && r.marks[s.id].total != null);
     const avg = tests.length ? Math.round(tests.reduce((t, r) => t + pct(r.marks[s.id].total, r.max), 0) / tests.length) : null;
-    it.append(top, el('div', `Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}${s.broll ? ' · Board roll ' + s.broll : ''}${s.phone ? ' · ' + s.phone : ''}${tests.length ? ` · ${tests.length} test${tests.length > 1 ? 's' : ''}, average ${avg}%` : ''}${s.pin ? ' · PIN ' + s.pin : ''}`, 'tag'));
+    it.append(top, el('div', `Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}${s.broll ? ' · Board roll ' + s.broll : ''}${s.phone ? ' · ' + s.phone : ''}${tests.length ? ` · ${tests.length} test${tests.length > 1 ? 's' : ''}, average ${avg}%` : ''}${s.pin ? ' · PIN ' + s.pin : ''}${s.aadhaar ? ' · Aadhaar XXXX-XXXX-' + s.aadhaar.slice(-4) : ''}`, 'tag'));
     const b = el('div', null, 'b');
-    const ed = el('button', 'Edit', 'small'); ed.onclick = () => { editStu = s.id; stuPhoto = s.photo || null; $('sName').value = s.name; $('sRoll').value = s.roll || ''; $('sBRoll').value = s.broll || ''; showStuPhoto(); $('sCls').value = s.cls; $('sBatch').value = s.batch || ''; $('sPhone').value = s.phone || ''; $('sParent').value = s.parent || ''; $('sNote').value = s.note || ''; $('sfTitle').textContent = 'Edit student'; $('sSave').textContent = 'Update student'; $('sName').scrollIntoView({behavior:'smooth', block:'center'}); };
+    const ed = el('button', 'Edit', 'small'); ed.onclick = () => { editStu = s.id; stuPhoto = s.photo || null; $('sName').value = s.name; $('sRoll').value = s.roll || ''; $('sBRoll').value = s.broll || ''; showStuPhoto(); $('sCls').value = s.cls; $('sBatch').value = s.batch || ''; $('sPhone').value = s.phone || ''; $('sParent').value = s.parent || ''; $('sNote').value = s.note || ''; $('sAadhaar').value = s.aadhaar ? s.aadhaar.replace(/(\d{4})(?=\d)/g, '$1 ') : ''; $('sfTitle').textContent = 'Edit student'; $('sSave').textContent = 'Update student'; $('sName').scrollIntoView({behavior:'smooth', block:'center'}); };
     const rp = el('button', 'Report', 'small'); rp.onclick = () => { stTab = 'ana'; anTab = 'stu'; $('anCls').value = s.cls; renderStud(); $('anStuSel').value = s.id; renderStuAna(); };
     const lv = el('button', s.left ? 'Back in class' : 'Mark as left', 'small'); lv.onclick = () => { s.left = !s.left; saveStudents(); renderStuList(); };
     const del = el('button', 'Delete', 'small'); del.onclick = () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again (marks also go)'; return; } makeSnap('before').catch(() => {}); students = students.filter(x => x.id !== s.id); results.forEach(r => delete r.marks[s.id]); saveStudents(); saveResults(); renderStuList(); };
     b.append(ed, rp, lv, del);
-    if (s.pin && !s.left){ const sp = el('button', 'Send PIN', 'small'); sp.onclick = () => sendPin(s); const np = el('button', 'New PIN', 'small'); np.onclick = () => { if (!np.dataset.sure){ np.dataset.sure = 1; np.textContent = 'Tap again: old PIN stops'; return; } newPin(s); }; b.append(sp, np); }
+    if (viewArch){ b.textContent = ''; b.append(rp); }
+    else if (s.pin && !s.left){ const sp = el('button', 'Send PIN', 'small'); sp.onclick = () => sendPin(s); const np = el('button', 'New PIN', 'small'); np.onclick = () => { if (!np.dataset.sure){ np.dataset.sure = 1; np.textContent = 'Tap again: old PIN stops'; return; } newPin(s); }; b.append(sp, np); }
     if (s.phone){ const w = el('a', 'WhatsApp', 'small btnlink'); w.href = 'https://wa.me/' + (s.phone.replace(/\D/g, '').length === 10 ? '91' : '') + s.phone.replace(/\D/g, ''); w.target = '_blank'; w.rel = 'noopener'; b.append(w); }
     it.append(b); list.append(it);
   });
@@ -3259,9 +3399,297 @@ function printReport(inner, title){
   setTimeout(() => { try { window.print(); } catch(e) {} }, 80);
 }
 
+/* ---------- FEES: plan per student (yearly total in installments, or monthly), payments with receipts, reminders ---------- */
+// s.fee = {t:'y', total, n, first:'YYYY-MM-DD', gap}  or  {t:'m', amt, from:'YYYY-MM', day}
+// s.pays = [{id, amt, at:'YYYY-MM-DD', mode, note, no}]  (cleared when a new session starts; the old ones stay in the old session)
+const rs = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
+const fullDate = d => new Date(d + 'T00:00').toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+const addMonths = (ym, k) => { const [y, m] = ym.split('-').map(Number), t = y * 12 + (m - 1) + k; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}`; };
+const monName = ym => new Date(ym + '-01T00:00').toLocaleDateString('en-IN', {month:'short', year:'numeric'});
+const sesY = () => parseInt(S.session) || new Date().getFullYear();
+function feeInst(f){
+  if (!f) return [];
+  if (f.t === 'y'){ const n = Math.max(1, +f.n || 1), base = Math.floor(f.total / n), dd = (f.first || ymd()).slice(7); return Array.from({length:n}, (_, i) => ({amt:i === n - 1 ? f.total - base * (n - 1) : base, due:addMonths((f.first || ymd()).slice(0, 7), i * (+f.gap || 1)) + dd, label:`Installment ${i + 1}`})); }
+  const out = [], end = `${sesY() + 1}-03`; let ym = f.from || `${sesY()}-04`;
+  for (let g = 0; ym <= end && g < 24; g++, ym = addMonths(ym, 1)) out.push({amt:+f.amt || 0, due:`${ym}-${String(f.day || 10).padStart(2, '0')}`, label:monName(ym)});
+  return out;
+}
+function feeState(s, today = ymd()){
+  const inst = feeInst(s.fee), paid = (s.pays || []).reduce((t, p) => t + p.amt, 0), total = inst.reduce((t, x) => t + x.amt, 0);
+  let left = paid, next = null; const over = [];
+  inst.forEach(x => { const cover = Math.min(left, x.amt); left -= cover; const rest = x.amt - cover; if (rest > 0){ if (x.due <= today) over.push({...x, rest}); else if (!next) next = {...x, rest}; } });
+  const pending = over.reduce((t, x) => t + x.rest, 0);
+  return {plan:!!s.fee, inst, total, paid, pending, over, next, balance:Math.max(0, total - paid), extra:Math.max(0, paid - total)};
+}
+const planText = f => !f ? 'No fee plan' : f.t === 'y' ? `${rs(f.total)} a year · ${f.n} installment${f.n > 1 ? 's' : ''}` : `${rs(f.amt)} a month from ${monName(f.from)}`;
+function inWords(n){
+  n = Math.round(n); if (!n) return 'Zero';
+  const a = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'], b = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const two = x => x < 20 ? a[x] : b[Math.floor(x / 10)] + (x % 10 ? ' ' + a[x % 10] : ''), three = x => (x >= 100 ? a[Math.floor(x / 100)] + ' Hundred' + (x % 100 ? ' ' : '') : '') + (x % 100 ? two(x % 100) : '');
+  const parts = [[10000000, 'Crore'], [100000, 'Lakh'], [1000, 'Thousand']]; let out = [];
+  parts.forEach(([v, w]) => { if (n >= v){ out.push(two(Math.floor(n / v)) + ' ' + w); n %= v; } }); if (n) out.push(three(n));
+  return out.join(' ');
+}
+const phoneOf = s => (s.parent || s.phone || '').replace(/\D/g, '');
+const waUrl = (ph, txt) => `https://wa.me/${ph ? (ph.length === 10 ? '91' + ph : ph) : ''}?text=${encodeURIComponent(txt)}`;
+function remindText(s, st){ const what = st.over.map(x => x.label).join(', '); return `Dear Parent,\nFees of ${rs(st.pending)} for ${s.name} (Class ${s.cls}${s.batch ? ', ' + s.batch : ''}) is pending${what ? ` (${what})` : ''}. Kindly pay at the earliest.\n– ${S.inst || 'KCC'}${S.teacher ? ', ' + S.teacher : ''}\nIf already paid, please ignore this message.`; }
+function receiptText(s, p, st){ return `*Fee receipt ${p.no}*\n${S.inst || ''}\nStudent: ${s.name} (Class ${s.cls}${s.batch ? ', ' + s.batch : ''}${s.roll ? ', Roll ' + s.roll : ''})\nReceived: ${rs(p.amt)} by ${p.mode} on ${fullDate(p.at)}${p.note ? '\nRef: ' + p.note : ''}\nTotal paid in ${S.session}: ${rs(st.paid)}${st.plan ? ` · Balance for the year: ${rs(st.balance)}` : ''}\nThank you.${S.teacher ? '\n– ' + S.teacher : ''}`; }
+function sendRemind(s, how){ const st = feeState(s), ph = phoneOf(s), t = remindText(s, st); window.open(how === 'sms' ? `sms:${ph}?body=${encodeURIComponent(t)}` : waUrl(ph, t), '_blank'); s.remind = ymd(); saveStudents(); }
+function printReceipt(s, p){
+  const st = feeState(s), row = (k, v) => `<tr><td style="width:38%"><b>${k}</b></td><td>${v}</td></tr>`;
+  const html = `<div style="max-width:150mm;margin:auto;border:1pt solid #1b2a5e;border-radius:3mm;padding:5mm"><div class="rc-head">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
+    <h1>FEE RECEIPT</h1><table class="rc-info">${row('Receipt no.', escH(p.no))}${row('Date', fullDate(p.at))}${row('Student', escH(s.name))}${row('Class', `${s.cls}${s.batch ? ' · ' + escH(s.batch) : ''}${s.roll ? ' · Roll ' + escH(s.roll) : ''}`)}${row('Amount received', `<b>${rs(p.amt)}</b> (Rupees ${inWords(p.amt)} only)`)}${row('Mode', escH(p.mode) + (p.note ? ' · ' + escH(p.note) : ''))}${row('Session', S.session)}${row('Total paid this session', rs(st.paid))}${st.plan ? row('Balance for the year', rs(st.balance)) : ''}</table>
+    <div class="rc-sign"><span>Parent</span><span>${escH(S.teacher || 'Signature')}</span></div></div>`;
+  printReport(html, `Receipt-${p.no}`);
+}
+let fpFor = null, pyFor = null, fcOpen = null;
+function fcRows(){ const c = $('fcCls').value, b = $('fcBatch').value; return students.filter(s => !s.left && (!c || s.cls === c) && (!b || s.batch === b)).sort((x, y) => CLS.indexOf(x.cls) - CLS.indexOf(y.cls) || (x.batch || '').localeCompare(y.batch || '') || byRoll(x, y)); }
+function renderFees(){
+  $('fcSes').textContent = viewArch ? viewArch.ses + ' (old)' : S.session; fillBatchSel('fcBatch', $('fcCls').value);
+  const all = fcRows(), sts = all.map(s => ({s, st:feeState(s)})), show = $('fcShow').value;
+  const sum = $('fcSum'); sum.textContent = '';
+  const tile = (v, l, bad) => { const d = el('div', null, bad ? 'bad' : ''); d.append(el('b', v), el('span', l)); sum.append(d); };
+  tile(rs(sts.reduce((t, x) => t + x.st.paid, 0)), 'Collected this session'); tile(rs(sts.reduce((t, x) => t + x.st.pending, 0)), `Pending till today · ${sts.filter(x => x.st.pending > 0).length} students`, true);
+  tile(rs(sts.reduce((t, x) => t + x.st.balance, 0)), 'Still to come this year'); tile(String(sts.filter(x => !x.st.plan).length), 'Students without a plan');
+  const list = $('fcList'); list.textContent = '';
+  const rows = sts.filter(x => show === 'all' || (show === 'due' ? x.st.pending > 0 : !x.st.plan));
+  if (!rows.length) list.append(el('p', all.length ? (show === 'due' ? 'No fees pending. 👍' : 'Nothing to show.') : 'No students here. Add them in the Students tab.', 'hint'));
+  rows.forEach(({s, st}) => {
+    const it = el('div', null, 'item'), top = el('div'); top.append(avatar(s, 'sm'), el('b', `${s.roll ? s.roll + '. ' : ''}${s.name}`)); top.style.cssText = 'display:flex;gap:8px;align-items:center'; it.append(top);
+    it.append(el('div', `Class ${s.cls}${s.batch ? ' · ' + s.batch : ''} · ${planText(s.fee)}`, 'tag'));
+    const line = el('div'); line.style.fontSize = '14px';
+    if (st.plan){ line.append(el('span', `Paid ${rs(st.paid)} · `)); line.append(st.pending > 0 ? el('span', `Pending ${rs(st.pending)} (${st.over.map(x => x.label).join(', ')})`, 'fdue') : el('span', st.balance ? 'Up to date ✓' : 'Full year paid ✓', 'fok')); if (st.next && !st.pending) line.append(el('span', ` · Next ${rs(st.next.rest)} on ${showDate(st.next.due)}`)); }
+    else line.append(el('span', `Paid ${rs(st.paid)} · set a fee plan to see dues`));
+    if (s.remind) line.append(el('span', ` · reminded ${showDate(s.remind)}`, 'hint'));
+    it.append(line);
+    const b = el('div', null, 'b');
+    if (!viewArch){
+      const pay = el('button', 'Fees received', 'small main'); pay.onclick = () => openPay(s); b.append(pay);
+      if (st.pending > 0){ const w = el('button', 'Remind (WhatsApp)', 'small'); w.onclick = () => { sendRemind(s, 'wa'); renderFees(); }; const sm = el('button', 'SMS', 'small'); sm.onclick = () => { sendRemind(s, 'sms'); renderFees(); }; b.append(w, sm); }
+      const pl = el('button', s.fee ? 'Change plan' : 'Set fee plan', 'small'); pl.onclick = () => openPlan(s); b.append(pl);
+    }
+    if ((s.pays || []).length){ const h = el('button', fcOpen === s.id ? 'Hide history' : `History (${s.pays.length})`, 'small'); h.onclick = () => { fcOpen = fcOpen === s.id ? null : s.id; renderFees(); }; b.append(h); }
+    it.append(b);
+    if (fcOpen === s.id){ const ph = el('div', null, 'phist'); s.pays.slice().sort((x, y) => y.at.localeCompare(x.at)).forEach(p => { const r = el('div'); r.append(el('span', `${showDate(p.at)} · ${rs(p.amt)} · ${p.mode}${p.note ? ' · ' + p.note : ''} · ${p.no}`, 'grow'));
+      const pr = el('button', 'Receipt', 'small'); pr.onclick = () => printReceipt(s, p); const wa = el('button', 'Send', 'small'); wa.onclick = () => window.open(waUrl(phoneOf(s), receiptText(s, p, feeState(s))), '_blank'); r.append(pr, wa);
+      if (!viewArch){ const dl = el('button', 'Delete', 'small'); dl.onclick = () => { if (!dl.dataset.sure){ dl.dataset.sure = 1; dl.textContent = 'Tap again'; return; } s.pays = s.pays.filter(x => x.id !== p.id); saveStudents(); renderFees(); }; r.append(dl); }
+      ph.append(r); }); it.append(ph); }
+    list.append(it);
+  });
+}
+for (const id of ['fcCls','fcBatch','fcShow']) $(id).onchange = () => renderFees();
+/* plan form */
+function fpType(t){ for (const b of $('fpType').children) b.classList.toggle('on', b.dataset.v === t); $('fpY').classList.toggle('hide', t !== 'y'); $('fpM').classList.toggle('hide', t !== 'm'); fpPreview(); }
+const fpCur = () => [...$('fpType').children].find(b => b.classList.contains('on')).dataset.v;
+$('fpType').onclick = e => { if (e.target.dataset.v) fpType(e.target.dataset.v); };
+function fpRead(){ return fpCur() === 'y' ? {t:'y', total:Math.round(+$('fpTotal').value || 0), n:+$('fpN').value, first:$('fpFirst').value || `${sesY()}-04-10`, gap:+$('fpGap').value} : {t:'m', amt:Math.round(+$('fpAmt').value || 0), from:$('fpFrom').value || `${sesY()}-04`, day:+$('fpDay').value}; }
+function fpPreview(){ const f = fpRead(), ins = feeInst(f); $('fpPrev').textContent = (f.t === 'y' ? f.total : f.amt) ? (f.t === 'y' ? ins.map(x => `${rs(x.amt)} by ${showDate(x.due)}`).join(' · ') : `${ins.length} months (${ins.length ? ins[0].label + ' – ' + ins[ins.length - 1].label : ''}) = ${rs(ins.reduce((t, x) => t + x.amt, 0))} for the year`) : ''; }
+for (const id of ['fpTotal','fpN','fpFirst','fpGap','fpAmt','fpFrom','fpDay']) $(id).oninput = $(id).onchange = fpPreview;
+function openPlan(s){
+  fpFor = s; $('pyBox').classList.add('hide'); $('fpBox').classList.remove('hide');
+  const f = s ? s.fee : null; $('fpTitle').textContent = s ? `Fee plan · ${s.name}` : `Fee plan for Class ${$('fcCls').value}${$('fcBatch').value ? ' · ' + $('fcBatch').value : ''}`;
+  $('fpTotal').value = f && f.t === 'y' ? f.total : ''; $('fpN').value = f && f.t === 'y' ? f.n : 3; $('fpFirst').value = f && f.t === 'y' ? f.first : `${sesY()}-04-10`; $('fpGap').value = f && f.t === 'y' ? f.gap : 3;
+  $('fpAmt').value = f && f.t === 'm' ? f.amt : ''; $('fpFrom').value = f && f.t === 'm' ? f.from : (s && s.added && ymd(s.added) > `${sesY()}-04` ? ymd(s.added).slice(0, 7) : `${sesY()}-04`); $('fpDay').value = f && f.t === 'm' ? f.day : 10;
+  $('fpOverRow').classList.toggle('hide', !!s); $('fpOver').checked = false; $('fpDel').classList.toggle('hide', !(s && s.fee));
+  fpType(f ? f.t : 'y'); $('fpBox').scrollIntoView({behavior:'smooth', block:'start'});
+}
+$('fcPlanAll').onclick = () => { if (!$('fcCls').value) return ($('fcStatus').textContent = 'First choose the class above (and the batch, if fees differ by batch).'); $('fcStatus').textContent = ''; openPlan(null); };
+$('fpCancel').onclick = () => $('fpBox').classList.add('hide');
+$('fpDel').onclick = () => { if (!fpFor) return; delete fpFor.fee; saveStudents(); $('fpBox').classList.add('hide'); renderFees(); };
+$('fpSave').onclick = () => {
+  const f = fpRead(); if (!(f.t === 'y' ? f.total : f.amt)) return ($('fpPrev').textContent = 'Type the amount first.');
+  let n = 0; if (fpFor){ fpFor.fee = f; n = 1; } else fcRows().forEach(s => { if (!s.fee || $('fpOver').checked){ s.fee = {...f}; n++; } });
+  saveStudents(); $('fpBox').classList.add('hide'); $('fcStatus').textContent = `Fee plan saved for ${n} student${n === 1 ? '' : 's'}.`; renderFees();
+};
+/* payment */
+function openPay(s){
+  pyFor = s; $('fpBox').classList.add('hide'); $('pyBox').classList.remove('hide'); const st = feeState(s);
+  $('pyTitle').textContent = `Fees received · ${s.name}`; $('pyInfo').textContent = st.plan ? `Paid ${rs(st.paid)} so far. Pending till today: ${rs(st.pending)}.${st.next ? ` Next: ${rs(st.next.rest)} on ${showDate(st.next.due)}.` : ''} Balance for the year: ${rs(st.balance)}.` : `No fee plan yet. Paid ${rs(st.paid)} so far.`;
+  $('pyAmt').value = st.pending || (st.next ? st.next.rest : '') || ''; $('pyDate').value = ymd(); $('pyNote').value = '';
+  $('pyBox').scrollIntoView({behavior:'smooth', block:'start'}); $('pyAmt').focus();
+}
+$('pyCancel').onclick = () => $('pyBox').classList.add('hide');
+$('pySave').onclick = () => {
+  const s = pyFor, amt = Math.round(+$('pyAmt').value || 0); if (!s) return; if (amt <= 0) return ($('pyInfo').textContent = 'Type the amount received.');
+  S.rcpt = (S.rcpt || 0) + 1; saveS();
+  const p = {id:uid(), amt, at:$('pyDate').value || ymd(), mode:$('pyMode').value, note:$('pyNote').value.trim(), no:`${(S.brand || 'KCC').replace(/\W/g, '')}/${S.session}/${String(S.rcpt).padStart(4, '0')}`};
+  s.pays = (s.pays || []).concat(p); delete s.remind; saveStudents(); $('pyBox').classList.add('hide');
+  const st = feeState(s); fcOpen = null; renderFees();
+  const box = $('fcStatus'); box.textContent = `${rs(amt)} saved for ${s.name}. Receipt ${p.no}. `;
+  const wa = el('button', 'Send receipt on WhatsApp', 'small main'); wa.onclick = () => window.open(waUrl(phoneOf(s), receiptText(s, p, st)), '_blank');
+  const pr = el('button', 'Print / PDF receipt', 'small'); pr.onclick = () => printReceipt(s, p); box.append(wa, document.createTextNode(' '), pr);
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+};
+/* reminders to all pending */
+$('fcRemind').onclick = () => {
+  const rows = fcRows().map(s => ({s, st:feeState(s)})).filter(x => x.st.pending > 0), box = $('frList'); box.textContent = '';
+  $('frBox').classList.remove('hide'); if (!rows.length){ box.append(el('p', 'No fees pending in this class/batch. 👍', 'hint')); return; }
+  rows.forEach(({s, st}) => { const it = el('div', null, 'item'); it.append(el('b', `${s.roll ? s.roll + '. ' : ''}${s.name} · ${rs(st.pending)}`), el('div', `${st.over.map(x => x.label).join(', ')}${phoneOf(s) ? '' : ' · no phone number saved'}${s.remind === ymd() ? ' · sent today ✓' : ''}`, 'tag'));
+    const b = el('div', null, 'b'), w = el('button', 'WhatsApp', 'small main'), sm = el('button', 'SMS', 'small');
+    const done = () => { it.querySelector('.tag').textContent = `${st.over.map(x => x.label).join(', ')} · sent today ✓`; it.style.opacity = .6; };
+    w.onclick = () => { sendRemind(s, 'wa'); done(); }; sm.onclick = () => { sendRemind(s, 'sms'); done(); }; b.append(w, sm); it.append(b); if (s.remind === ymd()) it.style.opacity = .6; box.append(it); });
+  $('frBox').scrollIntoView({behavior:'smooth', block:'start'});
+};
+$('frClose').onclick = () => { $('frBox').classList.add('hide'); renderFees(); };
+$('fcCsv').onclick = () => {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [['Roll','Name','Class','Batch','Phone','Fee plan','Year total','Paid','Pending till today','Pending for','Balance for year','Last payment'].map(q).join(',')];
+  fcRows().forEach(s => { const st = feeState(s), last = (s.pays || []).slice().sort((a, b) => b.at.localeCompare(a.at))[0]; lines.push([s.roll, s.name, s.cls, s.batch, phoneOf(s), planText(s.fee), st.total, st.paid, st.pending, st.over.map(x => x.label).join(' / '), st.balance, last ? `${last.at} ${last.amt} ${last.mode}` : ''].map(q).join(',')); });
+  saveFile(new Blob(['﻿' + lines.join('\n')], {type:'text/csv'}), `Fees-${S.session}${$('fcCls').value ? '-Class-' + $('fcCls').value : ''}.csv`);
+};
+
+/* ---------- ABSENT MESSAGES to parents (from the attendance of the chosen day) ---------- */
+function absentText(s, date){ const today = date === ymd(); return `Dear Parent,\n${s.name} (Class ${s.cls}${s.batch ? ', ' + s.batch : ''}) was absent from class ${today ? 'today, ' : 'on '}${fullDate(date)}.\nKindly make sure of regular attendance. If there was a reason, please let us know.\n– ${S.inst || 'KCC'}${S.teacher ? ', ' + S.teacher : ''}`; }
+function renderAbsent(list, rec){
+  const bar = $('atAbBar'), box = $('atAbList'); bar.textContent = ''; const date = $('atDate').value;
+  const abs = rec ? list.filter(s => rec.ab.includes(s.id)) : [];
+  if (!abs.length || viewArch){ box.classList.add('hide'); return; }
+  const sent = new Set(rec.sent || []), left = abs.filter(s => !sent.has(s.id)).length;
+  const t = el('button', `Message parents of absent students (${abs.length})${left < abs.length ? ` · ${abs.length - left} sent` : ''}`, 'small main'); t.onclick = () => { box.classList.toggle('hide'); }; bar.append(t);
+  box.textContent = '';
+  abs.forEach(s => {
+    const it = el('div', null, 'item'), ph = phoneOf(s); it.append(el('b', `${s.roll ? s.roll + '. ' : ''}${s.name}`), el('div', (ph ? (s.parent ? 'Parent ' : 'Student ') + ph : 'No phone number saved') + (sent.has(s.id) ? ' · sent ✓' : ''), 'tag'));
+    if (sent.has(s.id)) it.style.opacity = .6;
+    const b = el('div', null, 'b'), mark = () => { const r = plan.att[attKey()]; if (!r) return; r.sent = [...new Set((r.sent || []).concat(s.id))]; savePlan(); renderAtt(); };
+    const w = el('button', 'WhatsApp', 'small main'); w.onclick = () => { window.open(waUrl(ph, absentText(s, date)), '_blank'); mark(); };
+    const sm = el('button', 'SMS', 'small'); sm.onclick = () => { window.open(`sms:${ph}?body=${encodeURIComponent(absentText(s, date))}`, '_blank'); mark(); };
+    b.append(w, sm); it.append(b); box.append(it);
+  });
+}
+/* ---------- NOTICE BOARD: kept in site/notices (students read it after login; no new rules needed) ---------- */
+let notices = null;
+const ntDoc = () => firebase.firestore().collection('site').doc('notices');
+async function loadNotices(){ const d = await withTO(ntDoc().get(), 20000); notices = d.exists ? (d.data().list || []) : []; return notices; }
+async function saveNotices(list){ const keep = list.filter(n => n.until >= ymd()).sort((a, b) => b.at - a.at).slice(0, 40); await withTO(ntDoc().set({list:keep, at:Date.now()}), 20000); notices = keep; }
+async function postNotice(n){ await loadNotices(); await saveNotices(notices.filter(x => x.id !== n.id).concat(n)); }
+async function dropNotice(id){ try { await loadNotices(); await saveNotices(notices.filter(x => x.id !== id)); } catch(e) {} }
+const remMsg = r => `*${r.type}: ${r.text}*\n${fullDate(r.date)}${r.cls ? ' · Class ' + r.cls : ''}${r.batch ? ' · ' + r.batch : ''}\n– ${S.inst || 'KCC'}${S.teacher ? ', ' + S.teacher : ''}`;
+async function remToNotice(r){
+  try { await postNotice({id:'r' + r.id, text:`${r.type}: ${r.text} (${fullDate(r.date)})`, cls:r.cls || '', batch:r.batch || '', at:Date.now(), until:r.date}); r.nb = true; savePlan(); $('rmStatus').textContent = 'Saved and put on the notice board ✓'; }
+  catch(e) { $('rmStatus').textContent = spErr(e); }
+}
+async function renderNotices(){
+  const box = $('nbList'); if (!box) return; if (!$('nbUntil').value) $('nbUntil').value = ymd(Date.now() + 7 * 864e5);
+  box.textContent = ''; box.append(el('p', 'Loading…', 'hint'));
+  try { await loadNotices(); } catch(e) { box.textContent = ''; box.append(el('p', spErr(e), 'status err')); return; }
+  box.textContent = ''; const live = notices.filter(n => n.until >= ymd());
+  $('nbCount').textContent = live.length ? `(${live.length} showing)` : '';
+  if (!live.length) box.append(el('p', 'No notice is showing now.', 'hint'));
+  live.forEach(n => { const it = el('div', null, 'item'); it.append(el('div', n.text, 'tx'), el('div', `${n.cls ? 'Class ' + n.cls : 'All classes'}${n.batch ? ' · ' + n.batch : ''} · till ${showDate(n.until)}`, 'tag'));
+    const b = el('div', null, 'b'), wa = el('button', 'WhatsApp', 'small'); wa.onclick = () => shareText(`*Notice*\n${n.text}\n– ${S.inst || 'KCC'}${S.teacher ? ', ' + S.teacher : ''}`);
+    const d = el('button', 'Remove', 'small'); d.onclick = async () => { d.disabled = true; try { await saveNotices(notices.filter(x => x.id !== n.id)); const r = plan.rem.find(x => 'r' + x.id === n.id); if (r){ r.nb = false; savePlan(); } renderNotices(); } catch(e) { $('nbStatus').textContent = spErr(e); d.disabled = false; } };
+    b.append(wa, d); it.append(b); box.append(it); });
+}
+$('nbPost').onclick = async () => {
+  const t = $('nbText').value.trim(), ps = (x, e) => { $('nbStatus').textContent = x; $('nbStatus').classList.toggle('err', !!e); };
+  if (!t) return ps('Write the notice first.', true); if (!pubReady('nbStatus')) return;
+  const until = $('nbUntil').value || ymd(Date.now() + 7 * 864e5); if (until < ymd()) return ps('“Show until” is already over. Pick a later date.', true);
+  $('nbPost').disabled = true;
+  try { const n = {id:uid(), text:t, cls:$('nbCls').value, batch:$('nbBatch').value.trim(), at:Date.now(), until}; await postNotice(n); $('nbText').value = ''; ps('Posted ✓ Students see it now. ');
+    const wa = el('button', 'Also send on WhatsApp', 'small main'); wa.onclick = () => shareText(`*Notice*\n${n.text}\n– ${S.inst || 'KCC'}${S.teacher ? ', ' + S.teacher : ''}`); $('nbStatus').append(wa); renderNotices(); }
+  catch(e) { ps(spErr(e), true); }
+  finally { $('nbPost').disabled = false; }
+};
+
+/* ---------- YOUTUBE VIDEOS for students: a pub item of kind 'video' (no file parts) ---------- */
+function ytParse(u){
+  u = String(u || '').trim(); const list = (u.match(/[?&]list=([\w-]+)/) || [])[1] || '';
+  const id = (u.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/) || [])[1] || '';
+  return id || list ? {id, list} : null;
+}
+function fillVdCh(){ const sel = $('vdCh'), keep = sel.value; sel.textContent = ''; [...(CHAPTERS[$('vdCls').value] || []), 'Other'].forEach(c => { const o = el('option', c); o.value = c; sel.append(o); }); if ([...sel.options].some(o => o.value === keep)) sel.value = keep; }
+$('vdCls').onchange = fillVdCh;
+$('vdGo').onclick = async () => {
+  if (!pubReady('spStatus')) return;
+  const ps = (t, e) => { $('spStatus').textContent = t; $('spStatus').classList.toggle('err', !!e); };
+  const y = ytParse($('vdUrl').value); if (!y) return ps('That is not a YouTube link. In YouTube tap Share → Copy link, and paste it here.', true);
+  const title = $('vdTitle').value.trim(); if (!title) return ps('Write a title for the video.', true);
+  $('vdGo').disabled = true;
+  try {
+    const id = uid(), x = {title, cls:$('vdCls').value, batch:'', kind:'video', type:y.id ? 'Video' : 'Playlist', at:Date.now(), ans:false, instant:false, has:{}, z:false, ch:$('vdCh').value, yt:y.id, list:y.list, note:''};
+    await withTO(PUBC().doc(id).set(x), 20000); x.id = id; siteInfo();
+    $('vdUrl').value = ''; $('vdTitle').value = ''; ps(`Added ✓ Class ${x.cls} students can watch “${title}” now.`); doneBar('spDone', x); pubList = null; renderPortal(true);
+  } catch(e) { ps(spErr(e), true); }
+  finally { $('vdGo').disabled = false; }
+};
+fillVdCh();
+
+/* ---------- PAPER LIBRARY: ready-made PDFs kept as they are. List in the backup; files on the phone + in users/{uid}/libf (own cloud, existing rules) ---------- */
+var libs = [];
+const LIBF = ['Previous year (PYQ)', 'CBSE sample paper', 'Mock test', 'Pre-board', 'Other'];
+function saveLibs(){ (useLS ? Promise.resolve(store('kccLib', libs)) : IDB.set('lib', libs)).catch(() => status('Could not save the library list.', true)); fbMark(); }
+const libCol = () => firebase.firestore().collection('users').doc(fbUser.uid).collection('libf');
+async function fileB64(f){ const u = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+const b64Blob = (b, type = 'application/pdf') => { const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], {type}); };
+async function libGet(x, part){
+  const k = `lf_${x.id}_${part}`; let d = useLS ? null : await IDB.get(k); if (d) return d;
+  if (!x.n || !x.n[part]) throw {code:'nofile'}; if (!fbUser) throw {code:'nologin'};
+  let s = ''; for (let i = 0; i < x.n[part]; i++){ $('lbStatus').textContent = `Getting it from your cloud… ${x.n[part] > 1 ? `${i + 1}/${x.n[part]}` : ''}`; const doc = await withTO(libCol().doc(`${x.id}_${part}_${i}`).get(), 60000); if (!doc.exists) throw {code:'incomplete'}; s += doc.data().d; }
+  $('lbStatus').textContent = ''; if (!useLS) IDB.set(k, s).catch(() => {}); return s;
+}
+async function libUpload(x){
+  if (!fbUser) return false; const n = {};
+  for (const part of ['q', 'a']){ if (!x[part + 's']) continue; const d = await libGet(x, part), c = Math.max(1, Math.ceil(d.length / CHUNK)); for (let i = 0; i < c; i++) await withTO(libCol().doc(`${x.id}_${part}_${i}`).set({d:d.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000); n[part] = c; }
+  x.n = n; saveLibs(); return true;
+}
+const libErr = e => e && e.code === 'nologin' ? 'This file is in your cloud. Log in to cloud backup (Settings) to open it on this phone.' : e && e.code === 'nofile' ? 'This file is not on this phone and was never saved to the cloud.' : spErr(e);
+function fillLibSel(){
+  const f = $('lbFolder'), keep = f.value; f.textContent = ''; const a = el('option', 'All folders'); a.value = ''; f.append(a); LIBF.forEach(x => { const o = el('option', x); o.value = x; f.append(o); }); f.value = keep;
+  const g = $('lbFold'); if (!g.options.length) LIBF.forEach(x => { const o = el('option', x); o.value = x; g.append(o); });
+}
+function renderLib(){
+  fillLibSel(); const c = $('lbCls').value, f = $('lbFolder').value, box = $('lbList'); box.textContent = '';
+  const rows = libs.filter(x => (!c || x.cls === c) && (!f || x.folder === f)).sort((a, b) => LIBF.indexOf(a.folder) - LIBF.indexOf(b.folder) || String(b.year || '').localeCompare(String(a.year || '')) || a.title.localeCompare(b.title));
+  if (!rows.length) box.append(el('p', libs.length ? 'No paper in this folder.' : 'No papers yet. Tap “Add a paper”.', 'hint'));
+  let last = null;
+  rows.forEach(x => {
+    if (x.folder !== last){ last = x.folder; const h = el('div', `${x.folder} · ${rows.filter(y => y.folder === x.folder).length}`, 'tag'); h.style.cssText = 'font-weight:700;margin-top:6px'; box.append(h); }
+    const it = el('div', null, 'item'); it.append(el('b', x.title), el('div', `Class ${x.cls}${x.year ? ' · ' + x.year : ''} · paper ${(x.qs / 1048576).toFixed(1)} MB${x.as ? ` · answers ${(x.as / 1048576).toFixed(1)} MB` : ' · no answers'} · ${x.n ? '☁ in cloud' : 'only on this phone'}${x.pub ? ' · published' : ''}`, 'tag'));
+    const b = el('div', null, 'b');
+    const open = (part, label) => { const o = el('button', label, 'small' + (part === 'q' ? ' main' : '')); o.onclick = async () => { try { const u = URL.createObjectURL(b64Blob(await libGet(x, part))); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.download = `${x.title}${part === 'a' ? ' – answers' : ''}.pdf`.replace(/[\\/:*?"<>|]+/g, '-'); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } catch(e) { $('lbStatus').textContent = libErr(e); } }; return o; };
+    b.append(open('q', 'Open paper')); if (x.as) b.append(open('a', 'Open answers'));
+    const sh = el('button', 'Share', 'small'); sh.onclick = async () => { try { const files = [new File([b64Blob(await libGet(x, 'q'))], `${x.title}.pdf`.replace(/[\\/:*?"<>|]+/g, '-'), {type:'application/pdf'})]; if (x.as) files.push(new File([b64Blob(await libGet(x, 'a'))], `${x.title} – answers.pdf`.replace(/[\\/:*?"<>|]+/g, '-'), {type:'application/pdf'})); if (navigator.canShare && navigator.canShare({files})) await navigator.share({files, title:x.title}); else $('lbStatus').textContent = 'This phone cannot share files from here. Use “Open paper” and share it from there.'; } catch(e) { if (e && e.name !== 'AbortError') $('lbStatus').textContent = libErr(e); } }; b.append(sh);
+    const pb = el('button', x.pub ? 'Publish again' : 'Publish for students', 'small'); pb.onclick = () => libPublish(x, pb); b.append(pb);
+    if (!x.n){ const up = el('button', 'Save to cloud', 'small'); up.onclick = async () => { if (!fbUser) return ($('lbStatus').textContent = 'Log in to cloud backup (Settings) first.'); up.disabled = true; $('lbStatus').textContent = 'Saving to your cloud…'; try { await libUpload(x); $('lbStatus').textContent = `“${x.title}” is saved in your cloud ✓`; renderLib(); } catch(e) { $('lbStatus').textContent = libErr(e); up.disabled = false; } }; b.append(up); }
+    const del = el('button', 'Delete', 'small'); del.onclick = async () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again to delete'; return; } libs = libs.filter(y => y.id !== x.id); saveLibs(); if (!useLS) for (const p of ['q', 'a']) IDB.set(`lf_${x.id}_${p}`, null).catch(() => {}); if (x.n && fbUser) for (const p in x.n) for (let i = 0; i < x.n[p]; i++) libCol().doc(`${x.id}_${p}_${i}`).delete().catch(() => {}); renderLib(); }; b.append(del);
+    it.append(b); box.append(it);
+  });
+}
+for (const id of ['lbCls', 'lbFolder']) $(id).onchange = renderLib;
+$('lbSave').onclick = async () => {
+  const ps = (t, e) => { $('lbStatus').textContent = t; $('lbStatus').classList.toggle('err', !!e); };
+  if (useLS) return ps('This browser has blocked the app’s full storage, so PDFs cannot be kept here.', true);
+  const q = $('lbQ').files[0], a = $('lbA').files[0], isPdf = f => f && (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name));
+  if (!isPdf(q)) return ps('Choose the question paper PDF.', true); if (a && !isPdf(a)) return ps('The answers file must be a PDF.', true);
+  if (q.size > 8e6 || (a && a.size > 8e6)) return ps('Each PDF must be under 8 MB. Make it smaller first (for example ilovepdf.com → Compress PDF).', true);
+  const title = $('lbTitle').value.trim() || q.name.replace(/\.pdf$/i, '');
+  $('lbSave').disabled = true; ps('Saving…');
+  try {
+    const x = {id:uid(), title, folder:$('lbFold').value, cls:$('lbC').value, year:$('lbYear').value.trim(), at:Date.now(), qs:q.size, as:a ? a.size : 0, n:null};
+    await IDB.set(`lf_${x.id}_q`, await fileB64(q)); if (a) await IDB.set(`lf_${x.id}_a`, await fileB64(a));
+    libs.push(x); saveLibs(); $('lbQ').value = ''; $('lbA').value = ''; $('lbTitle').value = '';
+    if (fbUser){ ps('Saved on the phone. Saving to your cloud…'); try { await libUpload(x); ps(`“${title}” saved on the phone and in your cloud ✓`); } catch(e) { ps(`Saved on the phone. Cloud copy failed: ${libErr(e)} Tap “Save to cloud” on it later.`, true); } }
+    else ps(`“${title}” saved on this phone ✓ Turn on cloud backup to keep a cloud copy too.`);
+    $('lbCls').value = ''; $('lbFolder').value = ''; renderLib();
+  } catch(e) { ps('Could not save. The phone storage may be full.', true); }
+  finally { $('lbSave').disabled = false; }
+};
+async function libPublish(x, btn){
+  if (!pubReady('lbStatus')) return; btn.disabled = true; $('lbStatus').classList.remove('err');
+  try {
+    $('lbStatus').textContent = 'Publishing…'; const id = uid(), ref = PUBC().doc(id), has = {file:await putPart(ref, 'file', await libGet(x, 'q'))};
+    if (x.as) has.key = await putPart(ref, 'key', await libGet(x, 'a'));
+    const p = {title:x.title, cls:x.cls, batch:'', kind:'file', type:x.folder === 'Other' ? 'Paper' : x.folder, at:Date.now(), ans:false, instant:false, has, z:false, mime:'application/pdf', fname:`${x.title}.pdf`.replace(/[\\/:*?"<>|]+/g, '-'), size:x.qs, note:x.year ? `Year ${x.year}` : ''};
+    await withTO(ref.set(p), 30000); p.id = id; siteInfo(); x.pub = id; saveLibs(); pubList = null;
+    $('lbStatus').textContent = `Published ✓ Class ${x.cls} students can see it.` + (x.as ? ' The answers stay hidden until you tap “Show answers” in Student portal.' : '');
+    doneBar('lbDone', p); renderLib();
+  } catch(e) { $('lbStatus').textContent = libErr(e); $('lbStatus').classList.add('err'); }
+  finally { btn.disabled = false; }
+}
+
 /* ---------- ATTENDANCE and PLANNER ---------- */
 let plan = {tt:[], syl:{}, hw:[], rem:[], att:{}};
-function savePlan(){ fbMark(); (useLS ? Promise.resolve(store('kccPlan', plan)) : IDB.set('plan', plan)).catch(() => status('Could not save the planner. Phone storage may be full.', true)); }
+function savePlan(){ if (viewArch) return roNote(); fbMark(); (useLS ? Promise.resolve(store('kccPlan', plan)) : IDB.set('plan', plan)).catch(() => status('Could not save the planner. Phone storage may be full.', true)); }
 const ymd = d => { const x = d ? new Date(d) : new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 const showDate = s => s ? new Date(s + 'T00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'}) : '';
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -3276,6 +3704,7 @@ function renderAtt(){
   if (!list.length) box.append(el('p', `No students in Class ${cls}${bt ? ' · ' + bt : ''}. Add them in the Students tab.`, 'hint'));
   list.forEach(s => { const b = el('button', null, 'att' + (ab.has(s.id) ? ' ab' : '')); b.type = 'button'; b.append(s.photo ? avatar(s, 'sm') : el('b', s.roll || '•'), el('span', (s.photo && s.roll ? s.roll + '. ' : '') + s.name), el('i', ab.has(s.id) ? 'A' : 'P')); b.onclick = () => { const r = plan.att[attKey()] = plan.att[attKey()] || {ab:[]}; r.ab = r.ab.includes(s.id) ? r.ab.filter(x => x !== s.id) : r.ab.concat(s.id); r.n = list.length; savePlan(); renderAtt(); }; box.append(b); });
   $('atSum').textContent = list.length ? `${rec ? 'Saved ✓ · ' : 'Not marked yet · '}Present ${list.length - [...ab].filter(id => list.some(s => s.id === id)).length} of ${list.length}` : '';
+  renderAbsent(list, rec);
   renderAttMonth();
 }
 $('atAllP').onclick = () => { const cls = $('atCls').value, bt = $('atBatch').value, n = students.filter(s => s.cls === cls && (!bt || s.batch === bt) && !s.left).length; plan.att[attKey()] = {ab:[], n}; savePlan(); renderAtt(); };
@@ -3362,10 +3791,12 @@ $('hwShare').onclick = async () => { if (!$('hwText').value.trim()) return $('hw
 function renderRem(){
   if (!$('rmDate').value) $('rmDate').value = ymd(Date.now() + 7 * 864e5);
   const today = ymd(), up = plan.rem.filter(r => r.date >= today).sort((a, b) => a.date.localeCompare(b.date)), past = plan.rem.filter(r => r.date < today).sort((a, b) => b.date.localeCompare(a.date));
-  const draw = (box, rows) => { box.textContent = ''; if (!rows.length) box.append(el('p', 'Nothing here.', 'hint')); rows.forEach(r => { const it = el('div', null, 'item'), days = Math.round((new Date(r.date + 'T00:00') - new Date(today + 'T00:00')) / 864e5); it.append(el('div', `${r.type} · ${showDate(r.date)}${days === 0 ? ' · today' : days === 1 ? ' · tomorrow' : days > 1 ? ` · in ${days} days` : ''}${r.cls ? ' · Class ' + r.cls : ''}${r.batch ? ' · ' + r.batch : ''}`, 'tag'), el('div', r.text, 'tx')); const b = el('div', null, 'b'), del = el('button', 'Delete', 'small'); del.onclick = () => { plan.rem = plan.rem.filter(x => x.id !== r.id); savePlan(); renderRem(); }; b.append(del); it.append(b); box.append(it); }); };
+  const draw = (box, rows) => { box.textContent = ''; if (!rows.length) box.append(el('p', 'Nothing here.', 'hint')); rows.forEach(r => { const it = el('div', null, 'item'), days = Math.round((new Date(r.date + 'T00:00') - new Date(today + 'T00:00')) / 864e5); it.append(el('div', `${r.type} · ${showDate(r.date)}${days === 0 ? ' · today' : days === 1 ? ' · tomorrow' : days > 1 ? ` · in ${days} days` : ''}${r.cls ? ' · Class ' + r.cls : ''}${r.batch ? ' · ' + r.batch : ''}`, 'tag'), el('div', r.text, 'tx')); const b = el('div', null, 'b'), del = el('button', 'Delete', 'small'); del.onclick = () => { plan.rem = plan.rem.filter(x => x.id !== r.id); savePlan(); renderRem(); if (r.nb && fbUser) dropNotice('r' + r.id); };
+      if (r.date >= today){ const wa = el('button', 'WhatsApp', 'small main'); wa.onclick = () => shareText(remMsg(r)); const nb = el('button', r.nb ? 'On notice board ✓' : 'Notice board', 'small'); nb.disabled = !!r.nb; nb.onclick = async () => { nb.disabled = true; if (!fbUser){ $('rmStatus').textContent = 'Turn on cloud backup and log in (Settings) to use the notice board.'; nb.disabled = false; return; } await remToNotice(r); renderRem(); }; b.append(wa, nb); }
+      b.append(del); it.append(b); box.append(it); }); };
   draw($('rmList'), up); draw($('rmPast'), past.slice(0, 30));
 }
-$('rmSave').onclick = () => { const t = $('rmText').value.trim(); if (!t || !$('rmDate').value) return $('rmText').focus(); plan.rem.push({id:uid(), date:$('rmDate').value, type:$('rmType').value, cls:$('rmCls').value, batch:$('rmBatch').value.trim(), text:t}); savePlan(); $('rmText').value = ''; renderRem(); };
+$('rmSave').onclick = () => { const t = $('rmText').value.trim(); if (!t || !$('rmDate').value) return $('rmText').focus(); const r = {id:uid(), date:$('rmDate').value, type:$('rmType').value, cls:$('rmCls').value, batch:$('rmBatch').value.trim(), text:t}; plan.rem.push(r); savePlan(); $('rmText').value = ''; renderRem(); if ($('rmNb').checked && fbUser) remToNotice(r).then(() => renderRem()); else if ($('rmNb').checked) $('rmStatus').textContent = 'Saved. To show it on the notice board, turn on cloud backup (Settings) and tap “Notice board” on it.'; };
 /* --- home: today --- */
 function homeToday(){
   const box = $('hToday'); if (!box) return; box.textContent = ''; const d = new Date().getDay(), today = ymd();
@@ -3437,7 +3868,8 @@ if (lockCfg) showLock('unlock');
 
 /* ---------- AUTOMATIC BACKUP: daily copies inside the app + reminder to save outside ---------- */
 let snaps = [];
-const allData = () => ({app:'kcc-test-maker', v:2, bank, settings:S, papers, students, results, plan, notes});
+const allData = () => viewArch ? {app:'kcc-test-maker', v:2, bank, settings:S, papers, students:live.students, results:live.results, plan:Object.assign({}, plan, {att:live.att, syl:live.syl, hw:live.hw}), notes, arch, libs}
+  : {app:'kcc-test-maker', v:2, bank, settings:S, papers, students, results, plan, notes, arch, libs};
 async function saveSnaps(){ try { if (!useLS) await IDB.set('snaps', snaps); } catch(e) { snaps = snaps.slice(0, Math.max(1, snaps.length - 2)); try { await IDB.set('snaps', snaps); } catch(e2) {} } }
 async function makeSnap(why){
   if (useLS) return;
@@ -3461,8 +3893,8 @@ function renderSnaps(){
     rs.onclick = async () => {
       if (!rs.dataset.sure){ rs.dataset.sure = 1; rs.textContent = 'Tap again: everything now will be replaced'; return; }
       await makeSnap('before');
-      try { const j = JSON.parse(x.data); bank = j.bank || []; papers = j.papers || []; students = j.students || []; results = j.results || []; plan = Object.assign({tt:[], syl:{}, hw:[], rem:[], att:{}}, j.plan || {}); notes = j.notes || {}; if (j.settings) { S = Object.assign(S, j.settings); saveS(); }
-        saveBank(); savePapers(); saveStudents(); saveResults(); savePlan(); saveNotes(); fillSetup(); fillMake(); renderSnaps();
+      try { const j = JSON.parse(x.data); bank = j.bank || []; papers = j.papers || []; students = j.students || []; results = j.results || []; plan = Object.assign({tt:[], syl:{}, hw:[], rem:[], att:{}}, j.plan || {}); notes = j.notes || {}; if (Array.isArray(j.arch)) arch = j.arch; if (Array.isArray(j.libs)) libs = j.libs; if (j.settings) { S = Object.assign(S, j.settings); saveS(); }
+        saveBank(); savePapers(); saveStudents(); saveResults(); savePlan(); saveNotes(); saveArch(); saveLibs(); fillSetup(); fillMake(); renderSnaps();
         $('snapStatus').textContent = `Done. The app is back to ${new Date(x.at).toLocaleString('en-IN')}. (A copy of what you had just now was kept, in case you change your mind.)`;
       } catch(e) { $('snapStatus').textContent = 'That copy could not be read.'; }
     };
@@ -3719,7 +4151,7 @@ function doneBar(id, x){ const b = $(id); b.textContent = ''; b.classList.remove
 $('pubOpen').onclick = () => {
   if (!paper) return status('Make the paper first.', true);
   const bk = !!paper.booklet; $('pubBox').classList.remove('hide'); $('pbDone').classList.add('hide');
-  $('pbTitle').value = paperName(); $('pbCls').value = S.cls; $('pbAnsBox').classList.toggle('hide', bk); $('pbModeBox').classList.toggle('hide', bk); if (bk) $('pbMode').value = 'view'; $('pbMins').value = minsOf(S.time); $('pbOnBox').classList.toggle('hide', $('pbMode').value !== 'online');
+  $('pbTitle').value = paperName(); $('pbCls').value = S.cls; $('pbAnsBox').classList.toggle('hide', bk); $('pbModeBox').classList.toggle('hide', bk); if (bk) $('pbMode').value = 'view'; $('pbMins').value = minsOf(S.time); $('pbMode').onchange();
   $('pbStatus').textContent = ''; $('pbStatus').classList.remove('err'); pubReady('pbStatus');
   $('pubBox').scrollIntoView({behavior:'smooth', block:'start'});
 };
@@ -3727,7 +4159,7 @@ $('pbCancel').onclick = () => $('pubBox').classList.add('hide');
 $('pbGo').onclick = async () => {
   if (!paper || !pubReady('pbStatus')) return;
   const ps = (t, e) => { $('pbStatus').textContent = t; $('pbStatus').classList.toggle('err', !!e); };
-  const bk = !!paper.booklet, ans = bk ? 'no' : $('pbAns').value, go = $('pbGo'), online = !bk && $('pbMode').value === 'online';
+  const bk = !!paper.booklet, ans = bk ? 'no' : $('pbAns').value, go = $('pbGo'), practice = !bk && $('pbMode').value === 'practice', online = !bk && ($('pbMode').value === 'online' || practice);
   if (online && !paper.sets[0].sections.some(sec => sec.qs.some(q => q.options))) return ps('This paper has no MCQs, so it cannot be an online test. Choose “Read & save as PDF”.', true);
   if (online && !students.some(st => st.pin && st.cls === $('pbCls').value)) return ps(`No Class ${$('pbCls').value} student has a PIN yet, so nobody could log in. Class → Students → Student login (PINs) → Make PINs & upload.`, true);
   const kinds = ['paper'].concat(ans === 'no' ? [] : ['key'].concat($('pbSol').checked ? ['sol'] : []));
@@ -3740,9 +4172,10 @@ $('pbGo').onclick = async () => {
     markUsed(); savePaper('done');
     const x = {title:$('pbTitle').value.trim() || paperName(), cls:$('pbCls').value, batch:$('pbBatch').value.trim(), kind:'paper', type:bk ? BOOK_NAME[paper.booklet] : S.mode === 'worksheet' ? 'Worksheet' : 'Test', at:Date.now(), ans:ans === 'now', has, z:canGz,
       marks:bk ? 0 : paperMarks(), nq:bk ? paper.n : paper.sets[0].sections.reduce((t, s) => t + s.qs.length, 0), sets:bk ? 1 : paper.sets.length, note:'', instant:online && $('pbRes').value === 'instant', online, open:online, paperId:paper.pid || null};
-    if (online){ x.type = 'Online test'; x.mins = Math.max(1, Math.min(300, +$('pbMins').value || 20)); x.mcq = paper.sets[0].sections.reduce((t, s) => t + s.qs.filter(q => q.options).length, 0); }
+    if (practice){ x.practice = true; x.ans = true; x.instant = true; }
+    if (online){ x.type = practice ? 'Practice' : 'Online test'; x.mins = practice ? 0 : Math.max(1, Math.min(300, +$('pbMins').value || 20)); x.mcq = paper.sets[0].sections.reduce((t, s) => t + s.qs.filter(q => q.options).length, 0); }
     await withTO(ref.set(x), 30000); x.id = id; siteInfo(); pubList = null;
-    ps(`Published ✓ Students of Class ${x.cls} can see it now.` + (online ? ` Online test is open (${x.mins} minutes). Close it from My papers → Student portal when the time is over; tap “Get results” there.` : '') + (ans === 'later' ? ' Answers stay hidden until you tap “Show answers” in My papers → Student portal.' : ''));
+    ps(`Published ✓ Students of Class ${x.cls} can see it now.` + (practice ? ' Practice is open: students can try as many times as they like.' : '') + (online && !practice ? ` Online test is open (${x.mins} minutes). Close it from My papers → Student portal when the time is over; tap “Get results” there.` : '') + (ans === 'later' && !practice ? ' Answers stay hidden until you tap “Show answers” in My papers → Student portal.' : ''));
     doneBar('pbDone', x);
   } catch(e) { ps(spErr(e), true); }
   finally { go.disabled = false; document.body.classList.remove('haspdf'); }
@@ -3750,7 +4183,7 @@ $('pbGo').onclick = async () => {
 /* --- Student portal card (My papers) --- */
 async function renderPortal(force){
   const on = !!(fbS.cfg && fbUser); $('spNeed').classList.toggle('hide', on); $('spBody').classList.toggle('hide', !on); if (!on) return;
-  $('spRules').value = pubRules(fbUser.email || '');
+  $('spRules').value = pubRules(fbUser.email || ''); renderNotices();
   const box = $('spList');
   if (!pubList || force){
     box.textContent = ''; box.append(el('p', 'Loading…', 'hint'));
@@ -3762,9 +4195,9 @@ async function renderPortal(force){
   pubList.forEach(x => {
     const it = el('div', null, 'item'), top = el('div'), hasAns = !!(x.has && (x.has.key || x.has.sol));
     top.append(el('span', x.type || 'File', 'badge'), el('b', x.title)); it.append(top);
-    it.append(el('div', `${new Date(x.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})} · Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}${x.online ? ` · ${x.mins} min · ${x.open ? 'OPEN' : 'closed'}` : ''}${hasAns ? (x.ans ? ' · answers shown to students' : ' · answers hidden') : ''}`, 'tag'));
+    it.append(el('div', `${new Date(x.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})} · Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}${x.online ? ` · ${x.practice ? 'practice' : x.mins + ' min'} · ${x.open ? 'OPEN' : 'closed'}` : ''}${x.kind === 'video' ? ` · ${x.ch || ''}` : ''}${hasAns ? (x.ans ? ' · answers shown to students' : ' · answers hidden') : ''}`, 'tag'));
     const b = el('div', null, 'b'), sh = el('button', 'Share', 'small'); sh.onclick = () => shareText(pubMsg(x)); b.append(sh);
-    if (x.online){ const gr = el('button', 'Get results', 'small main'); gr.onclick = () => getResults(x); const oc = el('button', x.open ? 'Close test' : 'Reopen test', 'small'); oc.onclick = async () => { oc.disabled = true; try { await withTO(PUBC().doc(x.id).update({open:!x.open}), 20000); x.open = !x.open; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); oc.disabled = false; } }; b.append(gr, oc); }
+    if (x.online){ const gr = el('button', 'Get results', 'small main'); gr.onclick = () => getResults(x); const oc = el('button', x.open ? (x.practice ? 'Close practice' : 'Close test') : 'Reopen', 'small'); oc.onclick = async () => { oc.disabled = true; try { await withTO(PUBC().doc(x.id).update({open:!x.open}), 20000); x.open = !x.open; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); oc.disabled = false; } }; b.append(gr, oc); }
     if (hasAns){ const a = el('button', x.ans ? 'Hide answers' : 'Show answers', 'small' + (x.ans ? '' : ' main')); a.onclick = async () => { a.disabled = true; try { await withTO(PUBC().doc(x.id).update({ans:!x.ans}), 20000); x.ans = !x.ans; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); a.disabled = false; } }; b.append(a); }
     const del = el('button', 'Delete', 'small'); del.onclick = async () => {
       if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again to delete'; return; } del.disabled = true;
@@ -3825,9 +4258,9 @@ function pinInfo(){
 }
 const pinMsg = s => `*${S.inst || 'KCC'} – Student login*\nName: ${s.name}\nClass: ${s.cls}   Roll no.: ${rollId(s.roll)}\nPIN: ${s.pin}\nOpen: ${fbS.cfg ? stuLink() : ''}\nKeep your PIN secret.`;
 function sendPin(s){ const ph = (s.phone || s.parent || '').replace(/\D/g, ''), txt = encodeURIComponent(pinMsg(s)); window.open(ph ? `https://wa.me/${ph.length === 10 ? '91' + ph : ph}?text=${txt}` : `https://wa.me/?text=${txt}`, '_blank'); }
-async function newPin(s){ s.pin = randPin(s); saveStudents(); renderStuList(); $('pinStatus').textContent = `New PIN for ${s.name}: ${s.pin}. Uploading…`; try { await syncKeys(); $('pinStatus').textContent = `New PIN for ${s.name}: ${s.pin} ✓ The old PIN no longer works. Tap “Send PIN”.`; } catch(e) { $('pinStatus').textContent = e.code === 'nologin' ? 'Saved on the phone. Log in to cloud backup (Settings) to upload it.' : spErr(e); } }
+async function newPin(s){ s.pin = randPin(s); saveStudents(); renderStuList(); $('spinStatus').textContent = `New PIN for ${s.name}: ${s.pin}. Uploading…`; try { await syncKeys(); $('spinStatus').textContent = `New PIN for ${s.name}: ${s.pin} ✓ The old PIN no longer works. Tap “Send PIN”.`; } catch(e) { $('spinStatus').textContent = e.code === 'nologin' ? 'Saved on the phone. Log in to cloud backup (Settings) to upload it.' : spErr(e); } }
 $('pinMake').onclick = async () => {
-  const ps = (t, e) => { $('pinStatus').textContent = t; $('pinStatus').classList.toggle('err', !!e); };
+  const ps = (t, e) => { $('spinStatus').textContent = t; $('spinStatus').classList.toggle('err', !!e); };
   if (!fbS.cfg || !fbUser) return ps('First turn on cloud backup and log in: Settings → Cloud backup (Firebase).', true);
   let made = 0; students.filter(s => !s.left && !s.pin && rollId(s.roll)).forEach(s => { s.pin = randPin(s); made++; });
   if (made) saveStudents(); renderStuList(); pinInfo(); clearTimeout(keyTimer);
@@ -3838,15 +4271,15 @@ $('pinMake').onclick = async () => {
 };
 $('pinCopy').onclick = async () => {
   const rows = students.filter(s => !s.left && s.pin).sort((a, b) => CLS.indexOf(a.cls) - CLS.indexOf(b.cls) || byRoll(a, b)).map(s => `Class ${s.cls}${s.batch ? ' ' + s.batch : ''} · Roll ${rollId(s.roll)} · ${s.name} · PIN ${s.pin}`);
-  if (!rows.length) return ($('pinStatus').textContent = 'No PINs yet.');
-  try { await navigator.clipboard.writeText(rows.join('\n')); $('pinStatus').textContent = `${rows.length} PINs copied (for your own record; don't post them in a group).`; } catch(e) {}
+  if (!rows.length) return ($('spinStatus').textContent = 'No PINs yet.');
+  try { await navigator.clipboard.writeText(rows.join('\n')); $('spinStatus').textContent = `${rows.length} PINs copied (for your own record; don't post them in a group).`; } catch(e) {}
 };
 
 /* ---------- ONLINE TEST: quiz (no answers) + qkey (answers, locked by rules) + submissions in subs/{pub}_{student} ---------- */
 const minsOf = t => { const s = String(t || ''), h = s.match(/(\d+(?:\.\d+)?)\s*(½)?\s*h/i), m = s.match(/(\d+)\s*m/i); return h ? Math.round((+h[1] + (h[2] ? 0.5 : 0)) * 60) : m ? +m[1] : 20; };
 function quizData(){ let n = 0; return {secs:paper.sets[0].sections.map(sec => ({key:sec.key, marks:sec.marks, qs:sec.qs.map(q => { const o = {n:++n, h:mh(qText(q))}; if (q.options) o.o = q.options.map(x => mh(x)); if (q.ar) o.ar = 1; if (q.img) o.img = q.img.data; return o; })}))}; }
 function quizKey(){ const all = paper.sets[0].sections.flatMap(sec => sec.qs.map(q => ({q, sec}))); let n = 0; return {c:all.map(x => x.q.options ? x.q.correct : null), a:all.map(x => mh(keyAns(x.q))), qs:all.map(x => ({n:++n, max:x.sec.marks, sec:x.sec.key, ch:x.q.ch || '', tp:x.q.tp || '', diff:x.q.diff || 'Medium'}))}; }
-$('pbMode').onchange = () => $('pbOnBox').classList.toggle('hide', $('pbMode').value !== 'online');
+$('pbMode').onchange = () => { const m = $('pbMode').value; $('pbOnBox').classList.toggle('hide', m === 'view'); $('pbTimeRow').classList.toggle('hide', m === 'practice'); $('pbPracHint').classList.toggle('hide', m !== 'practice'); };
 async function readPart(x, k){ let s = ''; for (let i = 0; i < x.has[k]; i++){ const d = await withTO(PUBC().doc(x.id).collection('parts').doc(`${k}_${i}`).get(), 60000); if (!d.exists) throw {code:'incomplete'}; s += d.data().d; } return x.z ? gunz(s) : s; }
 async function getResults(x){
   const ps = (t, e) => { $('spStatus').textContent = t; $('spStatus').classList.toggle('err', !!e); };
