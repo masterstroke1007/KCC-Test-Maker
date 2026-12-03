@@ -46,6 +46,7 @@ button:disabled{opacity:.55}
 .err{color:var(--red);font-weight:600}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grow{flex:1}
 .who{font-size:13px;color:#d6dcf0;margin-top:2px}
+.subs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.subs button{min-height:30px;padding:0 10px;font-size:13px;border-radius:16px;background:transparent;color:#fff;border-color:#ffffff70}.subs button.on{background:#f5c518;color:#1b2a5e;border-color:#f5c518}
 .who button{min-height:28px;padding:0 8px;font-size:12px;background:transparent;color:#fff;border-color:#ffffff60;margin-left:6px}
 .vtop{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
 .vtitle{font:800 20px "Barlow Condensed",sans-serif;color:var(--navy);margin:4px 0}
@@ -85,17 +86,19 @@ body.viewing main>*:not(#viewer){display:none}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><div class="logo" id="logo">KCC</div><div class="bt"><h1 id="inst">Student Corner</h1><div class="sub" id="subl">Tests · Worksheets · Notes</div><div class="who hide" id="who"><span id="whoTxt"></span><button id="logout">Log out</button></div></div></div></header>
+<header class="top"><div class="brand"><div class="logo" id="logo">KCC</div><div class="bt"><h1 id="inst">Student Corner</h1><div class="sub" id="subl">Tests · Worksheets · Notes</div><div class="who hide" id="who"><span id="whoTxt"></span><button id="logout">Log out</button></div><div class="subs hide" id="subBar"></div></div></div></header>
 <main>
   <div class="card" id="noLink"><h2>Link not complete</h2><p>Please open the full link your teacher sent on WhatsApp.</p></div>
   <section id="login" class="hide">
     <div class="card">
       <h2>Log in</h2>
       <p class="hint">Use the Class, Roll no. and PIN your teacher sent you.</p>
+      <label for="lgSubj">Subject</label><select id="lgSubj"><option value="">Loading…</option></select>
       <label for="lgCls">Class</label><select id="lgCls"><option value="IX">IX</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select>
       <label for="lgRoll">Roll no.</label><input id="lgRoll" inputmode="numeric" autocomplete="off">
       <label for="lgPin">PIN</label><input id="lgPin" inputmode="numeric" maxlength="4" autocomplete="off" type="password">
       <button class="main full" id="lgGo" style="margin-top:12px">Log in</button>
+      <button class="full hide" id="lgBack" style="margin-top:8px">Cancel</button>
       <p class="hint" id="lgMsg" aria-live="polite"></p>
     </div>
   </section>
@@ -150,44 +153,68 @@ async function start(){
     db = firebase.firestore(); auth = firebase.auth();
     withTO(db.collection('site').doc('info').get(), 20000).then(d => { if (!d.exists) return; const s = d.data(); site = s; if (s.inst){ $('inst').textContent = s.inst; document.title = s.inst + ' – Student Corner'; } $('subl').textContent = [s.teacher, 'Student Corner'].filter(Boolean).join(' · '); const lg = $('logo'); if (s.logo){ lg.textContent = ''; const i = new Image(); i.src = s.logo; i.alt = ''; lg.append(i); lg.classList.add('img'); } else lg.textContent = s.brand || 'KCC'; }).catch(() => {});
     await new Promise(ok => { const un = auth.onAuthStateChanged(() => { un(); ok(); }); });
-    const saved = LS.get('stuLogin');
-    if (saved && saved.k){ try { await bind(saved); return home(); } catch(e) { if (/permission/.test(String(e.code || e))){ LS.del('stuLogin'); show('login'); return msg('lgMsg', 'Your PIN was changed. Please log in again.', true); } throw e; } }
-    show('login');
+    await loadSubjects();
+    if (LS.get('stuLogin')){ LS.del('stuLogin'); msg('lgMsg', 'The app was updated. Please log in once more.'); }
+    logins = (LS.get('stuLogins') || []).filter(x => x && x.t && x.k);
+    const want = hp.get('t'), pick = logins.find(x => x.t === want) || logins.find(x => x.t === LS.get('stuCur')) || logins[0];
+    if (pick && !(want && !logins.some(x => x.t === want))){ try { await bind(pick); return home(); } catch(e) { if (/permission/.test(String(e.code || e))){ dropLogin(pick.t); show('login'); return msg('lgMsg', 'Your PIN was changed. Please log in again.', true); } throw e; } }
+    show('login'); $('lgBack').classList.toggle('hide', !logins.length);
   } catch(e) { show('login'); msg('lgMsg', errText(e), true); }
 }
-async function bind(k){ // connect this phone's anonymous login to the student (rules check the key exists)
+let logins = [], tlist = [];
+async function loadSubjects(){
+  try { tlist = (await withTO(db.collection('tlist').where('on', '==', true).get(), 20000)).docs.map(d => ({t:d.id, ...d.data()})).sort((a, b) => (a.subject || '').localeCompare(b.subject || '')); } catch(e) { tlist = []; }
+  const sel = $('lgSubj'); sel.textContent = '';
+  tlist.forEach(x => { const o = el('option', `${x.subject}${x.name ? ' – ' + x.name : ''}`); o.value = x.t; sel.append(o); });
+  if (!tlist.length){ const o = el('option', 'No subjects yet'); o.value = ''; sel.append(o); }
+  const want = hp.get('t') || LS.get('stuCur'); if (want && tlist.some(x => x.t === want)) sel.value = want;
+}
+const subjOf = t => tlist.find(x => x.t === t) || {};
+function dropLogin(t){ logins = logins.filter(x => x.t !== t); LS.set('stuLogins', logins); }
+async function bind(k){ // connect this phone's anonymous login to the student for one teacher (rules check the key exists)
   if (!auth.currentUser) await withTO(auth.signInAnonymously(), 25000);
   const d = await withTO(db.collection('keys').doc(k.k).get(), 20000); if (!d.exists) throw {code:'permission-denied'};
-  const s = d.data(); await withTO(db.collection('bind').doc(auth.currentUser.uid).set({k:k.k, sid:s.sid, cls:s.cls, at:Date.now()}), 20000);
-  me = {k:k.k, sid:s.sid, cls:s.cls, batch:s.batch || '', name:s.name, roll:s.roll}; LS.set('stuLogin', me);
+  const s = d.data(); await withTO(db.collection('bind').doc(auth.currentUser.uid + '_' + s.t).set({k:k.k, t:s.t, sid:s.sid, cls:s.cls, at:Date.now()}), 20000);
+  const sj = subjOf(s.t); me = {k:k.k, t:s.t, sid:s.sid, cls:s.cls, batch:s.batch || '', name:s.name, roll:s.roll, subj:sj.subject || 'Subject', tname:sj.name || ''};
+  logins = logins.filter(x => x.t !== me.t).concat(me); LS.set('stuLogins', logins); LS.set('stuCur', me.t);
 }
+function subBar(){
+  const b = $('subBar'); b.textContent = ''; b.classList.remove('hide');
+  logins.forEach(x => { const bt = el('button', x.subj || 'Subject'); if (me && x.t === me.t) bt.className = 'on'; bt.onclick = async () => { if (me && x.t === me.t) return; close(); try { await bind(x); home(); } catch(e) { if (/permission/.test(String(e.code || e))){ dropLogin(x.t); subBar(); msg('status', `Your ${x.subj} PIN was changed. Log in again with “+ Subject”.`, true); } else msg('status', errText(e), true); } }; b.append(bt); });
+  if (tlist.some(x => !logins.some(l => l.t === x.t))){ const add = el('button', '+ Subject'); add.onclick = () => { close(); $('who').classList.add('hide'); $('subBar').classList.add('hide'); show('login'); $('lgBack').classList.remove('hide'); const nx = tlist.find(x => !logins.some(l => l.t === x.t)); if (nx) $('lgSubj').value = nx.t; if (me) $('lgCls').value = me.cls; $('lgRoll').value = me ? me.roll : ''; $('lgPin').value = ''; msg('lgMsg', 'Use the PIN this subject’s teacher sent you.'); }; b.append(add); }
+}
+$('lgBack').onclick = () => { if (me){ msg('lgMsg', ''); home(); } };
 $('lgGo').onclick = async () => {
-  const cls = $('lgCls').value, roll = rollId($('lgRoll').value), pin = $('lgPin').value.trim();
+  const t = $('lgSubj').value, cls = $('lgCls').value, roll = rollId($('lgRoll').value), pin = $('lgPin').value.trim();
+  if (!t) return msg('lgMsg', 'Choose your subject.', true);
   if (!roll || !/^\d{4}$/.test(pin)) return msg('lgMsg', 'Type your roll no. and 4-digit PIN.', true);
   $('lgGo').disabled = true; msg('lgMsg', 'Checking…'); LS.set('stuCls', cls);
-  try { const k = `${cls}_${roll}_${pin}`, d = await withTO(db.collection('keys').doc(k).get(), 20000); if (!d.exists){ msg('lgMsg', 'Roll no. or PIN is not right. Check the message from sir.', true); return; } await bind({k}); $('lgPin').value = ''; home(); }
+  try { const k = `${t}_${cls}_${roll}_${pin}`, d = await withTO(db.collection('keys').doc(k).get(), 20000); if (!d.exists){ msg('lgMsg', 'Subject, class, roll no. or PIN is not right. Check the message from sir.', true); return; } await bind({k}); $('lgPin').value = ''; home(); }
   catch(e) { msg('lgMsg', errText(e), true); }
   finally { $('lgGo').disabled = false; }
 };
-$('logout').onclick = async () => { if (me) $('lgCls').value = me.cls; $('lgRoll').value = ''; $('lgPin').value = ''; msg('lgMsg', ''); try { await db.collection('bind').doc(auth.currentUser.uid).delete(); } catch(e) {} LS.del('stuLogin'); me = null; items = []; $('who').classList.add('hide'); close(); show('login'); };
+$('logout').onclick = async () => { if (me) $('lgCls').value = me.cls; $('lgRoll').value = ''; $('lgPin').value = ''; msg('lgMsg', ''); const t = me && me.t; try { await db.collection('bind').doc(auth.currentUser.uid + '_' + t).delete(); } catch(e) {} if (t) dropLogin(t); me = null; items = []; rep = null; close();
+  if (logins.length){ try { await bind(logins[0]); return home(); } catch(e) {} }
+  $('who').classList.add('hide'); $('subBar').classList.add('hide'); show('login'); $('lgBack').classList.add('hide'); };
 async function home(){
-  show('home'); $('who').classList.remove('hide'); $('whoTxt').textContent = `${me.name} · Class ${me.cls}${me.batch ? ' ' + me.batch : ''} · Roll ${me.roll}`;
+  show('home'); $('who').classList.remove('hide'); $('whoTxt').textContent = `${me.name} · Class ${me.cls}${me.batch ? ' ' + me.batch : ''} · Roll ${me.roll}`; subBar(); $('repBtn').classList.add('hide'); $('notes').classList.add('hide'); items = []; done = {}; cache = {}; $('list').textContent = ''; $('kinds').textContent = '';
+  if (me.tname) $('subl').textContent = `${me.subj} · ${me.tname} · Student Corner`;
   msg('status', 'Loading…');
-  withTO(db.collection('reports').doc(me.sid).get(), 20000).then(d => {
+  withTO(db.collection('reports').doc(`${me.t}_${me.sid}`).get(), 20000).then(d => {
     rep = d.exists ? d.data() : null; const b = $('repBtn'); b.classList.toggle('hide', !rep); if (!rep) return; b.textContent = '';
     const t = el('div'); t.append(el('span', '📊 Report card', 'badge done')); b.append(t, el('b', 'My report card'), el('div', `${rep.tests.filter(x => x.p != null).length} tests${rep.avg != null ? ` · average ${rep.avg}%` : ''}${rep.att ? ` · attendance ${rep.att.p}%` : ''}${rep.fee && rep.fee.pending ? ' · fees pending' : ''}`, 'tag'));
     b.onclick = () => showReport(true);
   }).catch(() => {});
-  withTO(db.collection('site').doc('notices').get(), 20000).then(d => {
+  withTO(db.collection('site').doc('notices_' + me.t).get(), 20000).then(d => {
     const t0 = new Date(), today = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`, box = $('noteList'); box.textContent = '';
     const rows = (d.exists ? d.data().list || [] : []).filter(n => n.until >= today && (!n.cls || n.cls === me.cls) && (!n.batch || n.batch === me.batch)).sort((a, b) => b.at - a.at);
     rows.forEach(n => { const p = el('p', n.text); p.style.cssText = 'margin:6px 0;white-space:pre-wrap;font-weight:500'; box.append(p); });
     $('notes').classList.toggle('hide', !rows.length);
   }).catch(() => {});
   try {
-    const q = await withTO(db.collection('pub').where('cls', '==', me.cls).get(), 25000);
+    const q = await withTO(db.collection('pub').where('t', '==', me.t).where('cls', '==', me.cls).get(), 25000);
     items = q.docs.map(d => ({id:d.id, ...d.data()})).filter(x => !x.batch || x.batch === me.batch).sort((a, b) => b.at - a.at);
-    const sq = await withTO(db.collection('subs').where('sid', '==', me.sid).get(), 25000).catch(() => null);
+    const sq = await withTO(db.collection('subs').where('t', '==', me.t).where('sid', '==', me.sid).get(), 25000).catch(() => null);
     done = {}; if (sq) sq.docs.forEach(d => done[d.data().pub] = d.data());
     msg('status', ''); renderList();
     const want = new URLSearchParams(location.hash.slice(1)).get('id'); if (want && !cur){ const x = items.find(y => y.id === want); if (x) open(x, false); else msg('status', 'That item is not available for your class, or sir removed it.', true); }
@@ -308,7 +335,7 @@ async function submit(x, all, ans, auto){
   if (x.practice && done[x.id]){ const rec = {ans:all.map(q => q.o ? (ans[q.n - 1] ?? null) : null), at:Date.now()}; const pk = LS.get(pracKey(x)) || {tries:1}; pk.tries++; pk.last = rec; LS.set(pracKey(x), pk); LS.del(ansKey(x)); LS.del(startKey(x)); open(x, false); return; }
   if (sending || done[x.id]) return; sending = true; clearInterval(tick);
   msg('vStatus', auto ? 'Time is over. Submitting…' : 'Submitting…');
-  const rec = {pub:x.id, sid:me.sid, name:me.name, roll:me.roll, cls:me.cls, batch:me.batch, ans:all.map(q => q.o ? (ans[q.n - 1] ?? null) : null), at:Date.now(), started:LS.get(startKey(x)) || null, auto:!!auto};
+  const rec = {pub:x.id, t:me.t, sid:me.sid, name:me.name, roll:me.roll, cls:me.cls, batch:me.batch, ans:all.map(q => q.o ? (ans[q.n - 1] ?? null) : null), at:Date.now(), started:LS.get(startKey(x)) || null, auto:!!auto};
   for (let t = 0; t < 4; t++){
     try { await withTO(db.collection('subs').doc(`${x.id}_${me.sid}`).set(rec), 25000); done[x.id] = rec; LS.del(ansKey(x)); LS.del(startKey(x)); sending = false; $('timer').classList.add('hide'); renderList(); open(x, false); return; }
     catch(e) { const c = String(e.code || e); if (/permission/.test(c)){ sending = false; $('timer').classList.add('hide'); return msg('vStatus', 'Could not submit: the test is closed, or it was already submitted. Show this screen to sir.', true); } msg('vStatus', `No internet. Trying again… (${t + 1})`, true); await new Promise(r => setTimeout(r, 4000)); }

@@ -743,10 +743,27 @@ Level: Hard</pre>
       <button class="main full" id="mtOpen" style="margin-top:10px">Open marks sheet</button>
       <p class="status" id="mtStatus"></p>
     </div>
+    <div class="card hide" id="qbBox">
+      <h2>Question list <span id="qbFor" class="hint"></span></h2>
+      <p class="hint">Tell the app each question's marks and chapter. Then type marks question-wise to get chapter-wise, section-wise and question-wise analysis, and the list of students to re-teach.</p>
+      <label for="qbPat">Paper pattern</label>
+      <select id="qbPat"><option value="cbse80">CBSE board pattern – 80 marks, 38 questions</option><option value="custom">Make my own</option></select>
+      <div id="qbCustom" class="hide" style="margin-top:6px"><p class="hint">One line per section: how many questions and marks for each.</p><div id="qbRows"></div><button class="small" id="qbAddRow">+ Add a section</button></div>
+      <button class="small main" id="qbMake" style="margin-top:8px">Make the question list</button>
+      <div id="qbRange" class="hide" style="margin-top:10px;background:#f6f2e4;border-radius:10px;padding:8px">
+        <b>Quick fill:</b> set one chapter for many questions at once
+        <div class="row"><div><label for="qbFrom">From Q</label><input type="number" id="qbFrom" min="1"></div><div><label for="qbTo">To Q</label><input type="number" id="qbTo" min="1"></div><div><label for="qbRCh">Chapter</label><select id="qbRCh"></select></div></div>
+        <button class="small" id="qbRGo" style="margin-top:6px">Set chapter</button>
+      </div>
+      <div id="qbList" style="margin-top:8px"></div>
+      <div class="bar" style="margin-top:8px"><button class="main grow" id="qbSave">Save question list</button><button id="qbCancel">Cancel</button></div>
+      <p class="status" id="qbStatus" aria-live="polite"></p>
+    </div>
     <div class="card hide" id="mtSheet">
       <h2 id="mtTitle">Marks</h2>
       <div class="seg" id="mtMode"><button data-v="total">Total marks only</button><button data-v="qw">Question-wise</button></div>
       <p class="hint" id="mtHint"></p>
+      <div class="bar"><button class="small" id="qbOpen"></button><button class="small hide" id="mtLibOpen">Open question paper</button></div>
       <div id="mtBody" style="margin-top:8px"></div>
       <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Paste marks from Excel / WhatsApp</summary>
         <p class="hint">One student per line: <b>Roll, Marks</b> — or for question-wise: <b>Roll, Q1, Q2, Q3 …</b>. Write <b>AB</b> for absent.</p>
@@ -945,6 +962,23 @@ Level: Hard</pre>
     </div>
     <p class="status" id="pinStatus"></p>
   </div>
+  <div class="card" id="sbCard">
+    <h2>Subject &amp; chapters</h2>
+    <p class="hint">The chapter lists used in the question bank, papers, marks and analysis. Lists are the CBSE / NCERT chapters; change them if your syllabus is different.</p>
+    <div class="row"><div><label for="sbSubj">Subject</label><select id="sbSubj"></select></div><div><label for="sbCls">Class</label><select id="sbCls"><option value="IX">IX</option><option value="X">X</option><option value="XI" selected>XI</option><option value="XII">XII</option></select></div></div>
+    <label for="sbList">Chapters (one per line)</label><textarea id="sbList" style="min-height:200px"></textarea>
+    <div class="bar" style="margin-top:6px"><button class="main" id="sbSave">Save</button><button class="small" id="sbReset">Reset to the CBSE list</button></div>
+    <p class="status" id="sbStatus" aria-live="polite"></p>
+  </div>
+  <div class="card hide" id="tcCard">
+    <h2>Teachers of your institute</h2>
+    <p class="hint">Add a teacher's Gmail and subject, then send the invite. They open it on their own phone and log in with that Gmail. Each teacher's students, papers, marks, fees and backup stay separate. Students use one link and choose the subject.</p>
+    <div class="row"><div><label for="tcName">Name students will see</label><input type="text" id="tcName" placeholder="e.g. Rahul Sir"></div><div><label for="tcMail">Gmail</label><input type="email" id="tcMail" placeholder="name@gmail.com" autocomplete="off"></div></div>
+    <label for="tcSubj">Subject</label><select id="tcSubj"></select>
+    <button class="main full" id="tcAdd" style="margin-top:8px">Add teacher</button>
+    <p class="status" id="tcStatus" aria-live="polite"></p><div class="bar hide" id="tcDone"></div>
+    <div class="list" id="tcList" style="margin-top:8px"></div>
+  </div>
   <div class="card" id="fbCard">
     <h2>Cloud backup (Firebase)</h2>
     <p class="hint">Log in with your Google ID and everything (questions, papers, students, marks, attendance, planner) is saved in your own Firebase cloud automatically. On a new phone, open the app, paste the same config and log in with the same ID to get it all back.</p>
@@ -991,6 +1025,7 @@ const PRESETS = {
   ws:{mode:'worksheet',time:'',secs:{A:[1,10,1],B:[1,5,2],C:[1,5,3],D:[1,2,5],E:[0,1,4]}}
 };
 const HEADERS = {kcc:['Krishna Coaching Centre','Thana Road, Opp. HDFC Bank, Najafgarh','Manoj Sir'],dev:['The Dev Public School','','Mathematics']};
+const MATHS_CH = null;
 const CHAPTERS = {
   IX:['Number Systems','Polynomials','Coordinate Geometry','Linear Equations in Two Variables',"Introduction to Euclid's Geometry",'Lines and Angles','Triangles','Quadrilaterals','Circles',"Heron's Formula",'Surface Areas and Volumes','Statistics'],
   XI:['Sets','Relations and Functions','Trigonometric Functions','Complex Numbers and Quadratic Equations','Linear Inequalities','Permutations and Combinations','Binomial Theorem','Sequences and Series','Straight Lines','Conic Sections','Introduction to Three Dimensional Geometry','Limits and Derivatives','Statistics','Probability'],
@@ -1542,7 +1577,7 @@ $('nav').addEventListener('click', e => {
   for (const id of ['home','make','bank','papers','stud','setup']) $('p-'+id).classList.toggle('hide', id !== p);
   window.scrollTo(0, 0);
   if (viewArch && p !== 'stud') exitArch();
-  if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); renderLib(); }
+  if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); fillSubjUI(); fillTeachersUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); renderLib(); }
 });
 
 /* ---------- HOME: dashboard ---------- */
@@ -3198,7 +3233,9 @@ function fillTestSelect(){
   const g1 = el('optgroup'); g1.label = 'Papers made in this app';
   papers.filter(p => p.status === 'done').forEach(p => { const o = el('option', `${p.name} · Class ${p.cls} · ${p.marks} marks · ${new Date(p.date).toLocaleDateString('en-IN', {day:'numeric', month:'short'})}`); o.value = 'p:' + p.id; g1.append(o); });
   const o2 = el('option', 'Another test (not made in this app)'); o2.value = 'other';
-  if (g1.children.length) sel.append(g1); sel.append(o2);
+  if (g1.children.length) sel.append(g1);
+  if (libs.length){ const g3 = el('optgroup'); g3.label = 'From paper library'; libs.slice().sort((a, b) => a.title.localeCompare(b.title)).forEach(x => { const o = el('option', `${x.title} · Class ${x.cls}${x.bp ? ` · ${x.bp.reduce((t, q) => t + q.max, 0)} marks` : ''}`); o.value = 'l:' + x.id; g3.append(o); }); sel.append(g3); }
+  sel.append(o2);
   if (results.length){ const g2 = el('optgroup'); g2.label = 'Open saved marks'; results.slice().sort((a, b) => b.date - a.date).forEach(r => { const o = el('option', `${r.name} · Class ${r.cls}${r.batch ? ' · ' + r.batch : ''}`); o.value = 'r:' + r.id; g2.append(o); }); sel.append(g2); }
   sel.value = [...sel.querySelectorAll('option')].some(o => o.value === keep) ? keep : sel.querySelector('option').value;
   mtTestChanged();
@@ -3206,6 +3243,7 @@ function fillTestSelect(){
 function mtTestChanged(){
   const v = $('mtTest').value; $('mtOther').classList.toggle('hide', v !== 'other');
   if (v.startsWith('p:')){ const p = papers.find(x => 'p:' + x.id === v); if (p){ $('mtCls').value = p.cls; fillBatchUI(); } }
+  if (v.startsWith('l:')){ const x = libs.find(y => 'l:' + y.id === v); if (x){ $('mtCls').value = x.cls; fillBatchUI(); } }
   if (v.startsWith('r:')){ const r = results.find(x => 'r:' + x.id === v); if (r){ $('mtCls').value = r.cls; fillBatchUI(); $('mtBatch').value = r.batch || ''; $('mtDate').value = r.dateText || ''; } }
 }
 $('mtTest').onchange = mtTestChanged; $('mtCls').onchange = fillBatchUI;
@@ -3217,6 +3255,10 @@ $('mtOpen').onclick = () => {
     const p = papers.find(x => 'p:' + x.id === v);
     curRes = results.find(r => r.paperId === p.id && r.cls === cls && (r.batch || '') === batch);
     if (!curRes){ curRes = {id:uid(), paperId:p.id, name:p.name, cls, batch, date:Date.now(), dateText:$('mtDate').value.trim(), max:p.marks, qs:testQs(p), marks:{}, mode:'total'}; results.push(curRes); }
+  } else if (v.startsWith('l:')){
+    const x = libs.find(y => 'l:' + y.id === v);
+    curRes = results.find(r => r.libId === x.id && r.cls === cls && (r.batch || '') === batch);
+    if (!curRes){ const qs = x.bp ? JSON.parse(JSON.stringify(x.bp)) : []; curRes = {id:uid(), paperId:null, libId:x.id, name:x.title, cls, batch, date:Date.now(), dateText:$('mtDate').value.trim(), max:qs.length ? qs.reduce((t, q) => t + q.max, 0) : 80, qs, marks:{}, mode:qs.length ? 'qw' : 'total'}; results.push(curRes); }
   } else {
     const name = $('mtName').value.trim(), max = num($('mtMax').value); if (!name || !max) return ($('mtStatus').textContent = 'Type the test name and maximum marks.');
     curRes = {id:uid(), paperId:null, name, cls, batch, date:Date.now(), dateText:$('mtDate').value.trim(), max, qs:[], marks:{}, mode:'total'}; results.push(curRes);
@@ -3230,6 +3272,8 @@ function renderSheet(){
   const r = curRes; if (!r) return; $('mtSheet').classList.remove('hide');
   $('mtTitle').textContent = `${r.name} · Class ${r.cls}${r.batch ? ' · ' + r.batch : ''} · out of ${r.max}`;
   $('mtMode').classList.toggle('hide', !r.qs.length);
+  $('qbOpen').textContent = r.qs.length ? `Edit question list (${r.qs.length} questions)` : '＋ Add question list for chapter-wise analysis'; $('qbOpen').classList.toggle('main', !r.qs.length);
+  $('mtLibOpen').classList.toggle('hide', !(r.libId && libs.some(x => x.id === r.libId)));
   for (const b of $('mtMode').children) b.classList.toggle('on', b.dataset.v === r.mode);
   $('mtHint').textContent = r.mode === 'qw' ? 'Type the marks for each question. Totals, chapter and topic analysis are worked out for you. Marks are saved as you type.' : 'Type each student’s total. Tick AB for absent. Marks are saved as you type.' + (r.qs.length ? ' Use Question-wise to get chapter and topic analysis.' : '');
   const box = $('mtBody'); box.textContent = ''; const list = sheetStudents(r);
@@ -3345,9 +3389,12 @@ function renderTestAna(){
   const {rows, sat} = resRows(r), ids = sat.map(x => x.s.id);
   const dist = ['A1','A2','B1','B2','C1','C2','D','E'].map(gr => [gr, sat.length ? sat.filter(x => grade(x.p) === gr).length / sat.length * 100 : 0, `${sat.filter(x => grade(x.p) === gr).length} student${sat.filter(x => grade(x.p) === gr).length === 1 ? '' : 's'}`]).filter(x => x[1] > 0);
   box.append(bars('Grades', dist, '', true));
-  if (r.mode !== 'qw' || !r.qs.length){ box.append(el('p', 'For chapter, topic and question analysis, enter this test’s marks question-wise.', 'hint')); return; }
+  if (r.mode !== 'qw' || !r.qs.length){ box.append(el('p', r.qs.length ? 'For chapter, section and question analysis, type this test’s marks question-wise (Enter marks → Question-wise).' : 'For chapter, section and question analysis: Enter marks → open this test → “Add question list”, then type the marks question-wise.', 'hint')); return; }
   const ch = groupPct(r, ids, 'ch').sort((a, b) => a[1] - b[1]), tp = groupPct(r, ids, 'tp').filter(x => x[0] !== '—').sort((a, b) => a[1] - b[1]);
-  box.append(bars('Chapter-wise (class average)', ch), bars('Weakest topics', tp.slice(0, 8), tp.length ? 'Topics below 50% need re-teaching.' : 'Questions in this paper have no topics. Add topics in the Question bank to see this.'), bars('By level', groupPct(r, ids, 'diff').sort((a, b) => ['Easy','Medium','Hard'].indexOf(a[0]) - ['Easy','Medium','Hard'].indexOf(b[0]))), bars('Question-wise (lowest first)', groupPct(r, ids, 'n').sort((a, b) => a[1] - b[1]).slice(0, 12)));
+  box.append(bars('Chapter-wise (class average)', ch));
+  if (tp.length) box.append(bars('Weakest topics', tp.slice(0, 8), 'Topics below 50% need re-teaching.'));
+  const lv = groupPct(r, ids, 'diff'); if (lv.length > 1) box.append(bars('By level', lv.sort((a, b) => ['Easy','Medium','Hard'].indexOf(a[0]) - ['Easy','Medium','Hard'].indexOf(b[0]))));
+  deepAna(r, ids, box);
 }
 $('anTestSel').onchange = renderTestAna;
 function fillStuSelect(){
@@ -3565,7 +3612,7 @@ function renderAbsent(list, rec){
 }
 /* ---------- NOTICE BOARD: kept in site/notices (students read it after login; no new rules needed) ---------- */
 let notices = null;
-const ntDoc = () => firebase.firestore().collection('site').doc('notices');
+const ntDoc = () => firebase.firestore().collection('site').doc('notices_' + fbUser.uid);
 async function loadNotices(){ const d = await withTO(ntDoc().get(), 20000); notices = d.exists ? (d.data().list || []) : []; return notices; }
 async function saveNotices(list){ const keep = list.filter(n => n.until >= ymd()).sort((a, b) => b.at - a.at).slice(0, 40); await withTO(ntDoc().set({list:keep, at:Date.now()}), 20000); notices = keep; }
 async function postNotice(n){ await loadNotices(); await saveNotices(notices.filter(x => x.id !== n.id).concat(n)); }
@@ -3614,7 +3661,7 @@ $('vdGo').onclick = async () => {
   $('vdGo').disabled = true;
   try {
     const id = uid(), x = {title, cls:$('vdCls').value, batch:'', kind:'video', type:y.id ? 'Video' : 'Playlist', at:Date.now(), ans:false, instant:false, has:{}, z:false, ch:$('vdCh').value, yt:y.id, list:y.list, note:''};
-    await withTO(PUBC().doc(id).set(x), 20000); x.id = id; siteInfo();
+    await withTO(PUBC().doc(id).set(tagT(x)), 20000); x.id = id; siteInfo();
     $('vdUrl').value = ''; $('vdTitle').value = ''; ps(`Added ✓ Class ${x.cls} students can watch “${title}” now.`); doneBar('spDone', x); pubList = null; renderPortal(true);
   } catch(e) { ps(spErr(e), true); }
   finally { $('vdGo').disabled = false; }
@@ -3687,7 +3734,7 @@ async function libPublish(x, btn){
     $('lbStatus').textContent = 'Publishing…'; const id = uid(), ref = PUBC().doc(id), has = {file:await putPart(ref, 'file', await libGet(x, 'q'))};
     if (x.as) has.key = await putPart(ref, 'key', await libGet(x, 'a'));
     const p = {title:x.title, cls:x.cls, batch:'', kind:'file', type:x.folder === 'Other' ? 'Paper' : x.folder, at:Date.now(), ans:false, instant:false, has, z:false, mime:'application/pdf', fname:`${x.title}.pdf`.replace(/[\\/:*?"<>|]+/g, '-'), size:x.qs, note:x.year ? `Year ${x.year}` : ''};
-    await withTO(ref.set(p), 30000); p.id = id; siteInfo(); x.pub = id; saveLibs(); pubList = null;
+    await withTO(ref.set(tagT(p)), 30000); p.id = id; siteInfo(); x.pub = id; saveLibs(); pubList = null;
     $('lbStatus').textContent = `Published ✓ Class ${x.cls} students can see it.` + (x.as ? ' The answers stay hidden until you tap “Show answers” in Student portal.' : '');
     doneBar('lbDone', p); renderLib();
   } catch(e) { $('lbStatus').textContent = libErr(e); $('lbStatus').classList.add('err'); }
@@ -3714,12 +3761,12 @@ function repData(s){
 function repMark(){ if (!fbUser || !S.repAuto || viewArch) return; clearTimeout(repTimer); repTimer = setTimeout(() => syncReports().catch(() => {}), 30000); }
 async function syncReports(force){
   if (viewArch) return 0; if (!fbUser) throw {code:'nologin'};
-  const col = firebase.firestore().collection('reports'), hash = load('kccRepHash', {}), act = students.filter(s => !s.left);
+  const col = firebase.firestore().collection('reports'), hash = load('kccRepHash2', {}), act = students.filter(s => !s.left), T = fbUser.uid;
   siteInfo();
   let n = 0;
-  for (const s of act){ const r = repData(s), h = djb(JSON.stringify(r)); if (!force && hash[s.id] === h) continue; await withTO(col.doc(s.id).set({...r, at:Date.now()}), 20000); hash[s.id] = h; n++; }
-  for (const id of Object.keys(hash)) if (!act.some(s => s.id === id)){ col.doc(id).delete().catch(() => {}); delete hash[id]; }
-  store('kccRepHash', hash); S.repAt = Date.now(); store('kccSettings', S);
+  for (const s of act){ const r = repData(s), h = djb(JSON.stringify(r)); if (!force && hash[s.id] === h) continue; await withTO(col.doc(`${T}_${s.id}`).set({...r, t:T, at:Date.now()}), 20000); hash[s.id] = h; n++; }
+  for (const id of Object.keys(hash)) if (!act.some(s => s.id === id)){ col.doc(`${T}_${id}`).delete().catch(() => {}); delete hash[id]; }
+  store('kccRepHash2', hash); S.repAt = Date.now(); store('kccSettings', S);
   return n;
 }
 $('rpAuto').onchange = () => { S.repAuto = $('rpAuto').checked; saveS(); if (S.repAuto) $('rpGo').click(); };
@@ -3731,6 +3778,94 @@ $('rpGo').onclick = async () => {
   catch(e) { ps(spErr(e), true); }
   finally { $('rpGo').disabled = false; }
 };
+
+/* ---------- QUESTION LIST for any test (marks + chapter per question) → subjective analysis ---------- */
+const CBSE80 = [['A', 18, 1, 'MCQ'], ['A', 2, 1, 'Assertion-Reason'], ['B', 5, 2, ''], ['C', 6, 3, ''], ['D', 4, 5, ''], ['E', 3, 4, 'Case study']];
+let qbDraft = [];
+function qbRow(sec = '', n = 5, m = 2){ const r = el('div', null, 'row'); r.innerHTML = `<div><label>Section</label><input type="text" class="qbS" maxlength="3" value="${escH(sec)}"></div><div><label>Questions</label><input type="number" class="qbN" min="1" max="60" value="${n}"></div><div><label>Marks each</label><input type="number" class="qbM" min="0.5" step="0.5" max="20" value="${m}"></div>`; $('qbRows').append(r); }
+function qbChOpts(sel, keep){ sel.textContent = ''; [['', '— chapter —'], ...(CHAPTERS[curRes.cls] || []).map(c => [c, c]), ['Other', 'Other']].forEach(([v, l]) => { const o = el('option', l); o.value = v; sel.append(o); }); if (keep != null) sel.value = keep; }
+function qbRender(){
+  const box = $('qbList'); box.textContent = ''; $('qbRange').classList.toggle('hide', !qbDraft.length);
+  if (!qbDraft.length) return;
+  const tot = qbDraft.reduce((t, q) => t + q.max, 0), withCh = qbDraft.filter(q => q.ch).length;
+  box.append(el('p', `${qbDraft.length} questions · ${tot} marks · chapter set for ${withCh} of ${qbDraft.length}`, 'total'));
+  qbDraft.forEach((q, k) => {
+    const r = el('div'); r.style.cssText = 'display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee';
+    const lab = el('b', `Q${q.n} · ${q.sec ? 'Sec ' + q.sec + ' · ' : ''}${q.max} m${q.type ? ' · ' + q.type : ''}`); lab.style.fontSize = '14px';
+    const ch = el('select'); ch.setAttribute('aria-label', `Chapter of question ${q.n}`); qbChOpts(ch, q.ch); ch.onchange = () => { q.ch = ch.value; qbRender(); };
+    const tp = el('input'); tp.type = 'text'; tp.placeholder = 'Topic (optional)'; tp.value = q.tp || ''; tp.setAttribute('aria-label', `Topic of question ${q.n}`); tp.oninput = () => q.tp = tp.value.trim(); tp.style.gridColumn = '2';
+    r.append(lab, ch, tp); box.append(r);
+  });
+  $('qbFrom').max = $('qbTo').max = qbDraft.length;
+}
+$('qbOpen').onclick = () => {
+  const r = curRes; if (!r) return; qbDraft = JSON.parse(JSON.stringify(r.qs || []));
+  $('qbBox').classList.remove('hide'); $('qbFor').textContent = `· ${r.name}`; $('qbStatus').textContent = '';
+  $('qbPat').value = qbDraft.length && qbDraft.length !== 38 ? 'custom' : 'cbse80'; $('qbCustom').classList.toggle('hide', $('qbPat').value !== 'custom');
+  $('qbRows').textContent = ''; if (!$('qbRows').children.length){ qbRow('A', 10, 1); qbRow('B', 5, 2); qbRow('C', 3, 3); }
+  qbChOpts($('qbRCh')); $('qbMake').textContent = qbDraft.length ? 'Make a new question list' : 'Make the question list';
+  qbRender(); $('qbBox').scrollIntoView({behavior:'smooth', block:'start'});
+};
+$('qbPat').onchange = () => $('qbCustom').classList.toggle('hide', $('qbPat').value !== 'custom');
+$('qbAddRow').onclick = () => qbRow(String.fromCharCode(65 + $('qbRows').children.length), 4, 3);
+$('qbMake').onclick = () => {
+  const plan = $('qbPat').value === 'cbse80' ? CBSE80 : [...$('qbRows').children].map(r => [r.querySelector('.qbS').value.trim().toUpperCase(), Math.round(+r.querySelector('.qbN').value || 0), +r.querySelector('.qbM').value || 0, '']).filter(x => x[1] > 0 && x[2] > 0);
+  if (!plan.length) return ($('qbStatus').textContent = 'Add at least one section with questions and marks.');
+  const old = qbDraft; qbDraft = []; let n = 0;
+  plan.forEach(([sec, cnt, m, type]) => { for (let i = 0; i < cnt; i++){ const o = old[n] || {}; n++; qbDraft.push({n, max:m, sec, type, ch:o.ch || '', tp:o.tp || '', diff:o.diff || 'Medium'}); } });
+  qbRender();
+};
+$('qbRGo').onclick = () => { const a = Math.max(1, +$('qbFrom').value || 1), b = Math.min(qbDraft.length, +$('qbTo').value || a); qbDraft.forEach(q => { if (q.n >= a && q.n <= b) q.ch = $('qbRCh').value; }); $('qbFrom').value = b + 1 <= qbDraft.length ? b + 1 : ''; $('qbTo').value = ''; qbRender(); };
+$('qbCancel').onclick = () => $('qbBox').classList.add('hide');
+$('qbSave').onclick = () => {
+  const r = curRes; if (!r || !qbDraft.length) return ($('qbStatus').textContent = 'Make the question list first.');
+  const typed = Object.values(r.marks).some(m => m.q && m.q.some(v => v != null && v !== '')), changed = r.qs.length !== qbDraft.length || r.qs.some((q, k) => q.max !== qbDraft[k].max);
+  if (typed && changed && !$('qbSave').dataset.sure){ $('qbSave').dataset.sure = 1; $('qbSave').textContent = 'Question-wise marks already typed will be cleared. Tap again'; return; }
+  delete $('qbSave').dataset.sure; $('qbSave').textContent = 'Save question list';
+  if (typed && changed) Object.values(r.marks).forEach(m => { delete m.q; });
+  const oldMax = r.max; r.qs = qbDraft.map(q => ({...q})); r.max = r.qs.reduce((t, q) => t + q.max, 0); if (!typed || changed) r.mode = 'qw';
+  const lx = r.libId && libs.find(x => x.id === r.libId); if (lx){ lx.bp = r.qs.map(q => ({...q})); saveLibs(); }
+  saveResults(); $('qbBox').classList.add('hide'); renderSheet(); $('mtSaved').textContent = `Question list saved: ${r.qs.length} questions, ${r.max} marks.${lx ? ' It is kept with the library paper for next time.' : ''} Now type the marks question-wise.` + (oldMax && oldMax !== r.max ? ` Maximum marks changed from ${oldMax} to ${r.max} to match the questions.` : '');
+};
+$('mtLibOpen').onclick = async () => { const x = curRes && libs.find(y => y.id === curRes.libId); if (!x) return; try { const u = URL.createObjectURL(b64Blob(await libGet(x, 'q'))); window.open(u, '_blank'); } catch(e) { $('mtSaved').textContent = libErr(e); } };
+/* deeper analysis of one test (question-wise marks) */
+function qStats(r, ids){
+  return r.qs.map((q, k) => { const v = ids.map(id => (r.marks[id] && r.marks[id].q) ? r.marks[id].q[k] : null).filter(x => x != null && x !== '').map(Number); const got = v.reduce((t, x) => t + x, 0);
+    return {q, k, n:v.length, p:v.length ? got / (v.length * q.max) * 100 : null, full:v.filter(x => x >= q.max).length, zero:v.filter(x => x === 0).length}; });
+}
+function reteach(r, ids){
+  const chs = [...new Set(r.qs.map(q => q.ch).filter(Boolean))], out = [];
+  chs.forEach(ch => { const ks = r.qs.map((q, k) => q.ch === ch ? k : -1).filter(k => k >= 0), max = ks.reduce((t, k) => t + r.qs[k].max, 0);
+    const weak = ids.map(id => { const m = r.marks[id]; if (!m || !m.q) return null; const got = ks.reduce((t, k) => t + (+m.q[k] || 0), 0); return {s:students.find(x => x.id === id), p:got / max * 100}; }).filter(x => x && x.s && x.p < 40).sort((a, b) => a.p - b.p);
+    if (weak.length) out.push({ch, max, weak}); });
+  return out.sort((a, b) => b.weak.length - a.weak.length);
+}
+function deepAna(r, ids, box){
+  const st = qStats(r, ids).filter(x => x.p != null); if (!st.length) return;
+  const secs = groupPct(r, ids, 'sec').filter(x => x[0] && x[0] !== '—').sort((a, b) => a[0].localeCompare(b[0]));
+  if (secs.length > 1) box.append(bars('Section-wise (class average)', secs.map(([l, p, ex]) => [`Section ${l} (${r.qs.find(q => q.sec === l).max} mark${r.qs.find(q => q.sec === l).max > 1 ? 's' : ''} each)`, p, ex])));
+  box.append(bars('Toughest questions', st.slice().sort((a, b) => a.p - b.p).slice(0, 6).map(x => [`Q${x.q.n}${x.q.ch ? ' · ' + x.q.ch : ''}`, x.p, `${x.zero} got zero · ${x.full} full marks`])));
+  const t = el('table', null, 'ov'); t.style.fontSize = '13px'; const hr = el('tr'); ['Q', 'Marks', 'Chapter', 'Avg %', 'Full', 'Zero'].forEach(h => hr.append(el('th', h))); t.append(hr);
+  st.forEach(x => { const tr = el('tr'); [`Q${x.q.n}`, x.q.max, x.q.ch || '—', Math.round(x.p) + '%', x.full, x.zero].forEach((v, i) => { const td = el('td', String(v)); if (i === 3) td.style.color = x.p < 40 ? '#d7263d' : x.p >= 75 ? '#2e9e4f' : ''; if (i === 2) td.style.textAlign = 'left'; tr.append(td); }); t.append(tr); });
+  const d = el('details'); d.append(el('summary', 'Question-wise table'), t); d.querySelector('summary').style.cssText = 'cursor:pointer;font-weight:600;margin:8px 0'; const w = el('div'); w.style.overflowX = 'auto'; w.append(d); box.append(w);
+  const rt = reteach(r, ids);
+  const h = el('h3', 'Re-teach groups (below 40% in a chapter)'); h.style.margin = '12px 0 4px'; box.append(h);
+  if (!rt.length) box.append(el('p', r.qs.some(q => q.ch) ? 'No student is below 40% in any chapter. 👍' : 'Add chapters in the question list to see this.', 'hint'));
+  rt.forEach(g => { const it = el('div', null, 'item'); it.append(el('b', `${g.ch} · ${g.weak.length} student${g.weak.length > 1 ? 's' : ''}`), el('div', g.weak.map(x => `${x.s.roll ? x.s.roll + '. ' : ''}${x.s.name} (${Math.round(x.p)}%)`).join(', '), 'tag'));
+    const b = el('div', null, 'b'), sh = el('button', 'Share list', 'small'); sh.onclick = () => shareText(`*Re-teach: ${g.ch}* (${r.name}, Class ${r.cls})\n${g.weak.map(x => `${x.s.roll ? x.s.roll + '. ' : ''}${x.s.name} – ${Math.round(x.p)}%`).join('\n')}`); b.append(sh); it.append(b); box.append(it); });
+  const pr = el('button', 'Analysis PDF / print', 'small main'); pr.style.marginTop = '10px'; pr.onclick = () => anaPdf(r, ids, st, secs, rt); box.append(pr);
+}
+function anaPdf(r, ids, st, secs, rt){
+  const bar = ([l, p, ex]) => `<tr><td>${escH(l)}</td><td class="rb"><i style="width:${Math.max(1, Math.min(100, p))}%;background:${p < 50 ? '#d7263d' : p >= 75 ? '#2e9e4f' : '#1b2a5e'}"></i></td><td><b>${Math.round(p)}%</b></td><td class="ex">${escH(ex || '')}</td></tr>`;
+  const {sat} = resRows(r), avg = sat.length ? sat.reduce((a, x) => a + x.t, 0) / sat.length : 0, ch = groupPct(r, ids, 'ch').sort((a, b) => a[1] - b[1]);
+  const html = `<div class="rc-head">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
+  <h1>Test analysis: ${escH(r.name)}</h1><table class="rc-info"><tr><td>Class: <b>${r.cls}${r.batch ? ' · ' + escH(r.batch) : ''}</b></td><td>Max. marks: <b>${r.max}</b></td><td>Appeared: <b>${sat.length}</b></td><td>Average: <b>${pct(avg, r.max)}%</b></td></tr></table>
+  <h2>Chapter-wise</h2><table class="rc-b">${ch.map(bar).join('')}</table>
+  ${secs.length > 1 ? `<h2>Section-wise</h2><table class="rc-b">${secs.map(([l, p, ex]) => bar([`Section ${l}`, p, ex])).join('')}</table>` : ''}
+  <h2>Question-wise</h2><table class="rc-t"><tr><th>Q</th><th>Marks</th><th>Chapter</th><th>Avg %</th><th>Full marks</th><th>Zero</th></tr>${st.map(x => `<tr${x.p < 40 ? ' class="low"' : ''}><td>${x.q.n}</td><td>${x.q.max}</td><td style="text-align:left">${escH(x.q.ch || '—')}</td><td>${Math.round(x.p)}%</td><td>${x.full}</td><td>${x.zero}</td></tr>`).join('')}</table>
+  ${rt.length ? `<h2>Re-teach groups (below 40% in the chapter)</h2>${rt.map(g => `<p><b>${escH(g.ch)}:</b> ${g.weak.map(x => escH(x.s.name) + ' (' + Math.round(x.p) + '%)').join(', ')}</p>`).join('')}` : ''}`;
+  printReport(html, `Analysis-${r.name.replace(/\s+/g, '-')}-Class-${r.cls}`);
+}
 
 /* ---------- ATTENDANCE and PLANNER ---------- */
 let plan = {tt:[], syl:{}, hw:[], rem:[], att:{}};
@@ -4003,7 +4138,7 @@ function fbInit(){
     if (!firebase.apps.length) firebase.initializeApp(fbS.cfg);
     try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch(e) {}
     try { await firebase.auth().getRedirectResult(); } catch(e) { fbMsg(fbErr(e), true); }
-    await new Promise(ok => firebase.auth().onAuthStateChanged(u => { const was = fbUser && fbUser.uid; fbUser = u; fillFbUI(); if (u && u.uid !== was) fbAfterLogin(); if (!$('p-papers').classList.contains('hide')) renderPortal(); ok(); }));
+    await new Promise(ok => firebase.auth().onAuthStateChanged(u => { const was = fbUser && fbUser.uid; fbUser = u; fillFbUI(); if (u && u.uid !== was){ fbAfterLogin(); fbRole(); } if (!u){ fbS.role = null; fillTeachersUI(); } if (!$('p-papers').classList.contains('hide')) renderPortal(); ok(); }));
   })();
   fbReady.catch(() => { fbReady = null; });
   return fbReady;
@@ -4114,6 +4249,101 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && fbU
 window.addEventListener('online', () => { if (fbUser && fbDirty && fbS.auto !== false) fbUpload(); });
 window.__kcc.fb = {parseFbCfg, gz, gunz, mergeBackup, get state(){ return fbS; }};
 
+/* ---------- SUBJECTS: chapter lists per subject (CBSE / NCERT rationalised), editable per class ---------- */
+const MATHS = JSON.parse(JSON.stringify(CHAPTERS));
+const SUBJ = {
+  Physics:{XI:['Units and Measurements','Motion in a Straight Line','Motion in a Plane','Laws of Motion','Work, Energy and Power','System of Particles and Rotational Motion','Gravitation','Mechanical Properties of Solids','Mechanical Properties of Fluids','Thermal Properties of Matter','Thermodynamics','Kinetic Theory','Oscillations','Waves'],
+    XII:['Electric Charges and Fields','Electrostatic Potential and Capacitance','Current Electricity','Moving Charges and Magnetism','Magnetism and Matter','Electromagnetic Induction','Alternating Current','Electromagnetic Waves','Ray Optics and Optical Instruments','Wave Optics','Dual Nature of Radiation and Matter','Atoms','Nuclei','Semiconductor Electronics']},
+  Chemistry:{XI:['Some Basic Concepts of Chemistry','Structure of Atom','Classification of Elements and Periodicity in Properties','Chemical Bonding and Molecular Structure','Thermodynamics','Equilibrium','Redox Reactions','Organic Chemistry – Some Basic Principles and Techniques','Hydrocarbons'],
+    XII:['Solutions','Electrochemistry','Chemical Kinetics','The d- and f-Block Elements','Coordination Compounds','Haloalkanes and Haloarenes','Alcohols, Phenols and Ethers','Aldehydes, Ketones and Carboxylic Acids','Amines','Biomolecules']},
+  Biology:{XI:['The Living World','Biological Classification','Plant Kingdom','Animal Kingdom','Morphology of Flowering Plants','Anatomy of Flowering Plants','Structural Organisation in Animals','Cell: The Unit of Life','Biomolecules','Cell Cycle and Cell Division','Photosynthesis in Higher Plants','Respiration in Plants','Plant Growth and Development','Breathing and Exchange of Gases','Body Fluids and Circulation','Excretory Products and their Elimination','Locomotion and Movement','Neural Control and Coordination','Chemical Coordination and Integration'],
+    XII:['Sexual Reproduction in Flowering Plants','Human Reproduction','Reproductive Health','Principles of Inheritance and Variation','Molecular Basis of Inheritance','Evolution','Human Health and Disease','Microbes in Human Welfare','Biotechnology: Principles and Processes','Biotechnology and its Applications','Organisms and Populations','Ecosystem','Biodiversity and Conservation']},
+  Accountancy:{XI:['Introduction to Accounting','Theory Base of Accounting','Recording of Transactions – I','Recording of Transactions – II (Special Purpose Books)','Bank Reconciliation Statement','Depreciation, Provisions and Reserves','Trial Balance and Rectification of Errors','Financial Statements – I','Financial Statements – II','Incomplete Records'],
+    XII:['Partnership: Basic Concepts','Goodwill: Nature and Valuation','Change in Profit Sharing Ratio','Admission of a Partner','Retirement and Death of a Partner','Dissolution of Partnership Firm','Accounting for Share Capital','Issue and Redemption of Debentures','Financial Statements of a Company','Analysis of Financial Statements','Accounting Ratios','Cash Flow Statement']},
+  Economics:{XI:['Statistics: Introduction','Collection of Data','Organisation of Data','Presentation of Data','Measures of Central Tendency','Correlation','Index Numbers','Micro: Introduction','Theory of Consumer Behaviour','Production and Costs','The Theory of the Firm under Perfect Competition','Market Equilibrium'],
+    XII:['Introduction to Macroeconomics','National Income Accounting','Money and Banking','Determination of Income and Employment','Government Budget and the Economy','Open Economy Macroeconomics','Indian Economy on the Eve of Independence','Indian Economy 1950–1990','Liberalisation, Privatisation and Globalisation','Human Capital Formation in India','Rural Development','Employment: Growth, Informalisation and Other Issues','Environment and Sustainable Development','Comparative Development Experiences of India and its Neighbours']}
+};
+SUBJ['Accountancy & Economics'] = {XI:SUBJ.Accountancy.XI.map(c => 'Acc: ' + c).concat(SUBJ.Economics.XI.map(c => 'Eco: ' + c)), XII:SUBJ.Accountancy.XII.map(c => 'Acc: ' + c).concat(SUBJ.Economics.XII.map(c => 'Eco: ' + c))};
+const SUBJ_NAMES = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Accountancy', 'Economics', 'Accountancy & Economics', 'Other'];
+const subjNow = () => S.subj || 'Mathematics';
+const baseCh = (sub, cls) => sub === 'Mathematics' ? MATHS[cls] || [] : (SUBJ[sub] || {})[cls] || [];
+function applySubject(){ const sub = subjNow(), ov = (S.chOver || {})[sub] || {}; for (const c of ['IX', 'X', 'XI', 'XII']) CHAPTERS[c] = (ov[c] && ov[c].length ? ov[c] : baseCh(sub, c)).slice(); }
+function setSubject(sub){ S.subj = sub; if (sub !== 'Other') S.subject = sub; applySubject(); saveS(); }
+function fillSubjUI(){ for (const id of ['sbSubj', 'tcSubj']){ const sel = $(id), keep = sel.value; if (!sel.options.length) SUBJ_NAMES.forEach(n => { const o = el('option', n); o.value = n; sel.append(o); }); sel.value = keep || subjNow(); } $('sbSubj').value = subjNow(); sbFill(); }
+function sbFill(){ $('sbList').value = (CHAPTERS[$('sbCls').value] || []).join('\n'); }
+$('sbSubj').onchange = () => { setSubject($('sbSubj').value); sbFill(); fillMake && fillMake(); $('sbStatus').textContent = `Subject: ${subjNow()}. Chapter lists changed.`; };
+$('sbCls').onchange = sbFill;
+$('sbSave').onclick = () => { const sub = subjNow(), c = $('sbCls').value, list = $('sbList').value.split('\n').map(x => x.trim()).filter(Boolean); S.chOver = S.chOver || {}; S.chOver[sub] = S.chOver[sub] || {}; S.chOver[sub][c] = list; applySubject(); saveS(); $('sbStatus').textContent = `Saved ${list.length} chapters for Class ${c}.`; };
+$('sbReset').onclick = () => { const sub = subjNow(), c = $('sbCls').value; if (S.chOver && S.chOver[sub]) delete S.chOver[sub][c]; applySubject(); saveS(); sbFill(); $('sbStatus').textContent = `Class ${c} chapters reset to the CBSE list.`; };
+applySubject();
+
+/* ---------- TEACHERS: admin adds teachers (teachers/{gmail}); each teacher's cloud data is tagged with their id ---------- */
+const tagT = o => Object.assign(o, {t:fbUser.uid});
+const isStaff = () => fbS.role === 'admin' || fbS.role === 'teacher';
+function tlistSave(){ if (!fbUser || !isStaff()) return; firebase.firestore().collection('tlist').doc(fbUser.uid).set({name:S.teacher || '', subject:subjNow(), on:true, eh:djb((fbUser.email || '').toLowerCase()), at:Date.now()}).catch(() => {}); }
+async function fbRole(){
+  const db = firebase.firestore(), em = (fbUser.email || '').toLowerCase(); let role = 'none', ti = null, info = null;
+  try { const t = await withTO(db.collection('teachers').doc(em).get(), 20000); if (t.exists){ ti = t.data(); role = ti.on ? 'teacher' : 'off'; } } catch(e) {}
+  try { const i = await withTO(db.collection('site').doc('info').get(), 20000); info = i.exists ? i.data() : null; } catch(e) {}
+  if (role === 'none' && (!info || !info.admin || info.admin.toLowerCase() === em)) role = 'admin';
+  fbS.role = role; saveFb();
+  if (role === 'teacher'){
+    let ch = false;
+    if (!S.joined){ S.joined = true; ch = true; if (ti.subject) setSubject(ti.subject); if (ti.name) S.teacher = ti.name;
+      if (info){ if (info.inst) S.inst = info.inst; if (info.line2 != null) S.line2 = info.line2; if (info.logo && !S.logo) S.logo = {data:info.logo, w:1, h:1}; if (info.phone) S.phone = info.phone; if (info.slogan) S.slogan = info.slogan; if (info.brand) S.brand = info.brand; }
+      if (bank.length && bank.every(q => SAMPLE.some(x => x.q === q.q)) && subjNow() !== 'Mathematics'){ bank = []; saveBank(); } }
+    if (ch){ saveS(); fillSetup(); fillMake(); fillSubjUI(); }
+  }
+  if (isStaff()) tlistSave();
+  if (role === 'admin') migrateOld();
+  fillTeachersUI(); fillFbUI(); if (!$('p-papers').classList.contains('hide')) renderPortal();
+}
+async function migrateOld(){ // one time: tag Manoj's data from before teachers existed
+  if (fbS.migr2) return; const db = firebase.firestore(), T = fbUser.uid;
+  try {
+    for (const d of (await withTO(db.collection('pub').get(), 30000)).docs) if (!d.data().t) await d.ref.update({t:T});
+    for (const d of (await withTO(db.collection('subs').get(), 30000)).docs) if (!d.data().t) await d.ref.update({t:T});
+    for (const d of (await withTO(db.collection('keys').get(), 30000)).docs) if (!d.data().t) await d.ref.delete();
+    const reps = (await withTO(db.collection('reports').get(), 30000)).docs; for (const d of reps) if (!d.data().t) await d.ref.delete();
+    const n = await withTO(db.collection('site').doc('notices').get(), 20000); if (n.exists){ await db.collection('site').doc('notices_' + T).set(n.data()); await n.ref.delete(); }
+    if (students.some(s => s.pin)) await syncKeys();
+    if (S.repAuto || reps.length) await syncReports(true);
+    siteInfo(); fbS.migr2 = true; saveFb();
+  } catch(e) { console.warn('KCC move of old data waits:', e && (e.code || e.message || e)); }
+}
+function joinLink(){ const c = fbS.cfg; return new URL('index.html', location.href.split('#')[0].split('?')[0]).href + '#join=' + btoa(JSON.stringify({k:c.apiKey, p:c.projectId, a:c.appId})).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_'); }
+async function fillTeachersUI(){
+  const card = $('tcCard'); card.classList.toggle('hide', fbS.role !== 'admin' || !fbUser); if (card.classList.contains('hide')) return;
+  fillSubjUI(); const box = $('tcList'); box.textContent = '';
+  try {
+    const list = (await withTO(firebase.firestore().collection('teachers').get(), 20000)).docs.map(d => ({em:d.id, ...d.data()}));
+    if (!list.length) box.append(el('p', 'No teachers added yet.', 'hint'));
+    list.sort((a, b) => a.name.localeCompare(b.name)).forEach(x => {
+      const it = el('div', null, 'item'); it.append(el('b', `${x.name} · ${x.subject}`), el('div', `${x.em} · ${x.on ? 'active' : 'switched off'}`, 'tag'));
+      const b = el('div', null, 'b'), inv = el('button', 'Send invite', 'small main'); inv.onclick = () => sendInvite(x);
+      const tg = el('button', x.on ? 'Switch off' : 'Switch on', 'small'); tg.onclick = async () => { tg.disabled = true; try { await firebase.firestore().collection('teachers').doc(x.em).update({on:!x.on}); await tlistOn(x.em, !x.on); fillTeachersUI(); } catch(e) { $('tcStatus').textContent = spErr(e); tg.disabled = false; } };
+      const rm = el('button', 'Remove', 'small'); rm.onclick = async () => { if (!rm.dataset.sure){ rm.dataset.sure = 1; rm.textContent = 'Tap again to remove'; return; } try { await firebase.firestore().collection('teachers').doc(x.em).delete(); await tlistOn(x.em, false); fillTeachersUI(); } catch(e) { $('tcStatus').textContent = spErr(e); } };
+      b.append(inv, tg, rm); it.append(b); box.append(it);
+    });
+  } catch(e) { box.append(el('p', spErr(e), 'status err')); }
+}
+async function tlistOn(em, on){ const h = djb(em.toLowerCase()); for (const d of (await firebase.firestore().collection('tlist').get()).docs) if (d.data().eh === h) await d.ref.update({on}); }
+function sendInvite(x){ shareText(`Namaste ${x.name},\n${S.inst || 'Our institute'} ka teacher app "KCC Teacher Pro" aapke liye taiyaar hai (${x.subject}).\n\n1. Ye link Chrome me kholiye: ${joinLink()}\n2. Settings → Cloud backup → "Log in with Google" dabaiye.\n3. Apni Gmail ${x.em} chuniye.\n\nAapke students, tests, marks, fees sab sirf aapke paas rahenge. Chrome menu ⋮ → "Add to Home screen" se app jaisa rakh lijiye.`); }
+$('tcAdd').onclick = async () => {
+  const ps = (t, e) => { $('tcStatus').textContent = t; $('tcStatus').classList.toggle('err', !!e); };
+  const name = $('tcName').value.trim(), em = $('tcMail').value.trim().toLowerCase(), subject = $('tcSubj').value;
+  if (!name) return ps('Write the teacher’s name.', true); if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(em)) return ps('Write a correct Gmail address.', true);
+  if (em === (fbUser.email || '').toLowerCase()) return ps('That is your own Gmail.', true);
+  $('tcAdd').disabled = true;
+  try { const x = {name, subject, on:true, at:Date.now()}; await withTO(firebase.firestore().collection('teachers').doc(em).set(x), 20000); x.em = em; $('tcName').value = ''; $('tcMail').value = '';
+    ps(`${name} added ✓ Now send the invite.`); const b = $('tcDone'); b.textContent = ''; b.classList.remove('hide'); const inv = el('button', 'Send invite on WhatsApp', 'main small'); inv.onclick = () => sendInvite(x); b.append(inv); fillTeachersUI(); }
+  catch(e) { ps(spErr(e), true); }
+  finally { $('tcAdd').disabled = false; }
+};
+// invite link: index.html#join=<config>  → fills the Firebase config for a new teacher
+(() => { const m = location.hash.match(/join=([\w-]+)/); if (!m) return; try { const j = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); if (j.k && j.p && j.a){ if (!fbS.cfg || fbS.cfg.projectId !== j.p){ fbS.cfg = {apiKey:j.k, authDomain:j.p + '.firebaseapp.com', projectId:j.p, storageBucket:'', messagingSenderId:'', appId:j.a}; saveFb(); } history.replaceState(null, '', location.href.split('#')[0]); setTimeout(() => { go('setup'); fbMsg('Welcome! Tap “Log in with Google” and choose the Gmail your institute added.'); $('fbCard').scrollIntoView({block:'start'}); }, 600); } } catch(e) {} })();
+fillSubjUI();
+
 /* ---------- STUDENT PORTAL: papers and files go to Firestore "pub"; students read them on student.html (no login) ---------- */
 // pub/{id}: title, class, type, date, has:{paper,key,sol,file → number of pieces}, ans (answers visible?)
 // pub/{id}/parts/{part}_{i}: the page itself (gzipped HTML) or the file, in pieces. Rules hide key/sol pieces until ans is true.
@@ -4121,77 +4351,96 @@ const PUBC = () => firebase.firestore().collection('pub');
 let pubList = null;
 function stuLink(id){
   const c = fbS.cfg, h = btoa(JSON.stringify({k:c.apiKey, p:c.projectId, a:c.appId})).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
-  return new URL('student.html', location.href.split('#')[0].split('?')[0]).href + '#c=' + h + (id ? '&id=' + id : '');
+  return new URL('student.html', location.href.split('#')[0].split('?')[0]).href + '#c=' + h + (fbUser ? '&t=' + fbUser.uid : '') + (id ? '&id=' + id : '');
 }
 function pubRules(email){ return `rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myEmail() { return request.auth.token.get('email', ''); }
+    function isAdmin() { return signedIn() && myEmail() == '${email}'; }
+    function tPath() { return /databases/$(database)/documents/teachers/$(myEmail()); }
     function isTeacher() {
-      return request.auth != null && request.auth.token.email == '${email}';
+      return isAdmin() || (signedIn() && myEmail() != '' && exists(tPath()) && get(tPath()).data.on == true);
     }
-    function bindPath() { return /databases/$(database)/documents/bind/$(request.auth.uid); }
-    function me() { return get(bindPath()).data; }
-    function isStudent() {
-      return request.auth != null && exists(bindPath())
-        && exists(/databases/$(database)/documents/keys/$(me().k));
+    function owns(t) { return isTeacher() && t == request.auth.uid; }
+    function bindP(t) { return /databases/$(database)/documents/bind/$(request.auth.uid + '_' + t); }
+    function meT(t) { return get(bindP(t)).data; }
+    function isStudentT(t) {
+      return signedIn() && exists(bindP(t))
+        && exists(/databases/$(database)/documents/keys/$(meT(t).k));
     }
-    function myClass(c) { return isStudent() && me().cls == c; }
+    function classOf(t, c) { return isStudentT(t) && meT(t).cls == c; }
     function pubOf(id) { return get(/databases/$(database)/documents/pub/$(id)).data; }
     function keyOf(k) { return get(/databases/$(database)/documents/keys/$(k)).data; }
-    function submitted(id) {
-      return exists(/databases/$(database)/documents/subs/$(id + '_' + me().sid));
-    }
 
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+    match /teachers/{em} {
+      allow read: if isAdmin() || (signedIn() && myEmail() == em);
+      allow write: if isAdmin();
+    }
+    match /tlist/{uid} {
+      allow read: if true;
+      allow write: if isAdmin() || (isTeacher() && request.auth.uid == uid);
     }
     match /site/{d} {
       allow read: if true;
-      allow write: if isTeacher();
+      allow write: if isAdmin() || (isTeacher() && d == 'notices_' + request.auth.uid);
     }
     match /keys/{k} {
       allow get: if true;
-      allow list, write: if isTeacher();
+      allow list: if isAdmin() || owns(resource.data.t);
+      allow create: if isAdmin() || owns(request.resource.data.t);
+      allow update, delete: if isAdmin() || owns(resource.data.t);
     }
-    match /bind/{u} {
-      allow read, delete: if request.auth != null && request.auth.uid == u;
-      allow create, update: if request.auth != null && request.auth.uid == u
+    match /bind/{b} {
+      allow read, delete: if signedIn() && b == request.auth.uid + '_' + resource.data.t;
+      allow create, update: if signedIn() && b == request.auth.uid + '_' + request.resource.data.t
         && exists(/databases/$(database)/documents/keys/$(request.resource.data.k))
+        && keyOf(request.resource.data.k).t == request.resource.data.t
         && keyOf(request.resource.data.k).sid == request.resource.data.sid
         && keyOf(request.resource.data.k).cls == request.resource.data.cls;
     }
-    match /reports/{sid} {
-      allow read: if isTeacher() || (isStudent() && me().sid == sid);
-      allow write: if isTeacher();
+    match /reports/{r} {
+      allow read: if isAdmin() || owns(resource.data.t)
+        || (isStudentT(resource.data.t) && meT(resource.data.t).sid == resource.data.sid);
+      allow create: if isAdmin() || owns(request.resource.data.t);
+      allow update, delete: if isAdmin() || owns(resource.data.t);
     }
     match /pub/{id} {
-      allow read: if isTeacher() || myClass(resource.data.cls);
-      allow write: if isTeacher();
+      allow read: if isAdmin() || owns(resource.data.t) || classOf(resource.data.t, resource.data.cls);
+      allow create: if isAdmin() || owns(request.resource.data.t);
+      allow update, delete: if isAdmin() || owns(resource.data.t);
     }
     match /pub/{id}/parts/{part} {
-      allow write: if isTeacher();
-      allow read: if isTeacher() || (myClass(pubOf(id).cls) && (
+      allow write: if isAdmin() || (isTeacher()
+        && (!exists(/databases/$(database)/documents/pub/$(id)) || pubOf(id).t == request.auth.uid));
+      allow read: if isAdmin() || owns(pubOf(id).t) || (classOf(pubOf(id).t, pubOf(id).cls) && (
         part.matches('(paper|file|quiz)_[0-9]+')
         || pubOf(id).ans == true
-        || (pubOf(id).instant == true && submitted(id))));
+        || (pubOf(id).instant == true
+            && exists(/databases/$(database)/documents/subs/$(id + '_' + meT(pubOf(id).t).sid)))));
     }
     match /subs/{sub} {
-      allow get: if isTeacher() || (isStudent() && sub.matches('.*_' + me().sid));
-      allow list: if isTeacher() || (isStudent() && resource.data.sid == me().sid);
-      allow create: if isStudent()
-        && request.resource.data.sid == me().sid
-        && sub == request.resource.data.pub + '_' + me().sid
+      allow read: if isAdmin() || owns(resource.data.t)
+        || (isStudentT(resource.data.t) && resource.data.sid == meT(resource.data.t).sid);
+      allow create: if isStudentT(request.resource.data.t)
+        && request.resource.data.t == pubOf(request.resource.data.pub).t
+        && request.resource.data.sid == meT(request.resource.data.t).sid
+        && sub == request.resource.data.pub + '_' + request.resource.data.sid
         && pubOf(request.resource.data.pub).online == true
         && pubOf(request.resource.data.pub).open == true
-        && myClass(pubOf(request.resource.data.pub).cls);
-      allow update, delete: if isTeacher();
+        && meT(request.resource.data.t).cls == pubOf(request.resource.data.pub).cls;
+      allow update, delete: if isAdmin() || owns(resource.data.t);
     }
   }
 }`; }
 function spErr(e){ const m = fbErr(e); return /refused/.test(m) ? 'Firebase refused. Open “Rules for the student portal” (bottom of the Student portal card), copy them, paste in Firebase → Firestore Database → Rules and tap Publish.' : m; }
-function pubReady(id){ if (fbS.cfg && fbUser) return true; const p = $(id); p.textContent = 'First turn on cloud backup and log in: Settings → Cloud backup (Firebase).'; p.classList.add('err'); return false; }
+function pubReady(id){ if (fbS.cfg && fbUser && isStaff()) return true; const p = $(id); p.textContent = fbUser && fbS.role === 'off' ? 'Your access has been switched off by the institute admin.' : fbUser && fbS.role === 'none' ? 'This Gmail is not added as a teacher. Ask the institute admin to add it.' : 'First turn on cloud backup and log in: Settings → Cloud backup (Firebase).'; p.classList.add('err'); return false; }
 async function putPart(ref, part, str){ const n = Math.max(1, Math.ceil(str.length / CHUNK)); for (let i = 0; i < n; i++) await withTO(ref.collection('parts').doc(`${part}_${i}`).set({d:str.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000); return n; }
-function siteInfo(){ return withTO(firebase.firestore().collection('site').doc('info').set({inst:S.inst || '', line2:S.line2 || '', teacher:S.teacher || '', phone:S.phone || '', slogan:S.slogan || '', brand:S.brand || 'KCC', logo:S.logo ? S.logo.data : '', at:Date.now()}), 30000).catch(() => {}); }
+function siteInfo(){ tlistSave(); if (fbS.role !== 'admin') return Promise.resolve(); return withTO(firebase.firestore().collection('site').doc('info').set({inst:S.inst || '', line2:S.line2 || '', teacher:S.teacher || '', phone:S.phone || '', slogan:S.slogan || '', brand:S.brand || 'KCC', logo:S.logo ? S.logo.data : '', admin:fbUser.email, at:Date.now()}), 30000).catch(() => {}); }
 async function pageHtml(kind){ const root = await buildPdfPage(kind), h = `<div id="printRoot" class="${root.className}">${root.innerHTML}</div>`; root.innerHTML = ''; document.body.classList.remove('haspdf'); return h; }
 const shareText = async txt => { try { if (navigator.share) await navigator.share({text:txt}); else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch(e) {} };
 const pubMsg = x => `*${x.title}*\nClass ${x.cls}${x.batch ? ' · ' + x.batch : ''} · ${x.type}${x.note ? '\n' + x.note : ''}\nOpen here: ${stuLink(x.id)}`;
@@ -4223,7 +4472,7 @@ $('pbGo').onclick = async () => {
       marks:bk ? 0 : paperMarks(), nq:bk ? paper.n : paper.sets[0].sections.reduce((t, s) => t + s.qs.length, 0), sets:bk ? 1 : paper.sets.length, note:'', instant:online && $('pbRes').value === 'instant', online, open:online, paperId:paper.pid || null};
     if (practice){ x.practice = true; x.ans = true; x.instant = true; }
     if (online){ x.type = practice ? 'Practice' : 'Online test'; x.mins = practice ? 0 : Math.max(1, Math.min(300, +$('pbMins').value || 20)); x.mcq = paper.sets[0].sections.reduce((t, s) => t + s.qs.filter(q => q.options).length, 0); }
-    await withTO(ref.set(x), 30000); x.id = id; siteInfo(); pubList = null;
+    await withTO(ref.set(tagT(x)), 30000); x.id = id; siteInfo(); pubList = null;
     ps(`Published ✓ Students of Class ${x.cls} can see it now.` + (practice ? ' Practice is open: students can try as many times as they like.' : '') + (online && !practice ? ` Online test is open (${x.mins} minutes). Close it from My papers → Student portal when the time is over; tap “Get results” there.` : '') + (ans === 'later' && !practice ? ' Answers stay hidden until you tap “Show answers” in My papers → Student portal.' : ''));
     doneBar('pbDone', x);
   } catch(e) { ps(spErr(e), true); }
@@ -4231,12 +4480,12 @@ $('pbGo').onclick = async () => {
 };
 /* --- Student portal card (My papers) --- */
 async function renderPortal(force){
-  const on = !!(fbS.cfg && fbUser); $('spNeed').classList.toggle('hide', on); $('spBody').classList.toggle('hide', !on); if (!on) return;
-  $('spRules').value = pubRules(fbUser.email || ''); renderNotices(); $('rpAuto').checked = !!S.repAuto; $('rpFee').checked = !!S.repFee; if (S.repAt && !$('rpStatus').textContent) $('rpStatus').textContent = `Last updated ${new Date(S.repAt).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}.`;
+  const on = !!(fbS.cfg && fbUser && isStaff()); $('spNeed').classList.toggle('hide', on); if (!on && fbUser && fbS.role) $('spNeed').textContent = fbS.role === 'off' ? 'Your access has been switched off by the institute admin.' : fbS.role === 'none' ? 'This Gmail is not added as a teacher. Ask the institute admin to add it.' : 'Checking your account…'; $('spBody').classList.toggle('hide', !on); if (!on) return;
+  $('spRules').value = fbS.role === 'admin' ? pubRules(fbUser.email || '') : 'Only the institute admin pastes the rules.'; renderNotices(); $('rpAuto').checked = !!S.repAuto; $('rpFee').checked = !!S.repFee; if (S.repAt && !$('rpStatus').textContent) $('rpStatus').textContent = `Last updated ${new Date(S.repAt).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}.`;
   const box = $('spList');
   if (!pubList || force){
     box.textContent = ''; box.append(el('p', 'Loading…', 'hint'));
-    try { const q = await withTO(PUBC().orderBy('at', 'desc').limit(100).get(), 25000); pubList = q.docs.map(d => ({id:d.id, ...d.data()})); }
+    try { const q = await withTO(PUBC().where('t', '==', fbUser.uid).get(), 25000); pubList = q.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => b.at - a.at).slice(0, 150); }
     catch(e) { box.textContent = ''; box.append(el('p', spErr(e), 'status err')); return; }
   }
   box.textContent = '';
@@ -4275,7 +4524,7 @@ $('spUpGo').onclick = async () => {
     const id = uid(), ref = PUBC().doc(id); ps('Uploading…');
     const n = await putPart(ref, 'file', data);
     const x = {title:$('spTitle').value.trim() || f.name.replace(/\.[^.]+$/, ''), cls:$('spCls').value, batch:$('spBatch').value.trim(), kind:'file', type:isPdf ? 'PDF' : 'Photo', at:Date.now(), ans:false, instant:false, has:{file:n}, z:false, mime, fname:isPdf ? f.name : f.name.replace(/\.[^.]+$/, '') + (mime === 'image/png' ? '.png' : '.jpg'), size:f.size, note:$('spNote').value.trim()};
-    await withTO(ref.set(x), 30000); x.id = id; siteInfo();
+    await withTO(ref.set(tagT(x)), 30000); x.id = id; siteInfo();
     ps(`Published ✓ Students of Class ${x.cls} can see “${x.title}” now.`); doneBar('spDone', x);
     $('spFile').value = ''; $('spTitle').value = ''; $('spNote').value = ''; pubList = null; renderPortal(true);
   } catch(e) { ps(spErr(e), true); }
@@ -4284,15 +4533,15 @@ $('spUpGo').onclick = async () => {
 
 /* ---------- STUDENT LOGIN: a 4-digit PIN per student. keys/{class}_{roll}_{pin} lets the student page log in. ---------- */
 const rollId = r => String(r || '').trim().toUpperCase().replace(/[\/\s]+/g, '-');
-const keyId = s => `${s.cls}_${rollId(s.roll)}_${s.pin}`;
+const keyId = s => `${fbUser ? fbUser.uid : 'x'}_${s.cls}_${rollId(s.roll)}_${s.pin}`;
 let keyTimer = null;
 function randPin(s){ for (let t = 0; t < 50; t++){ const p = String(1000 + crypto.getRandomValues(new Uint16Array(1))[0] % 9000); if (!students.some(o => o !== s && o.cls === s.cls && rollId(o.roll) === rollId(s.roll) && o.pin === p)) return p; } return String(1000 + Math.floor(Math.random() * 9000)); }
-function keysWanted(){ const m = {}; students.filter(s => !s.left && s.pin && rollId(s.roll)).forEach(s => m[keyId(s)] = {sid:s.id, name:s.name, roll:rollId(s.roll), cls:s.cls, batch:s.batch || ''}); return m; }
+function keysWanted(){ const m = {}; students.filter(s => !s.left && s.pin && rollId(s.roll)).forEach(s => m[keyId(s)] = {t:fbUser.uid, sid:s.id, name:s.name, roll:rollId(s.roll), cls:s.cls, batch:s.batch || ''}); return m; }
 async function syncKeys(){
   if (!fbUser) throw {code:'nologin'};
   const col = firebase.firestore().collection('keys'), want = keysWanted(), have = {};
-  (await withTO(col.get(), 25000)).docs.forEach(d => have[d.id] = d.data());
-  const same = (a, b) => a && b && ['sid','name','roll','cls','batch'].every(k => a[k] === b[k]);
+  (await withTO(col.where('t', '==', fbUser.uid).get(), 25000)).docs.forEach(d => have[d.id] = d.data());
+  const same = (a, b) => a && b && ['t','sid','name','roll','cls','batch'].every(k => a[k] === b[k]);
   let n = 0;
   for (const id in have) if (!want[id]){ await withTO(col.doc(id).delete(), 20000); n++; }
   for (const id in want) if (!same(want[id], have[id])){ await withTO(col.doc(id).set(want[id]), 20000); n++; }
@@ -4334,7 +4583,7 @@ async function getResults(x){
   const ps = (t, e) => { $('spStatus').textContent = t; $('spStatus').classList.toggle('err', !!e); };
   ps('Reading submissions…');
   try {
-    const kq = JSON.parse(await readPart(x, 'qkey')), subs = (await withTO(firebase.firestore().collection('subs').where('pub', '==', x.id).get(), 25000)).docs.map(d => d.data());
+    const kq = JSON.parse(await readPart(x, 'qkey')), subs = (await withTO(firebase.firestore().collection('subs').where('t', '==', fbUser.uid).where('pub', '==', x.id).get(), 25000)).docs.map(d => d.data());
     let r = results.find(y => y.pubId === x.id);
     if (!r){ r = {id:uid(), pubId:x.id, paperId:x.paperId || null, name:x.title, cls:x.cls, batch:x.batch || '', date:x.at, dateText:new Date(x.at).toLocaleDateString('en-IN'), max:kq.qs.reduce((t, q) => t + q.max, 0), qs:kq.qs, marks:{}, mode:'qw'}; results.push(r); }
     let n = 0, unknown = 0;
