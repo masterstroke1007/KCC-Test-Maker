@@ -817,9 +817,10 @@ Level: Hard</pre>
         <div><label for="atDate">Date</label><input type="date" id="atDate"></div>
         <div><label>&nbsp;</label><div class="seg"><button id="atAllP" type="button">All present</button></div></div>
       </div>
-      <p class="hint">Everyone is present unless you tap them. Tap a name to mark absent; tap again for present. Saved as you tap.</p>
+      <p class="hint">Tap a name to mark absent; tap again for present. Nothing is recorded until you tap “Mark attendance”.</p>
       <div class="attgrid" id="atList"></div>
       <p class="total" id="atSum"></p>
+      <div class="bar" style="margin-top:8px"><button id="atMark" type="button" style="flex:1;min-height:48px;font-size:16px;font-weight:700">✓ Mark attendance</button><button id="atUndo" type="button" class="small hide">Cancel changes</button></div>
       <div class="bar" id="atAbBar"></div>
       <div class="list hide" id="atAbList" style="margin-top:8px"></div>
     </div>
@@ -4050,18 +4051,33 @@ const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Satur
 const fillBatchSel = (id, cls) => { const sel = $(id), keep = sel.value; sel.textContent = ''; const a = el('option', 'All batches'); a.value = ''; sel.append(a); batches(cls).forEach(b => { const o = el('option', b); o.value = b; sel.append(o); }); sel.value = [...sel.options].some(o => o.value === keep) ? keep : ''; };
 /* --- attendance --- */
 const attKey = () => `${$('atCls').value}|${$('atBatch').value}|${$('atDate').value}`;
+// Attendance is only recorded when “Mark attendance” is tapped. Taps before that are kept as an unsaved draft.
+const attDraft = {};
+const attList = () => { const cls = $('atCls').value, bt = $('atBatch').value; return students.filter(s => s.cls === cls && (!bt || s.batch === bt) && !s.left).sort(byRoll); };
 function renderAtt(){
   if (!$('atDate').value) $('atDate').value = ymd(); if (!$('atMonth').value) $('atMonth').value = ymd().slice(0, 7);
   fillBatchSel('atBatch', $('atCls').value);
-  const cls = $('atCls').value, bt = $('atBatch').value, list = students.filter(s => s.cls === cls && (!bt || s.batch === bt) && !s.left).sort(byRoll);
-  const rec = plan.att[attKey()], ab = new Set(rec ? rec.ab : []), box = $('atList'); box.textContent = '';
+  const cls = $('atCls').value, bt = $('atBatch').value, list = attList(), key = attKey();
+  const rec = plan.att[key], dr = attDraft[key], ab = new Set(dr ? dr : rec ? rec.ab : []), box = $('atList'); box.textContent = '';
   if (!list.length) box.append(el('p', `No students in Class ${cls}${bt ? ' · ' + bt : ''}. Add them in the Students tab.`, 'hint'));
-  list.forEach(s => { const b = el('button', null, 'att' + (ab.has(s.id) ? ' ab' : '')); b.type = 'button'; b.append(s.photo ? avatar(s, 'sm') : el('b', s.roll || '•'), el('span', (s.photo && s.roll ? s.roll + '. ' : '') + s.name), el('i', ab.has(s.id) ? 'A' : 'P')); b.onclick = () => { const r = plan.att[attKey()] = plan.att[attKey()] || {ab:[]}; r.ab = r.ab.includes(s.id) ? r.ab.filter(x => x !== s.id) : r.ab.concat(s.id); r.n = list.length; savePlan(); renderAtt(); }; box.append(b); });
-  $('atSum').textContent = list.length ? `${rec ? 'Saved ✓ · ' : 'Not marked yet · '}Present ${list.length - [...ab].filter(id => list.some(s => s.id === id)).length} of ${list.length}` : '';
+  list.forEach(s => { const b = el('button', null, 'att' + (ab.has(s.id) ? ' ab' : '')); b.type = 'button'; b.append(s.photo ? avatar(s, 'sm') : el('b', s.roll || '•'), el('span', (s.photo && s.roll ? s.roll + '. ' : '') + s.name), el('i', ab.has(s.id) ? 'A' : 'P'));
+    b.onclick = () => { const cur = new Set(attDraft[key] || (rec ? rec.ab : [])); cur.has(s.id) ? cur.delete(s.id) : cur.add(s.id); attDraft[key] = [...cur]; renderAtt(); }; box.append(b); });
+  const pres = list.length - [...ab].filter(id => list.some(s => s.id === id)).length;
+  const changed = !!dr && (!rec || dr.length !== rec.ab.length || dr.some(id => !rec.ab.includes(id)));
+  $('atSum').textContent = list.length ? `${changed ? (rec ? 'Changed, not saved yet · ' : 'Not saved yet · ') : rec ? 'Recorded ✓ · ' : 'Not marked yet · '}Present ${pres} of ${list.length}${ab.size ? ` · Absent ${list.length - pres}` : ''}` : '';
+  $('atSum').style.color = changed || !rec ? '#a06800' : '';
+  const mk = $('atMark'); mk.disabled = !list.length || (rec && !changed);
+  mk.textContent = rec ? (changed ? '✓ Save changes' : '✓ Attendance recorded') : '✓ Mark attendance';
+  $('atUndo').classList.toggle('hide', !changed);
   renderAbsent(list, rec);
   renderAttMonth();
 }
-$('atAllP').onclick = () => { const cls = $('atCls').value, bt = $('atBatch').value, n = students.filter(s => s.cls === cls && (!bt || s.batch === bt) && !s.left).length; plan.att[attKey()] = {ab:[], n}; savePlan(); renderAtt(); };
+$('atMark').onclick = () => { const key = attKey(), list = attList(); if (!list.length) return; const rec = plan.att[key];
+  const ab = (attDraft[key] || (rec ? rec.ab : [])).filter(id => list.some(s => s.id === id));
+  plan.att[key] = {...(rec || {}), ab, n:list.length}; delete attDraft[key]; savePlan(); renderAtt();
+  $('atSum').textContent = `Attendance recorded ✓ · Present ${list.length - ab.length} of ${list.length}`; };
+$('atUndo').onclick = () => { delete attDraft[attKey()]; renderAtt(); };
+$('atAllP').onclick = () => { attDraft[attKey()] = []; renderAtt(); };
 for (const id of ['atCls','atBatch','atDate','atMonth']) $(id).onchange = renderAtt;
 function attMonth(cls, bt, month){
   const days = Object.keys(plan.att).filter(k => { const [c, b, d] = k.split('|'); return c === cls && (b === bt || (!bt && true)) && d.startsWith(month); }).filter(k => !bt || k.split('|')[1] === bt);
