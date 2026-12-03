@@ -284,6 +284,7 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
       <div><label for="cls">Class</label><select id="cls"><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select></div>
       <div id="timeBox"><label for="time">Time</label><input type="text" id="time"></div>
     </div>
+    <div id="pbBox"><label for="pbSel">Class X paper</label><select id="pbSel"><option value="">Standard + Basic (all questions)</option><option value="S">Mathematics Standard (041)</option><option value="B">Mathematics Basic (241)</option></select><p class="hint" style="margin-top:4px">Standard leaves out questions marked “Basic only”; Basic leaves out questions marked “Standard only”.</p></div>
     <label for="title">Title on paper</label><input type="text" id="title">
     <label for="date">Date (optional)</label><input type="text" id="date" placeholder="e.g. 05-12-2026">
     <label>Folders (none ticked = all)</label>
@@ -405,7 +406,7 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
     <div class="bar hide" id="auAckBar" style="margin-top:8px"><button class="small" id="auAck">I have checked – allow download anyway</button></div>
   </div>
   <div class="bar"><span class="hint" style="margin:0">File type</span><div class="seg grow" id="fmtSeg"><button data-v="docx">Word (.docx)</button><button data-v="pdf">PDF</button><button data-v="png">Image (PNG)</button></div></div>
-  <div class="bar dl"><button id="dlPaper">Download paper</button><button id="dlKey">Download answer key</button><button id="dlOmr">Download MCQ answer sheet</button><button id="dlSol">Download solutions</button><button id="dlMs">Download marking scheme</button></div>
+  <div class="bar dl"><button id="dlPaper">Download paper</button><button id="dlKey">Download answer key</button><button id="dlOmr">Download MCQ answer sheet</button><button id="dlSol">Download solutions</button><button id="dlMs">Download marking scheme</button><button id="dlBp">Download blueprint</button></div>
   <div class="bar dl hide" id="shBar"><button id="shPaper">Share paper</button><button id="shKey">Share answer key</button><button id="shOmr">Share MCQ sheet</button><button id="shSol">Share solutions</button><button id="shMs">Share marking scheme</button></div>
   <div class="card hide" id="pubBox">
     <h2>Publish for students</h2>
@@ -489,6 +490,7 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
     <label for="fCh">Chapter</label><input type="text" id="fCh" list="chapList">
     <div class="row"><div><label for="fFd">Folder</label><select id="fFd" class="fdsel"></select></div><div><label for="fYr">Year / paper</label><input type="text" id="fYr" placeholder="e.g. 2025 Set 1"></div></div>
     <div class="row"><div><label for="fTp">Topic</label><input type="text" id="fTp" list="tpList" placeholder="e.g. Types of relations"></div><div><label for="fStp">Subtopic</label><input type="text" id="fStp" list="stpList" placeholder="optional"></div></div>
+    <div class="row"><div><label for="fTy">Typology</label><select id="fTy"><option value="">Not set</option><option value="R">Remembering &amp; Understanding</option><option value="A">Applying</option><option value="E">Analysing, Evaluating &amp; Creating</option></select></div><div><label for="fPb">Class X paper</label><select id="fPb"><option value="">Standard + Basic</option><option value="S">Standard only (041)</option><option value="B">Basic only (241)</option></select></div></div>
     <label>Tags</label><div class="chips tagpick" id="fTags"></div>
     <div class="bar" style="margin-top:6px"><input type="text" id="tagNew" class="grow" placeholder="New tag" aria-label="New tag"><button class="small" id="tagAdd" type="button">Add tag</button></div>
     <label for="fSt">Status</label><select id="fSt"><option value="approved">Approved (used in papers)</option><option value="draft">Draft (check later, not used in papers)</option><option value="rejected">Rejected (kept, never used)</option><option value="archived">Archived (put away, never used)</option></select>
@@ -565,6 +567,8 @@ Level: Hard</pre>
       <select id="lFd" class="fdsel" data-all="All folders" aria-label="Filter folder"></select>
       <select id="lTp" aria-label="Filter topic"><option value="">All topics</option></select>
       <select id="lTag" aria-label="Filter tag"><option value="">All tags</option></select>
+      <select id="lTy" aria-label="Filter typology"><option value="">Any typology</option><option value="R">Remembering &amp; Understanding</option><option value="A">Applying</option><option value="E">Analysing, Evaluating &amp; Creating</option><option value="-">Typology not set</option></select>
+      <select id="lPb" aria-label="Filter Standard / Basic"><option value="">Standard + Basic</option><option value="S">Standard only</option><option value="B">Basic only</option><option value="-">For both</option></select>
       <select id="lSt" aria-label="Filter status"><option value="">Any status</option><option value="approved">Approved</option><option value="draft">Draft</option><option value="rejected">Rejected</option><option value="archived">Archived</option></select>
     </div>
     <input type="text" id="lFind" placeholder="Search questions" aria-label="Search questions" style="margin-top:8px">
@@ -583,6 +587,8 @@ Level: Hard</pre>
         <select id="mvFd" class="fdsel" data-all="Same folder" aria-label="New folder"></select>
         <input type="text" id="mvTp" list="tpList" placeholder="New topic" aria-label="New topic">
         <select id="mvTag" aria-label="Add tag"><option value="">Add no tag</option></select>
+        <select id="mvTy" aria-label="New typology"><option value="">Same typology</option><option value="R">Remembering &amp; Understanding</option><option value="A">Applying</option><option value="E">Analysing, Evaluating &amp; Creating</option></select>
+        <select id="mvPb" aria-label="New Standard / Basic"><option value="">Same Standard / Basic</option><option value="SB">For both</option><option value="S">Standard only (041)</option><option value="B">Basic only (241)</option></select>
         <select id="mvSt" aria-label="New status"><option value="">Same status</option><option value="approved">Approved</option><option value="draft">Draft</option><option value="rejected">Rejected</option><option value="archived">Archived</option></select>
       </div>
       <button class="small" id="mvGo" style="margin-top:8px">Apply to shown questions</button>
@@ -1547,7 +1553,12 @@ function tagList(){ return [...new Set([...TAGS, ...(S.tags || []), ...bank.flat
 const okSt = q => (q.st || 'approved') === 'approved';
 const inTp = q => !(S.tpSel || []).length || S.tpSel.includes(q.tp || '');
 const inTag = q => !(S.tagSel || []).length || (q.tags || []).some(t => S.tagSel.includes(t));
-const usable = q => okSt(q) && inFd(q) && inTp(q) && inTag(q);
+const TY_NAME = {R:'Remembering & Understanding', A:'Applying', E:'Analysing, Evaluating & Creating'}, TY_SHORT = {R:'Remember/Understand', A:'Apply', E:'Analyse/Evaluate'};
+const tyOf = v => { const d = String(v || '').trim().toLowerCase(); return /^(r|u|k)/.test(d) ? 'R' : /^ap/.test(d) ? 'A' : /^(an|ev|cr|e\b|hots)/.test(d) ? 'E' : ''; };
+// Competency-focused: MCQs, A-R, case studies, and anything tagged Competency-based / Case-based (CBSE counts these)
+const isComp = (q, key) => key === 'A' || key === 'E' || !!q.ar || (q.tags || []).some(t => t === 'Competency-based' || t === 'Case-based');
+const inPb = q => !S.pb || S.cls !== 'X' || !q.pb || q.pb === S.pb;
+const usable = q => okSt(q) && inFd(q) && inTp(q) && inTag(q) && inPb(q);
 function fillTopicLists(cls, ch){
   const src = bank.filter(q => (!cls || q.cls === cls) && (!ch || q.ch === ch));
   const fill = (id, vals) => { const d = $(id); d.textContent = ''; [...new Set(vals.filter(Boolean))].sort().forEach(v => { const o = el('option'); o.value = v; d.append(o); }); };
@@ -1661,14 +1672,14 @@ function fillPresetSelect(){
   $('patDel').classList.toggle('hide', !S.preset.startsWith('my:'));
 }
 function fillMake(){
-  $('cls').value = S.cls; $('time').value = S.time; $('title').value = S.title; $('date').value = S.date;
+  $('cls').value = S.cls; $('pbSel').value = S.pb || ''; $('pbBox').classList.toggle('hide', S.cls !== 'X' || isBook()); $('time').value = S.time; $('title').value = S.title; $('date').value = S.date;
   fillPresetSelect(); $('showMarks').checked = S.showMarks; $('setMode').value = S.setMode;
   for (const b of $('modeSeg').children) b.classList.toggle('on', b.dataset.v === S.mode);
   { const bk = isBook(); $('bookCard').classList.toggle('hide', !bk); for (const id of ['pickBox','timeBox','patCard','setsCard']) $(id).classList.toggle('hide', bk);
     $('notesBox').classList.toggle('hide', S.mode !== 'rev'); $('build').textContent = bk ? `Make ${BOOK_NAME[S.mode].toLowerCase()}` : 'Make paper from bank';
     $('bkGroup').value = S.bkGroup || 'type'; $('bkMax').value = String(S.bkMax || 0); $('bkAns').value = bookAnsMode(); $('bkSol').checked = !!S.bkSol; $('bkTags').checked = !!S.bkTags;
     $('font').value = S.font || 'Cambria'; $('fsz').value = String(S.fsz || 11); $('margin').value = S.margin || 'normal';
-    for (const id of ['dlKey','dlOmr','dlSol','dlMs','shKey','shOmr','shSol','shMs']) $(id).classList.toggle('hide', bk);
+    for (const id of ['dlKey','dlOmr','dlSol','dlMs','dlBp','shKey','shOmr','shSol','shMs']) $(id).classList.toggle('hide', bk);
     $('dlPaper').textContent = bk ? 'Download booklet' : 'Download paper'; $('shPaper').textContent = bk ? 'Share booklet' : 'Share paper';
     if (S.mode === 'rev') fillNotesCh(); }
   for (const b of $('setsSeg').children) b.classList.toggle('on', +b.dataset.v === S.sets);
@@ -1791,6 +1802,7 @@ $('bpClear').onclick = () => { const b = $('bpClear'); if (!b.dataset.sure){ b.d
 function weightTotal(){ const sum = chaptersInUse().reduce((t, c) => t + (+S.weights.map[c] || 0), 0), tot = total(); $('wTotal').textContent = `Chapters add up to ${sum} of ${tot} marks` + (sum === tot ? ' ✓' : ''); $('wTotal').style.color = sum === tot ? '' : 'var(--red)'; }
 for (const id of ['time','title','date']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); renderPaper(); });
 $('cls').onchange = () => { S.cls = $('cls').value; S.chapters = []; saveS(); fillMake(); };
+$('pbSel').onchange = () => { S.pb = $('pbSel').value; saveS(); fillMake(); };
 $('showMarks').onchange = () => { S.showMarks = $('showMarks').checked; saveS(); renderPaper(); };
 $('setMode').onchange = () => { S.setMode = $('setMode').value; saveS(); };
 $('preset').onchange = () => { applyPreset($('preset').value); saveS(); fillMake(); };
@@ -2108,7 +2120,7 @@ function openEditor(row, sec, qi){
 /* ---------- My papers: drafts and generated history ---------- */
 let papers = [], pFilter = 'all';
 function savePapers(){ fbMark(); (useLS ? Promise.resolve(store('kccPapers', papers)) : IDB.set('papers', papers)).catch(() => status('Could not save to My papers. Phone storage may be full.', true)); }
-const SNAP = ['bkGroup','bkMax','bkAns','bkSol','bkTags','font','fsz','margin','space','spStyle','wsType','tpSel','tagSel','keepQ','fdSel','arCodes','bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid'];
+const SNAP = ['bkGroup','bkMax','bkAns','bkSol','bkTags','font','fsz','margin','space','spStyle','wsType','tpSel','tagSel','keepQ','fdSel','arCodes','bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid','pb'];
 const snapshot = () => { const o = {}; SNAP.forEach(k => o[k] = S[k] === undefined ? null : clone(S[k])); return o; };
 const allQs = pp => [...pp.sets.flatMap(st => st.sections.flatMap(x => x.qs)), ...(pp.chapters || []).flatMap(c => c.groups.flatMap(g => g.qs))];
 function stripPaper(pp){ const c = clone(pp); delete c.pid; allQs(c).forEach(q => { if (q.img) q.img = {ref:true, size:q.img.size}; }); return c; }
@@ -2251,6 +2263,7 @@ $('fSave').onclick = () => {
   if ($('fFd').value) item.fd = $('fFd').value; if ($('fYr').value.trim()) item.yr = $('fYr').value.trim();
   if (sec !== 'A' && $('fOrQ').value.trim()) item.alt = {q:$('fOrQ').value.trim(), answer:$('fOrAns').value.trim(), solution:$('fOrSol').value.trim()};
   if ($('fTp').value.trim()) item.tp = $('fTp').value.trim(); if ($('fStp').value.trim()) item.stp = $('fStp').value.trim(); if (formTags.length) item.tags = formTags.slice(); if ($('fSt').value !== 'approved') item.st = $('fSt').value;
+  if ($('fTy').value) item.ty = $('fTy').value; if ($('fPb').value) item.pb = $('fPb').value;
   if (formImg) item.img = formImg;
   if (old){ if (old.used) item.used = old.used; if (old.last) item.last = old.last; }
   if (sec === 'A'){
@@ -2264,7 +2277,7 @@ $('fSave').onclick = () => {
   clearForm(); $('fCh').value = item.ch; renderList();
 };
 function editQ(q){
-  editId = q.id; fillFolderSelects(); $('fFd').value = q.fd || ''; $('fYr').value = q.yr || ''; $('fTp').value = q.tp || ''; $('fStp').value = q.stp || ''; formTags = (q.tags || []).slice(); renderFormTags(); $('fSt').value = q.st || 'approved'; $('fCls').value = q.cls; $('fSec').value = q.sec; $('fDiff').value = q.diff || 'Medium'; $('fCh').value = q.ch; $('fQ').value = q.q;
+  editId = q.id; fillFolderSelects(); $('fFd').value = q.fd || ''; $('fYr').value = q.yr || ''; $('fTp').value = q.tp || ''; $('fStp').value = q.stp || ''; formTags = (q.tags || []).slice(); renderFormTags(); $('fSt').value = q.st || 'approved'; $('fCls').value = q.cls; $('fSec').value = q.sec; $('fDiff').value = q.diff || 'Medium'; $('fTy').value = q.ty || ''; $('fPb').value = q.pb || ''; $('fCh').value = q.ch; $('fQ').value = q.q;
   $('fAns').value = q.answer || ''; $('fSol').value = q.solution || '';
   $('fOrQ').value = q.alt ? q.alt.q || '' : ''; $('fOrAns').value = q.alt ? q.alt.answer || '' : ''; $('fOrSol').value = q.alt ? q.alt.solution || '' : ''; $('orDet').open = !!(q.alt && q.alt.q);
   [0,1,2,3].forEach(i => $('fO'+i).value = q.options ? (q.options[i] || '') : ''); $('fCor').value = q.correct || 0; $('fAr').checked = !!q.ar;
@@ -2273,8 +2286,8 @@ function editQ(q){
   $('fQ').scrollIntoView({behavior:'smooth', block:'center'});
 }
 let lastDeleted = null;
-function filters(){ return {cls:$('lCls').value, sec:$('lSec').value, ch:$('lCh').value, diff:$('lDiff').value, fd:$('lFd').value, tp:$('lTp').value, tag:$('lTag').value, st:$('lSt').value, find:$('lFind').value.trim().toLowerCase()}; }
-function shown(){ const f = filters(); return bank.filter(q => (f.fd === '*' || (q.fd || '') === f.fd) && (!f.tp || (q.tp || '') === f.tp) && (!f.tag || (q.tags || []).includes(f.tag)) && (f.st ? (q.st || 'approved') === f.st : (q.st || 'approved') !== 'archived') && (!f.cls || q.cls === f.cls) && (!f.sec || q.sec === f.sec) && (!f.ch || q.ch === f.ch) && (!f.diff || (q.diff || 'Medium') === f.diff) && (!f.find || q.q.toLowerCase().includes(f.find) || (q.tp || '').toLowerCase().includes(f.find))); }
+function filters(){ return {cls:$('lCls').value, sec:$('lSec').value, ch:$('lCh').value, diff:$('lDiff').value, fd:$('lFd').value, tp:$('lTp').value, tag:$('lTag').value, st:$('lSt').value, ty:$('lTy').value, pb:$('lPb').value, find:$('lFind').value.trim().toLowerCase()}; }
+function shown(){ const f = filters(); return bank.filter(q => (f.fd === '*' || (q.fd || '') === f.fd) && (!f.tp || (q.tp || '') === f.tp) && (!f.tag || (q.tags || []).includes(f.tag)) && (f.st ? (q.st || 'approved') === f.st : (q.st || 'approved') !== 'archived') && (!f.ty || (f.ty === '-' ? !q.ty : q.ty === f.ty)) && (!f.pb || (f.pb === '-' ? !q.pb : q.pb === f.pb)) && (!f.cls || q.cls === f.cls) && (!f.sec || q.sec === f.sec) && (!f.ch || q.ch === f.ch) && (!f.diff || (q.diff || 'Medium') === f.diff) && (!f.find || q.q.toLowerCase().includes(f.find) || (q.tp || '').toLowerCase().includes(f.find))); }
 function lStatus(t, undo){
   const p = $('lStatus'); p.textContent = t;
   if (undo){ const u = el('button', 'Undo', 'small'); u.style.marginLeft = '8px'; u.onclick = () => { if (!lastDeleted) return; bank = bank.concat(lastDeleted); lastDeleted = null; saveBank(); lStatus('Restored.'); renderList(); }; p.append(u); }
@@ -2374,7 +2387,7 @@ function renderList(){
     const g = `${q.ch} · Class ${q.cls} · Section ${q.sec}`;
     if (g !== grp){ grp = g; const n = rows.filter(x => x.ch === q.ch && x.cls === q.cls && x.sec === q.sec).length; list.append(el('div', `${q.ch} (Class ${q.cls}) · Section ${q.sec} – ${TYPES[q.sec][0]} · ${n}`, 'grp')); }
     const it = el('div', null, 'item' + (S.picks.includes(q.id) ? ' picked' : ''));
-    it.append(el('div', `${q.st && q.st !== 'approved' ? q.st.toUpperCase() + ' · ' : ''}${q.fd ? q.fd + (q.yr ? ' ' + q.yr : '') + ' · ' : ''}${q.tp ? q.tp + (q.stp ? ' › ' + q.stp : '') + ' · ' : ''}${(q.tags || []).length ? '#' + q.tags.join(' #') + ' · ' : ''}${q.ar ? 'Assertion–Reason · ' : ''}${q.alt && q.alt.q ? 'has OR · ' : ''}${q.diff || 'Medium'}${q.used ? ` · used ${q.used}× (last ${new Date(q.last).toLocaleDateString('en-IN')})` : ' · not used yet'}`, 'tag'), elM('div', q.q, 'tx'));
+    it.append(el('div', `${q.st && q.st !== 'approved' ? q.st.toUpperCase() + ' · ' : ''}${q.fd ? q.fd + (q.yr ? ' ' + q.yr : '') + ' · ' : ''}${q.tp ? q.tp + (q.stp ? ' › ' + q.stp : '') + ' · ' : ''}${(q.tags || []).length ? '#' + q.tags.join(' #') + ' · ' : ''}${q.ar ? 'Assertion–Reason · ' : ''}${q.alt && q.alt.q ? 'has OR · ' : ''}${q.diff || 'Medium'}${q.ty ? ' · ' + TY_SHORT[q.ty] : ''}${q.pb ? ' · ' + (q.pb === 'S' ? 'Standard only' : 'Basic only') : ''}${q.used ? ` · used ${q.used}× (last ${new Date(q.last).toLocaleDateString('en-IN')})` : ' · not used yet'}`, 'tag'), elM('div', q.q, 'tx'));
     if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; it.append(im); }
     const b = el('div', null, 'b');
     const pk = el('button', S.picks.includes(q.id) ? 'Must use ✓' : 'Must use', 'small'); pk.onclick = () => { S.picks = S.picks.includes(q.id) ? S.picks.filter(x => x !== q.id) : [...S.picks, q.id]; saveS(); renderList(); };
@@ -2385,11 +2398,11 @@ function renderList(){
   });
   if (rows.length > 300) list.append(el('p', `Showing 300 of ${rows.length}. Use the filters to narrow down.`, 'hint'));
 }
-for (const id of ['lCls','lSec','lCh','lDiff','lFd','lTp','lTag','lSt']) $(id).onchange = () => { lStatus(''); renderList(); };
+for (const id of ['lCls','lSec','lCh','lDiff','lFd','lTp','lTag','lSt','lTy','lPb']) $(id).onchange = () => { lStatus(''); renderList(); };
 $('lFind').oninput = renderList;
 $('fdAdd').onclick = () => { const n = $('fdNew').value.trim(); if (!n) return $('fdNew').focus(); if (!folderList().includes(n)){ S.folders = (S.folders || []).concat(n); saveS(); } $('fdNew').value = ''; lStatus(`Folder “${n}” is ready. Choose it when you add or import questions.`); renderList(); };
 document.querySelector('.jump').onclick = e => { const id = e.target.dataset.j; if (id) $(id).closest('.card').scrollIntoView({behavior:'smooth'}); };
-$('clearF').onclick = () => { $('lFd').value = '*'; for (const id of ['lCls','lSec','lCh','lDiff','lTp','lTag','lSt']) $(id).value = ''; $('lFind').value = ''; lStatus(''); renderList(); };
+$('clearF').onclick = () => { $('lFd').value = '*'; for (const id of ['lCls','lSec','lCh','lDiff','lTp','lTag','lSt','lTy','lPb']) $(id).value = ''; $('lFind').value = ''; lStatus(''); renderList(); };
 $('delShown').onclick = () => {
   const b = $('delShown'), rows = shown(); if (!rows.length) return;
   if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = `Tap again to delete ${rows.length}`; return; }
@@ -2405,13 +2418,13 @@ $('testShown').onclick = () => {
   document.querySelector('#nav [data-p=make]').click(); setTimeout(() => $('preset').scrollIntoView({behavior:'smooth', block:'center'}), 50);
 };
 $('mvGo').onclick = () => {
-  const rows = shown(), ch = $('mvCh').value.trim(), cls = $('mvCls').value, sec = $('mvSec').value, diff = $('mvDiff').value, fd = $('mvFd').value, tp = $('mvTp').value.trim(), tag = $('mvTag').value, st = $('mvSt').value;
+  const rows = shown(), ch = $('mvCh').value.trim(), cls = $('mvCls').value, sec = $('mvSec').value, diff = $('mvDiff').value, fd = $('mvFd').value, tp = $('mvTp').value.trim(), tag = $('mvTag').value, st = $('mvSt').value, ty = $('mvTy').value, pb = $('mvPb').value;
   if (!rows.length) return lStatus('No questions shown.');
-  if (!ch && !cls && !sec && !diff && fd === '*' && !tp && !tag && !st) return lStatus('Choose what to change first.');
+  if (!ch && !cls && !sec && !diff && fd === '*' && !tp && !tag && !st && !ty && !pb) return lStatus('Choose what to change first.');
   let moved = 0, skipped = 0;
   rows.forEach(q => {
     if (sec && q.options && sec !== 'A'){ skipped++; }
-    if (ch) q.ch = ch; if (cls) q.cls = cls; if (diff) q.diff = diff; if (fd !== '*'){ if (fd) q.fd = fd; else delete q.fd; } if (tp) q.tp = tp; if (tag === '\u0000') delete q.tags; else if (tag && !(q.tags || []).includes(tag)) q.tags = (q.tags || []).concat(tag); if (st){ if (st === 'approved') delete q.st; else q.st = st; }
+    if (ch) q.ch = ch; if (cls) q.cls = cls; if (diff) q.diff = diff; if (fd !== '*'){ if (fd) q.fd = fd; else delete q.fd; } if (tp) q.tp = tp; if (tag === '\u0000') delete q.tags; else if (tag && !(q.tags || []).includes(tag)) q.tags = (q.tags || []).concat(tag); if (st){ if (st === 'approved') delete q.st; else q.st = st; } if (ty) q.ty = ty; if (pb){ if (pb === 'SB') delete q.pb; else q.pb = pb; }
     if (sec && !(q.options && sec !== 'A')){ q.sec = sec; q.marks = SEC_MARKS[sec]; }
     moved++;
   });
@@ -2428,7 +2441,7 @@ function parseBulk(text){
     let m;
     if ((m = line.match(/^Q\s*\d*\s*[.:)\-]\s*(.*)$/i))){ push(); cur = {q:m[1], options:[], answer:'', solution:''}; mode = 'q'; continue; }
     if (!cur) continue;
-    if ((m = line.match(/^(Topic|Sub\s*topic|Tags?|Level|Difficulty)\s*[:\-]\s*(.*)$/i))){ const k = m[1].toLowerCase().replace(/\s/g, ''), v = m[2].trim(); if (k === 'topic') cur.tp = v; else if (k === 'subtopic') cur.stp = v; else if (k.startsWith('tag')) cur.tags = v.split(/\s*[,;]\s*/).filter(Boolean); else { const d = v.toLowerCase(); cur.diff = d.startsWith('e') ? 'Easy' : d.startsWith('h') ? 'Hard' : 'Medium'; } continue; }
+    if ((m = line.match(/^(Topic|Sub\s*topic|Tags?|Level|Difficulty|Typology|Paper)\s*[:\-]\s*(.*)$/i))){ const k = m[1].toLowerCase().replace(/\s/g, ''), v = m[2].trim(); if (k === 'topic') cur.tp = v; else if (k === 'subtopic') cur.stp = v; else if (k === 'typology'){ const t = tyOf(v); if (t) cur.ty = t; } else if (k === 'paper'){ const d = v.toLowerCase(); cur.pb = d.startsWith('s') ? 'S' : d.startsWith('b') ? 'B' : ''; } else if (k.startsWith('tag')) cur.tags = v.split(/\s*[,;]\s*/).filter(Boolean); else { const d = v.toLowerCase(); cur.diff = d.startsWith('e') ? 'Easy' : d.startsWith('h') ? 'Hard' : 'Medium'; } continue; }
     if ((m = line.match(/^Ans(?:wer)?\s*[.:\-]\s*(.*)$/i))){ cur.answer = m[1]; mode = 'ans'; continue; }
     if ((m = line.match(/^Sol(?:ution)?\s*[.:\-]\s*(.*)$/i))){ cur.solution = m[1]; mode = 'sol'; continue; }
     if (mode === 'q' && /^\(?[a-d]\)/i.test(line)){
@@ -2449,7 +2462,7 @@ $('bAdd').onclick = () => {
   if (!items.length) return ($('bStatus').textContent = 'No questions found. Each question must start with “Q:”.');
   const keys = new Set(bank.map(q => norm(q.q)));
   review = items.map(x => {
-    const isMcq = x.options.length >= 4, sec = isMcq ? 'A' : (secSel === 'auto' ? 'C' : secSel), r = {keep:true, sec, q:x.q, answer:x.answer || '', solution:x.solution || '', ch:'', tp:x.tp, stp:x.stp, tags:x.tags, diff:x.diff};
+    const isMcq = x.options.length >= 4, sec = isMcq ? 'A' : (secSel === 'auto' ? 'C' : secSel), r = {keep:true, sec, q:x.q, answer:x.answer || '', solution:x.solution || '', ch:'', tp:x.tp, stp:x.stp, tags:x.tags, diff:x.diff, ty:x.ty, pb:x.pb};
     if (isMcq){ r.options = x.options.slice(0, 4); const l = (String(x.answer).match(/^\(?([a-d])\b/i) || [])[1]; r.correct = l ? 'abcd'.indexOf(l.toLowerCase()) : -1; r.answer = ''; r.ar = /assertion/i.test(x.q) && /reason/i.test(x.q); }
     if (keys.has(norm(x.q))){ r.dup = true; r.keep = false; } else keys.add(norm(x.q));
     return r;
@@ -3135,6 +3148,40 @@ let titleKeep = null;
 function mathErrs(t){ const out = []; if (!t) return out; const str = String(t); if (((str.match(/(^|[^\\])\$/g) || []).length) % 2) out.push('a $ … $ formula is not closed');
   try { TeX.split(str).forEach(p => { if (p.m == null) return; let d = 0; for (const ch of p.m){ if (ch === '{') d++; if (ch === '}') d--; if (d < 0) break; } if (d !== 0) out.push('brackets { } do not match in a formula'); else { try { TeX.mathml(p.m, p.d); } catch(e) { out.push('a formula cannot be read'); } } }); } catch(e) {}
   return [...new Set(out)]; }
+/* ---------- BLUEPRINT: chapter × section, typology, level, competency for one set ---------- */
+function bpStats(st){
+  const keys = st.sections.map(x => x.key), ch = {}, ty = {R:0, A:0, E:0, '-':0}, tyK = {}, df = {Easy:0, Medium:0, Hard:0}, orN = {}; let tot = 0, comp = 0, nq = 0, tyNone = 0;
+  st.sections.forEach(sec => { tyK[sec.key] = {R:0, A:0, E:0, '-':0};
+    sec.qs.forEach(q => { const m = sec.marks || 0, c = ch[q.ch || '—'] = ch[q.ch || '—'] || {}; const cl = c[sec.key] = c[sec.key] || {n:0, m:0}; cl.n++; cl.m += m;
+      tot += m; nq++; const t = q.ty || '-'; ty[t] += m; tyK[sec.key][t] += m; if (!q.ty) tyNone++; df[q.diff || 'Medium'] += m; if (isComp(q, sec.key)) comp += m; if (q.alt && q.alt.q) orN[sec.key] = (orN[sec.key] || 0) + 1; }); });
+  return {keys, ch, ty, tyK, df, orN, tot, comp, nq, tyNone, marks:Object.fromEntries(st.sections.map(x => [x.key, x.marks]))};
+}
+function dlBlueprint(){
+  if (!paper || paper.booklet) return status('Make a paper first.', true);
+  const st = paper.sets[cur] || paper.sets[0], b = bpStats(st), pc = m => b.tot ? Math.round(m / b.tot * 100) + '%' : '';
+  const kh = b.keys.map(k => `<th>${k}<br><small>${k === 'A' ? 'MCQ / A-R' : TYPES[k][1]} (${b.marks[k]})</small></th>`).join('');
+  const chs = Object.keys(b.ch).sort((x, y) => { const L = CHAPTERS[S.cls] || []; const i = L.indexOf(x), j = L.indexOf(y); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || x.localeCompare(y); });
+  const rowsCh = chs.map((c, i) => { const r = b.ch[c], m = b.keys.reduce((t, k) => t + (r[k] ? r[k].m : 0), 0);
+    return `<tr><td>${i + 1}</td><td style="text-align:left">${escH(c)}</td>${b.keys.map(k => `<td>${r[k] ? `${r[k].n} (${r[k].m})` : '–'}</td>`).join('')}<td><b>${m}</b></td><td>${pc(m)}</td></tr>`; }).join('');
+  const colN = k => st.sections.find(x => x.key === k).qs.length;
+  const totRow = `<tr><td></td><td style="text-align:left"><b>Total</b></td>${b.keys.map(k => `<td><b>${colN(k)} (${colN(k) * b.marks[k]})</b></td>`).join('')}<td><b>${b.tot}</b></td><td>100%</td></tr>`;
+  const orRow = Object.keys(b.orN).length ? `<tr><td></td><td style="text-align:left">Internal choice (OR)</td>${b.keys.map(k => `<td>${b.orN[k] || '–'}</td>`).join('')}<td></td><td></td></tr>` : '';
+  const tyRows = ['R','A','E','-'].filter(t => t !== '-' || b.ty['-']).map(t => `<tr><td style="text-align:left">${t === '-' ? 'Not set' : TY_NAME[t]}</td>${b.keys.map(k => `<td>${b.tyK[k][t] || '–'}</td>`).join('')}<td><b>${b.ty[t]}</b></td><td>${pc(b.ty[t])}</td></tr>`).join('');
+  const pbName = S.cls === 'X' && S.pb ? (S.pb === 'S' ? ' · Mathematics Standard (041)' : ' · Mathematics Basic (241)') : '';
+  const html = `<div class="rc-head">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
+  <h1>Blueprint – ${escH(S.title || 'Question paper')}</h1>
+  <table class="rc-info"><tr><td>Class: <b>${S.cls}</b>${pbName}</td><td>Maximum marks: <b>${b.tot}</b></td><td>Questions: <b>${b.nq}</b></td><td>Time: <b>${escH(S.time || '–')}</b></td>${paper.sets.length > 1 ? `<td>${st.label}</td>` : ''}</tr></table>
+  <h2>Chapter-wise distribution · number of questions (marks)</h2>
+  <table class="rc-t"><tr><th>#</th><th style="text-align:left">Chapter</th>${kh}<th>Marks</th><th>%</th></tr>${rowsCh}${totRow}${orRow}</table>
+  <h2>Typology of questions (marks)</h2>
+  <table class="rc-t"><tr><th style="text-align:left">Typology</th>${kh}<th>Marks</th><th>%</th></tr>${tyRows}</table>
+  <h2>Difficulty level and competency (marks)</h2>
+  <table class="rc-t"><tr><th>Easy</th><th>Medium</th><th>Hard</th><th>Competency-focused</th></tr><tr>${['Easy','Medium','Hard'].map(d => `<td>${b.df[d]} (${pc(b.df[d])})</td>`).join('')}<td>${b.comp} (${pc(b.comp)})</td></tr></table>
+  <p style="font-size:9pt;color:#555;margin-top:3mm">OR questions are from the same chapter as the main question and are not counted again. Competency-focused = MCQs, Assertion–Reason, case studies and questions tagged Competency-based or Case-based.${paper.sets.length > 1 && S.setMode === 'different' ? ' Other sets match this set question by question (same chapter, marks and level).' : ''}</p>
+  <div class="rc-sign"><span>Prepared by</span><span>Checked by</span></div>`;
+  printReport(html, `Blueprint-${(S.title || 'paper').replace(/[^\w]+/g, '-')}-Class-${S.cls}`);
+}
+$('dlBp').onclick = dlBlueprint;
 function auditPaper(){
   const R = [], add = (lv, t) => R.push({lv, t}); if (!paper) return {R, bad:0, warn:0};
   if (paper.booklet){ add('ok', 'Booklet: questions come with their answers.'); return {R, bad:0, warn:0}; }
@@ -3188,6 +3235,15 @@ function auditPaper(){
       sec.qs.filter(q => q.ar && (!q.options || q.options.length !== 4)).length && broken.push(`${setName(i)}Section ${sec.key} (an A-R question has no 4 codes)`); }));
     if (broken.length) add('bad', `Assertion–Reason questions are not together: ${[...new Set(broken)].join(', ')}. Make the paper again or Swap.`);
     else if (arN) add(S.arCodes !== false ? 'ok' : 'warn', S.arCodes !== false ? 'Assertion–Reason questions are together at the end of the section, codes printed once.' : 'Assertion–Reason codes are printed under every question. Tick “print the 4 codes once” to save space.'); }
+  // 6c. typology and competency (CBSE question-paper design)
+  if (S.mode === 'test') paper.sets.slice(0, 1).forEach(st => { const b = bpStats(st); if (!b.tot) return;
+    const pc = m => Math.round(m / b.tot * 100);
+    add(pc(b.comp) >= 50 ? 'ok' : 'warn', `Competency-focused questions: ${b.comp} of ${b.tot} marks (${pc(b.comp)}%)${pc(b.comp) >= 50 ? '.' : ' – CBSE asks for about 50%. Tag more questions “Competency-based” or “Case-based”.'} (MCQs, A-R and case studies count.)`);
+    const tyTxt = ['R','A','E'].filter(k => b.ty[k]).map(k => `${TY_SHORT[k]} ${pc(b.ty[k])}%`).join(' · ');
+    if (b.tyNone === b.nq) add('warn', 'Typology is not set for any question. Set it in the bank (Remembering & Understanding / Applying / Analysing) to see the typology balance.');
+    else add(b.tyNone ? 'warn' : 'ok', `Typology (by marks): ${tyTxt}${b.tyNone ? ` · ${b.tyNone} question${b.tyNone > 1 ? 's' : ''} (${pc(b.ty['-'])}% marks) without typology` : ''}.`);
+    if (S.cls === 'X' && S.pb){ const wrong = st.sections.flatMap(x => x.qs).filter(q => q.pb && q.pb !== S.pb).length; add(wrong ? 'bad' : 'ok', wrong ? `${wrong} question${wrong > 1 ? 's are' : ' is'} marked for the other paper (${S.pb === 'S' ? 'Basic' : 'Standard'} only). Swap them.` : `Mathematics ${S.pb === 'S' ? 'Standard (041)' : 'Basic (241)'}: no question from the other paper.`); }
+  });
   // 7. header
   if (!String(S.title || '').trim()) add('warn', 'The paper has no title.'); if (S.mode === 'test' && !String(S.time || '').trim()) add('warn', 'Time allowed is empty.');
   return {R, bad:R.filter(x => x.lv === 'bad').length, warn:R.filter(x => x.lv === 'warn').length};
@@ -5043,7 +5099,7 @@ function gSearch(){
   const q = $('gSearch').value.trim().toLowerCase(), box = $('gResults'); box.textContent = ''; if (q.length < 2) return;
   const sec = (title, rows, make) => { if (!rows.length) return; box.append(el('div', `${title} (${rows.length})`, 'grp')); rows.slice(0, 6).forEach(x => box.append(make(x))); if (rows.length > 6) box.append(el('p', `…and ${rows.length - 6} more`, 'hint')); };
   const row = (main, sub, fn) => { const b = el('button', null, 'gres'); b.type = 'button'; b.append(el('b', main), el('span', sub)); b.onclick = fn; return b; };
-  sec('Questions', bank.filter(x => (x.q + ' ' + (x.tp || '') + ' ' + x.ch).toLowerCase().includes(q)), x => row(x.q.replace(/\$/g, '').slice(0, 90), `Class ${x.cls} · ${x.ch} · Section ${x.sec}`, () => { go('bank'); $('lFind').value = $('gSearch').value.trim(); for (const id of ['lCls','lSec','lCh','lDiff','lTp','lTag','lSt']) $(id).value = ''; $('lFd').value = '*'; renderList(); $('list').scrollIntoView({behavior:'smooth'}); }));
+  sec('Questions', bank.filter(x => (x.q + ' ' + (x.tp || '') + ' ' + x.ch).toLowerCase().includes(q)), x => row(x.q.replace(/\$/g, '').slice(0, 90), `Class ${x.cls} · ${x.ch} · Section ${x.sec}`, () => { go('bank'); $('lFind').value = $('gSearch').value.trim(); for (const id of ['lCls','lSec','lCh','lDiff','lTp','lTag','lSt','lTy','lPb']) $(id).value = ''; $('lFd').value = '*'; renderList(); $('list').scrollIntoView({behavior:'smooth'}); }));
   sec('Students', students.filter(x => [x.name, x.roll, x.broll, x.phone, x.batch].join(' ').toLowerCase().includes(q)), x => row(x.name, `Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.roll ? ' · Roll ' + x.roll : ''}${x.broll ? ' · Board ' + x.broll : ''}`, () => { stTab = 'ana'; anTab = 'stu'; go('stud'); $('anCls').value = x.cls; renderStud(); $('anStuSel').value = x.id; renderStuAna(); }));
   sec('Papers', papers.filter(x => x.name.toLowerCase().includes(q)), x => row(x.name, `${new Date(x.date).toLocaleDateString('en-IN')} · Class ${x.cls}`, () => openPaper(x, false)));
   sec('Results', results.filter(x => x.name.toLowerCase().includes(q)), x => row(x.name, `Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}`, () => { stTab = 'res'; go('stud'); $('rsTest').value = x.id; renderResult(); }));
@@ -5380,7 +5436,7 @@ function saveReview(ev){
   kept.forEach(r => {
     const item = {id:uid(), cls, ch:r.ch || ch, sec:r.sec, diff:r.diff || 'Medium', marks:SEC_MARKS[r.sec], q:r.q.trim(), answer:(r.answer || '').trim(), solution:(r.solution || '').trim()};
     if ($(P + 'Fd').value) item.fd = $(P + 'Fd').value; if ($(P + 'Yr').value.trim()) item.yr = $(P + 'Yr').value.trim();
-    const tp = r.tp || $(P + 'Tp').value.trim(); if (tp) item.tp = tp; if (r.stp) item.stp = r.stp; if (r.tags && r.tags.length) item.tags = r.tags; if ($(P + 'St').value !== 'approved') item.st = $(P + 'St').value;
+    const tp = r.tp || $(P + 'Tp').value.trim(); if (tp) item.tp = tp; if (r.stp) item.stp = r.stp; if (r.tags && r.tags.length) item.tags = r.tags; if (r.ty) item.ty = r.ty; if (r.pb) item.pb = r.pb; if ($(P + 'St').value !== 'approved') item.st = $(P + 'St').value;
     if (r.img) item.img = r.img;
     if (r.sec === 'A'){
       const opts = (r.options || []).map(o => (o || '').trim());
