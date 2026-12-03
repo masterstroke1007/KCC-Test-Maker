@@ -216,9 +216,11 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
   body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   .top{position:static;padding:10px 14px 10px}
   html{scroll-padding-top:10px;scroll-padding-bottom:96px}
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;background:#1b2a5e;border-top:3px solid var(--gold);padding:4px 4px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;background:#1b2a5e;border-top:3px solid var(--gold);padding:4px 4px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,1fr);gap:1px}
   .nav button{flex-direction:column;gap:1px;padding:5px 1px;min-height:54px;font-size:10px;border-radius:10px;justify-content:center;line-height:1.1;text-align:center}
   .nav button svg{width:23px;height:23px}
+  .nav button.nh{display:none}
+  .nav{font-size:10.5px}
   .nav button.on{background:var(--gold);color:#1b2a5e}
   .tiles{grid-template-columns:1fr 1fr}.qa{grid-template-columns:1fr 1fr}.twocol{grid-template-columns:1fr}
   .hi{font-size:23px}
@@ -244,18 +246,25 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
 </div>
 
 <header class="top">
-  <div class="brand"><div class="logo" id="brandLogo">KCC</div><div class="bt"><h1>KCC Teacher Pro</h1><div class="sub" id="brandSub">Test &amp; Worksheet Maker</div></div><button class="install hide" id="install">Install app</button></div>
-  <div class="nav" id="nav"><button data-p="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button data-p="make"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Make paper</span></button><button data-p="bank"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Question bank</span></button><button data-p="papers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>My papers</span></button><button data-p="stud"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>Class</span></button><button type="button" id="navAtt" data-a="att"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="m8.5 12.5 2.3 2.3 4.7-4.7"/></svg><span>Attendance</span></button><button data-p="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Settings</span></button></div>
+  <div class="brand"><div class="logo" id="brandLogo"></div><div class="bt"><h1>KCC Teacher Pro</h1><div class="sub" id="brandSub">Test &amp; Worksheet Maker</div></div><button class="install hide" id="install">Install app</button></div>
+  <div class="nav" id="nav"><button data-p="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button data-p="make"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Make paper</span></button><button data-p="bank"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Question bank</span></button><button data-p="papers" class="nh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>My papers</span></button><button data-p="stud"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>Class</span></button><button type="button" id="navAtt" data-a="att"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="m8.5 12.5 2.3 2.3 4.7-4.7"/></svg><span>Attendance</span></button><button data-p="setup" class="nh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Settings</span></button><button type="button" id="navMore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></button></div>
 </header>
 <div id="bkToast" class="hide" role="status"><span><b>Backup due.</b> Your data is only on this phone. Save a copy to Google Drive or WhatsApp.</span><button type="button" id="bkToastGo" class="main small">Save now</button><button type="button" id="bkToastLater" class="small">Later</button></div>
 <div id="fbToast" class="hide" role="status"><span id="fbToastText"></span><button type="button" id="fbToastGo" class="main small">Bring it to this phone</button><button type="button" id="fbToastLater" class="small">Later</button></div>
 
 <!-- ============ HOME ============ -->
+<button type="button" id="helpBtn" aria-label="Help" style="position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;width:38px;height:38px;border-radius:50%;padding:0;font-weight:800;font-size:18px;background:#fff;color:#1b2a5e;border:2px solid #1b2a5e;box-shadow:0 2px 8px #0003">?</button>
+<div id="helpSheet" class="hide" style="position:fixed;inset:0;z-index:260;background:#0006" role="dialog" aria-label="Help"><div style="position:absolute;left:0;right:0;bottom:0;max-height:75vh;overflow:auto;background:var(--bg,#f7f3ea);border-radius:16px 16px 0 0;padding:16px 16px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto"><h2 id="helpTitle" style="margin-top:0"></h2><div id="helpBody"></div><button type="button" class="small" id="helpClose" style="margin-top:10px">Close</button></div></div>
+<div id="moreSheet" class="hide" style="position:fixed;inset:0;z-index:250;background:#0006" role="dialog" aria-label="More">
+  <div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg,#f7f3ea);border-radius:16px 16px 0 0;padding:14px 14px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto">
+    <div class="qa" id="moreList"></div>
+  </div>
+</div>
 <main class="wrap one" id="p-home">
 <section class="home">
   <div class="hello"><div><div class="hi" id="hHi">Namaste</div><div class="hd" id="hDate"></div></div><div class="slogan" id="hSlogan"></div></div>
   <div class="card"><input type="search" id="gSearch" placeholder="Search questions, students, papers, results…" aria-label="Search everything"><div id="gResults"></div></div>
-  <div class="card"><h2>Today</h2><div id="hToday"></div></div>
+  <div class="card"><h2>Today’s work</h2><div id="hWork"></div><div id="hToday"></div></div>
   <div class="tiles" id="hTiles"></div>
   <div class="card"><h2>Quick actions</h2><div class="qa" id="hQuick"></div></div>
   <div class="card hide warnc" id="hBackup"></div>
@@ -325,7 +334,7 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
       <optgroup label="My patterns" id="myPats"></optgroup>
     </select>
     <div class="bar" style="margin-top:6px"><button class="small" id="patSave">Save as my pattern</button><button class="small hide" id="patDel">Delete this pattern</button></div>
-    <div class="bar hide" id="patNameRow"><input type="text" id="patName" class="grow" placeholder="Name, e.g. KCC Weekly Test 25" aria-label="Pattern name"><button class="small" id="patOk">Save</button></div>
+    <div class="bar hide" id="patNameRow"><input type="text" id="patName" class="grow" placeholder="Name, e.g. Weekly Test 25" aria-label="Pattern name"><button class="small" id="patOk">Save</button></div>
     <table class="sec" style="margin-top:10px"><thead><tr><th></th><th>Section</th><th>Qns</th><th>Marks</th><th title="Questions with internal choice">OR</th><th>In bank</th></tr></thead><tbody id="secBody"></tbody></table>
     <div class="total" id="total"></div>
     <label class="chk"><input type="checkbox" id="showMarks"> Print marks against questions</label>
@@ -364,7 +373,7 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
   <div class="card">
     <h2>5. Layout &amp; print</h2>
     <label for="style">Paper style</label>
-    <select id="style"><option value="simple">Simple</option><option value="kcc">KCC designed (like your sample)</option></select>
+    <select id="style"><option value="simple">Simple</option><option value="kcc">Designed (coloured header &amp; footer)</option></select>
     <div id="kccBox" class="hide">
       <div class="row">
         <div><label for="testName">Test name</label><input type="text" id="testName"></div>
@@ -792,6 +801,13 @@ Level: Hard</pre>
   </div>
 
   <div id="st-res" class="hide">
+    <div class="card" id="mrCard">
+      <h2>Monthly report to parents</h2>
+      <p class="hint">One WhatsApp message per student: attendance of the month, tests of the month and fees. Tap WhatsApp – the message is ready, you only press Send.</p>
+      <div class="row"><div><label for="mrMonth">Month</label><input type="month" id="mrMonth"></div><div><label for="mrCls">Class</label><select id="mrCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="mrBatch">Batch</label><select id="mrBatch"><option value="">All batches</option></select></div></div>
+      <label class="chk"><input type="checkbox" id="mrFee" checked> Include fees</label>
+      <div class="list" id="mrList" style="margin-top:8px"></div>
+    </div>
     <div class="card">
       <h2>Result sheet</h2>
       <select id="rsTest" aria-label="Test"></select>
@@ -826,7 +842,7 @@ Level: Hard</pre>
       <p class="hint">Tap a name to mark absent; tap again for present. Nothing is recorded until you tap “Mark attendance”.</p>
       <div class="attgrid" id="atList"></div>
       <p class="total" id="atSum"></p>
-      <div class="bar" style="margin-top:8px"><button id="atMark" type="button" style="flex:1;min-height:48px;font-size:16px;font-weight:700">✓ Mark attendance</button><button id="atUndo" type="button" class="small hide">Cancel changes</button></div>
+      <div class="bar" style="margin-top:8px"><button id="atMark" type="button" style="flex:1;min-height:48px;font-size:16px;font-weight:700">✓ Mark attendance</button><button id="atUndo" type="button" class="small hide">Cancel changes</button><button id="atShare" type="button" class="small hide">Share summary</button></div>
       <div class="bar" id="atAbBar"></div>
       <div class="list hide" id="atAbList" style="margin-top:8px"></div>
     </div>
@@ -866,6 +882,7 @@ Level: Hard</pre>
     <div class="card hide" id="pyBox">
       <h2 id="pyTitle">Fees received</h2>
       <p class="hint" id="pyInfo"></p>
+      <label for="pyFor">For</label><select id="pyFor"></select>
       <div class="row"><div><label for="pyAmt">Amount (₹)</label><input type="number" id="pyAmt" inputmode="numeric" min="1"></div><div><label for="pyDate">Date</label><input type="date" id="pyDate"></div><div><label for="pyMode">Mode</label><select id="pyMode"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option><option>Other</option></select></div></div>
       <label for="pyNote">Note / UPI ref. no. (optional)</label><input type="text" id="pyNote">
       <div class="bar" style="margin-top:8px"><button class="main grow" id="pySave">Save &amp; make receipt</button><button id="pyCancel">Cancel</button></div>
@@ -934,21 +951,54 @@ Level: Hard</pre>
 </main>
 <datalist id="batchList"></datalist>
 
+<div id="wz" class="hide" style="position:fixed;inset:0;z-index:300;background:var(--bg,#f7f3ea);overflow:auto;padding:16px 14px 40px">
+  <div class="card" style="max-width:560px;margin:0 auto">
+    <p class="hint" id="wzStep" style="margin:0"></p>
+    <div id="wz1">
+      <h2>Welcome! Let’s set up your app</h2>
+      <p class="hint">This goes on top of every paper, receipt and report card. You can change it any time in Settings.</p>
+      <label for="wzInst">School / coaching name *</label><input type="text" id="wzInst" placeholder="e.g. Sharma Classes">
+      <label for="wzLine2">Address or second line</label><input type="text" id="wzLine2" placeholder="e.g. Main Market, Rohini">
+      <label for="wzTeacher">Your name (as it should print)</label><input type="text" id="wzTeacher" placeholder="e.g. R. K. Sharma">
+      <div class="row"><div><label for="wzPhone">Phone</label><input type="text" id="wzPhone" inputmode="tel"></div><div><label for="wzBrand">Short name</label><input type="text" id="wzBrand" placeholder="e.g. SC"></div></div>
+      <label for="wzLogo">Logo (optional)</label><input type="file" id="wzLogo" accept="image/*"><p class="hint" id="wzLogoInfo"></p>
+    </div>
+    <div id="wz2" class="hide">
+      <h2>What do you teach?</h2>
+      <label for="wzSubj">Main subject</label><select id="wzSubj"></select>
+      <label>Classes</label><div class="chips" id="wzCls"></div>
+      <p class="hint">The app opens papers and attendance for the first class you tick.</p>
+    </div>
+    <div id="wz3" class="hide">
+      <h2>Keep your work safe</h2>
+      <p class="hint">Everything is saved on this phone. Log in with Google once so your question bank, students and fees are backed up and come back on a new phone.</p>
+      <button class="main full" id="wzLogin" type="button">Log in with Google for backup</button>
+      <p class="hint" style="margin-top:10px">Or skip for now – you can do it later in Settings → Cloud backup.</p>
+    </div>
+    <p class="status" id="wzStatus" aria-live="polite"></p>
+    <div class="bar" style="margin-top:10px"><button id="wzBack" type="button">Back</button><button class="main grow" id="wzNext" type="button">Next</button></div>
+  </div>
+</div>
 <main class="wrap one hide" id="p-setup">
 <section style="max-width:640px">
+  <div class="card" id="dropCard"><h2>Removed topics (syllabus)</h2><p class="hint">Paper check warns when a question has one of these words. One per line. For Mathematics a starting list is filled in – check it against the current CBSE syllabus and change it as needed.</p>
+    <div class="row"><div><label for="dropCls">Class</label><select id="dropCls"><option>IX</option><option selected>X</option><option>XI</option><option>XII</option></select></div></div>
+    <textarea id="dropTxt" rows="6" style="margin-top:6px"></textarea><div class="bar" style="margin-top:6px"><button class="small" id="dropSave" type="button">Save list</button><button class="small" id="dropReset" type="button">Use starting list</button><span class="hint" id="dropMsg"></span></div></div>
   <div class="card">
     <h2>Paper header</h2>
-    <div class="seg"><button id="hKcc">Krishna Coaching Centre</button><button id="hDev">The Dev Public School</button></div>
+    <div class="seg" id="hdrList"></div>
+    <button class="small" id="wzAgain" type="button" style="margin-top:6px">Run first-time setup again</button>
+    <p class="hint" id="hdrHint" style="margin-top:4px">Save a header to switch between schools / coaching in one tap.</p>
     <label for="inst">Institute name</label><input type="text" id="inst">
     <label for="line2">Second line</label><input type="text" id="line2">
     <label for="teacher">Teacher line</label><input type="text" id="teacher">
     <div class="row">
       <div><label for="subject">Subject</label><input type="text" id="subject"></div>
       <div><label for="phone">Phone</label><input type="text" id="phone" inputmode="tel"></div>
-      <div><label for="brand">Short name</label><input type="text" id="brand" placeholder="KCC"></div>
+      <div><label for="brand">Short name</label><input type="text" id="brand" placeholder="e.g. ABC"></div>
       <div><label for="slogan">Footer line</label><input type="text" id="slogan"></div>
     </div>
-    <p class="hint">Subject, phone, short name and footer line are used by the “KCC designed” paper style.</p>
+    <p class="hint">Subject, phone, short name and footer line are used by the “Designed” paper style and on receipts.</p>
     <label for="logo">Logo (optional)</label><input type="file" id="logo" accept="image/*">
     <div class="bar" style="margin-top:8px"><span id="logoInfo" class="hint grow"></span><button class="small" id="logoDel">Remove logo</button></div>
   </div>
@@ -1515,9 +1565,10 @@ const IDB = (() => {
 })();
 let bank = [], useLS = false, cover = null;
 const sampleBank = () => SAMPLE.map(q => ({id:uid(),cls:'X',ch:QE,diff:'Medium',marks:SEC_MARKS[q.sec],...q}));
-let S = Object.assign({mode:'test',cls:'X',title:'Class Test – Quadratic Equations',time:'',date:'',showMarks:true,sets:1,setMode:'shuffle',preset:'class20',secs:null,chapters:[],picks:[],inst:HEADERS.kcc[0],line2:HEADERS.kcc[1],teacher:HEADERS.kcc[2],logo:null,
+const S_HAD = load('kccSettings', null) != null;
+let S = Object.assign({mode:'test',cls:'X',title:'Class Test – Quadratic Equations',time:'',date:'',showMarks:true,sets:1,setMode:'shuffle',preset:'class20',secs:null,chapters:[],picks:[],inst:'',line2:'',teacher:'',logo:null,
   avoid:true,mix:{on:false,e:30,m:50,h:20},weights:{on:false,map:{}},cols:1,instrOn:false,instr:'',coverOn:false,myPats:[],
-  pick:'random',chosen:[],bp:{},style:'simple',testName:'Practice Test',testNo:'01',chNo:'',chName:'',topics:'',subject:'Mathematics',phone:'7011185598',brand:'KCC',slogan:'Be A Better Version of Your Self',bw:false,fmt:'docx',arCodes:true,keepQ:false,bkGroup:'type',bkMax:0,bkAns:'',bkSol:false,bkTags:false,font:'Cambria',fsz:11,margin:'normal',space:'none',spStyle:'lines',wsType:'Practice',tags:[],tpSel:[],tagSel:[],folders:[],fdSel:[]}, load('kccSettings', {}));
+  pick:'random',chosen:[],bp:{},style:'simple',testName:'Practice Test',testNo:'01',chNo:'',chName:'',topics:'',subject:'Mathematics',phone:'',brand:'',slogan:'',bw:false,fmt:'docx',arCodes:true,keepQ:false,bkGroup:'type',bkMax:0,bkAns:'',bkSol:false,bkTags:false,font:'Cambria',fsz:11,margin:'normal',space:'none',spStyle:'lines',wsType:'Practice',tags:[],tpSel:[],tagSel:[],folders:[],fdSel:[]}, load('kccSettings', {}));
 function applyPreset(p){
   S.preset = p;
   if (p.startsWith('my:')){
@@ -1528,6 +1579,9 @@ function applyPreset(p){
   const P = PRESETS[p]; S.mode = P.mode; S.time = P.time; S.secs = {}; for (const k in P.secs){ const [on,c,m,o] = P.secs[k]; S.secs[k] = {on:!!on,count:c,marks:m,or:o || 0}; }
 }
 if (!S.secs) applyPreset(S.preset);
+if (!Array.isArray(S.headers)){ S.headers = S_HAD && [HEADERS.kcc[0], HEADERS.dev[0]].includes(S.inst) || S.phone === '7011185598' ? [HEADERS.kcc.slice(), HEADERS.dev.slice()] : []; }
+if (S.setupDone == null) S.setupDone = S_HAD;
+const brandTxt = () => (S.brand || '').trim() || (S.inst || '').split(/\s+/).filter(w => /^[A-Za-z]/.test(w) && !/^(of|the|and|&)$/i.test(w)).map(w => w[0].toUpperCase()).join('').slice(0, 4) || 'TP';
 function saveS(){ fbMark(); if (!store('kccSettings', S)) status('Could not save settings (browser storage is full or blocked).', true); }
 function saveBank(){
   fbMark();
@@ -1599,9 +1653,30 @@ $('nav').addEventListener('click', e => {
   if (!navBusy) navSaveScroll();
   if (viewArch && p !== 'stud') exitArch();
   if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); fillSubjUI(); fillTeachersUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); renderLib(); }
-  navPush();
+  navPush(); navMoreOn();
 });
 
+const HELP = {
+  home:['Home', ['“Today’s work” lists what is still to do: attendance not marked, fees overdue, questions in Draft, backup. Tap the button on a line to do it.', 'Search at the top finds questions, students, papers and results.', 'Quick actions open the most used screens.']],
+  make:['Make paper', ['Pick the class, the pattern (Board 80, Unit test 40, Class test 20 or your own) and how to pick questions: Random, Choose myself or Blueprint.', 'Tap “Make paper from bank”. Use Swap on any question to change it – the new one keeps the same chapter and level.', 'Open “Paper check” before downloading: it checks marks, answers, repeats, chapter coverage, A-R, case studies, typology, competency %, time and removed topics.', 'Download the paper, answer key, marking scheme and blueprint. Word files keep real equations.']],
+  bank:['Question bank', ['Add one question with the form, or import many from PDF, Word or pasted text – you check them before they are saved.', 'Set chapter, level, typology and (Class X) Standard / Basic for each question. Use “Change shown questions” to set them for many at once.', '“Find similar questions” shows near-duplicates. Archive keeps a question but never uses it in papers.']],
+  papers:['My papers', ['Papers are saved here when you download or share them. Open one to change it, or make a copy.', 'Archive old papers to keep the list short – they stay safe under “Archived”.']],
+  setup:['Settings', ['Paper header: save one header per school / coaching and switch with one tap.', 'Cloud backup: log in with Google once – your work is saved to the cloud automatically.', 'Removed topics: words that Paper check warns about.']],
+  'stud:list':['Students', ['Add students one by one or many at once. Each student can have a photo, roll number, batch and parent phone.']],
+  'stud:att':['Attendance', ['Tap a name to mark absent, tap again for present. Nothing is saved until you tap “Mark attendance”.', 'After marking, share the class summary or message the parents of absent students.']],
+  'stud:marks':['Enter marks', ['Create a test, then type the marks. Question-wise marks give chapter-wise analysis.']],
+  'stud:res':['Results', ['Result sheet with ranks, PDF and WhatsApp share.', '“Monthly report to parents” sends each parent the month’s attendance, test marks and fees on WhatsApp.']],
+  'stud:ana':['Analysis', ['Weak chapters for the class and for each student, and re-teach groups.']],
+  'stud:plan':['Planner', ['Timetable, syllabus progress, homework and reminders. Today’s classes show on Home.']],
+  'stud:fees':['Fees', ['Set a fee plan (installments or monthly). Tap “Installments” to mark each one paid with date and mode, or Edit it later.', 'Remind parents on WhatsApp or SMS; receipts can be printed or sent.']]
+};
+function openHelp(){ const pg = navCur().p, key = pg === 'stud' ? 'stud:' + stTab : pg, h = HELP[key] || HELP.home; $('helpTitle').textContent = 'Help · ' + h[0]; const b = $('helpBody'); b.textContent = ''; const ul = el('ul'); ul.style.paddingLeft = '18px'; h[1].forEach(t => ul.append(el('li', t))); b.append(ul); $('helpSheet').classList.remove('hide'); }
+$('helpBtn').onclick = openHelp; $('helpClose').onclick = () => $('helpSheet').classList.add('hide'); $('helpSheet').onclick = e => { if (e.target === $('helpSheet')) $('helpSheet').classList.add('hide'); };
+const MORE = [['My papers', () => go('papers')], ['Settings', () => go('setup')], ['Students', () => { stTab = 'list'; go('stud'); }], ['Enter marks', () => { stTab = 'marks'; go('stud'); }], ['Results', () => { stTab = 'res'; go('stud'); }], ['Analysis', () => { stTab = 'ana'; go('stud'); }], ['Fees', () => { stTab = 'fees'; go('stud'); }], ['Planner', () => { stTab = 'plan'; go('stud'); }], ['Monthly report to parents', () => { stTab = 'res'; go('stud'); setTimeout(() => $('mrCard').scrollIntoView({behavior:'smooth', block:'start'}), 80); }], ['Help', () => openHelp()]];
+function openMore(){ const l = $('moreList'); l.textContent = ''; MORE.forEach(([t, f], i) => { const b = el('button', t, i < 2 ? 'main' : ''); b.type = 'button'; b.onclick = () => { $('moreSheet').classList.add('hide'); f(); }; l.append(b); }); $('moreSheet').classList.remove('hide'); }
+$('navMore').onclick = openMore;
+$('moreSheet').onclick = e => { if (e.target === $('moreSheet')) $('moreSheet').classList.add('hide'); };
+function navMoreOn(){ const p = ['papers','setup'].find(id => !$('p-' + id).classList.contains('hide')); $('navMore').classList.toggle('on', !!p); }
 $('navAtt').onclick = () => { stTab = 'att'; go('stud'); $('atDate').value = ymd(); renderAtt(); };
 /* ---------- PHONE BACK BUTTON: go to the previous screen instead of leaving the app ---------- */
 let navBusy = false, navExitAt = 0;
@@ -1629,7 +1704,7 @@ try { history.replaceState({kcc:1, root:1}, ''); history.pushState({kcc:1, p:'ho
 const go = p => document.querySelector(`#nav [data-p=${p}]`).click();
 function brand(){
   const lg = $('brandLogo'); lg.textContent = '';
-  if (S.logo){ const i = new Image(); i.src = S.logo.data; i.alt = ''; lg.append(i); lg.classList.add('img'); } else { lg.textContent = S.brand || 'KCC'; lg.classList.remove('img'); }
+  if (S.logo){ const i = new Image(); i.src = S.logo.data; i.alt = ''; lg.append(i); lg.classList.add('img'); } else { lg.textContent = brandTxt(); lg.classList.remove('img'); }
   $('brandSub').textContent = [S.teacher, 'Test & Worksheet Maker'].filter(Boolean).join(' · ');
 }
 function renderHome(){
@@ -2472,10 +2547,19 @@ $('bAdd').onclick = () => {
 };
 
 /* ---------- SETUP ---------- */
-function fillSetup(){ showCover(); $('inst').value = S.inst; $('line2').value = S.line2; $('teacher').value = S.teacher; for (const id of ['subject','phone','brand','slogan']) $(id).value = S[id] || ''; $('logoInfo').textContent = S.logo ? 'Logo added.' : 'No logo.'; }
+function fillSetup(){ showCover(); fillHdrs(); fillDrop(); $('inst').value = S.inst; $('line2').value = S.line2; $('teacher').value = S.teacher; for (const id of ['subject','phone','brand','slogan']) $(id).value = S[id] || ''; $('logoInfo').textContent = S.logo ? 'Logo added.' : 'No logo.'; }
 for (const id of ['inst','line2','teacher','subject','phone','brand','slogan']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); brand(); });
-$('hKcc').onclick = () => { [S.inst, S.line2, S.teacher] = HEADERS.kcc; saveS(); fillSetup(); };
-$('hDev').onclick = () => { [S.inst, S.line2, S.teacher] = HEADERS.dev; saveS(); fillSetup(); };
+$('wzAgain').onclick = () => openWizard();
+function fillDrop(){ $('dropTxt').value = dropList($('dropCls').value).join('\n'); $('dropMsg').textContent = ''; }
+$('dropCls').onchange = fillDrop;
+$('dropSave').onclick = () => { S.drop = S.drop || {}; S.drop[$('dropCls').value] = $('dropTxt').value; saveS(); $('dropMsg').textContent = 'Saved ✓'; };
+$('dropReset').onclick = () => { if (S.drop) delete S.drop[$('dropCls').value]; saveS(); fillDrop(); $('dropMsg').textContent = 'Starting list back.'; };
+function fillHdrs(){ const box = $('hdrList'); box.textContent = '';
+  (S.headers || []).forEach((h, i) => { const b = el('button', h[0] || '(no name)'); b.type = 'button'; if (h[0] === S.inst && (h[1] || '') === (S.line2 || '') && (h[2] || '') === (S.teacher || '')) b.classList.add('on');
+    b.onclick = () => { [S.inst, S.line2, S.teacher] = [h[0] || '', h[1] || '', h[2] || '']; saveS(); fillSetup(); brand(); }; box.append(b); });
+  const sv = el('button', '+ Save this header'); sv.type = 'button'; sv.onclick = () => { if (!S.inst.trim()) return status('Type the institute name first.', true); const h = [S.inst.trim(), (S.line2 || '').trim(), (S.teacher || '').trim()];
+    S.headers = (S.headers || []).filter(x => x[0] !== h[0]).concat([h]); saveS(); fillHdrs(); status('Header saved.'); }; box.append(sv);
+  if ((S.headers || []).length){ const rm = el('button', 'Remove current'); rm.type = 'button'; rm.onclick = () => { S.headers = S.headers.filter(x => x[0] !== S.inst); saveS(); fillHdrs(); }; box.append(rm); } }
 $('logo').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const img = new Image(); img.onload = () => {
@@ -2503,7 +2587,7 @@ function markUsed(){
 }
 function saveFile(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 function backupBlob(){ return new Blob([JSON.stringify(allData(), null, 1)], {type:'application/json'}); }
-$('bkShare').onclick = async () => { const d = ymd(), f = new File([backupBlob()], `kcc-backup-${d}.json`, {type:'application/json'}); try { if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:'KCC backup ' + d}); S.lastBackup = Date.now(); saveS(); $('bkStatus').textContent = 'Backup shared. Choose Google Drive or WhatsApp (“Message yourself”) to keep it safe.'; } else { $('bkSave').click(); $('bkStatus').textContent = 'This phone cannot share files from here, so the backup was downloaded. Upload it to Google Drive from your Downloads.'; } } catch(e) { if (e && e.name !== 'AbortError') $('bkStatus').textContent = 'Could not share. Use Download backup.'; } };
+$('bkShare').onclick = async () => { const d = ymd(), f = new File([backupBlob()], `kcc-backup-${d}.json`, {type:'application/json'}); try { if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:brandTxt() + ' backup ' + d}); S.lastBackup = Date.now(); saveS(); $('bkStatus').textContent = 'Backup shared. Choose Google Drive or WhatsApp (“Message yourself”) to keep it safe.'; } else { $('bkSave').click(); $('bkStatus').textContent = 'This phone cannot share files from here, so the backup was downloaded. Upload it to Google Drive from your Downloads.'; } } catch(e) { if (e && e.name !== 'AbortError') $('bkStatus').textContent = 'Could not share. Use Download backup.'; } };
 $('bkSave').onclick = () => { const d = new Date().toISOString().slice(0,10); saveFile(backupBlob(), `kcc-backup-${d}.json`); $('bkStatus').textContent = 'Backup downloaded.'; S.lastBackup = Date.now(); delete S.bkSnooze; saveS(); $('bkToast').classList.add('hide'); if (!$('p-home').classList.contains('hide')) renderHome(); };
 // add everything from a backup (file or cloud) that this phone does not have yet; nothing here is deleted
 async function mergeBackup(j){
@@ -2563,7 +2647,7 @@ function drawMasthead(set, kind, logo){
   else {
     poly(g, [[X(42), X(10)], [X(205), X(10)], [X(178), X(90)], [X(15), X(90)]]); g.fillStyle = NAVY; g.fill();
     poly(g, [[X(188), X(10)], [X(205), X(10)], [X(178), X(90)], [X(161), X(90)]]); g.fillStyle = YEL; g.fill();
-    g.fillStyle = '#fff'; g.textAlign = 'center'; setFont(g, S.brand || 'KCC', X(130), X(58), 'italic 800'); g.fillText(S.brand || 'KCC', X(98), X(52)); g.textAlign = 'left';
+    g.fillStyle = '#fff'; g.textAlign = 'center'; setFont(g, brandTxt(), X(130), X(58), 'italic 800'); g.fillText(brandTxt(), X(98), X(52)); g.textAlign = 'left';
   }
   g.fillStyle = NAVY; g.fillRect(X(217), X(8), X(4), X(84));
   setFont(g, S.inst, X(530), X(48), '800'); g.fillText(S.inst, X(240), X(26));
@@ -2634,7 +2718,7 @@ function drawSecHead(key, n, m){
 function drawWatermark(logo){
   const [c, g] = cv(1600, 1100); g.textAlign = 'center'; g.textBaseline = 'middle';
   if (logo){ g.globalAlpha = 0.08; const sz = 640, sc = Math.min(sz / logo.width, sz / logo.height); g.drawImage(logo, 800 - logo.width * sc / 2, 380 - logo.height * sc / 2, logo.width * sc, logo.height * sc); }
-  g.globalAlpha = 0.07; g.fillStyle = NAVY; setFont(g, S.brand || 'KCC', 1300, 300, '800'); g.fillText(S.brand || 'KCC', 800, logo ? 700 : 560);
+  g.globalAlpha = 0.07; g.fillStyle = NAVY; setFont(g, brandTxt(), 1300, 300, '800'); g.fillText(brandTxt(), 800, logo ? 700 : 560);
   g.globalAlpha = 0.1; setFont(g, (S.inst || '').toUpperCase(), 1500, 78, '700'); g.fillText((S.inst || '').toUpperCase(), 800, logo ? 880 : 790);
   setFont(g, (S.line2 || '').toUpperCase(), 1400, 48, '600'); g.fillText((S.line2 || '').toUpperCase(), 800, logo ? 960 : 870);
   return out(c);
@@ -2858,7 +2942,7 @@ function footerPart(){
   const tc = (w, fill, inner, al) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${fill}"/><w:vAlign w:val="center"/></w:tcPr>${para(inner, {align:al, after:0})}</w:tc>`;
   const rp = '<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:b/><w:color w:val="1B2A5E"/><w:sz w:val="24"/></w:rPr>';
   const pg = `<w:r>${rp}<w:t xml:space="preserve">Page </w:t></w:r><w:fldSimple w:instr=" PAGE "><w:r>${rp}<w:t>1</w:t></w:r></w:fldSimple><w:r>${rp}<w:t xml:space="preserve"> of </w:t></w:r><w:fldSimple w:instr=" NUMPAGES "><w:r>${rp}<w:t>1</w:t></w:r></w:fldSimple>`;
-  const tbl = `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblBorders>${none}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="${w1}"/><w:gridCol w:w="${w2}"/><w:gridCol w:w="${w3}"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val="470"/></w:trPr>${tc(w1, '1B2A5E', r(`  ${S.brand || 'KCC'}  |  ${S.subject || 'Mathematics'} – Class ${S.cls}`, {b:true, sz:24, color:'FFFFFF', font:'Calibri'}), 'left')}${tc(w2, 'F9DF85', r(S.slogan || '', {b:true, i:true, sz:24, color:'1B2A5E', font:'Calibri'}), 'center')}${tc(w3, 'F5C518', pg, 'center')}</w:tr></w:tbl>`;
+  const tbl = `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblBorders>${none}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="${w1}"/><w:gridCol w:w="${w2}"/><w:gridCol w:w="${w3}"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val="470"/></w:trPr>${tc(w1, '1B2A5E', r(`  ${brandTxt()}  |  ${S.subject || 'Mathematics'} – Class ${S.cls}`, {b:true, sz:24, color:'FFFFFF', font:'Calibri'}), 'left')}${tc(w2, 'F9DF85', r(S.slogan || '', {b:true, i:true, sz:24, color:'1B2A5E', font:'Calibri'}), 'center')}${tc(w3, 'F5C518', pg, 'center')}</w:tr></w:tbl>`;
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${NS}>${tbl}${para('', {after:0, tiny:true})}</w:ftr>`;
 }
 function headerPart(){
@@ -2975,7 +3059,7 @@ function pdfCss(kcc){
   const C = pdfColours();
   const page = kcc
     ? `@page{size:A4;margin:${(marginTw().top / 56.7).toFixed(1)}mm ${(marginTw().side / 56.7).toFixed(1)}mm 16mm;
-        @bottom-left{content:${cssStr(`  ${S.brand || 'KCC'}  |  ${S.subject || 'Mathematics'} – Class ${S.cls}`)};background:${C.foot1};color:${C.foot1t};font:700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:33%;margin:3mm 0 4.5mm;padding-left:2mm;vertical-align:middle;text-align:left}
+        @bottom-left{content:${cssStr(`  ${brandTxt()}  |  ${S.subject || 'Mathematics'} – Class ${S.cls}`)};background:${C.foot1};color:${C.foot1t};font:700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:33%;margin:3mm 0 4.5mm;padding-left:2mm;vertical-align:middle;text-align:left}
         @bottom-center{content:${cssStr(S.slogan || '')};background:${C.foot2};color:${C.navy};font:italic 700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:47%;margin:3mm 0 4.5mm;vertical-align:middle}
         @bottom-right{content:"Page " counter(page) " of " counter(pages);background:${C.foot3};color:${C.navy};font:700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:20%;margin:3mm 0 4.5mm;vertical-align:middle;text-align:center}}`
     : `@page{size:A4;margin:${(marginTw().top / 56.7).toFixed(1)}mm ${(marginTw().side / 56.7).toFixed(1)}mm 14mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt Cambria,Georgia,serif;color:#555}}`;
@@ -3182,6 +3266,23 @@ function dlBlueprint(){
   printReport(html, `Blueprint-${(S.title || 'paper').replace(/[^\w]+/g, '-')}-Class-${S.cls}`);
 }
 $('dlBp').onclick = dlBlueprint;
+function caseCheck(text, marks){
+  const L = String(text || '').split('\n').map(x => x.trim()), parts = {}; let orN = 0, cur = null;
+  L.forEach(l => { if (/^or$/i.test(l)){ orN++; return; } const m = l.match(/^\(?(i{1,3}|iv|v|vi)\)/i); if (!m) return; cur = m[1].toLowerCase(); const mk = l.match(/[\[(]\s*(\d+(?:\.5)?)\s*(?:marks?)?\s*[\])]\s*$/i); if (!(cur in parts)) parts[cur] = mk ? +mk[1] : null; });
+  const keys = Object.keys(parts); if (!keys.length) return 'parts (i), (ii), (iii) are not written as separate lines – students may not see the marks of each part.';
+  if (keys.some(k => parts[k] == null)) return 'write the marks at the end of every part, like [1] or [2].';
+  const sum = keys.reduce((t, k) => t + parts[k], 0); if (sum !== marks) return `parts add up to ${sum} marks, but a case study carries ${marks}.`;
+  if (!orN) return 'no internal choice (OR) in any part. CBSE gives a choice in the 2-mark part.';
+  return '';
+}
+const MIN_PER_MARK = {A:1.5, B:2, C:2.3, D:2.4, E:2.5};
+function estMinutes(st){ return Math.round(st.sections.reduce((t, sec) => t + sec.qs.length * (sec.marks || 0) * (MIN_PER_MARK[sec.key] || 2.2), 0) / 5) * 5; }
+function allowedMin(t){ t = String(t || '').toLowerCase().replace('½', '.5').replace('¼', '.25').replace('¾', '.75'); let m = 0; const h = t.match(/(\d+(?:\.\d+)?)\s*(?:h|hour|hr)/), mi = t.match(/(\d+)\s*(?:m|min)/); if (h) m += parseFloat(h[1]) * 60; if (mi) m += +mi[1]; if (!h && !mi){ const n = parseFloat(t); if (n) m = n <= 4 ? n * 60 : n; } return Math.round(m); }
+const fmtMin = m => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `${m} min`;
+// Topics removed from the CBSE syllabus (rationalised). Teacher can edit the list in Settings.
+const DROP_DEFAULT = {X:["euclid's division lemma","euclid's division algorithm","euclid division","division algorithm for polynomials","cross-multiplication","cross multiplication","reducible to a pair of linear","frustum","melted and recast","is melted","recast into","ogive","cumulative frequency curve","complementary angle","construct a tangent","divide a line segment","draw a pair of tangents"],
+  XII:['binary operation','rolle','mean value theorem',"lagrange's mean",'elementary operation','elementary transformation','elementary row','tangent and normal','equation of the normal','approximat','limit of a sum','binomial distribution','bernoulli trial','equation of the plane','equation of a plane','coplanar','between two curves','enclosed between the curves']};
+function dropList(cls){ if (S.drop && S.drop[cls] != null) return String(S.drop[cls]).split('\n').map(x => x.trim().toLowerCase()).filter(Boolean); return subjNow() === 'Mathematics' ? (DROP_DEFAULT[cls] || []) : []; }
 function auditPaper(){
   const R = [], add = (lv, t) => R.push({lv, t}); if (!paper) return {R, bad:0, warn:0};
   if (paper.booklet){ add('ok', 'Booklet: questions come with their answers.'); return {R, bad:0, warn:0}; }
@@ -3244,6 +3345,17 @@ function auditPaper(){
     else add(b.tyNone ? 'warn' : 'ok', `Typology (by marks): ${tyTxt}${b.tyNone ? ` · ${b.tyNone} question${b.tyNone > 1 ? 's' : ''} (${pc(b.ty['-'])}% marks) without typology` : ''}.`);
     if (S.cls === 'X' && S.pb){ const wrong = st.sections.flatMap(x => x.qs).filter(q => q.pb && q.pb !== S.pb).length; add(wrong ? 'bad' : 'ok', wrong ? `${wrong} question${wrong > 1 ? 's are' : ' is'} marked for the other paper (${S.pb === 'S' ? 'Basic' : 'Standard'} only). Swap them.` : `Mathematics ${S.pb === 'S' ? 'Standard (041)' : 'Basic (241)'}: no question from the other paper.`); }
   });
+  // 6d. case studies: parts add up to the marks, and there is an internal choice
+  paper.sets.slice(0, 1).forEach(st => st.sections.filter(x => x.key === 'E').forEach(sec => sec.qs.forEach((q, j) => { const r = caseCheck(q.q, sec.marks); if (r) add('warn', `Case study ${j + 1}: ${r}`); })));
+  { const ok = paper.sets[0].sections.filter(x => x.key === 'E').reduce((t, x) => t + x.qs.filter(q => !caseCheck(q.q, x.marks)).length, 0); if (ok) add('ok', `${ok} case stud${ok > 1 ? 'ies have' : 'y has'} parts adding up to the marks, with an internal choice.`); }
+  // 6e. time needed
+  if (S.mode === 'test'){ const est = estMinutes(paper.sets[0]), al = allowedMin(S.time);
+    if (est && al){ if (est > al) add('warn', `Paper may be too long: about ${est} minutes of writing for ${fmtMin(al)} allowed.`); else if (est < al * 0.5) add('warn', `Paper may be too short: about ${est} minutes of writing for ${fmtMin(al)} allowed.`); else add('ok', `Length is fine: about ${est} minutes of writing for ${fmtMin(al)} allowed.`); }
+    else if (est) add('ok', `Estimated writing time: about ${est} minutes.`); }
+  // 6f. topics removed from the syllabus
+  { const kw = dropList(S.cls); if (kw.length){ const hits = [];
+    paper.sets.forEach((st, i) => st.sections.forEach(sec => sec.qs.forEach((q, j) => { const t = ((q.q || '') + ' ' + (q.tp || '') + ' ' + (q.stp || '') + ' ' + (q.alt && q.alt.q || '')).toLowerCase(), k = kw.find(w => t.includes(w)); if (k) hits.push(`${setName(i)}Section ${sec.key} Q${j + 1} (“${k}”)`); })));
+    if (hits.length) add('warn', `May be from a topic removed from the syllabus: ${hits.slice(0, 6).join(', ')}${hits.length > 6 ? ' …' : ''}. Check, then Swap. (List in Settings → Removed topics.)`); } }
   // 7. header
   if (!String(S.title || '').trim()) add('warn', 'The paper has no title.'); if (S.mode === 'test' && !String(S.time || '').trim()) add('warn', 'Time allowed is empty.');
   return {R, bad:R.filter(x => x.lv === 'bad').length, warn:R.filter(x => x.lv === 'warn').length};
@@ -3388,7 +3500,7 @@ function renderStud(){
   for (const b of $('stTabs').children) b.classList.toggle('on', b.dataset.v === stTab);
   for (const t of ['list','att','marks','res','ana','plan','fees']) $('st-' + t).classList.toggle('hide', t !== stTab);
   fillBatchUI();
-  if (stTab === 'list'){ renderStuList(); pinInfo(); } if (stTab === 'marks') fillTestSelect(); if (stTab === 'res') renderResult(); if (stTab === 'ana') renderAnalysis(); if (stTab === 'att') renderAtt(); if (stTab === 'plan') renderPlan(); if (stTab === 'fees') renderFees();
+  if (stTab === 'list'){ renderStuList(); pinInfo(); } if (stTab === 'marks') fillTestSelect(); if (stTab === 'res'){ renderResult(); renderMR(); } if (stTab === 'ana') renderAnalysis(); if (stTab === 'att') renderAtt(); if (stTab === 'plan') renderPlan(); if (stTab === 'fees') renderFees();
   if (!$('p-stud').classList.contains('hide')){ $('navAtt').classList.toggle('on', stTab === 'att'); document.querySelector('#nav [data-p=stud]').classList.toggle('on', stTab !== 'att'); }
 }
 $('stTabs').onclick = e => { const v = e.target.dataset.v; if (!v) return; navSaveScroll(); stTab = v; renderStud(); navPush(); };
@@ -3699,13 +3811,21 @@ function feeInst(f){
   for (let g = 0; ym <= end && g < 24; g++, ym = addMonths(ym, 1)) out.push({amt:+f.amt || 0, due:`${ym}-${String(f.day || 10).padStart(2, '0')}`, label:monName(ym)});
   return out;
 }
+// Which payment paid which installment: payments tied to an installment go there first; the rest fill installments in order
+function instStatus(s){
+  const inst = feeInst(s.fee).map((x, i) => ({...x, i, paid:0, pays:[]})), pays = (s.pays || []).slice().sort((a, b) => a.at.localeCompare(b.at)), spill = [];
+  pays.forEach(p => { const x = p.inst != null ? inst[p.inst] : null; if (x){ const c = Math.min(p.amt, x.amt - x.paid); if (c > 0){ x.paid += c; x.pays.push({p, amt:c}); } if (p.amt - c > 0) spill.push({p, left:p.amt - c}); } else spill.push({p, left:p.amt}); });
+  spill.forEach(o => { for (const x of inst){ if (o.left <= 0) break; const c = Math.min(o.left, x.amt - x.paid); if (c > 0){ x.paid += c; o.left -= c; x.pays.push({p:o.p, amt:c}); } } });
+  inst.forEach(x => x.rest = x.amt - x.paid);
+  return inst;
+}
 function feeState(s, today = ymd()){
-  const inst = feeInst(s.fee), paid = (s.pays || []).reduce((t, p) => t + p.amt, 0), total = inst.reduce((t, x) => t + x.amt, 0);
-  let left = paid, next = null; const over = [];
-  inst.forEach(x => { const cover = Math.min(left, x.amt); left -= cover; const rest = x.amt - cover; if (rest > 0){ if (x.due <= today) over.push({...x, rest}); else if (!next) next = {...x, rest}; } });
+  const inst = instStatus(s), paid = (s.pays || []).reduce((t, p) => t + p.amt, 0), total = inst.reduce((t, x) => t + x.amt, 0);
+  const over = inst.filter(x => x.rest > 0 && x.due <= today), next = inst.find(x => x.rest > 0 && x.due > today) || null;
   const pending = over.reduce((t, x) => t + x.rest, 0);
   return {plan:!!s.fee, inst, total, paid, pending, over, next, balance:Math.max(0, total - paid), extra:Math.max(0, paid - total)};
 }
+const instLabel = (s, p) => { if (p.inst == null || !s.fee) return ''; const x = feeInst(s.fee)[p.inst]; return x ? x.label : ''; };
 const planText = f => !f ? 'No fee plan' : f.t === 'y' ? `${rs(f.total)} a year · ${f.n} installment${f.n > 1 ? 's' : ''}` : `${rs(f.amt)} a month from ${monName(f.from)}`;
 function inWords(n){
   n = Math.round(n); if (!n) return 'Zero';
@@ -3717,13 +3837,13 @@ function inWords(n){
 }
 const phoneOf = s => (s.parent || s.phone || '').replace(/\D/g, '');
 const waUrl = (ph, txt) => `https://wa.me/${ph ? (ph.length === 10 ? '91' + ph : ph) : ''}?text=${encodeURIComponent(txt)}`;
-function remindText(s, st){ const what = st.over.map(x => x.label).join(', '); return `Dear Parent,\nFees of ${rs(st.pending)} for ${s.name} (Class ${s.cls}${s.batch ? ', ' + s.batch : ''}) is pending${what ? ` (${what})` : ''}. Kindly pay at the earliest.\n– ${S.inst || 'KCC'}${S.teacher ? ', ' + S.teacher : ''}\nIf already paid, please ignore this message.`; }
-function receiptText(s, p, st){ return `*Fee receipt ${p.no}*\n${S.inst || ''}\nStudent: ${s.name} (Class ${s.cls}${s.batch ? ', ' + s.batch : ''}${s.roll ? ', Roll ' + s.roll : ''})\nReceived: ${rs(p.amt)} by ${p.mode} on ${fullDate(p.at)}${p.note ? '\nRef: ' + p.note : ''}\nTotal paid in ${S.session}: ${rs(st.paid)}${st.plan ? ` · Balance for the year: ${rs(st.balance)}` : ''}\nThank you.${S.teacher ? '\n– ' + S.teacher : ''}`; }
+function remindText(s, st){ const what = st.over.map(x => x.label).join(', '); return `Dear Parent,\nFees of ${rs(st.pending)} for ${s.name} (Class ${s.cls}${s.batch ? ', ' + s.batch : ''}) is pending${what ? ` (${what})` : ''}. Kindly pay at the earliest.\n– ${[S.inst, S.teacher].filter(Boolean).join(', ')}\nIf already paid, please ignore this message.`; }
+function receiptText(s, p, st){ return `*Fee receipt ${p.no}*\n${S.inst || ''}\nStudent: ${s.name} (Class ${s.cls}${s.batch ? ', ' + s.batch : ''}${s.roll ? ', Roll ' + s.roll : ''})\nReceived: ${rs(p.amt)} by ${p.mode} on ${fullDate(p.at)}${instLabel(s, p) ? '\nFor: ' + instLabel(s, p) : ''}${p.note ? '\nRef: ' + p.note : ''}\nTotal paid in ${S.session}: ${rs(st.paid)}${st.plan ? ` · Balance for the year: ${rs(st.balance)}` : ''}\nThank you.${S.teacher ? '\n– ' + S.teacher : ''}`; }
 function sendRemind(s, how){ const st = feeState(s), ph = phoneOf(s), t = remindText(s, st); window.open(how === 'sms' ? `sms:${ph}?body=${encodeURIComponent(t)}` : waUrl(ph, t), '_blank'); s.remind = ymd(); saveStudents(); }
 function printReceipt(s, p){
   const st = feeState(s), row = (k, v) => `<tr><td style="width:38%"><b>${k}</b></td><td>${v}</td></tr>`;
   const html = `<div style="max-width:150mm;margin:auto;border:1pt solid #1b2a5e;border-radius:3mm;padding:5mm"><div class="rc-head">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
-    <h1>FEE RECEIPT</h1><table class="rc-info">${row('Receipt no.', escH(p.no))}${row('Date', fullDate(p.at))}${row('Student', escH(s.name))}${row('Class', `${s.cls}${s.batch ? ' · ' + escH(s.batch) : ''}${s.roll ? ' · Roll ' + escH(s.roll) : ''}`)}${row('Amount received', `<b>${rs(p.amt)}</b> (Rupees ${inWords(p.amt)} only)`)}${row('Mode', escH(p.mode) + (p.note ? ' · ' + escH(p.note) : ''))}${row('Session', S.session)}${row('Total paid this session', rs(st.paid))}${st.plan ? row('Balance for the year', rs(st.balance)) : ''}</table>
+    <h1>FEE RECEIPT</h1><table class="rc-info">${row('Receipt no.', escH(p.no))}${row('Date', fullDate(p.at))}${row('Student', escH(s.name))}${row('Class', `${s.cls}${s.batch ? ' · ' + escH(s.batch) : ''}${s.roll ? ' · Roll ' + escH(s.roll) : ''}`)}${row('Amount received', `<b>${rs(p.amt)}</b> (Rupees ${inWords(p.amt)} only)`)}${instLabel(s, p) ? row('For', escH(instLabel(s, p))) : ''}${row('Mode', escH(p.mode) + (p.note ? ' · ' + escH(p.note) : ''))}${row('Session', S.session)}${row('Total paid this session', rs(st.paid))}${st.plan ? row('Balance for the year', rs(st.balance)) : ''}</table>
     <div class="rc-sign"><span>Parent</span><span>${escH(S.teacher || 'Signature')}</span></div></div>`;
   printReport(html, `Receipt-${p.no}`);
 }
@@ -3753,10 +3873,20 @@ function renderFees(){
       if (st.pending > 0){ const w = el('button', 'Remind (WhatsApp)', 'small'); w.onclick = () => { sendRemind(s, 'wa'); renderFees(); }; const sm = el('button', 'SMS', 'small'); sm.onclick = () => { sendRemind(s, 'sms'); renderFees(); }; b.append(w, sm); }
       const pl = el('button', s.fee ? 'Change plan' : 'Set fee plan', 'small'); pl.onclick = () => openPlan(s); b.append(pl);
     }
+    if (st.plan){ const ib = el('button', fcOpen === 'i' + s.id ? 'Hide installments' : `Installments (${st.inst.filter(x => x.rest <= 0).length}/${st.inst.length} paid)`, 'small'); ib.onclick = () => { fcOpen = fcOpen === 'i' + s.id ? null : 'i' + s.id; renderFees(); }; b.append(ib); }
     if ((s.pays || []).length){ const h = el('button', fcOpen === s.id ? 'Hide history' : `History (${s.pays.length})`, 'small'); h.onclick = () => { fcOpen = fcOpen === s.id ? null : s.id; renderFees(); }; b.append(h); }
     it.append(b);
-    if (fcOpen === s.id){ const ph = el('div', null, 'phist'); s.pays.slice().sort((x, y) => y.at.localeCompare(x.at)).forEach(p => { const r = el('div'); r.append(el('span', `${showDate(p.at)} · ${rs(p.amt)} · ${p.mode}${p.note ? ' · ' + p.note : ''} · ${p.no}`, 'grow'));
+    if (fcOpen === 'i' + s.id){ const ph = el('div', null, 'phist'), today = ymd();
+      st.inst.forEach(x => { const r = el('div'), paidBy = x.pays.map(y => `${showDate(y.p.at)} · ${y.p.mode}${y.amt < y.p.amt ? ` (${rs(y.amt)})` : ''}`).join(', ');
+        const txt = x.rest <= 0 ? `✓ Paid ${paidBy}` : x.paid > 0 ? `Part paid ${rs(x.paid)} (${paidBy}) · ${rs(x.rest)} left` : x.due <= today ? 'Overdue' : 'Not paid yet';
+        const info = el('span', null, 'grow'); info.append(el('b', `${x.label} · ${rs(x.amt)}`), el('span', ` · due ${showDate(x.due)} · `)); info.append(el('span', txt, x.rest <= 0 ? 'fok' : x.due <= today ? 'fdue' : '')); r.append(info);
+        if (!viewArch){ if (x.rest > 0){ const mk = el('button', x.paid > 0 ? 'Add rest' : 'Mark paid', 'small main'); mk.onclick = () => openPay(s, null, x.i); r.append(mk); }
+          const own = x.pays.filter(y => y.p.inst === x.i); if (own.length === 1){ const ed = el('button', 'Edit', 'small'); ed.onclick = () => openPay(s, own[0].p); r.append(ed); } }
+        ph.append(r); });
+      it.append(ph); }
+    if (fcOpen === s.id){ const ph = el('div', null, 'phist'); s.pays.slice().sort((x, y) => y.at.localeCompare(x.at)).forEach(p => { const r = el('div'); r.append(el('span', `${showDate(p.at)} · ${rs(p.amt)} · ${p.mode}${instLabel(s, p) ? ' · for ' + instLabel(s, p) : ''}${p.note ? ' · ' + p.note : ''} · ${p.no}`, 'grow'));
       const pr = el('button', 'Receipt', 'small'); pr.onclick = () => printReceipt(s, p); const wa = el('button', 'Send', 'small'); wa.onclick = () => window.open(waUrl(phoneOf(s), receiptText(s, p, feeState(s))), '_blank'); r.append(pr, wa);
+      if (!viewArch){ const ed = el('button', 'Edit', 'small'); ed.onclick = () => openPay(s, p); r.append(ed); }
       if (!viewArch){ const dl = el('button', 'Delete', 'small'); dl.onclick = () => { if (!dl.dataset.sure){ dl.dataset.sure = 1; dl.textContent = 'Tap again'; return; } s.pays = s.pays.filter(x => x.id !== p.id); saveStudents(); renderFees(); }; r.append(dl); }
       ph.append(r); }); it.append(ph); }
     list.append(it);
@@ -3787,20 +3917,34 @@ $('fpSave').onclick = () => {
   saveStudents(); $('fpBox').classList.add('hide'); $('fcStatus').textContent = `Fee plan saved for ${n} student${n === 1 ? '' : 's'}.`; renderFees();
 };
 /* payment */
-function openPay(s){
-  pyFor = s; $('fpBox').classList.add('hide'); $('pyBox').classList.remove('hide'); const st = feeState(s);
-  $('pyTitle').textContent = `Fees received · ${s.name}`; $('pyInfo').textContent = st.plan ? `Paid ${rs(st.paid)} so far. Pending till today: ${rs(st.pending)}.${st.next ? ` Next: ${rs(st.next.rest)} on ${showDate(st.next.due)}.` : ''} Balance for the year: ${rs(st.balance)}.` : `No fee plan yet. Paid ${rs(st.paid)} so far.`;
-  $('pyAmt').value = st.pending || (st.next ? st.next.rest : '') || ''; $('pyDate').value = ymd(); $('pyNote').value = '';
+let pyEdit = null;
+function openPay(s, p, idx){
+  pyFor = s; pyEdit = p || null; $('fpBox').classList.add('hide'); $('pyBox').classList.remove('hide'); const st = feeState(s);
+  $('pyTitle').textContent = p ? `Edit payment · ${s.name} · ${p.no}` : `Fees received · ${s.name}`;
+  $('pyInfo').textContent = st.plan ? `Paid ${rs(st.paid)} so far. Pending till today: ${rs(st.pending)}.${st.next ? ` Next: ${rs(st.next.rest)} on ${showDate(st.next.due)}.` : ''} Balance for the year: ${rs(st.balance)}.` : `No fee plan yet. Paid ${rs(st.paid)} so far.`;
+  const sel = $('pyFor'); sel.textContent = ''; const o0 = el('option', st.plan ? 'Not for one installment (advance / extra)' : 'Fees'); o0.value = ''; sel.append(o0);
+  st.inst.forEach(x => { const mine = p && p.inst === x.i, left = x.rest + (p ? (x.pays.filter(y => y.p.id === p.id).reduce((t, y) => t + y.amt, 0)) : 0);
+    if (left <= 0 && !mine) return; const o = el('option', `${x.label} · ${rs(x.amt)} due ${showDate(x.due)}${left < x.amt ? ` (${rs(left)} left)` : ''}`); o.value = x.i; o.dataset.left = left; sel.append(o); });
+  sel.style.display = st.plan ? '' : 'none'; sel.previousElementSibling.style.display = st.plan ? '' : 'none';
+  if (p){ sel.value = p.inst != null ? String(p.inst) : ''; $('pyAmt').value = p.amt; $('pyDate').value = p.at; $('pyMode').value = p.mode; $('pyNote').value = p.note || ''; }
+  else { const pick = idx != null ? idx : (st.over[0] || st.next || {}).i; sel.value = pick != null && [...sel.options].some(o => o.value === String(pick)) ? String(pick) : ''; pyForFill(); $('pyDate').value = ymd(); $('pyNote').value = ''; }
+  $('pySave').textContent = p ? 'Save changes' : 'Save & make receipt';
   $('pyBox').scrollIntoView({behavior:'smooth', block:'start'}); $('pyAmt').focus();
 }
-$('pyCancel').onclick = () => $('pyBox').classList.add('hide');
+function pyForFill(){ const o = $('pyFor').selectedOptions[0]; if (o && o.value !== '') $('pyAmt').value = o.dataset.left; else if (!pyEdit){ const st = feeState(pyFor); $('pyAmt').value = st.plan ? '' : ''; } }
+$('pyFor').onchange = () => { if (!pyEdit) pyForFill(); else { const o = $('pyFor').selectedOptions[0]; if (o && o.value !== '' && !+$('pyAmt').value) $('pyAmt').value = o.dataset.left; } };
+$('pyCancel').onclick = () => { pyEdit = null; $('pyBox').classList.add('hide'); };
 $('pySave').onclick = () => {
   const s = pyFor, amt = Math.round(+$('pyAmt').value || 0); if (!s) return; if (amt <= 0) return ($('pyInfo').textContent = 'Type the amount received.');
+  const fr = $('pyFor').value, inst = fr === '' ? null : +fr;
+  if (pyEdit){ const p = pyEdit; Object.assign(p, {amt, at:$('pyDate').value || p.at, mode:$('pyMode').value, note:$('pyNote').value.trim()}); if (inst == null) delete p.inst; else p.inst = inst; pyEdit = null;
+    saveStudents(); $('pyBox').classList.add('hide'); fcOpen = null; renderFees(); $('fcStatus').textContent = `Payment ${p.no} updated for ${s.name}.`; return; }
   S.rcpt = (S.rcpt || 0) + 1; saveS();
-  const p = {id:uid(), amt, at:$('pyDate').value || ymd(), mode:$('pyMode').value, note:$('pyNote').value.trim(), no:`${(S.brand || 'KCC').replace(/\W/g, '')}/${S.session}/${String(S.rcpt).padStart(4, '0')}`};
+  const p = {id:uid(), amt, at:$('pyDate').value || ymd(), mode:$('pyMode').value, note:$('pyNote').value.trim(), no:`${brandTxt().replace(/\W/g, '')}/${S.session}/${String(S.rcpt).padStart(4, '0')}`};
+  if (inst != null) p.inst = inst;
   s.pays = (s.pays || []).concat(p); delete s.remind; saveStudents(); $('pyBox').classList.add('hide');
   const st = feeState(s); fcOpen = null; renderFees();
-  const box = $('fcStatus'); box.textContent = `${rs(amt)} saved for ${s.name}. Receipt ${p.no}. `;
+  const box = $('fcStatus'); box.textContent = `${rs(amt)} saved for ${s.name}${instLabel(s, p) ? ' (' + instLabel(s, p) + ')' : ''}. Receipt ${p.no}. `;
   const wa = el('button', 'Send receipt on WhatsApp', 'small main'); wa.onclick = () => window.open(waUrl(phoneOf(s), receiptText(s, p, st)), '_blank');
   const pr = el('button', 'Print / PDF receipt', 'small'); pr.onclick = () => printReceipt(s, p); box.append(wa, document.createTextNode(' '), pr);
   box.scrollIntoView({behavior:'smooth', block:'center'});
@@ -3824,7 +3968,7 @@ $('fcCsv').onclick = () => {
 };
 
 /* ---------- ABSENT MESSAGES to parents (from the attendance of the chosen day) ---------- */
-function absentText(s, date){ const today = date === ymd(); return `Dear Parent,\n${s.name} (Class ${s.cls}${s.batch ? ', ' + s.batch : ''}) was absent from class ${today ? 'today, ' : 'on '}${fullDate(date)}.\nKindly make sure of regular attendance. If there was a reason, please let us know.\n– ${S.inst || 'KCC'}${S.teacher ? ', ' + S.teacher : ''}`; }
+function absentText(s, date){ const today = date === ymd(); return `Dear Parent,\n${s.name} (Class ${s.cls}${s.batch ? ', ' + s.batch : ''}) was absent from class ${today ? 'today, ' : 'on '}${fullDate(date)}.\nKindly make sure of regular attendance. If there was a reason, please let us know.\n– ${[S.inst, S.teacher].filter(Boolean).join(', ')}`; }
 function renderAbsent(list, rec){
   const bar = $('atAbBar'), box = $('atAbList'); bar.textContent = ''; const date = $('atDate').value;
   const abs = rec ? list.filter(s => rec.ab.includes(s.id)) : [];
@@ -3848,7 +3992,7 @@ async function loadNotices(){ const d = await withTO(ntDoc().get(), 20000); noti
 async function saveNotices(list){ const keep = list.filter(n => n.until >= ymd()).sort((a, b) => b.at - a.at).slice(0, 40); await withTO(ntDoc().set({list:keep, at:Date.now()}), 20000); notices = keep; }
 async function postNotice(n){ await loadNotices(); await saveNotices(notices.filter(x => x.id !== n.id).concat(n)); }
 async function dropNotice(id){ try { await loadNotices(); await saveNotices(notices.filter(x => x.id !== id)); } catch(e) {} }
-const remMsg = r => `*${r.type}: ${r.text}*\n${fullDate(r.date)}${r.cls ? ' · Class ' + r.cls : ''}${r.batch ? ' · ' + r.batch : ''}\n– ${S.inst || 'KCC'}${S.teacher ? ', ' + S.teacher : ''}`;
+const remMsg = r => `*${r.type}: ${r.text}*\n${fullDate(r.date)}${r.cls ? ' · Class ' + r.cls : ''}${r.batch ? ' · ' + r.batch : ''}\n– ${[S.inst, S.teacher].filter(Boolean).join(', ')}`;
 async function remToNotice(r){
   try { await postNotice({id:'r' + r.id, text:`${r.type}: ${r.text} (${fullDate(r.date)})`, cls:r.cls || '', batch:r.batch || '', at:Date.now(), until:r.date}); r.nb = true; savePlan(); $('rmStatus').textContent = 'Saved and put on the notice board ✓'; }
   catch(e) { $('rmStatus').textContent = spErr(e); }
@@ -3861,7 +4005,7 @@ async function renderNotices(){
   $('nbCount').textContent = live.length ? `(${live.length} showing)` : '';
   if (!live.length) box.append(el('p', 'No notice is showing now.', 'hint'));
   live.forEach(n => { const it = el('div', null, 'item'); it.append(el('div', n.text, 'tx'), el('div', `${n.cls ? 'Class ' + n.cls : 'All classes'}${n.batch ? ' · ' + n.batch : ''} · till ${showDate(n.until)}`, 'tag'));
-    const b = el('div', null, 'b'), wa = el('button', 'WhatsApp', 'small'); wa.onclick = () => shareText(`*Notice*\n${n.text}\n– ${S.inst || 'KCC'}${S.teacher ? ', ' + S.teacher : ''}`);
+    const b = el('div', null, 'b'), wa = el('button', 'WhatsApp', 'small'); wa.onclick = () => shareText(`*Notice*\n${n.text}\n– ${[S.inst, S.teacher].filter(Boolean).join(', ')}`);
     const d = el('button', 'Remove', 'small'); d.onclick = async () => { d.disabled = true; try { await saveNotices(notices.filter(x => x.id !== n.id)); const r = plan.rem.find(x => 'r' + x.id === n.id); if (r){ r.nb = false; savePlan(); } renderNotices(); } catch(e) { $('nbStatus').textContent = spErr(e); d.disabled = false; } };
     b.append(wa, d); it.append(b); box.append(it); });
 }
@@ -3871,7 +4015,7 @@ $('nbPost').onclick = async () => {
   const until = $('nbUntil').value || ymd(Date.now() + 7 * 864e5); if (until < ymd()) return ps('“Show until” is already over. Pick a later date.', true);
   $('nbPost').disabled = true;
   try { const n = {id:uid(), text:t, cls:$('nbCls').value, batch:$('nbBatch').value.trim(), at:Date.now(), until}; await postNotice(n); $('nbText').value = ''; ps('Posted ✓ Students see it now. ');
-    const wa = el('button', 'Also send on WhatsApp', 'small main'); wa.onclick = () => shareText(`*Notice*\n${n.text}\n– ${S.inst || 'KCC'}${S.teacher ? ', ' + S.teacher : ''}`); $('nbStatus').append(wa); renderNotices(); }
+    const wa = el('button', 'Also send on WhatsApp', 'small main'); wa.onclick = () => shareText(`*Notice*\n${n.text}\n– ${[S.inst, S.teacher].filter(Boolean).join(', ')}`); $('nbStatus').append(wa); renderNotices(); }
   catch(e) { ps(spErr(e), true); }
   finally { $('nbPost').disabled = false; }
 };
@@ -4124,7 +4268,7 @@ function renderAtt(){
   $('atSum').style.color = changed || !rec ? '#a06800' : '';
   const mk = $('atMark'); mk.disabled = !list.length || (rec && !changed);
   mk.textContent = rec ? (changed ? '✓ Save changes' : '✓ Attendance recorded') : '✓ Mark attendance';
-  $('atUndo').classList.toggle('hide', !changed);
+  $('atUndo').classList.toggle('hide', !changed); $('atShare').classList.toggle('hide', !rec || changed);
   renderAbsent(list, rec);
   renderAttMonth();
 }
@@ -4132,6 +4276,8 @@ $('atMark').onclick = () => { const key = attKey(), list = attList(); if (!list.
   const ab = (attDraft[key] || (rec ? rec.ab : [])).filter(id => list.some(s => s.id === id));
   plan.att[key] = {...(rec || {}), ab, n:list.length}; delete attDraft[key]; savePlan(); renderAtt();
   $('atSum').textContent = `Attendance recorded ✓ · Present ${list.length - ab.length} of ${list.length}`; };
+$('atShare').onclick = () => { const key = attKey(), rec = plan.att[key], list = attList(); if (!rec) return; const ab = list.filter(x => rec.ab.includes(x.id)), d = $('atDate').value;
+  shareText([`*Attendance – Class ${$('atCls').value}${$('atBatch').value ? ' · ' + $('atBatch').value : ''}*`, fullDate(d) + ` (${new Date(d + 'T00:00').toLocaleDateString('en-IN', {weekday:'long'})})`, `Present: ${list.length - ab.length} of ${list.length}`, ab.length ? `Absent (${ab.length}): ` + ab.map(x => (x.roll ? x.roll + '. ' : '') + x.name).join(', ') : 'Everyone present ✓', `– ${[S.inst, S.teacher].filter(Boolean).join(', ')}`].join('\n')); };
 $('atUndo').onclick = () => { delete attDraft[attKey()]; renderAtt(); };
 $('atAllP').onclick = () => { attDraft[attKey()] = []; renderAtt(); };
 for (const id of ['atCls','atBatch','atDate','atMonth']) $(id).onchange = renderAtt;
@@ -4224,12 +4370,59 @@ function renderRem(){
 }
 $('rmSave').onclick = () => { const t = $('rmText').value.trim(); if (!t || !$('rmDate').value) return $('rmText').focus(); const r = {id:uid(), date:$('rmDate').value, type:$('rmType').value, cls:$('rmCls').value, batch:$('rmBatch').value.trim(), text:t}; plan.rem.push(r); savePlan(); $('rmText').value = ''; renderRem(); if ($('rmNb').checked && fbUser) remToNotice(r).then(() => renderRem()); else if ($('rmNb').checked) $('rmStatus').textContent = 'Saved. To show it on the notice board, turn on cloud backup (Settings) and tap “Notice board” on it.'; };
 /* --- home: today --- */
+function monthText(s, mo, withFee){
+  const d = stuData(s), tests = d.tests.filter(x => ymd(x.r.date).slice(0, 7) === mo), am = (attMonths(s) || []).find(x => x.m === mo);
+  const L = [`*Monthly report – ${monName(mo)}*`, `${s.name} (Class ${s.cls}${s.batch ? ', ' + s.batch : ''}${s.roll ? ', Roll ' + s.roll : ''})`];
+  L.push(am && am.held ? `Attendance: ${am.held - am.abs} of ${am.held} days (${Math.round((am.held - am.abs) / am.held * 100)}%)` : 'Attendance: not marked this month');
+  if (tests.length){ L.push('Tests:'); tests.forEach(x => L.push(x.ab ? `• ${x.r.name}: Absent` : `• ${x.r.name}: ${x.t}/${x.r.max} (${Math.round(x.p)}%)${x.rank ? ` · Rank ${x.rank} of ${x.of}` : ''}`)); }
+  else L.push('Tests: none this month');
+  const weak = d.ch.filter(x => x[1] < 50).slice(0, 3).map(x => x[0]); if (weak.length) L.push(`Needs practice: ${weak.join(', ')}`);
+  if (withFee && s.fee){ const st = feeState(s); L.push(st.pending > 0 ? `Fees pending: ${rs(st.pending)} (${st.over.map(x => x.label).join(', ')})` : st.next ? `Fees: up to date ✓ · next ${rs(st.next.rest)} on ${showDate(st.next.due)}` : 'Fees: fully paid ✓'); }
+  L.push(`– ${[S.inst, S.teacher].filter(Boolean).join(', ')}`);
+  return L.join('\n');
+}
+function renderMR(){
+  if (!$('mrMonth').value){ const d = new Date(); if (d.getDate() <= 5) d.setMonth(d.getMonth() - 1); $('mrMonth').value = ymd(d).slice(0, 7); }
+  fillBatchSel('mrBatch', $('mrCls').value);
+  const mo = $('mrMonth').value, c = $('mrCls').value, bt = $('mrBatch').value, list = students.filter(x => !x.left && x.cls === c && (!bt || x.batch === bt)).sort(byRoll), box = $('mrList'); box.textContent = '';
+  S.mrSent = S.mrSent || {}; const sent = new Set(S.mrSent[mo] || []);
+  if (!list.length){ box.append(el('p', `No students in Class ${c}.`, 'hint')); return; }
+  box.append(el('p', `${list.filter(x => sent.has(x.id)).length} of ${list.length} sent for ${monName(mo)}`, 'hint'));
+  list.forEach(x => { const it = el('div', null, 'item'); if (sent.has(x.id)) it.style.opacity = .6; it.append(el('b', `${x.roll ? x.roll + '. ' : ''}${x.name}${sent.has(x.id) ? ' · sent ✓' : ''}`));
+    const b = el('div', null, 'b'), wa = el('button', 'WhatsApp', 'small main'), pv = el('button', 'See message', 'small');
+    wa.onclick = () => { window.open(waUrl(phoneOf(x), monthText(x, mo, $('mrFee').checked)), '_blank'); S.mrSent[mo] = [...new Set((S.mrSent[mo] || []).concat(x.id))]; saveS(); renderMR(); };
+    pv.onclick = () => { const o = it.querySelector('pre'); if (o){ o.remove(); return; } const pre = el('pre', monthText(x, mo, $('mrFee').checked)); pre.style.cssText = 'white-space:pre-wrap;font:13px/1.4 inherit;background:#fff;padding:8px;border-radius:8px;margin:6px 0 0'; it.append(pre); };
+    if (!phoneOf(x)) wa.title = 'No parent phone saved'; b.append(wa, pv); it.append(b); box.append(it); });
+}
+for (const id of ['mrMonth','mrCls','mrBatch','mrFee']) $(id).onchange = renderMR;
+function homeWork(){
+  const box = $('hWork'); if (!box) return; box.textContent = ''; const today = ymd(), dow = new Date().getDay(), items = [];
+  const row = (txt, btn, f, cls) => { const d = el('div', null, 'today' + (cls ? ' ' + cls : '')); d.append(el('span', txt)); if (btn){ const b = el('button', btn, 'small'); b.onclick = f; d.append(b); } items.push(d); };
+  // attendance not yet marked today (classes in the timetable today, otherwise every class that has students)
+  if (dow !== 0){ const tt = plan.tt.filter(x => x.day === dow || (x.day === 'd' && dow !== 0)).map(x => [x.cls, x.batch || '']);
+    const groups = tt.length ? tt : [...new Set(students.filter(x => !x.left).map(x => x.cls))].map(c => [c, '']);
+    const left = [...new Map(groups.map(g => [g.join('|'), g])).values()].filter(([c, b]) => !(plan.att[`${c}|${b}|${today}`] || plan.att[`${c}||${today}`]));
+    left.forEach(([c, b]) => row(`Attendance not marked: Class ${c}${b ? ' · ' + b : ''}`, 'Mark now', () => { stTab = 'att'; go('stud'); $('atCls').value = c; fillBatchSel('atBatch', c); $('atBatch').value = b; $('atDate').value = today; renderAtt(); }, 'hw')); }
+  // fees overdue
+  const due = students.filter(x => !x.left && x.fee).map(x => feeState(x)).filter(x => x.pending > 0);
+  if (due.length) row(`Fees overdue: ${due.length} student${due.length > 1 ? 's' : ''} · ${rs(due.reduce((t, x) => t + x.pending, 0))}`, 'See list', () => { stTab = 'fees'; go('stud'); $('fcShow').value = 'due'; renderFees(); }, 'hw');
+  // questions waiting in Draft
+  const dr = bank.filter(q => q.st === 'draft').length;
+  if (dr) row(`${dr} question${dr > 1 ? 's' : ''} in Draft to check`, 'Check', () => { go('bank'); $('lSt').value = 'draft'; renderList(); });
+  // monthly report to parents (last 3 days of the month and first 5 days)
+  const dd = new Date().getDate(), last = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+  if (students.some(x => !x.left) && (dd >= last - 2 || dd <= 5)) row('Send the monthly report to parents', 'Open', () => { stTab = 'res'; go('stud'); setTimeout(() => $('mrCard').scrollIntoView({behavior:'smooth', block:'start'}), 80); });
+  // backup
+  if (!cloudFresh()){ const days = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 864e5) : null; if ((bank.length > 9 || students.length) && (days === null || days >= 7)) row(fbUser ? 'Cloud backup is old' : `Backup: ${days === null ? 'never saved' : days + ' days old'}`, fbUser ? 'Save to cloud' : 'Save backup', () => { if (fbUser && typeof fbUpload === 'function') fbUpload(); else $('bkShare').click(); }, 'hw'); }
+  if (!items.length) box.append(el('p', 'All done for now ✓', 'hint')); else items.forEach(d => box.append(d));
+}
 function homeToday(){
+  homeWork();
   const box = $('hToday'); if (!box) return; box.textContent = ''; const d = new Date().getDay(), today = ymd();
   const cls = plan.tt.filter(x => x.day === d || (x.day === 'd' && d !== 0)).sort((a, b) => a.from.localeCompare(b.from));
   const soon = plan.rem.filter(r => r.date >= today && r.date <= ymd(Date.now() + 7 * 864e5)).sort((a, b) => a.date.localeCompare(b.date));
   const hw = plan.hw.filter(h => !h.done && h.due && h.due <= today);
-  if (!cls.length && !soon.length && !hw.length){ box.append(el('p', 'Nothing planned for today. Add your timetable, tests and homework in Class → Planner.', 'hint')); return; }
+  if (!cls.length && !soon.length && !hw.length){ if (!plan.tt.length) box.append(el('p', 'Tip: add your timetable in Class → Planner to see today’s classes here.', 'hint')); return; }
   cls.forEach(x => { const marked = !!(plan.att[`${x.cls}|${x.batch || ''}|${today}`] || plan.att[`${x.cls}||${today}`]); const it = el('div', null, 'today'); it.append(el('b', t12(x.from)), el('span', `Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.place ? ' · ' + x.place : ''}`)); const a = el('button', marked ? 'Attendance ✓' : 'Attendance', 'small'); a.onclick = () => { stTab = 'att'; go('stud'); $('atCls').value = x.cls; fillBatchSel('atBatch', x.cls); $('atBatch').value = x.batch || ''; $('atDate').value = today; renderAtt(); }; it.append(a); box.append(it); });
   soon.forEach(r => box.append(el('div', `${r.type}: ${r.text} · ${showDate(r.date)}${r.cls ? ' · Class ' + r.cls : ''}`, 'today rem')));
   hw.forEach(h => box.append(el('div', `Homework to check: Class ${h.cls}${h.batch ? ' ' + h.batch : ''} – ${h.text}`, 'today hw')));
@@ -4686,7 +4879,7 @@ service cloud.firestore {
 function spErr(e){ const m = fbErr(e); return /refused/.test(m) ? 'Firebase refused. Open “Rules for the student portal” (bottom of the Student portal card), copy them, paste in Firebase → Firestore Database → Rules and tap Publish.' : m; }
 function pubReady(id){ if (fbS.cfg && fbUser && isStaff()) return true; const p = $(id); p.textContent = fbUser && fbS.role === 'off' ? 'Your access has been switched off by the institute admin.' : fbUser && fbS.role === 'none' ? 'This Gmail is not added as a teacher. Ask the institute admin to add it.' : 'First turn on cloud backup and log in: Settings → Cloud backup (Firebase).'; p.classList.add('err'); return false; }
 async function putPart(ref, part, str){ const n = Math.max(1, Math.ceil(str.length / CHUNK)); for (let i = 0; i < n; i++) await withTO(ref.collection('parts').doc(`${part}_${i}`).set({d:str.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000); return n; }
-function siteInfo(){ tlistSave(); if (fbS.role !== 'admin') return Promise.resolve(); return withTO(firebase.firestore().collection('site').doc('info').set({inst:S.inst || '', line2:S.line2 || '', teacher:S.teacher || '', phone:S.phone || '', slogan:S.slogan || '', brand:S.brand || 'KCC', logo:S.logo ? S.logo.data : '', admin:fbUser.email, at:Date.now()}), 30000).catch(() => {}); }
+function siteInfo(){ tlistSave(); if (fbS.role !== 'admin') return Promise.resolve(); return withTO(firebase.firestore().collection('site').doc('info').set({inst:S.inst || '', line2:S.line2 || '', teacher:S.teacher || '', phone:S.phone || '', slogan:S.slogan || '', brand:brandTxt(), logo:S.logo ? S.logo.data : '', admin:fbUser.email, at:Date.now()}), 30000).catch(() => {}); }
 async function pageHtml(kind){ const root = await buildPdfPage(kind), h = `<div id="printRoot" class="${root.className}">${root.innerHTML}</div>`; root.innerHTML = ''; document.body.classList.remove('haspdf'); return h; }
 const shareText = async txt => { try { if (navigator.share) await navigator.share({text:txt}); else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch(e) {} };
 const pubMsg = x => `*${x.title}*\nClass ${x.cls}${x.batch ? ' · ' + x.batch : ''} · ${x.type}${x.note ? '\n' + x.note : ''}\nOpen here: ${stuLink(x.id)}`;
@@ -4752,7 +4945,7 @@ async function renderPortal(force){
   });
 }
 $('spReload').onclick = () => renderPortal(true);
-$('spShare').onclick = () => shareText(`*${S.inst || 'KCC'} – Student corner*\nTests, worksheets and notes from ${S.teacher || 'your teacher'}. Open this link and keep it saved:\n${stuLink()}`);
+$('spShare').onclick = () => shareText(`*${S.inst || 'Our institute'} – Student corner*\nTests, worksheets and notes from ${S.teacher || 'your teacher'}. Open this link and keep it saved:\n${stuLink()}`);
 $('spCopy').onclick = async () => { try { await navigator.clipboard.writeText(stuLink()); $('spCopy').textContent = 'Copied ✓'; } catch(e) { $('spStatus').textContent = stuLink(); } };
 $('spRulesCopy').onclick = async () => { try { await navigator.clipboard.writeText($('spRules').value); $('spRulesCopy').textContent = 'Copied ✓'; } catch(e) { $('spRules').select(); } };
 $('spUpGo').onclick = async () => {
@@ -4800,7 +4993,7 @@ function pinInfo(){
   box.textContent = act.length ? `${withPin.length} of ${act.length} students have a PIN.` + (noRoll ? ` ${noRoll} have no roll number (add one to give a PIN).` : '') : 'Add students first.';
   $('pinMake').textContent = withPin.length && withPin.length >= act.length - noRoll ? 'Upload PINs again' : 'Make PINs & upload';
 }
-const pinMsg = s => `*${S.inst || 'KCC'} – Student login*\nName: ${s.name}\nClass: ${s.cls}   Roll no.: ${rollId(s.roll)}\nPIN: ${s.pin}\nOpen: ${fbS.cfg ? stuLink() : ''}\nKeep your PIN secret.`;
+const pinMsg = s => `*${S.inst || 'Our institute'} – Student login*\nName: ${s.name}\nClass: ${s.cls}   Roll no.: ${rollId(s.roll)}\nPIN: ${s.pin}\nOpen: ${fbS.cfg ? stuLink() : ''}\nKeep your PIN secret.`;
 function sendPin(s){ const ph = (s.phone || s.parent || '').replace(/\D/g, ''), txt = encodeURIComponent(pinMsg(s)); window.open(ph ? `https://wa.me/${ph.length === 10 ? '91' + ph : ph}?text=${txt}` : `https://wa.me/?text=${txt}`, '_blank'); }
 async function newPin(s){ s.pin = randPin(s); saveStudents(); renderStuList(); $('spinStatus').textContent = `New PIN for ${s.name}: ${s.pin}. Uploading…`; try { await syncKeys(); $('spinStatus').textContent = `New PIN for ${s.name}: ${s.pin} ✓ The old PIN no longer works. Tap “Send PIN”.`; } catch(e) { $('spinStatus').textContent = e.code === 'nologin' ? 'Saved on the phone. Log in to cloud backup (Settings) to upload it.' : spErr(e); } }
 $('pinMake').onclick = async () => {
@@ -4891,7 +5084,7 @@ async function buildPages(kind){
   return pages.map((p, i) => {
     if (p.cover) return `<div style="width:210mm;height:297mm;background:#fff;display:flex;align-items:center;justify-content:center"><img src="${p.cover}" style="max-width:210mm;max-height:297mm;object-fit:contain" alt=""/></div>`;
     const C = pdfColours();
-    const foot = kcc ? `<div style="position:absolute;left:${side}mm;right:${side}mm;bottom:4.5mm;height:8.5mm;display:flex;font:700 11.5pt Calibri,Carlito,'Segoe UI',sans-serif"><div style="width:33%;background:${C.foot1};color:${C.foot1t};display:flex;align-items:center;padding-left:2mm">&#160;${escH(S.brand || 'KCC')} &#160;| &#160;${escH(S.subject || 'Mathematics')} – Class ${escH(S.cls)}</div><div style="width:47%;background:${C.foot2};color:${C.navy};display:flex;align-items:center;justify-content:center;font-style:italic">${escH(S.slogan || '')}</div><div style="width:20%;background:${C.foot3};color:${C.navy};display:flex;align-items:center;justify-content:center">Page ${i + 1} of ${n}</div></div>`
+    const foot = kcc ? `<div style="position:absolute;left:${side}mm;right:${side}mm;bottom:4.5mm;height:8.5mm;display:flex;font:700 11.5pt Calibri,Carlito,'Segoe UI',sans-serif"><div style="width:33%;background:${C.foot1};color:${C.foot1t};display:flex;align-items:center;padding-left:2mm">&#160;${escH(brandTxt())} &#160;| &#160;${escH(S.subject || 'Mathematics')} – Class ${escH(S.cls)}</div><div style="width:47%;background:${C.foot2};color:${C.navy};display:flex;align-items:center;justify-content:center;font-style:italic">${escH(S.slogan || '')}</div><div style="width:20%;background:${C.foot3};color:${C.navy};display:flex;align-items:center;justify-content:center">Page ${i + 1} of ${n}</div></div>`
       : `<div style="position:absolute;left:0;right:0;bottom:6mm;text-align:center;font:9pt Cambria,Georgia,serif;color:#555">${i + 1} / ${n}</div>`;
     const cols = p.cols.map((c, k) => `<div class="${kcc ? 'pp-k' : ''}" style="width:${colW}mm;${two && k === 0 ? `padding-right:${gap / 2}mm;border-right:0.75pt solid #000;` : ''}${two && k === 1 ? `padding-left:${gap / 2}mm;` : ''}box-sizing:content-box">${c.join('')}</div>`).join('');
     return `<div id="printRoot" class="${S.bw ? 'pp-bw' : ''}" style="display:block;position:relative;z-index:0;isolation:isolate;width:210mm;height:297mm;overflow:hidden;background:#fff"><style>${css}</style>${kcc && wm ? `<img class="pp-wm" src="${wm.src}" alt=""/>` : ''}<div style="position:absolute;left:${side}mm;top:${top}mm;width:${cw}mm;height:${ch}mm;overflow:hidden">${p.head}<div style="display:flex;${two ? `width:${cw + gap / 2}mm;margin-left:-${gap / 4}mm;` : ''}">${cols}</div></div>${foot}</div>`;
@@ -5460,6 +5653,30 @@ $('pCls').onchange = () => { $('fCls').value = $('pCls').value; fillChapList(); 
 window.__kcc.parsePdfLines = parsePdfLines; window.__kcc.pageLines = pageLines; window.__kcc.dropRepeats = dropRepeats;
 
 loadData().then(async () => { try { snaps = (useLS ? [] : (await IDB.get('snaps'))) || []; } catch(e) { snaps = []; } setTimeout(() => { autoSnap(); backupDueCheck(); }, 1500); if (fbS.cfg) fbInit().catch(e => fbMsg(fbErr(e), true)); $('ntBar').append(makeMathBar()); fillFolderSelects(); fillChapList(); renderFormTags(); mcqShow(); fillMake(); renderHome(); });
+/* ---------- FIRST-RUN SETUP: shown once on a new phone ---------- */
+let wzAt = 1;
+function wzShow(n){ wzAt = n; [1, 2, 3].forEach(i => $('wz' + i).classList.toggle('hide', i !== n)); $('wzStep').textContent = `Step ${n} of 3`; $('wzBack').style.visibility = n > 1 ? '' : 'hidden'; $('wzNext').textContent = n === 3 ? 'Start using the app' : 'Next'; $('wzStatus').textContent = ''; $('wz').scrollTop = 0; }
+function openWizard(){
+  $('wzInst').value = S.inst || ''; $('wzLine2').value = S.line2 || ''; $('wzTeacher').value = S.teacher || ''; $('wzPhone').value = S.phone || ''; $('wzBrand').value = S.brand || ''; $('wzLogoInfo').textContent = S.logo ? 'Logo added ✓' : '';
+  const sj = $('wzSubj'); sj.textContent = ''; SUBJ_NAMES.forEach(n => { const o = el('option', n); o.value = n; sj.append(o); }); sj.value = subjNow();
+  const cb = $('wzCls'); cb.textContent = ''; const mine = S.myCls || [S.cls]; ['IX','X','XI','XII'].forEach(c => { const b = el('button', 'Class ' + c); b.type = 'button'; b.dataset.v = c; if (mine.includes(c)) b.classList.add('on'); b.onclick = () => b.classList.toggle('on'); cb.append(b); });
+  $('wz').classList.remove('hide'); wzShow(1);
+}
+$('wzLogo').onchange = e => { $('logo').onchange(e); setTimeout(() => $('wzLogoInfo').textContent = S.logo ? 'Logo added ✓' : '', 300); };
+$('wzBack').onclick = () => wzShow(Math.max(1, wzAt - 1));
+$('wzNext').onclick = () => {
+  if (wzAt === 1){ const inst = $('wzInst').value.trim(); if (!inst) return ($('wzStatus').textContent = 'Type your school / coaching name.');
+    S.inst = inst; S.line2 = $('wzLine2').value.trim(); S.teacher = $('wzTeacher').value.trim(); S.phone = $('wzPhone').value.trim(); S.brand = $('wzBrand').value.trim();
+    if (!(S.headers || []).some(h => h[0] === S.inst)) S.headers = (S.headers || []).concat([[S.inst, S.line2, S.teacher]]); saveS(); brand(); return wzShow(2); }
+  if (wzAt === 2){ const cls = [...$('wzCls').children].filter(b => b.classList.contains('on')).map(b => b.dataset.v); if (!cls.length) return ($('wzStatus').textContent = 'Tick at least one class.');
+    S.myCls = cls; S.cls = cls[0]; try { setSubject($('wzSubj').value); } catch(e){ S.subject = $('wzSubj').value; } saveS(); return wzShow(3); }
+  S.setupDone = true; saveS(); $('wz').classList.add('hide'); brand(); try { go('home'); } catch(e){} status('All set. Add your first questions in Question bank, or make a paper.');
+};
+$('wzLogin').onclick = () => { S.setupDone = true; saveS(); $('wz').classList.add('hide'); go('setup'); setTimeout(() => { const b = $('fbLogin') || [...document.querySelectorAll('#p-setup button')].find(x => /log in with google/i.test(x.textContent)); if (b){ b.scrollIntoView({behavior:'smooth', block:'center'}); } }, 250); };
+if (!S.setupDone) setTimeout(openWizard, 300);
+// Cloud: changes are saved a minute after editing; also save at once when the app goes to the background, and on opening if anything is still pending
+document.addEventListener('visibilitychange', () => { try { if (document.hidden && fbUser && fbDirty && fbS.auto !== false && !fbBusy && !viewArch){ clearTimeout(fbTimer); fbUpload(); } } catch(e){} });
+setTimeout(() => { try { if (fbUser && fbDirty && fbS.auto !== false && !fbBusy) fbUpload(); } catch(e){} }, 15000);
 fontsReady();
 }
 </script>
