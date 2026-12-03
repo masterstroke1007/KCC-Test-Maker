@@ -604,6 +604,13 @@ Level: Hard</pre>
         <p class="status" id="nbStatus" aria-live="polite"></p>
         <div class="list" id="nbList"></div>
       </details>
+      <details style="margin-top:8px" id="rpDet"><summary style="font-weight:600;cursor:pointer">Report cards for students</summary>
+        <p class="hint">Each student sees only their own report card after logging in: test marks, rank, class average, attendance (month by month), chapter-wise strength and topics to practise. It can be saved as PDF.</p>
+        <label class="chk"><input type="checkbox" id="rpAuto"> Update report cards by themselves after marks or attendance change</label>
+        <label class="chk"><input type="checkbox" id="rpFee"> Also show fees paid / pending on the report card</label>
+        <button class="main full" id="rpGo" style="margin-top:6px">Update all report cards now</button>
+        <p class="status" id="rpStatus" aria-live="polite"></p>
+      </details>
       <details style="margin-top:8px" id="vdDet"><summary style="font-weight:600;cursor:pointer">YouTube videos</summary>
         <p class="hint">Paste the link of a video or a playlist from YouTube (Share → Copy link). Students of that class see it with its chapter and can watch it inside their page.</p>
         <label for="vdUrl">YouTube link</label><input type="text" id="vdUrl" inputmode="url" placeholder="https://youtu.be/…">
@@ -3084,8 +3091,8 @@ function aadhaarOk(n){
   const p = [[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
   let c = 0; n.split('').reverse().forEach((x, i) => { c = d[c][p[i % 8][+x]]; }); return c === 0;
 }
-function saveStudents(){ if (viewArch) return roNote(); fbMark(); pinMark(); (useLS ? Promise.resolve(store('kccStudents', students)) : IDB.set('students', students)).catch(() => status('Could not save students. Phone storage may be full.', true)); }
-function saveResults(){ if (viewArch) return roNote(); fbMark(); (useLS ? Promise.resolve(store('kccResults', results)) : IDB.set('results', results)).catch(() => status('Could not save marks. Phone storage may be full.', true)); }
+function saveStudents(){ if (viewArch) return roNote(); fbMark(); pinMark(); repMark(); (useLS ? Promise.resolve(store('kccStudents', students)) : IDB.set('students', students)).catch(() => status('Could not save students. Phone storage may be full.', true)); }
+function saveResults(){ if (viewArch) return roNote(); fbMark(); repMark(); (useLS ? Promise.resolve(store('kccResults', results)) : IDB.set('results', results)).catch(() => status('Could not save marks. Phone storage may be full.', true)); }
 const CLS = ['IX','X','XI','XII'];
 const byRoll = (a, b) => (parseFloat(a.roll) || 1e9) - (parseFloat(b.roll) || 1e9) || String(a.roll || '').localeCompare(String(b.roll || '')) || a.name.localeCompare(b.name);
 const batches = cls => [...new Set(students.filter(s => !cls || s.cls === cls).map(s => s.batch).filter(Boolean))].sort();
@@ -3687,9 +3694,47 @@ async function libPublish(x, btn){
   finally { btn.disabled = false; }
 }
 
+/* ---------- STUDENT REPORT CARDS: reports/{studentId}, readable only by that student (rules) ---------- */
+let repTimer = null;
+const djb = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; return String(h >>> 0); };
+function attMonths(s){
+  const m = {}; Object.keys(plan.att).forEach(k => { const [c, b, d] = k.split('|'); if (c !== s.cls || (b && b !== s.batch)) return; const mo = d.slice(0, 7), x = m[mo] = m[mo] || {held:0, abs:0}; x.held++; if (plan.att[k].ab.includes(s.id)) x.abs++; });
+  return Object.keys(m).sort().map(k => ({m:k, ...m[k]}));
+}
+function repData(s){
+  const d = stuData(s), took = d.tests.filter(x => x.p != null), at = attOf(s);
+  const r = {sid:s.id, name:s.name, cls:s.cls, batch:s.batch || '', roll:s.roll || '', ses:S.session,
+    tests:d.tests.map(x => ({n:x.r.name, d:x.r.dateText || new Date(x.r.date).toLocaleDateString('en-IN'), t:x.t, max:x.r.max, p:x.p, ab:x.ab, rank:x.rank || null, of:x.of || null, avg:x.avg ?? null})),
+    avg:took.length ? Math.round(took.reduce((a, x) => a + x.p, 0) / took.length) : null, best:took.length ? Math.max(...took.map(x => x.p)) : null,
+    att:at ? {held:at.held, abs:at.abs, p:at.p, months:attMonths(s)} : null,
+    ch:d.ch.map(([l, p, ex]) => [l, Math.round(p), ex]), weak:d.tp.filter(x => x[1] < 50).slice(0, 10).map(x => x[0])};
+  if (S.repFee && s.fee){ const st = feeState(s); r.fee = {paid:st.paid, pending:st.pending, over:st.over.map(x => x.label), balance:st.balance, next:st.next ? {amt:st.next.rest, due:st.next.due} : null}; }
+  return r;
+}
+function repMark(){ if (!fbUser || !S.repAuto || viewArch) return; clearTimeout(repTimer); repTimer = setTimeout(() => syncReports().catch(() => {}), 30000); }
+async function syncReports(force){
+  if (viewArch) return 0; if (!fbUser) throw {code:'nologin'};
+  const col = firebase.firestore().collection('reports'), hash = load('kccRepHash', {}), act = students.filter(s => !s.left);
+  siteInfo();
+  let n = 0;
+  for (const s of act){ const r = repData(s), h = djb(JSON.stringify(r)); if (!force && hash[s.id] === h) continue; await withTO(col.doc(s.id).set({...r, at:Date.now()}), 20000); hash[s.id] = h; n++; }
+  for (const id of Object.keys(hash)) if (!act.some(s => s.id === id)){ col.doc(id).delete().catch(() => {}); delete hash[id]; }
+  store('kccRepHash', hash); S.repAt = Date.now(); store('kccSettings', S);
+  return n;
+}
+$('rpAuto').onchange = () => { S.repAuto = $('rpAuto').checked; saveS(); if (S.repAuto) $('rpGo').click(); };
+$('rpFee').onchange = () => { S.repFee = $('rpFee').checked; saveS(); $('rpStatus').textContent = 'Tap “Update all report cards now” to apply this.'; };
+$('rpGo').onclick = async () => {
+  const ps = (t, e) => { $('rpStatus').textContent = t; $('rpStatus').classList.toggle('err', !!e); };
+  if (!pubReady('rpStatus')) return; $('rpGo').disabled = true; ps('Updating…');
+  try { const n = await syncReports(true); ps(`Done ✓ ${n} report card${n === 1 ? '' : 's'} updated. Students see them after logging in.`); }
+  catch(e) { ps(spErr(e), true); }
+  finally { $('rpGo').disabled = false; }
+};
+
 /* ---------- ATTENDANCE and PLANNER ---------- */
 let plan = {tt:[], syl:{}, hw:[], rem:[], att:{}};
-function savePlan(){ if (viewArch) return roNote(); fbMark(); (useLS ? Promise.resolve(store('kccPlan', plan)) : IDB.set('plan', plan)).catch(() => status('Could not save the planner. Phone storage may be full.', true)); }
+function savePlan(){ if (viewArch) return roNote(); fbMark(); repMark(); (useLS ? Promise.resolve(store('kccPlan', plan)) : IDB.set('plan', plan)).catch(() => status('Could not save the planner. Phone storage may be full.', true)); }
 const ymd = d => { const x = d ? new Date(d) : new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 const showDate = s => s ? new Date(s + 'T00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'}) : '';
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -4115,6 +4160,10 @@ service cloud.firestore {
         && keyOf(request.resource.data.k).sid == request.resource.data.sid
         && keyOf(request.resource.data.k).cls == request.resource.data.cls;
     }
+    match /reports/{sid} {
+      allow read: if isTeacher() || (isStudent() && me().sid == sid);
+      allow write: if isTeacher();
+    }
     match /pub/{id} {
       allow read: if isTeacher() || myClass(resource.data.cls);
       allow write: if isTeacher();
@@ -4183,7 +4232,7 @@ $('pbGo').onclick = async () => {
 /* --- Student portal card (My papers) --- */
 async function renderPortal(force){
   const on = !!(fbS.cfg && fbUser); $('spNeed').classList.toggle('hide', on); $('spBody').classList.toggle('hide', !on); if (!on) return;
-  $('spRules').value = pubRules(fbUser.email || ''); renderNotices();
+  $('spRules').value = pubRules(fbUser.email || ''); renderNotices(); $('rpAuto').checked = !!S.repAuto; $('rpFee').checked = !!S.repFee; if (S.repAt && !$('rpStatus').textContent) $('rpStatus').textContent = `Last updated ${new Date(S.repAt).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}.`;
   const box = $('spList');
   if (!pubList || force){
     box.textContent = ''; box.append(el('p', 'Loading…', 'hint'));

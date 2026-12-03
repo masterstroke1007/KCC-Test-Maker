@@ -71,6 +71,14 @@ math{font-family:math,"Cambria Math","Noto Sans Math",serif}
 body.viewing #printRoot.show{display:block;background:#fff;color:#111;max-width:820px;margin:10px auto 40px;padding:14px 12px;box-shadow:0 1px 2px #0002,0 8px 28px #1b2f6b22;border-radius:4px;overflow-x:auto}
 body.viewing main>*:not(#viewer){display:none}
 #printRoot .imgfile{display:block;max-width:100%;margin:auto}
+#printRoot.rpt{font:15px/1.45 Cambria,Georgia,serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rpt .rc-head{display:flex;align-items:center;gap:10px;border-bottom:3px solid #1b2a5e;padding-bottom:6px}.rpt .rc-head img{width:52px;height:52px;object-fit:contain}.rpt .rc-head b{font:800 21px "Barlow Condensed",Arial,sans-serif;color:#1b2a5e}
+.rpt h1{font:800 21px "Barlow Condensed",Arial,sans-serif;color:#1b2a5e;margin:10px 0 6px;text-align:center}.rpt h2{font:800 17px "Barlow Condensed",Arial,sans-serif;color:#1b2a5e;margin:14px 0 6px;border-left:4px solid #f5c518;padding-left:6px}
+.rpt table{border-collapse:collapse;width:100%}.rpt .rc-info td{padding:4px 6px;border:1px solid #ddd}.rpt .rc-t th{background:#1b2a5e;color:#fff;padding:4px;font-size:13px}.rpt .rc-t td{border:1px solid #ddd;padding:3px 5px;text-align:center;font-size:14px}.rpt .rc-t tr.low td{color:#c00000}
+.rpt .rc-b td{padding:3px 4px;font-size:14px}.rpt .rc-b td.rb{width:42%}.rpt .rc-b i{display:block;height:12px;border-radius:4px}.rpt .rc-b .ex{color:#666;font-size:12px}
+.rp-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.rp-tiles div{background:#f6f2e4;border-radius:8px;padding:6px;text-align:center}.rp-tiles b{display:block;font:800 22px "Barlow Condensed",sans-serif;color:#1b2a5e}.rp-tiles span{font:12px system-ui,sans-serif;color:#5b6378}
+.rp-trend{font-weight:700;margin:4px 0}.rp-scroll{overflow-x:auto}
+@media print{@page{size:A4;margin:12mm}#printRoot.rpt{font-size:11pt}}
 @media screen{#printRoot .pp-wm{display:none}}
 @media screen and (max-width:700px){#printRoot .pp-cols{column-count:1!important;column-rule:none!important}#printRoot .pp-cover img{width:100%;height:auto}#printRoot .pp-cover{height:auto}}
 @media print{body>*:not(#printRoot){display:none!important}body{background:#fff;margin:0}body.viewing #printRoot.show{display:block;box-shadow:none;margin:0;padding:0;max-width:none;border-radius:0}}
@@ -93,6 +101,7 @@ body.viewing main>*:not(#viewer){display:none}
   </section>
   <section id="home" class="hide">
     <div class="card hide" id="notes" style="background:#fff8d6;border-color:#f5c518"><h2>📢 Notices</h2><div id="noteList"></div></div>
+    <button class="item hide" id="repBtn" style="border-left-color:#2e9e4f;margin-bottom:12px"></button>
     <div class="chips" id="kinds" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
     <div class="list" id="list"></div>
     <p class="hint" id="status" aria-live="polite"></p>
@@ -116,7 +125,7 @@ const $ = id => document.getElementById(id);
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const LS = {get:k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }, set:(k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }, del:k => { try { localStorage.removeItem(k); } catch(e) {} }};
-let kind = LS.get('stuKind') || '', db = null, auth = null, me = null, items = [], done = {}, cur = null, cache = {}, pdfUrl = null, note = '', titleKeep = null, tick = null;
+let rep = null, site = {}, kind = LS.get('stuKind') || '', db = null, auth = null, me = null, items = [], done = {}, cur = null, cache = {}, pdfUrl = null, note = '', titleKeep = null, tick = null;
 const rollId = r => String(r || '').trim().toUpperCase().replace(/[\/\s]+/g, '-');
 // link: student.html#c=<config>&id=<item>
 const hp = new URLSearchParams(location.hash.slice(1));
@@ -139,7 +148,7 @@ async function start(){
     if (!(window.firebase && firebase.auth && firebase.firestore)){ await script(SDK + 'firebase-app-compat.js'); await script(SDK + 'firebase-auth-compat.js'); await script(SDK + 'firebase-firestore-compat.js'); }
     if (!firebase.apps.length) firebase.initializeApp({apiKey:cfg.k, authDomain:cfg.p + '.firebaseapp.com', projectId:cfg.p, appId:cfg.a});
     db = firebase.firestore(); auth = firebase.auth();
-    withTO(db.collection('site').doc('info').get(), 20000).then(d => { if (!d.exists) return; const s = d.data(); if (s.inst){ $('inst').textContent = s.inst; document.title = s.inst + ' – Student Corner'; } $('subl').textContent = [s.teacher, 'Student Corner'].filter(Boolean).join(' · '); const lg = $('logo'); if (s.logo){ lg.textContent = ''; const i = new Image(); i.src = s.logo; i.alt = ''; lg.append(i); lg.classList.add('img'); } else lg.textContent = s.brand || 'KCC'; }).catch(() => {});
+    withTO(db.collection('site').doc('info').get(), 20000).then(d => { if (!d.exists) return; const s = d.data(); site = s; if (s.inst){ $('inst').textContent = s.inst; document.title = s.inst + ' – Student Corner'; } $('subl').textContent = [s.teacher, 'Student Corner'].filter(Boolean).join(' · '); const lg = $('logo'); if (s.logo){ lg.textContent = ''; const i = new Image(); i.src = s.logo; i.alt = ''; lg.append(i); lg.classList.add('img'); } else lg.textContent = s.brand || 'KCC'; }).catch(() => {});
     await new Promise(ok => { const un = auth.onAuthStateChanged(() => { un(); ok(); }); });
     const saved = LS.get('stuLogin');
     if (saved && saved.k){ try { await bind(saved); return home(); } catch(e) { if (/permission/.test(String(e.code || e))){ LS.del('stuLogin'); show('login'); return msg('lgMsg', 'Your PIN was changed. Please log in again.', true); } throw e; } }
@@ -164,6 +173,11 @@ $('logout').onclick = async () => { if (me) $('lgCls').value = me.cls; $('lgRoll
 async function home(){
   show('home'); $('who').classList.remove('hide'); $('whoTxt').textContent = `${me.name} · Class ${me.cls}${me.batch ? ' ' + me.batch : ''} · Roll ${me.roll}`;
   msg('status', 'Loading…');
+  withTO(db.collection('reports').doc(me.sid).get(), 20000).then(d => {
+    rep = d.exists ? d.data() : null; const b = $('repBtn'); b.classList.toggle('hide', !rep); if (!rep) return; b.textContent = '';
+    const t = el('div'); t.append(el('span', '📊 Report card', 'badge done')); b.append(t, el('b', 'My report card'), el('div', `${rep.tests.filter(x => x.p != null).length} tests${rep.avg != null ? ` · average ${rep.avg}%` : ''}${rep.att ? ` · attendance ${rep.att.p}%` : ''}${rep.fee && rep.fee.pending ? ' · fees pending' : ''}`, 'tag'));
+    b.onclick = () => showReport(true);
+  }).catch(() => {});
   withTO(db.collection('site').doc('notices').get(), 20000).then(d => {
     const t0 = new Date(), today = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`, box = $('noteList'); box.textContent = '';
     const rows = (d.exists ? d.data().list || [] : []).filter(n => n.until >= today && (!n.cls || n.cls === me.cls) && (!n.batch || n.batch === me.batch)).sort((a, b) => b.at - a.at);
@@ -324,7 +338,29 @@ async function showResult(x){
 }
 function close(){ cur = null; clearInterval(tick); $('timer').classList.add('hide'); document.body.classList.remove('viewing'); $('viewer').classList.add('hide'); $('printRoot').innerHTML = ''; $('printRoot').className = ''; $('test').textContent = ''; }
 $('back').onclick = () => { if (history.state && history.state.id) history.back(); else { close(); history.replaceState(null, '', linkFor()); } };
-window.addEventListener('popstate', () => { const id = new URLSearchParams(location.hash.slice(1)).get('id'); const x = id && items.find(y => y.id === id); if (x) open(x, false); else close(); });
+window.addEventListener('popstate', () => { const id = new URLSearchParams(location.hash.slice(1)).get('id'); if (id === 'report' && rep) return showReport(false); const x = id && items.find(y => y.id === id); if (x) open(x, false); else close(); });
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'})[c]);
+const rupee = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
+function showReport(push){
+  if (!rep) return; cur = {id:'report', title:'Report card'}; if (push) history.pushState({id:'report'}, '', linkFor('report'));
+  document.body.classList.add('viewing'); $('viewer').classList.remove('hide'); $('vTitle').textContent = 'My report card'; window.scrollTo(0, 0);
+  tabs([]); $('test').textContent = ''; $('print').classList.remove('hide'); msg('vStatus', `Updated ${new Date(rep.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}`);
+  const r = rep, took = r.tests.filter(x => x.p != null), col = p => p < 50 ? '#d7263d' : p >= 75 ? '#2e9e4f' : '#1b2a5e';
+  const bar = (l, p, ex) => `<tr><td>${esc(l)}</td><td class="rb"><i style="width:${Math.max(2, Math.min(100, p))}%;background:${col(p)}"></i></td><td><b>${Math.round(p)}%</b></td><td class="ex">${esc(ex || '')}</td></tr>`;
+  let trend = ''; if (took.length >= 2){ const a = took[0].p, b = took[took.length - 1].p; trend = `<p class="rp-trend" style="color:${b >= a ? '#2e9e4f' : '#d7263d'}">${b > a ? `Improving: ${a}% → ${b}%` : b < a ? `Going down: ${a}% → ${b}%` : `Steady at ${b}%`}</p>`; }
+  const mon = m => new Date(m + '-01T00:00').toLocaleDateString('en-IN', {month:'short', year:'2-digit'});
+  const html = `<div class="rc-head">${site.logo ? `<img src="${site.logo}" alt="">` : ''}<div><b>${esc(site.inst || 'Report card')}</b><div>${esc(site.line2 || '')}</div><div>${esc(site.teacher || '')}</div></div></div>
+  <h1>Progress Report${r.ses ? ' · ' + esc(r.ses) : ''}</h1>
+  <table class="rc-info"><tr><td>Name: <b>${esc(r.name)}</b></td><td>Class: <b>${esc(r.cls)}${r.batch ? ' · ' + esc(r.batch) : ''}</b></td><td>Roll no.: <b>${esc(r.roll || '—')}</b></td></tr></table>
+  <div class="rp-tiles"><div><b>${took.length}</b><span>Tests taken</span></div><div><b>${r.avg != null ? r.avg + '%' : '—'}</b><span>Average</span></div><div><b>${r.best != null ? r.best + '%' : '—'}</b><span>Best</span></div><div><b>${r.att ? r.att.p + '%' : '—'}</b><span>Attendance${r.att ? ` (${r.att.held - r.att.abs}/${r.att.held})` : ''}</span></div></div>
+  ${trend}
+  <h2>Test results</h2>${r.tests.length ? `<div class="rp-scroll"><table class="rc-t"><tr><th>Test</th><th>Date</th><th>Marks</th><th>%</th><th>Rank</th><th>Class avg.</th></tr>${r.tests.map(x => `<tr${x.p != null && x.p < 33 ? ' class="low"' : ''}><td style="text-align:left">${esc(x.n)}</td><td>${esc(x.d)}</td><td>${x.ab ? 'Absent' : x.t == null ? '—' : `${x.t}/${x.max}`}</td><td>${x.p != null ? x.p + '%' : ''}</td><td>${x.rank ? `${x.rank}/${x.of}` : ''}</td><td>${x.avg != null ? x.avg + '%' : ''}</td></tr>`).join('')}</table></div>` : '<p>No test marks yet.</p>'}
+  ${r.ch && r.ch.length ? `<h2>Chapter-wise</h2><table class="rc-b">${r.ch.map(([l, p, ex]) => bar(l, p, ex)).join('')}</table>` : ''}
+  ${r.weak && r.weak.length ? `<h2>Topics to practise</h2><p>${r.weak.map(esc).join(' · ')}</p>` : ''}
+  ${r.att && r.att.months && r.att.months.length ? `<h2>Attendance month by month</h2><table class="rc-b">${r.att.months.map(x => bar(mon(x.m), x.held ? (x.held - x.abs) / x.held * 100 : 0, `${x.held - x.abs}/${x.held} days`)).join('')}</table>` : ''}
+  ${r.fee ? `<h2>Fees</h2><p>Paid ${rupee(r.fee.paid)}${r.fee.pending ? ` · <b style="color:#d7263d">Pending ${rupee(r.fee.pending)}</b> (${esc(r.fee.over.join(', '))})` : ' · nothing pending ✓'}${r.fee.next ? ` · next ${rupee(r.fee.next.amt)} by ${esc(new Date(r.fee.next.due + 'T00:00').toLocaleDateString('en-IN', {day:'numeric', month:'short'}))}` : ''}</p>` : ''}`;
+  const root = $('printRoot'); root.className = 'show rpt'; root.innerHTML = html;
+}
 $('print').onclick = () => { if (!cur) return; if (titleKeep == null) titleKeep = document.title; document.title = cur.title.replace(/[^\w\- ]+/g, '').trim() || 'paper'; setTimeout(() => { try { window.print(); } catch(e) {} }, 50); };
 window.addEventListener('afterprint', () => { if (titleKeep != null){ document.title = titleKeep; titleKeep = null; } });
 start();
