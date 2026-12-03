@@ -181,6 +181,7 @@ html.lk body>*:not(#lockScr){visibility:hidden}html.lk #lockScr{display:flex!imp
 #fbToast{margin:10px auto;background:#e8ecf8;color:#1b2a5e;border:1px solid #9fb0e0;border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 6px 20px #0003;max-width:640px;width:calc(100% - 20px)}
 #fbToast span{flex:1 1 220px;font-size:14px}#fbToast.hide{display:none}
 .cloudok{color:#2e9e4f;font-weight:700}
+.rvpv{background:#fff;border:1px dashed #c9c2a8;border-radius:8px;padding:6px 8px;margin-top:6px;font:15px/1.5 Cambria,Georgia,serif;white-space:pre-wrap;overflow-x:auto}.rvwarn{color:#d7263d;font-weight:600;font-size:13px;margin-top:4px}
 .fsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.fsum div{background:#f6f2e4;border-radius:10px;padding:8px 10px}.fsum b{display:block;font:800 22px 'Barlow Condensed',sans-serif;color:#1b2a5e}.fsum span{font-size:12px;color:#5b6378}.fsum .bad b{color:#d7263d}
 .fdue{color:#d7263d;font-weight:700}.fok{color:#2e9e4f;font-weight:700}.phist{font-size:14px;margin-top:6px;border-top:1px dashed #e3dcc6;padding-top:6px}.phist div{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:3px 0}
 /* ----- KCC look: navy, gold, cream ----- */
@@ -215,8 +216,8 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
   body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   .top{position:static;padding:10px 14px 10px}
   html{scroll-padding-top:10px;scroll-padding-bottom:96px}
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;background:#1b2a5e;border-top:3px solid var(--gold);padding:4px 4px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,1fr);gap:1px}
-  .nav button{flex-direction:column;gap:1px;padding:5px 1px;min-height:54px;font-size:10.5px;border-radius:10px;justify-content:center;line-height:1.1;text-align:center}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;background:#1b2a5e;border-top:3px solid var(--gold);padding:4px 4px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+  .nav button{flex-direction:column;gap:1px;padding:5px 1px;min-height:54px;font-size:10px;border-radius:10px;justify-content:center;line-height:1.1;text-align:center}
   .nav button svg{width:23px;height:23px}
   .nav button.on{background:var(--gold);color:#1b2a5e}
   .tiles{grid-template-columns:1fr 1fr}.qa{grid-template-columns:1fr 1fr}.twocol{grid-template-columns:1fr}
@@ -244,7 +245,7 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
 
 <header class="top">
   <div class="brand"><div class="logo" id="brandLogo">KCC</div><div class="bt"><h1>KCC Teacher Pro</h1><div class="sub" id="brandSub">Test &amp; Worksheet Maker</div></div><button class="install hide" id="install">Install app</button></div>
-  <div class="nav" id="nav"><button data-p="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button data-p="make"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Make paper</span></button><button data-p="bank"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Question bank</span></button><button data-p="papers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>My papers</span></button><button data-p="stud"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>Class</span></button><button data-p="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Settings</span></button></div>
+  <div class="nav" id="nav"><button data-p="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button data-p="make"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Make paper</span></button><button data-p="bank"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Question bank</span></button><button data-p="papers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>My papers</span></button><button data-p="stud"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>Class</span></button><button type="button" id="navAtt" data-a="att"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="m8.5 12.5 2.3 2.3 4.7-4.7"/></svg><span>Attendance</span></button><button data-p="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Settings</span></button></div>
 </header>
 <div id="bkToast" class="hide" role="status"><span><b>Backup due.</b> Your data is only on this phone. Save a copy to Google Drive or WhatsApp.</span><button type="button" id="bkToastGo" class="main small">Save now</button><button type="button" id="bkToastLater" class="small">Later</button></div>
 <div id="fbToast" class="hide" role="status"><span id="fbToastText"></span><button type="button" id="fbToastGo" class="main small">Bring it to this phone</button><button type="button" id="fbToastLater" class="small">Later</button></div>
@@ -397,7 +398,12 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
 </section>
 <section>
   <div class="bar"><div class="seg grow" id="tabs"></div><label class="chk" style="margin:0"><input type="checkbox" id="showAns"> Show answers</label></div>
-  <div class="bar"><button id="saveDraft">Save as draft</button><button id="aiPaper" class="small">Copy all questions for AI solutions</button><button id="pubOpen" class="small">Publish for students</button><span class="hint grow" id="savedNote"></span></div>
+  <div class="bar"><button id="saveDraft">Save as draft</button><button id="aiPaper" class="small">Copy all questions for AI solutions</button><button id="pubOpen" class="small">Publish for students</button><button id="auOpen" class="small">Paper check</button><span class="hint grow" id="savedNote"></span></div>
+  <div class="card hide" id="auBox" aria-live="polite">
+    <h2>Paper check <span id="auHead" class="hint"></span></h2>
+    <div id="auList"></div>
+    <div class="bar hide" id="auAckBar" style="margin-top:8px"><button class="small" id="auAck">I have checked – allow download anyway</button></div>
+  </div>
   <div class="bar"><span class="hint" style="margin:0">File type</span><div class="seg grow" id="fmtSeg"><button data-v="docx">Word (.docx)</button><button data-v="pdf">PDF</button><button data-v="png">Image (PNG)</button></div></div>
   <div class="bar dl"><button id="dlPaper">Download paper</button><button id="dlKey">Download answer key</button><button id="dlOmr">Download MCQ answer sheet</button><button id="dlSol">Download solutions</button><button id="dlMs">Download marking scheme</button></div>
   <div class="bar dl hide" id="shBar"><button id="shPaper">Share paper</button><button id="shKey">Share answer key</button><button id="shOmr">Share MCQ sheet</button><button id="shSol">Share solutions</button><button id="shMs">Share marking scheme</button></div>
@@ -427,24 +433,24 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
 
 <!-- ============ BANK ============ -->
 <main class="wrap hide" id="p-bank">
-<nav class="jump" aria-label="Jump to"><button data-j="bankCount">My questions</button><button data-j="pdfCard">Import PDF</button><button data-j="formTitle">Add one</button><button data-j="bText">Paste many</button></nav>
+<nav class="jump" aria-label="Jump to"><button data-j="bankCount">My questions</button><button data-j="pdfCard">Import PDF / Word</button><button data-j="formTitle">Add one</button><button data-j="bText">Paste many</button></nav>
 <section>
   <div class="card" id="pdfCard">
-    <h2>Import from PDF</h2>
+    <h2>Import from PDF or Word</h2>
     <div class="row">
       <div><label for="pCls">Class</label><select id="pCls"><option value="IX">IX</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></div>
       <div><label for="pCh">Chapter / name</label><input type="text" id="pCh" list="chapList" placeholder="e.g. Polynomials"></div>
       <div><label for="pFd">Folder</label><select id="pFd" class="fdsel"></select></div><div><label for="pYr">Year / paper</label><input type="text" id="pYr" placeholder="e.g. 2025 Set 1"></div>
       <div><label for="pTp">Topic (optional)</label><input type="text" id="pTp" list="tpList"></div><div><label for="pSt">Status</label><select id="pSt"><option value="approved">Approved</option><option value="draft">Draft (check later)</option></select></div>
     </div>
-    <label for="pFile">Choose PDF</label>
-    <input type="file" id="pFile" accept="application/pdf,.pdf">
+    <label for="pFile">Choose a PDF or Word (.docx) file</label>
+    <input type="file" id="pFile" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
     <p class="hint">Set the Class first. Chapter names are read from the PDF when it has chapter headings; otherwise the name above is used. Works with typed PDFs, one or two columns. Needs internet the first time. Scanned photo PDFs can't be read; send those to Claude.</p>
     <p class="status" id="pStatus" aria-live="polite"></p>
   </div>
   <div class="card hide" id="reviewCard">
     <h2 id="reviewTitle">Check the questions</h2>
-    <p class="hint">Fix the section, options or text if needed, untick anything that isn't a question, then save.</p>
+    <p class="hint">Fix the section, options or text if needed, untick anything that isn't a question, then save. Check the preview under each question: that is how the formulas will print. Questions with a formula problem or an unknown MCQ answer are saved as Draft, so they never go into a paper until you fix them.</p>
     <div class="bar" style="margin-top:8px"><button class="main grow" id="rSave">Save to bank</button><button id="rCancel">Cancel</button></div>
     <div class="list" id="rList" style="margin-top:8px"></div>
     <div class="bar" style="margin-top:10px"><button class="main grow" id="rSave2">Save to bank</button></div>
@@ -485,7 +491,7 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
     <div class="row"><div><label for="fTp">Topic</label><input type="text" id="fTp" list="tpList" placeholder="e.g. Types of relations"></div><div><label for="fStp">Subtopic</label><input type="text" id="fStp" list="stpList" placeholder="optional"></div></div>
     <label>Tags</label><div class="chips tagpick" id="fTags"></div>
     <div class="bar" style="margin-top:6px"><input type="text" id="tagNew" class="grow" placeholder="New tag" aria-label="New tag"><button class="small" id="tagAdd" type="button">Add tag</button></div>
-    <label for="fSt">Status</label><select id="fSt"><option value="approved">Approved (used in papers)</option><option value="draft">Draft (check later, not used in papers)</option><option value="rejected">Rejected (kept, never used)</option></select>
+    <label for="fSt">Status</label><select id="fSt"><option value="approved">Approved (used in papers)</option><option value="draft">Draft (check later, not used in papers)</option><option value="rejected">Rejected (kept, never used)</option><option value="archived">Archived (put away, never used)</option></select>
     <label for="fQ">Question (use Enter for new lines)</label><textarea id="fQ"></textarea>
     <div id="fTools"><div id="fBar"></div><div class="mprev hide" id="fPrev" aria-live="polite"></div></div>
     <p class="hint" style="margin-top:2px">Maths: tap a key above, or type LaTeX between $ signs, e.g. <code>$x^2$</code>, <code>$\frac{1}{2}$</code>. The keys work in every box of this form.</p>
@@ -532,7 +538,7 @@ Tags: HOTS, Most Expected
 Level: Hard</pre>
     <p class="hint">Topic, Tags and Level lines are optional, one set under each question.</p>
     <textarea id="bText" style="min-height:160px"></textarea>
-    <button class="main full" id="bAdd" style="margin-top:10px">Add all to bank</button>
+    <button class="main full" id="bAdd" style="margin-top:10px">Check &amp; add to bank</button>
     <p class="status" id="bStatus"></p>
     <p class="hint">Tip: ask Claude or any AI to “write 10 questions in the Q: / (a) (b) (c) (d) / Ans: / Sol: format, with maths in LaTeX between $ signs”, then paste the reply here.</p>
   </div>
@@ -559,12 +565,13 @@ Level: Hard</pre>
       <select id="lFd" class="fdsel" data-all="All folders" aria-label="Filter folder"></select>
       <select id="lTp" aria-label="Filter topic"><option value="">All topics</option></select>
       <select id="lTag" aria-label="Filter tag"><option value="">All tags</option></select>
-      <select id="lSt" aria-label="Filter status"><option value="">Any status</option><option value="approved">Approved</option><option value="draft">Draft</option><option value="rejected">Rejected</option></select>
+      <select id="lSt" aria-label="Filter status"><option value="">Any status</option><option value="approved">Approved</option><option value="draft">Draft</option><option value="rejected">Rejected</option><option value="archived">Archived</option></select>
     </div>
     <input type="text" id="lFind" placeholder="Search questions" aria-label="Search questions" style="margin-top:8px">
     <div class="bar" style="margin-top:10px">
       <button class="small" id="clearF">Show all</button>
       <button class="small" id="testShown">Make test from these</button>
+      <button class="small" id="simFind">Find similar questions</button>
       <button class="small" id="delShown">Delete shown</button>
     </div>
     <details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Change shown questions: chapter, class, section, level, folder, topic, tag, status</summary>
@@ -576,11 +583,12 @@ Level: Hard</pre>
         <select id="mvFd" class="fdsel" data-all="Same folder" aria-label="New folder"></select>
         <input type="text" id="mvTp" list="tpList" placeholder="New topic" aria-label="New topic">
         <select id="mvTag" aria-label="Add tag"><option value="">Add no tag</option></select>
-        <select id="mvSt" aria-label="New status"><option value="">Same status</option><option value="approved">Approved</option><option value="draft">Draft</option><option value="rejected">Rejected</option></select>
+        <select id="mvSt" aria-label="New status"><option value="">Same status</option><option value="approved">Approved</option><option value="draft">Draft</option><option value="rejected">Rejected</option><option value="archived">Archived</option></select>
       </div>
       <button class="small" id="mvGo" style="margin-top:8px">Apply to shown questions</button>
     </details>
     <p class="status" id="lStatus" aria-live="polite"></p>
+    <div id="simBox" class="hide" style="margin-top:8px"></div>
     <p class="hint">“Must use” questions always go into the next paper (Set A).</p>
   </div>
   <div class="list" id="list"></div>
@@ -652,7 +660,7 @@ Level: Hard</pre>
   <div class="card">
     <h2>My papers</h2>
     <p class="hint">Papers are saved here automatically when you download or share them. Use “Save as draft” to keep an unfinished paper.</p>
-    <div class="seg" id="pFilter" style="margin-top:10px"><button data-v="all">All</button><button data-v="draft">Drafts</button><button data-v="done">Generated</button></div>
+    <div class="seg" id="pFilter" style="margin-top:10px"><button data-v="all">All</button><button data-v="draft">Drafts</button><button data-v="done">Generated</button><button data-v="arch">Archived</button></div>
     <input type="text" id="pFind" placeholder="Search by name" aria-label="Search papers" style="margin-top:8px">
   </div>
   <div class="list" id="pList"></div>
@@ -1576,10 +1584,35 @@ $('nav').addEventListener('click', e => {
   for (const b of $('nav').children) b.classList.toggle('on', b.dataset.p === p);
   for (const id of ['home','make','bank','papers','stud','setup']) $('p-'+id).classList.toggle('hide', id !== p);
   window.scrollTo(0, 0);
+  if (!navBusy) navSaveScroll();
   if (viewArch && p !== 'stud') exitArch();
   if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); fillSubjUI(); fillTeachersUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); renderLib(); }
+  navPush();
 });
 
+$('navAtt').onclick = () => { stTab = 'att'; go('stud'); $('atDate').value = ymd(); renderAtt(); };
+/* ---------- PHONE BACK BUTTON: go to the previous screen instead of leaving the app ---------- */
+let navBusy = false, navExitAt = 0;
+const navCur = () => ({p: ['home','make','bank','papers','stud','setup'].find(id => !$('p-' + id).classList.contains('hide')) || 'home', st: stTab});
+const navSame = (a, b) => !!(a && b && a.p === b.p && (a.p !== 'stud' || a.st === b.st));
+function navSaveScroll(){ const h = history.state; if (h && h.kcc && !h.root) try { history.replaceState({...h, y: window.scrollY}, ''); } catch(e){} }
+function navPush(){ if (navBusy) return; const c = navCur(), h = history.state; if (h && h.kcc && !h.root && navSame(h, c)) return; try { history.pushState({kcc:1, ...c, y:0}, ''); } catch(e){} }
+function navToast(t){ let d = $('navToast'); if (!d){ d = el('div', null); d.id = 'navToast'; d.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b2a5e;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:200;box-shadow:0 4px 14px #0004;pointer-events:none;transition:opacity .3s;white-space:nowrap'; document.body.append(d); } d.textContent = t; d.style.opacity = '1'; clearTimeout(d._t); d._t = setTimeout(() => d.style.opacity = '0', 1800); }
+window.addEventListener('popstate', e => {
+  const h = e.state;
+  if (h && h.kcc && h.root){
+    if (Date.now() - navExitAt < 2000){ history.back(); return; }
+    navExitAt = Date.now(); navToast('Press back again to close the app');
+    try { history.pushState({kcc:1, p:'home', st:stTab, y:0}, ''); } catch(err){}
+    if (navCur().p !== 'home'){ navBusy = true; try { go('home'); } finally { navBusy = false; } }
+    return;
+  }
+  if (!h || !h.kcc) return;
+  navBusy = true;
+  try { if (h.p === 'stud') stTab = h.st || 'list'; go(h.p); } finally { navBusy = false; }
+  if (h.y) setTimeout(() => window.scrollTo(0, h.y), 60);
+});
+try { history.replaceState({kcc:1, root:1}, ''); history.pushState({kcc:1, p:'home', st:'list', y:0}, ''); } catch(e){}
 /* ---------- HOME: dashboard ---------- */
 const go = p => document.querySelector(`#nav [data-p=${p}]`).click();
 function brand(){
@@ -1608,8 +1641,8 @@ function renderHome(){
   bk.textContent = ''; bk.append(el('b', days === null ? 'No backup yet. ' : `Last backup ${days} days ago. `), document.createTextNode('Your questions, students and marks are kept only on this phone. Tap “Save backup” and keep it in Google Drive or WhatsApp.'));
   homeToday();
   const r = $('hRecent'); r.textContent = '';
-  if (!papers.length) r.append(el('p', 'No papers yet. Tap “New test” to make one.', 'hint'));
-  papers.slice(0, 5).forEach(x => { const it = el('div', null, 'item'), top = el('div'); top.append(el('span', x.status === 'draft' ? 'Draft' : 'Generated', 'badge' + (x.status === 'draft' ? ' d' : '')), el('b', x.name)); it.append(top, el('div', `${new Date(x.date).toLocaleDateString('en-IN', {day:'numeric', month:'short'})} · Class ${x.cls} · ${x.marks} marks · ${x.nq} questions`, 'tag')); const b = el('div', null, 'b'), op = el('button', 'Open', 'small'); op.onclick = () => openPaper(x, false); b.append(op); it.append(b); r.append(it); });
+  if (!papers.some(x => !x.arch)) r.append(el('p', 'No papers yet. Tap “New test” to make one.', 'hint'));
+  papers.filter(x => !x.arch).slice(0, 5).forEach(x => { const it = el('div', null, 'item'), top = el('div'); top.append(el('span', x.status === 'draft' ? 'Draft' : 'Generated', 'badge' + (x.status === 'draft' ? ' d' : '')), el('b', x.name)); it.append(top, el('div', `${new Date(x.date).toLocaleDateString('en-IN', {day:'numeric', month:'short'})} · Class ${x.cls} · ${x.marks} marks · ${x.nq} questions`, 'tag')); const b = el('div', null, 'b'), op = el('button', 'Open', 'small'); op.onclick = () => openPaper(x, false); b.append(op); it.append(b); r.append(it); });
   const tb = $('hBank'); tb.textContent = ''; const hr = el('tr'); hr.append(el('th', 'Class'), ...Object.keys(TYPES).map(k => el('th', k)), el('th', 'All')); tb.append(hr);
   ['IX','X','XI','XII'].filter(c => bank.some(q => q.cls === c)).forEach(c => { const tr = el('tr'), src = bank.filter(q => q.cls === c); tr.append(el('td', 'Class ' + c), ...Object.keys(TYPES).map(k => el('td', String(src.filter(q => q.sec === k).length))), el('td', String(src.length))); tb.append(tr); });
   if (!bank.length){ const tr = el('tr'); tr.append(el('td', 'No questions yet.')); tb.append(tr); }
@@ -1868,6 +1901,27 @@ function shuffledCopy(set, label){
     const c = clone(q); if (c.options && !c.ar){ const right = c.options[c.correct]; shuffle(c.options); c.correct = c.options.indexOf(right); } return c;
   }))}))};
 }
+// Sets that really match: for each place in Set A, pick a different question with the same chapter, marks (section) and level
+function matchScore(q, t){ let sc = Math.random() * 0.5;
+  if (!!q.ar !== !!t.ar) sc += 1000; if (!!q.options !== !!t.options) sc += 200;
+  if ((q.ch || '') !== (t.ch || '')) sc += 100; if ((q.diff || 'Medium') !== (t.diff || 'Medium')) sc += 30;
+  if (q.tp && t.tp && q.tp === t.tp) sc -= 2; if (S.avoid) sc += Math.min(q.used || 0, 5) * 0.8; return sc; }
+function bestMatch(pool, t){ let best = null, bs = Infinity; for (const q of pool){ const sc = matchScore(q, t); if (sc < bs){ bs = sc; best = q; } } return best; }
+function matchSet(base, label, taken, warn){
+  const set = {label, sections:[]};
+  base.sections.forEach(bs => {
+    const qs = [], here = new Set();
+    bs.qs.forEach((t, j) => {
+      let pool = eligible(bs.key).filter(q => !taken.has(q.id) && !here.has(q.id) && q.id !== t.id), q = bestMatch(pool, t);
+      if (!q){ pool = eligible(bs.key).filter(x => !here.has(x.id) && x.id !== t.id); q = bestMatch(pool, t); if (q) warn.push(`${label} reuses some Section ${bs.key} questions`); }
+      if (!q){ warn.push(`${label}: Section ${bs.key} has no other question for Q${j + 1}`); q = t; }
+      else if ((q.ch || '') !== (t.ch || '') || (q.diff || 'Medium') !== (t.diff || 'Medium')) warn.push(`${label} could not match every chapter / level (add more questions of those chapters)`);
+      qs.push(clone(q)); here.add(q.id); taken.add(q.id);
+    });
+    set.sections.push({key:bs.key, marks:bs.marks, qs:qs.filter(q => !q.ar).concat(qs.filter(q => q.ar))});
+  });
+  return set;
+}
 function scoreQ(q, want){ let sc = Math.random(); if (want && (q.diff || 'Medium') !== want) sc += 5; if (S.avoid) sc += Math.min(q.used || 0, 5) * 4; return sc; }
 function mixWants(n){ if (!S.mix.on) return []; const tot = (S.mix.e + S.mix.m + S.mix.h) || 1, cnt = {Easy:Math.round(n * S.mix.e / tot), Hard:Math.round(n * S.mix.h / tot)}; cnt.Medium = Math.max(0, n - cnt.Easy - cnt.Hard); const w = []; for (const k in cnt) for (let i = 0; i < cnt[k]; i++) w.push(k); return shuffle(w); }
 function pickBlueprint(secs, exclude){
@@ -1895,6 +1949,7 @@ $('build').onclick = () => {
   for (let i = 0; i < S.sets; i++){
     if (i > 0 && (S.setMode === 'shuffle' || S.pick === 'choose')){ paper.sets.push(shuffledCopy(paper.sets[0], SETS[i])); continue; }
     if (S.pick === 'choose'){ const cq = chosenQs(); paper.sets.push({label:SETS[i], sections:secs.map(s => ({key:s.key, marks:s.marks, qs:(x => x.filter(q => !q.ar).concat(x.filter(q => q.ar)))(cq.filter(q => q.sec === s.key)).map(clone)}))}); continue; }
+    if (i > 0 && paper.sets[0]){ const ms = matchSet(paper.sets[0], SETS[i], inPaper, warn); paper.sets.push(ms); continue; }
     const sel = S.pick === 'blueprint' ? pickBlueprint(secs, inPaper) : pickSet(secs, inPaper, i === 0), set = {label:SETS[i], sections:[]};
     for (const s of secs){
       let qs = sel[s.key];
@@ -1937,13 +1992,13 @@ $('build').onclick = () => {
   status((warn.length ? [...new Set(warn)].join(' · ') + '. Add more questions to the bank for a full paper.' : 'Paper ready. Swap any question you don’t like, then download.') + info, warn.length > 0);
 };
 function editable(){ return S.setMode === 'different' || cur === 0; }
-function afterEdit(){ $('savedNote').textContent = ''; if (S.setMode === 'shuffle' && cur === 0) for (let i = 1; i < paper.sets.length; i++) paper.sets[i] = shuffledCopy(paper.sets[0], SETS[i]); renderPaper(); }
+function afterEdit(){ $('savedNote').textContent = ''; if (paper) paper.auditAck = false; if (S.setMode === 'shuffle' && cur === 0) for (let i = 1; i < paper.sets.length; i++) paper.sets[i] = shuffledCopy(paper.sets[0], SETS[i]); renderPaper(); }
 function swap(si, qi){
   const sec = paper.sets[cur].sections[si];
   const inPaper = new Set(paper.sets.flatMap(st => st.sections.flatMap(x => x.qs.flatMap(q => [q.id, q.alt && q.alt.id].filter(Boolean)))));
   const pool = eligible(sec.key).filter(q => !inPaper.has(q.id));
   if (!pool.length) return status(`No other Section ${sec.key} questions left in the bank for these chapters.`, true);
-  const pick = clone(pool[Math.floor(Math.random()*pool.length)]);
+  const pick = clone(bestMatch(pool, sec.qs[qi]) || pool[0]);
   sec.qs[qi] = pick; sec.qs = sec.qs.filter(q => !q.ar).concat(sec.qs.filter(q => q.ar)); status('Question swapped.'); afterEdit();
 }
 function secNote(key, n, m){ return S.mode === 'test' ? `This section has ${n} ${TYPES[key][0]} carrying ${m} ${m === 1 ? 'mark' : 'marks'} each.` : TYPES[key][0]; }
@@ -2023,6 +2078,7 @@ function renderPaper(){
       const sl = spaceLines(sec, q); if (sl){ const d = el('div', null, 'scrsp'); d.style.height = (sl * 20) + 'px'; if (S.spStyle === 'blank') d.classList.add('blank'); body.append(d); }
     });
   });
+  renderAudit(false);
 }
 $('showAns').onchange = renderPaper;
 function openEditor(row, sec, qi){
@@ -2074,7 +2130,7 @@ $('saveDraft').onclick = () => { if (!paper) return status('Make the paper first
 function renderPapers(){
   for (const b of $('pFilter').children) b.classList.toggle('on', b.dataset.v === pFilter);
   const f = $('pFind').value.trim().toLowerCase(), list = $('pList'); list.textContent = '';
-  const rows = papers.filter(x => (pFilter === 'all' || x.status === pFilter) && (!f || x.name.toLowerCase().includes(f)));
+  const rows = papers.filter(x => (pFilter === 'arch' ? x.arch : !x.arch && (pFilter === 'all' || x.status === pFilter)) && (!f || x.name.toLowerCase().includes(f)));
   if (!rows.length) list.append(el('p', papers.length ? 'No papers match.' : 'No papers yet. Make a paper and download it, or tap “Save as draft”.', 'hint'));
   rows.forEach(x => {
     const it = el('div', null, 'item'), top = el('div');
@@ -2084,7 +2140,8 @@ function renderPapers(){
     op.onclick = () => openPaper(x, false); cp.onclick = () => openPaper(x, true);
     del.onclick = () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again to delete'; return; } papers = papers.filter(y => y.id !== x.id); savePapers(); renderPapers(); };
     const pb = el('button', 'Publish for students', 'small'); pb.onclick = () => { openPaper(x, false); setTimeout(() => $('pubOpen').click(), 120); };
-    b.append(op, cp, pb, del);
+    const ab = el('button', x.arch ? 'Restore' : 'Archive', 'small'); ab.onclick = () => { if (x.arch) delete x.arch; else x.arch = 1; savePapers(); renderPapers(); };
+    b.append(op, cp, pb, ab, del);
     if ((x.versions || []).length){ const vb = el('button', `Older versions (${x.versions.length})`, 'small'); vb.onclick = () => { const box = it.querySelector('.vers'); if (box){ box.remove(); return; } const d = el('div', null, 'vers'); x.versions.forEach((v, i) => { const r = el('div', null, 'bar'); r.append(el('span', `${new Date(v.date).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})} · ${v.marks} marks · ${v.nq} questions`, 'grow')); const o = el('button', 'Open as copy', 'small'); o.onclick = () => openPaper({...x, name:x.name + ' (older)', settings:v.settings, paper:v.paper}, true); r.append(o); d.append(r); }); it.append(d); }; b.append(vb); }
     it.append(b); list.append(it);
   });
@@ -2186,7 +2243,8 @@ $('fSave').onclick = () => {
   const sec = $('fSec').value, q = $('fQ').value.trim(), ch = $('fCh').value.trim();
   if (!q) return ($('fStatus').textContent = 'Type the question first.');
   if (!ch) return ($('fStatus').textContent = 'Type or pick a chapter.');
-  if (!editId && !dupOk){ const d = bank.find(x => norm(x.q) === norm(q)); if (d){ dupOk = true; $('fStatus').textContent = `This question is already in your bank (${d.ch}, Section ${d.sec}). Tap Save again to add it anyway.`; return; } }
+  if (!editId && !dupOk){ const d = bank.find(x => norm(x.q) === norm(q)); if (d){ dupOk = true; $('fStatus').textContent = `This question is already in your bank (${d.ch}, Section ${d.sec}). Tap Save again to add it anyway.`; return; }
+    const sm = findSimilar({q}, bank.filter(x => x.st !== 'archived')); if (sm){ dupOk = true; $('fStatus').textContent = `A similar question is already in your bank (${sm.q.ch}, Section ${sm.q.sec}, ${simWhy(sm.sc)}): “${shortQ(sm.q.q)}”. Tap Save again to add it anyway.`; return; } }
   const old = bank.find(x => x.id === editId);
   const item = {id:editId || uid(), cls:$('fCls').value, sec, ch, diff:$('fDiff').value, marks:SEC_MARKS[sec], q, answer:$('fAns').value.trim(), solution:$('fSol').value.trim()};
   if ($('fFd').value) item.fd = $('fFd').value; if ($('fYr').value.trim()) item.yr = $('fYr').value.trim();
@@ -2215,7 +2273,7 @@ function editQ(q){
 }
 let lastDeleted = null;
 function filters(){ return {cls:$('lCls').value, sec:$('lSec').value, ch:$('lCh').value, diff:$('lDiff').value, fd:$('lFd').value, tp:$('lTp').value, tag:$('lTag').value, st:$('lSt').value, find:$('lFind').value.trim().toLowerCase()}; }
-function shown(){ const f = filters(); return bank.filter(q => (f.fd === '*' || (q.fd || '') === f.fd) && (!f.tp || (q.tp || '') === f.tp) && (!f.tag || (q.tags || []).includes(f.tag)) && (!f.st || (q.st || 'approved') === f.st) && (!f.cls || q.cls === f.cls) && (!f.sec || q.sec === f.sec) && (!f.ch || q.ch === f.ch) && (!f.diff || (q.diff || 'Medium') === f.diff) && (!f.find || q.q.toLowerCase().includes(f.find) || (q.tp || '').toLowerCase().includes(f.find))); }
+function shown(){ const f = filters(); return bank.filter(q => (f.fd === '*' || (q.fd || '') === f.fd) && (!f.tp || (q.tp || '') === f.tp) && (!f.tag || (q.tags || []).includes(f.tag)) && (f.st ? (q.st || 'approved') === f.st : (q.st || 'approved') !== 'archived') && (!f.cls || q.cls === f.cls) && (!f.sec || q.sec === f.sec) && (!f.ch || q.ch === f.ch) && (!f.diff || (q.diff || 'Medium') === f.diff) && (!f.find || q.q.toLowerCase().includes(f.find) || (q.tp || '').toLowerCase().includes(f.find))); }
 function lStatus(t, undo){
   const p = $('lStatus'); p.textContent = t;
   if (undo){ const u = el('button', 'Undo', 'small'); u.style.marginLeft = '8px'; u.onclick = () => { if (!lastDeleted) return; bank = bank.concat(lastDeleted); lastDeleted = null; saveBank(); lStatus('Restored.'); renderList(); }; p.append(u); }
@@ -2252,6 +2310,51 @@ function fillTagTopicFilters(){
   $('lTag').textContent = ''; const b = el('option', 'All tags'); b.value = ''; $('lTag').append(b); tagList().forEach(t => { const o = el('option', t); o.value = t; $('lTag').append(o); }); $('lTag').value = tagList().includes(keepTag) ? keepTag : '';
   $('mvTag').textContent = ''; const c = el('option', 'Add no tag'); c.value = ''; $('mvTag').append(c); tagList().forEach(t => { const o = el('option', '+ ' + t); o.value = t; $('mvTag').append(o); }); const d = el('option', 'Remove all tags'); d.value = '\u0000'; $('mvTag').append(d); $('mvTag').value = [...$('mvTag').options].some(o => o.value === keepMv) ? keepMv : '';
 }
+/* ---------- SIMILAR QUESTIONS: same question with only numbers / a few words changed ---------- */
+const SIM_STOP = new Set(['the','a','an','of','is','are','and','to','in','on','if','then','that','be','it','its','by','for','with','as','at','which','what','find','show','prove','value','values','given','following','its']);
+function simInfo(t){
+  if (t && t._si && t._si.src === t.q) return t._si;
+  const txt = typeof t === 'string' ? t : t.q;
+  const tok = String(txt || '').toLowerCase().replace(/\\(?:d?frac|sqrt|left|right|text|mathrm)/g, ' ').replace(/\\([a-z]+)/g, ' $1 ')
+    .replace(/\d+(?:\.\d+)?/g, ' # ').replace(/[^a-z#]+/g, ' ').trim().split(/\s+/).filter(w => w && !SIM_STOP.has(w)).filter((w, i, a) => !(w === '#' && a[i - 1] === '#'));
+  const grams = new Set(tok.length < 4 ? tok : tok.slice(1).map((w, i) => tok[i] + ' ' + w));
+  const info = {key:tok.join(' '), grams, n:tok.length};
+  if (t && typeof t === 'object'){ try { Object.defineProperty(t, '_si', {value:{...info, src:t.q}, configurable:true, writable:true, enumerable:false}); } catch(e){} }
+  return info;
+}
+function simScore(a, b){ const A = simInfo(a), B = simInfo(b); if (A.n < 3 || B.n < 3) return 0; if (A.key === B.key) return 1;
+  if (Math.min(A.grams.size, B.grams.size) / Math.max(A.grams.size, B.grams.size) < 0.6) return 0;
+  let c = 0; for (const g of A.grams) if (B.grams.has(g)) c++; return 2 * c / (A.grams.size + B.grams.size); }
+const SIM_MIN = 0.78;
+function findSimilar(q, pool){ let best = null, bs = 0; for (const x of pool){ if (x === q || (x.id && x.id === q.id)) continue; const sc = simScore(q, x); if (sc > bs){ bs = sc; best = x; } } return bs >= SIM_MIN ? {q:best, sc:bs} : null; }
+const simWhy = sc => sc >= 0.999 ? 'same question, only numbers changed' : `${Math.round(sc * 100)}% same words`;
+const shortQ = t => { const x = String(t || '').replace(/\s+/g, ' ').trim(); return x.length > 90 ? x.slice(0, 88) + '…' : x; };
+function archiveQ(q, on){
+  if (on){ q.stPrev = q.st || 'approved'; q.st = 'archived'; S.picks = S.picks.filter(x => x !== q.id); saveS(); }
+  else { q.st = q.stPrev && q.stPrev !== 'archived' ? q.stPrev : 'approved'; delete q.stPrev; }
+  saveBank(); lStatus(on ? 'Question archived. It stays in the bank but never goes into a paper. Pick “Archived” in the status filter to see or restore it.' : 'Question restored.'); renderList();
+  if (!$('simBox').classList.contains('hide')) runSimFind();
+}
+function runSimFind(){
+  const box = $('simBox'); box.textContent = ''; box.classList.remove('hide');
+  const rows = shown().filter(q => q.st !== 'archived'), groups = {}; rows.forEach(q => (groups[q.cls + '|' + q.sec] = groups[q.cls + '|' + q.sec] || []).push(q));
+  const pairs = [];
+  Object.values(groups).forEach(g => { for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++){ const sc = simScore(g[i], g[j]); if (sc >= SIM_MIN) pairs.push([g[i], g[j], sc]); } });
+  pairs.sort((a, b) => b[2] - a[2]);
+  const head = el('div', null, 'bar'); head.append(el('b', pairs.length ? `${pairs.length} similar pair${pairs.length > 1 ? 's' : ''} found` : 'No similar questions found in the questions shown.'));
+  const cl = el('button', 'Close', 'small'); cl.onclick = () => { box.classList.add('hide'); box.textContent = ''; }; head.append(cl); box.append(head);
+  if (pairs.length) box.append(el('p', 'Archive the one you don’t need. Archived questions stay safe but never go into a paper.', 'hint'));
+  pairs.slice(0, 100).forEach(([a, b2, sc]) => {
+    const it = el('div', null, 'item'); it.append(el('div', `Class ${a.cls} · Section ${a.sec} · ${simWhy(sc)}`, 'tag'));
+    [a, b2].forEach(q => { const r = el('div'); r.style.cssText = 'border-left:3px solid var(--line);padding:4px 0 4px 8px;margin:6px 0';
+      r.append(el('div', `${q.ch} · ${q.diff || 'Medium'}${q.used ? ` · used ${q.used}×` : ''}`, 'tag'), elM('div', q.q));
+      const bb = el('div', null, 'b'), ar = el('button', 'Archive this', 'small'), ed = el('button', 'Edit', 'small'); ar.onclick = () => archiveQ(q, true); ed.onclick = () => editQ(q); bb.append(ed, ar); r.append(bb); it.append(r); });
+    box.append(it);
+  });
+  if (pairs.length > 100) box.append(el('p', `Showing 100 of ${pairs.length}. Use the filters (class, chapter) to look at fewer.`, 'hint'));
+  box.scrollIntoView({behavior:'smooth', block:'start'});
+}
+$('simFind').onclick = runSimFind;
 function renderList(){
   fillFolderSelects();
   const chs = [...new Set(bank.filter(q => !$('lCls').value || q.cls === $('lCls').value).map(q => q.ch))].sort(), lc = $('lCh'), keep = lc.value;
@@ -2259,7 +2362,7 @@ function renderList(){
   chs.forEach(c => { const o = el('option', c); o.value = c; lc.append(o); }); lc.value = chs.includes(keep) ? keep : ''; fillTagTopicFilters();
   const rows = shown().sort((a, b) => a.cls.localeCompare(b.cls) || a.ch.localeCompare(b.ch) || a.sec.localeCompare(b.sec));
   renderFolders();
-  $('bankCount').textContent = `Your bank · ${bank.length} questions`;
+  { const na = bank.filter(q => q.st === 'archived').length; $('bankCount').textContent = `Your bank · ${bank.length - na} questions${na ? ` · ${na} archived` : ''}`; }
   renderOverview();
   $('delShown').textContent = rows.length ? `Delete ${rows.length} shown` : 'Delete shown'; delete $('delShown').dataset.sure;
   $('delShown').disabled = !rows.length; $('testShown').disabled = !rows.length;
@@ -2276,7 +2379,8 @@ function renderList(){
     const pk = el('button', S.picks.includes(q.id) ? 'Must use ✓' : 'Must use', 'small'); pk.onclick = () => { S.picks = S.picks.includes(q.id) ? S.picks.filter(x => x !== q.id) : [...S.picks, q.id]; saveS(); renderList(); };
     const ed = el('button', 'Edit', 'small'); ed.onclick = () => editQ(q);
     const del = el('button', 'Delete', 'small'); del.onclick = () => { if (del.dataset.sure){ lastDeleted = [q]; bank = bank.filter(x => x.id !== q.id); S.picks = S.picks.filter(x => x !== q.id); saveBank(); saveS(); lStatus('1 question deleted.', true); renderList(); } else { del.dataset.sure = 1; del.textContent = 'Tap again to delete'; } };
-    b.append(pk, ed, del); it.append(b); list.append(it);
+    const ar = el('button', q.st === 'archived' ? 'Restore' : 'Archive', 'small'); ar.onclick = () => archiveQ(q, q.st !== 'archived');
+    b.append(pk, ed, ar, del); it.append(b); list.append(it);
   });
   if (rows.length > 300) list.append(el('p', `Showing 300 of ${rows.length}. Use the filters to narrow down.`, 'hint'));
 }
@@ -2338,29 +2442,19 @@ function parseBulk(text){
   return out.map(x => ({...x, q:x.q.trim(), solution:x.solution.trim()}));
 }
 $('bAdd').onclick = () => {
-  const ch = $('bCh').value.trim(), cls = $('bCls').value, secSel = $('bSec').value;
+  const ch = $('bCh').value.trim(), secSel = $('bSec').value;
   if (!ch) return ($('bStatus').textContent = 'Type or pick the chapter first.');
   const items = parseBulk($('bText').value);
   if (!items.length) return ($('bStatus').textContent = 'No questions found. Each question must start with “Q:”.');
-  let bad = 0, dups = 0; const keys = new Set(bank.map(q => norm(q.q)));
-  items.forEach(x => {
-    if (keys.has(norm(x.q))){ dups++; return; } keys.add(norm(x.q));
-    const isMcq = x.options.length >= 4;
-    const sec = isMcq ? 'A' : (secSel === 'auto' ? 'C' : secSel);
-    const item = {id:uid(), cls, ch, sec, diff:'Medium', marks:SEC_MARKS[sec], q:x.q, answer:x.answer, solution:x.solution};
-    if ($('bFd').value) item.fd = $('bFd').value; if ($('bYr').value.trim()) item.yr = $('bYr').value.trim();
-    const tp = x.tp || $('bTp').value.trim(); if (tp) item.tp = tp; if (x.stp) item.stp = x.stp; if (x.tags && x.tags.length) item.tags = x.tags; if (x.diff) item.diff = x.diff; if ($('bSt').value !== 'approved') item.st = $('bSt').value;
-    if (isMcq){
-      item.options = x.options.slice(0, 4);
-      const l = (x.answer.match(/^\(?([a-d])\b/i) || [])[1];
-      item.correct = l ? 'abcd'.indexOf(l.toLowerCase()) : 0; if (!l) bad++;
-      item.ar = /assertion/i.test(x.q) && /reason/i.test(x.q); item.answer = '';
-    }
-    bank.unshift(item);
+  const keys = new Set(bank.map(q => norm(q.q)));
+  review = items.map(x => {
+    const isMcq = x.options.length >= 4, sec = isMcq ? 'A' : (secSel === 'auto' ? 'C' : secSel), r = {keep:true, sec, q:x.q, answer:x.answer || '', solution:x.solution || '', ch:'', tp:x.tp, stp:x.stp, tags:x.tags, diff:x.diff};
+    if (isMcq){ r.options = x.options.slice(0, 4); const l = (String(x.answer).match(/^\(?([a-d])\b/i) || [])[1]; r.correct = l ? 'abcd'.indexOf(l.toLowerCase()) : -1; r.answer = ''; r.ar = /assertion/i.test(x.q) && /reason/i.test(x.q); }
+    if (keys.has(norm(x.q))){ r.dup = true; r.keep = false; } else keys.add(norm(x.q));
+    return r;
   });
-  saveBank(); $('bText').value = '';
-  $('bStatus').textContent = `Added ${items.length - dups} questions to ${ch}.` + (dups ? ` ${dups} already in your bank were skipped.` : '') + (bad ? ` ${bad} MCQ(s) had no answer letter; set to (a) — please check them.` : '');
-  renderList();
+  reviewSrc = 'paste'; $('bStatus').textContent = `Found ${review.length} questions. Check them below, then tap “Save to bank”.`;
+  $('bText').dataset.pending = '1'; showReview();
 };
 
 /* ---------- SETUP ---------- */
@@ -3036,7 +3130,86 @@ async function buildPdfPage(kind){
   return root;
 }
 let titleKeep = null;
-const outFile = kind => S.fmt === 'pdf' ? makePdf(kind) : S.fmt === 'png' ? makePng(kind) : download(kind);
+/* ---------- PAPER CHECK (quality audit before download / publish) ---------- */
+function mathErrs(t){ const out = []; if (!t) return out; const str = String(t); if (((str.match(/(^|[^\\])\$/g) || []).length) % 2) out.push('a $ … $ formula is not closed');
+  try { TeX.split(str).forEach(p => { if (p.m == null) return; let d = 0; for (const ch of p.m){ if (ch === '{') d++; if (ch === '}') d--; if (d < 0) break; } if (d !== 0) out.push('brackets { } do not match in a formula'); else { try { TeX.mathml(p.m, p.d); } catch(e) { out.push('a formula cannot be read'); } } }); } catch(e) {}
+  return [...new Set(out)]; }
+function auditPaper(){
+  const R = [], add = (lv, t) => R.push({lv, t}); if (!paper) return {R, bad:0, warn:0};
+  if (paper.booklet){ add('ok', 'Booklet: questions come with their answers.'); return {R, bad:0, warn:0}; }
+  const want = Object.keys(TYPES).reduce((t, k) => t + effCount(k) * ((S.secs[k] || {}).marks || 0), 0), wantQ = Object.keys(TYPES).reduce((t, k) => t + effCount(k), 0);
+  const multi = paper.sets.length > 1, setName = i => multi ? paper.sets[i].label + ': ' : '';
+  const stats = paper.sets.map((st, si) => {
+    let n = 0, marks = 0; const seen = new Map(), ch = {}, df = {Easy:0, Medium:0, Hard:0}, noAns = [], noSol = [], mcqBad = [], mathBad = [], dup = [];
+    st.sections.forEach(sec => sec.qs.forEach(q => { n++; marks += sec.marks; ch[q.ch || '—'] = (ch[q.ch || '—'] || 0) + sec.marks; df[q.diff || 'Medium'] = (df[q.diff || 'Medium'] || 0) + 1;
+      const k = q.id || norm(q.q), k2 = norm(q.q); if (seen.has(k) || seen.has(k2)) dup.push(`Q${n} = Q${seen.get(k) || seen.get(k2)}`); else { seen.set(k, n); seen.set(k2, n); }
+      if (q.options){ if (q.options.length < 4 || q.options.some(o => !String(o || '').trim())) mcqBad.push(`Q${n} has an empty option`); else if (new Set(q.options.map(o => String(o).toLowerCase().replace(/\s+/g, ''))).size < q.options.length) mcqBad.push(`Q${n} has two same options`); if (q.correct == null || q.correct < 0 || q.correct > 3) noAns.push(n); }
+      else if (!String(q.answer || '').trim()) noAns.push(n);
+      if (!String(q.solution || '').trim()) noSol.push(n);
+      const me = [q.q, ...(q.options || []), q.answer, q.solution, q.alt && q.alt.q].flatMap(mathErrs); if (me.length) mathBad.push(`Q${n}: ${me[0]}`); }));
+    return {n, marks, ch, df, noAns, noSol, mcqBad, mathBad, dup, ids:new Set(st.sections.flatMap(sec => sec.qs.map(q => q.id)))};
+  });
+  // 1. total marks
+  stats.forEach((x, i) => { if (x.marks !== want) add('bad', `${setName(i)}total is ${x.marks} marks (${x.n} questions), but the pattern needs ${want} marks (${wantQ} questions). Add questions to the bank or change the pattern.`); });
+  if (stats.every(x => x.marks === want)) add('ok', `Total marks ${want} · ${wantQ} questions${multi ? ' in every set' : ''}.`);
+  // 2. repeated questions
+  stats.forEach((x, i) => { if (x.dup.length) add('bad', `${setName(i)}same question twice: ${x.dup.join(', ')}. Use Swap on one of them.`); });
+  if (multi && S.setMode === 'different'){ for (let i = 1; i < stats.length; i++){ const same = [...stats[i].ids].filter(id => stats[0].ids.has(id)).length; if (same) add('warn', `${paper.sets[i].label} shares ${same} question${same > 1 ? 's' : ''} with Set A (the bank ran short).`); } }
+  // 3. answers, MCQs, formulas
+  stats.forEach((x, i) => {
+    if (x.mcqBad.length) add('bad', `${setName(i)}${x.mcqBad.slice(0, 4).join(' · ')}${x.mcqBad.length > 4 ? ' …' : ''}`);
+    if (x.mathBad.length) add('bad', `${setName(i)}formula problem – ${x.mathBad.slice(0, 3).join(' · ')}${x.mathBad.length > 3 ? ` (+${x.mathBad.length - 3} more)` : ''}. Fix it in the Question bank.`);
+    if (x.noAns.length) add('warn', `${setName(i)}no answer for Q${x.noAns.slice(0, 8).join(', Q')}${x.noAns.length > 8 ? ' …' : ''} – the answer key will be blank there.`);
+    if (x.noSol.length) add('warn', `${setName(i)}no solution for ${x.noSol.length} question${x.noSol.length > 1 ? 's' : ''} (matters only for the solutions file).`);
+  });
+  if (stats.every(x => !x.mcqBad.length && !x.mathBad.length && !x.noAns.length)) add('ok', 'Every question has an answer; MCQ options and formulas look fine.');
+  // 4. chapters
+  const A = stats[0], used = chaptersInUse();
+  const missing = used.filter(c => !A.ch[c]); if (missing.length && S.pick === 'random') add('warn', `No question from: ${missing.join(', ')}.`);
+  if (S.weights && S.weights.on && S.pick === 'random'){ const off = used.filter(c => Math.abs((A.ch[c] || 0) - (+S.weights.map[c] || 0)) > 2); if (off.length) add('warn', `Chapter marks differ from your weightage: ${off.map(c => `${c} ${A.ch[c] || 0}/${+S.weights.map[c] || 0}`).join(', ')}.`); else add('ok', 'Chapter weightage matches.'); }
+  else if (Object.keys(A.ch).length) add('ok', `Chapters: ${Object.entries(A.ch).sort((a, b) => b[1] - a[1]).map(([c, m]) => `${c} ${m}`).join(', ')}.`);
+  // 5. difficulty
+  if (S.mix && S.mix.on){ const tot = (S.mix.e + S.mix.m + S.mix.h) || 1, n = A.n || 1, gap = Math.max(Math.abs(A.df.Easy / n - S.mix.e / tot), Math.abs(A.df.Hard / n - S.mix.h / tot)); add(gap > 0.15 ? 'warn' : 'ok', `Level mix: ${A.df.Easy} easy · ${A.df.Medium} medium · ${A.df.Hard} hard${gap > 0.15 ? ' – far from the mix you asked for (not enough questions of some level).' : '.'}`); }
+  // 6. sets fair: every place in Set B / C has the same chapter, marks and level as in Set A
+  if (multi && S.setMode === 'different'){ const flat = st => st.sections.flatMap(sec => sec.qs.map(q => ({q, m:sec.marks, k:sec.key})));
+    const fa = flat(paper.sets[0]);
+    paper.sets.slice(1).forEach(st => { const fb = flat(st), off = [];
+      fa.forEach((a, j) => { const b = fb[j]; if (!b){ off.push(`Q${j + 1} missing`); return; } const why = [];
+        if (a.m !== b.m) why.push('marks'); if ((a.q.ch || '') !== (b.q.ch || '')) why.push('chapter'); if ((a.q.diff || 'Medium') !== (b.q.diff || 'Medium')) why.push('level');
+        if (why.length) off.push(`Q${j + 1} (${why.join(', ')})`); });
+      if (fb.length > fa.length) off.push(`${fb.length - fa.length} extra`);
+      if (off.length) add('warn', `${st.label} does not match Set A at ${off.length} place${off.length > 1 ? 's' : ''}: ${off.slice(0, 6).join(', ')}${off.length > 6 ? ' …' : ''}. Tap Swap there, or add more questions of that chapter and level.`);
+      else add('ok', `${st.label} matches Set A question by question (same chapter, marks and level at every number).`); }); }
+  // 6b. Assertion–Reason grouping
+  { let arN = 0; const broken = [];
+    paper.sets.forEach((st, i) => st.sections.forEach(sec => { const f = sec.qs.map(q => !!q.ar), first = f.indexOf(true); if (first < 0) return; arN += f.filter(Boolean).length;
+      if (f.slice(first).some(x => !x)) broken.push(`${setName(i)}Section ${sec.key}`);
+      sec.qs.filter(q => q.ar && (!q.options || q.options.length !== 4)).length && broken.push(`${setName(i)}Section ${sec.key} (an A-R question has no 4 codes)`); }));
+    if (broken.length) add('bad', `Assertion–Reason questions are not together: ${[...new Set(broken)].join(', ')}. Make the paper again or Swap.`);
+    else if (arN) add(S.arCodes !== false ? 'ok' : 'warn', S.arCodes !== false ? 'Assertion–Reason questions are together at the end of the section, codes printed once.' : 'Assertion–Reason codes are printed under every question. Tick “print the 4 codes once” to save space.'); }
+  // 7. header
+  if (!String(S.title || '').trim()) add('warn', 'The paper has no title.'); if (S.mode === 'test' && !String(S.time || '').trim()) add('warn', 'Time allowed is empty.');
+  return {R, bad:R.filter(x => x.lv === 'bad').length, warn:R.filter(x => x.lv === 'warn').length};
+}
+function renderAudit(open){
+  const a = auditPaper(), box = $('auList'); box.textContent = ''; if (!paper) return a;
+  const ic = {ok:'✓', warn:'⚠', bad:'✗'}, col = {ok:'#2e9e4f', warn:'#a06800', bad:'#d7263d'};
+  a.R.sort((x, y) => ['bad','warn','ok'].indexOf(x.lv) - ['bad','warn','ok'].indexOf(y.lv)).forEach(x => { const d = el('div'); d.style.cssText = 'display:flex;gap:8px;padding:4px 0;font-size:14px'; const i = el('b', ic[x.lv]); i.style.color = col[x.lv]; d.append(i, el('span', x.t)); box.append(d); });
+  $('auHead').textContent = a.bad ? `· ${a.bad} problem${a.bad > 1 ? 's' : ''}${a.warn ? `, ${a.warn} to look at` : ''}` : a.warn ? `· ready, ${a.warn} thing${a.warn > 1 ? 's' : ''} to look at` : '· ready ✓';
+  $('auOpen').textContent = a.bad ? `Paper check ✗ ${a.bad}` : a.warn ? 'Paper check ⚠' : 'Paper check ✓';
+  $('auOpen').style.color = a.bad ? '#d7263d' : ''; $('auAckBar').classList.toggle('hide', !a.bad || !!paper.auditAck);
+  if (open || a.bad) $('auBox').classList.remove('hide');
+  return a;
+}
+function auditGate(){
+  if (!paper) return true; const a = renderAudit(false);
+  if (!a.bad || paper.auditAck) return true;
+  $('auBox').classList.remove('hide'); $('auBox').scrollIntoView({behavior:'smooth', block:'start'});
+  status(`Paper check found ${a.bad} problem${a.bad > 1 ? 's' : ''}. Fix them, or tap “allow download anyway”.`, true); return false;
+}
+$('auOpen').onclick = () => { if (!paper) return status('Make the paper first.', true); const b = $('auBox'); if (!b.classList.contains('hide') && !renderAudit(false).bad) return b.classList.add('hide'); renderAudit(true); b.scrollIntoView({behavior:'smooth', block:'start'}); };
+$('auAck').onclick = () => { if (paper) paper.auditAck = true; $('auAckBar').classList.add('hide'); status('OK. You can download now.'); };
+const outFile = kind => { if (!auditGate()) return; return S.fmt === 'pdf' ? makePdf(kind) : S.fmt === 'png' ? makePng(kind) : download(kind); };
 async function makePdf(kind){
   if (!canMake(kind)) return;
   status('Making the PDF…');
@@ -3159,8 +3332,9 @@ function renderStud(){
   for (const t of ['list','att','marks','res','ana','plan','fees']) $('st-' + t).classList.toggle('hide', t !== stTab);
   fillBatchUI();
   if (stTab === 'list'){ renderStuList(); pinInfo(); } if (stTab === 'marks') fillTestSelect(); if (stTab === 'res') renderResult(); if (stTab === 'ana') renderAnalysis(); if (stTab === 'att') renderAtt(); if (stTab === 'plan') renderPlan(); if (stTab === 'fees') renderFees();
+  if (!$('p-stud').classList.contains('hide')){ $('navAtt').classList.toggle('on', stTab === 'att'); document.querySelector('#nav [data-p=stud]').classList.toggle('on', stTab !== 'att'); }
 }
-$('stTabs').onclick = e => { const v = e.target.dataset.v; if (!v) return; stTab = v; renderStud(); };
+$('stTabs').onclick = e => { const v = e.target.dataset.v; if (!v) return; navSaveScroll(); stTab = v; renderStud(); navPush(); };
 /* --- student list --- */
 function clearStuForm(){ editStu = null; stuPhoto = null; ['sName','sRoll','sBRoll','sPhone','sParent','sNote','sAadhaar'].forEach(id => $(id).value = ''); showStuPhoto(); $('sfTitle').textContent = 'Add a student'; $('sSave').textContent = 'Save student'; }
 $('sClear').onclick = () => { clearStuForm(); $('sStatus').textContent = ''; };
@@ -4455,7 +4629,7 @@ $('pubOpen').onclick = () => {
 };
 $('pbCancel').onclick = () => $('pubBox').classList.add('hide');
 $('pbGo').onclick = async () => {
-  if (!paper || !pubReady('pbStatus')) return;
+  if (!paper || !pubReady('pbStatus') || !auditGate()) return;
   const ps = (t, e) => { $('pbStatus').textContent = t; $('pbStatus').classList.toggle('err', !!e); };
   const bk = !!paper.booklet, ans = bk ? 'no' : $('pbAns').value, go = $('pbGo'), practice = !bk && $('pbMode').value === 'practice', online = !bk && ($('pbMode').value === 'online' || practice);
   if (online && !paper.sets[0].sections.some(sec => sec.qs.some(q => q.options))) return ps('This paper has no MCQs, so it cannot be an online test. Choose “Read & save as PDF”.', true);
@@ -4714,9 +4888,9 @@ async function unzip(buf){
   for (let i = 0; i < n; i++){
     const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
     const name = dec.decode(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
-    files[name] = async () => { const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), data = u.subarray(start, start + csize);
-      if (method === 0) return dec.decode(data);
-      return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); };
+    files[name] = async bin => { const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), data = u.subarray(start, start + csize);
+      if (method === 0) return bin ? data : dec.decode(data);
+      const r = new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))); return bin ? new Uint8Array(await r.arrayBuffer()) : await r.text(); };
   }
   return files;
 }
@@ -4863,7 +5037,7 @@ function gSearch(){
 $('gSearch').oninput = gSearch;
 /* ---------- PDF import ---------- */
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-let pdfLib = null, review = [];
+let pdfLib = null, review = [], reviewSrc = 'pdf';
 function loadPdfJs(){
   if (pdfLib) return Promise.resolve(pdfLib);
   return new Promise((ok, bad) => {
@@ -5038,10 +5212,91 @@ function parsePdfLines(lines){
     return o;
   });
 }
+/* ---------- WORD (.docx) IMPORT: paragraphs → lines (Word equations → $LaTeX$, auto-numbering kept, pictures attached) ---------- */
+const OMML_N = {'∑':'\\sum','∫':'\\int','∏':'\\prod','∬':'\\iint','∮':'\\oint'};
+function ommlTex(node){
+  const kids = n => [...n.childNodes].filter(c => c.nodeType === 1), one = (n, name) => kids(n).find(c => c.localName === name), all = n => n ? kids(n).map(ommlTex).join('') : '';
+  const prop = (n, pr, at) => { const p = one(n, pr), c = p && kids(p).find(x => x.localName === at); return c ? (c.getAttribute('m:val') ?? c.getAttributeNS(c.namespaceURI, 'val') ?? '') : null; };
+  switch (node.localName){
+    case 'r': return kids(node).filter(c => c.localName === 't').map(t => t.textContent).join('').replace(/[{}]/g, m => '\\' + m);
+    case 'f': return `\\frac{${all(one(node, 'num'))}}{${all(one(node, 'den'))}}`;
+    case 'sSup': return `{${all(one(node, 'e'))}}^{${all(one(node, 'sup'))}}`;
+    case 'sSub': return `{${all(one(node, 'e'))}}_{${all(one(node, 'sub'))}}`;
+    case 'sSubSup': return `{${all(one(node, 'e'))}}_{${all(one(node, 'sub'))}}^{${all(one(node, 'sup'))}}`;
+    case 'sPre': return `{}_{${all(one(node, 'sub'))}}^{${all(one(node, 'sup'))}}{${all(one(node, 'e'))}}`;
+    case 'rad': { const d = all(one(node, 'deg')); return d ? `\\sqrt[${d}]{${all(one(node, 'e'))}}` : `\\sqrt{${all(one(node, 'e'))}}`; }
+    case 'd': { const beg = prop(node, 'dPr', 'begChr'), end = prop(node, 'dPr', 'endChr'), sep = prop(node, 'dPr', 'sepChr'); const es = kids(node).filter(c => c.localName === 'e').map(all);
+      const b = beg == null ? '(' : beg, e = end == null ? ')' : end; return `${b === '{' ? '\\{' : b}${es.join(sep == null ? ',' : sep)}${e === '}' ? '\\}' : e}`; }
+    case 'nary': { const ch = prop(node, 'naryPr', 'chr') || '∫', sub = all(one(node, 'sub')), sup = all(one(node, 'sup')); return `${OMML_N[ch] || ch}${sub ? `_{${sub}}` : ''}${sup ? `^{${sup}}` : ''} ${all(one(node, 'e'))}`; }
+    case 'bar': return `\\overline{${all(one(node, 'e'))}}`;
+    case 'acc': { const ch = prop(node, 'accPr', 'chr') || '̂', m = {'̅':'\\overline', '⃗':'\\vec', '→':'\\vec', '̂':'\\hat', '̇':'\\dot', '̃':'\\tilde'}; return `${m[ch] || '\\hat'}{${all(one(node, 'e'))}}`; }
+    case 'func': return `${all(one(node, 'fName'))} ${all(one(node, 'e'))}`;
+    case 'limLow': return `${all(one(node, 'e'))}_{${all(one(node, 'lim'))}}`;
+    case 'limUpp': return `${all(one(node, 'e'))}^{${all(one(node, 'lim'))}}`;
+    case 'eqArr': return kids(node).filter(c => c.localName === 'e').map(all).join(',\\; ');
+    case 'm': return kids(node).filter(c => c.localName === 'mr').map(r => kids(r).filter(c => c.localName === 'e').map(all).join(' & ')).join(' ; ');
+    case 'rPr': case 'ctrlPr': case 'fPr': case 'radPr': case 'dPr': case 'naryPr': case 'sSupPr': case 'sSubPr': case 'sSubSupPr': case 'accPr': case 'barPr': case 'funcPr': case 'limLowPr': case 'limUppPr': case 'eqArrPr': case 'mPr': case 'oMathParaPr': return '';
+    default: return all(node);
+  }
+}
+async function readDocx(f){
+  const z = await unzip(await f.arrayBuffer()); if (!z['word/document.xml']) throw new Error('not docx');
+  const P = new DOMParser(), doc = P.parseFromString(await z['word/document.xml'](), 'application/xml');
+  const rels = {}; if (z['word/_rels/document.xml.rels']) [...P.parseFromString(await z['word/_rels/document.xml.rels'](), 'application/xml').getElementsByTagName('Relationship')].forEach(r => rels[r.getAttribute('Id')] = r.getAttribute('Target'));
+  const imgs = [], cnt = {}, lines = []; let lost = 0, eqs = 0;
+  const attr = (n, name) => { for (const a of n.attributes || []) if (a.localName === name) return a.value; return null; };
+  const walkRun = (n, out) => {
+    for (const c of n.childNodes){ if (c.nodeType !== 1) continue; const ln = c.localName;
+      if (ln === 't') out.push(c.textContent);
+      else if (ln === 'tab') out.push(' ');
+      else if (ln === 'br' || ln === 'cr') out.push('\n');
+      else if (ln === 'oMath'){ eqs++; out.push(' $' + ommlTex(c).replace(/\s+/g, ' ').trim() + '$ '); }
+      else if (ln === 'oMathPara'){ [...c.getElementsByTagNameNS('*', 'oMath')].forEach(m => { eqs++; out.push(' $' + ommlTex(m).replace(/\s+/g, ' ').trim() + '$ '); }); }
+      else if (ln === 'blip'){ const id = attr(c, 'embed'); if (id && rels[id]){ imgs.push('word/' + rels[id].replace(/^\.?\//, '')); out.push(` [[IMG${imgs.length - 1}]] `); } }
+      else if (ln === 'object' || ln === 'OLEObject'){ lost++; out.push(' [equation as picture] '); }
+      else if (ln === 'drawing' || ln === 'pict' || ln === 'r' || ln === 'hyperlink' || ln === 'ins' || ln === 'smartTag' || ln === 'sdt' || ln === 'sdtContent' || ln === 'fldSimple' || /^(inline|anchor|graphic|graphicData|pic|blipFill|shape|imagedata|AlternateContent|Choice|Fallback|txbxContent|textbox)$/.test(ln)) {
+        if (ln === 'imagedata'){ const id = attr(c, 'id'); if (id && rels[id]){ imgs.push('word/' + rels[id].replace(/^\.?\//, '')); out.push(` [[IMG${imgs.length - 1}]] `); continue; } }
+        if (ln === 'Fallback') continue; walkRun(c, out); }
+    }
+  };
+  const para = p => {
+    const out = []; walkRun(p, out); let t = out.join('').replace(/[ \t ]+/g, ' ').trim();
+    const np = p.getElementsByTagNameNS('*', 'numPr')[0];
+    if (np && t){ const lv = +(attr(np.getElementsByTagNameNS('*', 'ilvl')[0] || {attributes:[]}, 'val') || 0), id = attr(np.getElementsByTagNameNS('*', 'numId')[0] || {attributes:[]}, 'val') || '0';
+      if (!/^(\(?[a-dA-D][.)]|Q?\d+[.)])\s/.test(t)){ if (lv === 0){ cnt[id] = (cnt[id] || 0) + 1; cnt[id + ':1'] = 0; t = `${cnt[id]}. ${t}`; } else { const k = id + ':1'; cnt[k] = (cnt[k] || 0) + 1; t = `(${'abcdefgh'[(cnt[k] - 1) % 8]}) ${t}`; } } }
+    return t;
+  };
+  const body = doc.getElementsByTagNameNS('*', 'body')[0];
+  const walk = n => { for (const c of n.childNodes){ if (c.nodeType !== 1) continue; if (c.localName === 'p') para(c).split('\n').forEach(l => { if (l.trim()) lines.push(l.trim()); }); else if (c.localName === 'tbl' || c.localName === 'tr' || c.localName === 'tc' || c.localName === 'sdt' || c.localName === 'sdtContent') walk(c); } };
+  walk(body);
+  return {lines, imgs, z, lost, eqs};
+}
+async function importDocx(f){
+  const ps = t => $('pStatus').textContent = t;
+  try {
+    ps('Reading the Word file…'); const {lines, imgs, z, lost, eqs} = await readDocx(f);
+    if (lines.join('').replace(/\s/g, '').length < 40) return ps('No text found in this Word file.');
+    review = parsePdfLines(lines); reviewSrc = 'pdf';
+    if (!review.length) return ps('Could not find numbered questions. Questions should start with 1. 2. 3. or Q1, Q2 (Word numbering also works).');
+    const pics = {}; let np = 0;
+    for (const r of review){
+      for (const k of ['q', 'answer', 'solution']){ const t = r[k] || ''; const m = t.match(/\[\[IMG(\d+)\]\]/); if (m && !r.img && !(m[1] in pics)){ pics[m[1]] = 1; const path = imgs[+m[1]], fn = z[path];
+          if (fn && /\.(png|jpe?g|gif|bmp)$/i.test(path)){ try { const bytes = await fn(true), type = /png$/i.test(path) ? 'image/png' : /gif$/i.test(path) ? 'image/gif' : 'image/jpeg'; r.img = {...await readImage(new Blob([bytes], {type}), 1000, 0.8), size:6}; np++; } catch(e) {} } }
+        r[k] = t.replace(/\s*\[\[IMG\d+\]\]\s*/g, ' ').trim(); }
+      if (r.options) r.options = r.options.map(o => String(o).replace(/\s*\[\[IMG\d+\]\]\s*/g, ' ').trim());
+    }
+    { const keys = new Set(bank.map(q => norm(q.q))); review.forEach(r => { if (keys.has(norm(r.q))){ r.dup = true; r.keep = false; } }); }
+    const nk = review.filter(r => r.options && r.correct >= 0).length, nm = review.filter(r => r.options).length;
+    ps(`Found ${review.length} questions in the Word file` + (eqs ? `, ${eqs} Word equations turned into formulas` : '') + (np ? `, ${np} pictures attached` : '') + (nm ? `. Answers found for ${nk} of ${nm} MCQs.` : '.') + (lost ? ` ${lost} equation(s) were old-style pictures and could not be read – they show as “[equation as picture]”; type them in.` : ''));
+    showReview();
+  } catch(err) { ps('Could not read this Word file. Save it again as .docx and try.'); }
+}
 $('pFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const ps = t => $('pStatus').textContent = t;
-  if (!$('pCh').value.trim()) $('pCh').value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+  if (!$('pCh').value.trim()) $('pCh').value = f.name.replace(/\.(pdf|docx)$/i, '').replace(/[_-]+/g, ' ').trim();
+  if (/\.docx$/i.test(f.name) || /wordprocessingml/.test(f.type)) return importDocx(f);
+  if (/\.doc$/i.test(f.name)) return ps('This is an old Word file (.doc). Open it in Word or Google Docs and save it as .docx, then choose it here.');
   try {
     ps('Opening PDF…'); const lib = await loadPdfJs();
     const doc = await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
@@ -5049,7 +5304,7 @@ $('pFile').onchange = async e => {
     for (let p = 1; p <= doc.numPages; p++){ ps(`Reading page ${p} of ${doc.numPages}…`); const pg = await doc.getPage(p); pages.push(pageLines((await pg.getTextContent()).items, pg.view[2] - pg.view[0])); }
     const lines = dropRepeats(pages);
     if (lines.join('').replace(/\s/g, '').length < 40){ ps('This PDF has no typed text (it is a scan or photo). Send it to Claude in the chat and you will get a backup file to restore instead.'); return; }
-    review = parsePdfLines(lines);
+    review = parsePdfLines(lines); reviewSrc = 'pdf';
     { const keys = new Set(bank.map(q => norm(q.q))); review.forEach(r => { if (keys.has(norm(r.q))){ r.dup = true; r.keep = false; } }); }
     if (!review.length){ ps('Could not find numbered questions in this PDF. Questions should start with 1. 2. 3. or Q1, Q2.'); return; }
     const nch = new Set(review.map(r => r.ch).filter(Boolean)).size, nk = review.filter(r => r.options && r.correct >= 0).length, nm = review.filter(r => r.options).length;
@@ -5061,8 +5316,9 @@ $('pFile').onchange = async e => {
 function showReview(){
   $('reviewCard').classList.remove('hide'); $('doneCard').classList.add('hide');
   const cnt = {}; review.forEach(r => cnt[r.sec] = (cnt[r.sec] || 0) + 1);
-  const nd = review.filter(r => r.dup).length;
-  $('reviewTitle').textContent = `Check ${review.length} questions · ` + Object.keys(cnt).sort().map(k => `${k}: ${cnt[k]}`).join(', ') + (nd ? ` · ${nd} already in bank (unticked)` : '');
+  { const pool = bank.filter(x => x.st !== 'archived'); review.forEach((r, i) => { delete r.sim; if (r.dup) return; const m = findSimilar(r, pool.concat(review.slice(0, i).filter(x => !x.dup))); if (m) r.sim = `${m.q.ch ? m.q.ch + ': ' : ''}${shortQ(m.q.q)} (${simWhy(m.sc)})`; }); }
+  const nd = review.filter(r => r.dup).length, ns = review.filter(r => r.sim).length;
+  $('reviewTitle').textContent = `Check ${review.length} questions · ` + Object.keys(cnt).sort().map(k => `${k}: ${cnt[k]}`).join(', ') + (nd ? ` · ${nd} already in bank (unticked)` : '') + (ns ? ` · ${ns} look similar to others (check them)` : '');
   const list = $('rList'); list.textContent = '';
   review.forEach((r, i) => {
     const it = el('div', null, 'item');
@@ -5071,41 +5327,58 @@ function showReview(){
     const sel = el('select'); sel.style.width = 'auto'; sel.style.minHeight = '38px';
     Object.keys(TYPES).forEach(k => { const o = el('option', `${k} · ${TYPES[k][1]}`); o.value = k; sel.append(o); }); sel.value = r.sec;
     sel.onchange = () => { r.sec = sel.value; if (r.sec === 'A' && !r.options){ r.options = ['','','','']; r.correct = -1; } showReview(); };
-    top.append(keep, el('b', `Q${i+1}`), sel); if (r.ch) top.append(el('span', r.ch, 'tag')); if (r.dup) top.append(el('span', 'Already in bank', 'dup')); it.append(top);
-    const ta = el('textarea'); ta.value = r.q; ta.style.minHeight = '70px'; ta.setAttribute('aria-label', 'Question text'); ta.oninput = () => r.q = ta.value; it.append(ta);
+    top.append(keep, el('b', `Q${i+1}`), sel); if (r.ch) top.append(el('span', r.ch, 'tag')); if (r.dup) top.append(el('span', 'Already in bank', 'dup')); it.append(top); if (r.sim){ const sd = el('div', 'Similar to: ' + r.sim, 'tag'); sd.style.color = '#a06800'; it.append(sd); }
+    const ta = el('textarea'); ta.value = r.q; ta.style.minHeight = '70px'; ta.setAttribute('aria-label', 'Question text'); it.append(ta);
+    if (r.img){ const im = new Image(); im.src = r.img.data; im.alt = 'Figure from the file'; im.style.cssText = 'max-width:60%;display:block;margin:6px 0'; const rm = el('button', 'Remove picture', 'small'); rm.onclick = () => { delete r.img; showReview(); }; it.append(im, rm); }
+    const pv = el('div', null, 'rvpv'), warn = el('div', null, 'rvwarn'); let tmr = null;
+    const refresh = () => { const errs = [r.q, ...(r.options || []), r.answer, r.solution].flatMap(mathErrs); r.mathBad = errs.length > 0; warn.textContent = errs.length ? '✗ Formula problem: ' + [...new Set(errs)].join('; ') + '. Fix the text above (formulas go between $ signs).' : ''; warn.classList.toggle('hide', !errs.length);
+      pv.innerHTML = mh(r.q) + (r.sec === 'A' && r.options ? '<div>' + r.options.map((o, j) => `(${'abcd'[j]}) ${mh(o || '')}`).join('&nbsp;&nbsp; ') + '</div>' : ''); };
+    ta.oninput = () => { r.q = ta.value; clearTimeout(tmr); tmr = setTimeout(refresh, 400); };
     if (r.sec === 'A'){
       if (!r.options) { r.options = ['','','','']; r.correct = -1; }
       const g = el('div', null, 'row');
-      r.options.forEach((o, j) => { const inp = el('input'); inp.type = 'text'; inp.value = o; inp.placeholder = `(${'abcd'[j]})`; inp.setAttribute('aria-label', 'Option ' + 'abcd'[j]); inp.oninput = () => r.options[j] = inp.value; g.append(inp); });
+      r.options.forEach((o, j) => { const inp = el('input'); inp.type = 'text'; inp.value = o; inp.placeholder = `(${'abcd'[j]})`; inp.setAttribute('aria-label', 'Option ' + 'abcd'[j]); inp.oninput = () => { r.options[j] = inp.value; clearTimeout(tmr); tmr = setTimeout(refresh, 400); }; g.append(inp); });
       it.append(g);
       const c = el('select'); c.setAttribute('aria-label', 'Correct option'); c.style.marginTop = '6px';
       [['-1','Correct option: not known'],['0','Correct: (a)'],['1','Correct: (b)'],['2','Correct: (c)'],['3','Correct: (d)']].forEach(([v,t]) => { const o = el('option', t); o.value = v; c.append(o); });
-      c.value = String(r.correct ?? -1); c.onchange = () => r.correct = +c.value; it.append(c);
+      c.value = String(r.correct ?? -1); const nk = el('div', '⚠ Correct option not known – it will be saved as Draft until you set it.', 'rvwarn'); nk.classList.toggle('hide', (r.correct ?? -1) >= 0);
+      c.onchange = () => { r.correct = +c.value; nk.classList.toggle('hide', r.correct >= 0); }; it.append(c, nk);
     } else {
       const a = el('input'); a.type = 'text'; a.value = r.answer; a.placeholder = 'Answer (optional)'; a.setAttribute('aria-label', 'Answer'); a.style.marginTop = '6px'; a.oninput = () => r.answer = a.value; it.append(a);
     }
+    if (r.solution){ const sl = el('textarea'); sl.value = r.solution; sl.style.minHeight = '50px'; sl.placeholder = 'Solution'; sl.setAttribute('aria-label', 'Solution'); sl.oninput = () => { r.solution = sl.value; clearTimeout(tmr); tmr = setTimeout(refresh, 400); }; it.append(sl); }
+    it.append(pv, warn); refresh();
     it.style.opacity = r.keep ? 1 : .45; list.append(it);
   });
+  const nb = review.filter(r => r.keep && r.mathBad).length, nk = review.filter(r => r.keep && r.sec === 'A' && !(r.correct >= 0)).length;
+  if (nb || nk) $('reviewTitle').textContent += ` · ${nb ? nb + ' formula problem' + (nb > 1 ? 's' : '') : ''}${nb && nk ? ', ' : ''}${nk ? nk + ' MCQ answer' + (nk > 1 ? 's' : '') + ' unknown' : ''}`;
+  delete $('rSave').dataset.sure; delete $('rSave2').dataset.sure; $('rSave').textContent = $('rSave2').textContent = 'Save to bank';
   $('reviewCard').scrollIntoView({behavior:'smooth'});
 }
-function saveReview(){
-  const ch = $('pCh').value.trim(), cls = $('pCls').value;
-  if (!ch && review.some(r => r.keep && !r.ch)){ $('pStatus').textContent = 'Type a chapter / name first.'; $('pCh').scrollIntoView({behavior:'smooth', block:'center'}); return; }
-  let n = 0, noKey = 0;
-  review.filter(r => r.keep && r.q.trim()).forEach(r => {
-    const item = {id:uid(), cls, ch:r.ch || ch, sec:r.sec, diff:'Medium', marks:SEC_MARKS[r.sec], q:r.q.trim(), answer:(r.answer || '').trim(), solution:(r.solution || '').trim()};
-    if ($('pFd').value) item.fd = $('pFd').value; if ($('pYr').value.trim()) item.yr = $('pYr').value.trim(); if ($('pTp').value.trim()) item.tp = $('pTp').value.trim(); if ($('pSt').value !== 'approved') item.st = $('pSt').value;
+function saveReview(ev){
+  const P = reviewSrc === 'paste' ? 'b' : 'p', ch = $(P + 'Ch').value.trim(), cls = $(P + 'Cls').value;
+  const kept = review.filter(r => r.keep && r.q.trim()), nb = kept.filter(r => r.mathBad).length;
+  const btn = ev && ev.target; if (nb && btn && !btn.dataset.sure){ btn.dataset.sure = 1; btn.textContent = `${nb} with formula problems will be saved as Draft – tap again`; return; }
+  if (!ch && review.some(r => r.keep && !r.ch)){ $(P + 'Status').textContent = 'Type a chapter / name first.'; $(P + 'Ch').scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  let n = 0, noKey = 0, drafts = 0, skipped = 0;
+  kept.forEach(r => {
+    const item = {id:uid(), cls, ch:r.ch || ch, sec:r.sec, diff:r.diff || 'Medium', marks:SEC_MARKS[r.sec], q:r.q.trim(), answer:(r.answer || '').trim(), solution:(r.solution || '').trim()};
+    if ($(P + 'Fd').value) item.fd = $(P + 'Fd').value; if ($(P + 'Yr').value.trim()) item.yr = $(P + 'Yr').value.trim();
+    const tp = r.tp || $(P + 'Tp').value.trim(); if (tp) item.tp = tp; if (r.stp) item.stp = r.stp; if (r.tags && r.tags.length) item.tags = r.tags; if ($(P + 'St').value !== 'approved') item.st = $(P + 'St').value;
+    if (r.img) item.img = r.img;
     if (r.sec === 'A'){
       const opts = (r.options || []).map(o => (o || '').trim());
-      if (opts.length !== 4 || opts.some(o => !o)) return;
-      item.options = opts; item.ar = !!r.ar; item.correct = r.correct >= 0 ? r.correct : 0; if (r.correct < 0) noKey++;
+      if (opts.length !== 4 || opts.some(o => !o)){ skipped++; return; }
+      item.options = opts; item.ar = !!r.ar; item.correct = r.correct >= 0 ? r.correct : 0; item.answer = ''; if (!(r.correct >= 0)){ noKey++; item.st = 'draft'; }
     }
+    if (r.mathBad) item.st = 'draft';
+    if (item.st === 'draft') drafts++;
     bank.push(item); n++;
   });
-  saveBank(); const review0 = review; review = [];
+  saveBank(); const review0 = review; review = []; if (reviewSrc === 'paste'){ $('bText').value = ''; $('bStatus').textContent = ''; }
   $('reviewCard').classList.add('hide'); $('doneCard').classList.remove('hide');
   const chList = [...new Set(review0.filter(r => r.keep).map(r => r.ch || ch))];
-  $('doneText').textContent = `${n} questions saved to ${chList.length > 1 ? chList.length + ' chapters' : '“' + chList[0] + '”'} (Class ${cls}).` + (noKey ? ` ${noKey} MCQ(s) had no answer in the PDF and were set to (a); fix them with Edit in the list below.` : '') + ' MCQs with empty options were skipped.';
+  $('doneText').textContent = `${n} questions saved to ${chList.length > 1 ? chList.length + ' chapters' : '“' + chList[0] + '”'} (Class ${cls}).` + (drafts ? ` ${drafts} saved as Draft (${noKey ? noKey + ' MCQ answer' + (noKey > 1 ? 's' : '') + ' unknown' : ''}${noKey && drafts > noKey ? ', ' : ''}${drafts > noKey ? 'formula problems' : ''}): open them in the Question bank, fix and approve.` : '') + (skipped ? ` ${skipped} MCQ(s) without 4 options were skipped.` : '');
   $('makeFromPdf').onclick = () => { S.cls = cls; S.chapters = chList; saveS(); document.querySelector('#nav [data-p=make]').click(); setTimeout(() => $('preset').scrollIntoView({behavior:'smooth', block:'center'}), 50); };
   $('pStatus').textContent = ''; renderList(); $('doneCard').scrollIntoView({behavior:'smooth'});
 }
