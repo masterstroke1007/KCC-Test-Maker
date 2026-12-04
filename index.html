@@ -229,6 +229,70 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
 
 @media print{body:not(.haspdf) *{visibility:hidden}body:not(.haspdf) .paper,body:not(.haspdf) .paper *{visibility:visible}body:not(.haspdf) .paper{position:absolute;left:0;top:0;box-shadow:none}.paper button{display:none}
   body.haspdf>*:not(#printRoot){display:none!important}body.haspdf #printRoot{display:block}body.haspdf{background:#fff;margin:0}}
+
+/* ================= MODERN CLEAN THEME (screen only; printing is unchanged) ================= */
+@media screen{
+:root{--r:16px;--sh:0 1px 2px #1b2a5e0f,0 6px 18px #1b2a5e12;--sh2:0 2px 6px #1b2a5e1a,0 12px 28px #1b2a5e1f}
+@media(prefers-color-scheme:light){:root{--bg:#f3f5fa;--line:#e4e8f1;--soft:#5d667d;--field:#ffffff;--cream:#fff6d6}}
+@media(prefers-color-scheme:dark){:root{--sh:0 1px 2px #0006,0 8px 22px #0005;--sh2:0 2px 8px #0007,0 14px 30px #0006}}
+body{font-family:"Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.2px}
+h2{font-size:19px;font-weight:750;display:flex;align-items:center;gap:8px}
+.card{border:0;border-radius:var(--r);box-shadow:var(--sh);padding:18px}
+@media(max-width:700px){.card{padding:16px 14px}}
+/* header */
+.top{background:linear-gradient(120deg,#16224d 0%,#1b2a5e 55%,#2b3f86 100%);border-bottom:0;box-shadow:0 4px 14px #1b2a5e33}
+.top::after{content:"";display:block;height:3px;margin:0 calc(-1 * max(4vw,14px));background:linear-gradient(90deg,#f5c518,#ffdf6b,#f5c518)}
+/* buttons */
+button{border-radius:12px;transition:transform .08s,box-shadow .15s,background .15s;border-color:var(--line)}
+button:active{transform:scale(.97)}
+button.main{background:linear-gradient(180deg,#ffd43b,#f5c518);border-color:#e9b900;color:#1b2a5e;box-shadow:0 2px 0 #d4a800,0 6px 14px #f5c51840}
+button.small{border-radius:10px}
+button.on{box-shadow:0 2px 8px #1b2a5e33}
+input[type=text],input[type=number],input[type=date],input[type=month],input[type=search],input[type=tel],select,textarea{border-radius:12px;border:1.5px solid var(--line);background:var(--field);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#1b2a5e;box-shadow:0 0 0 3px #1b2a5e1f}
+@media(prefers-color-scheme:dark){input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f5c51833}}
+/* segmented controls look like pills */
+.seg{background:var(--bg);padding:4px;border-radius:14px;gap:4px;border:1px solid var(--line)}
+.seg button{border:0;background:transparent;border-radius:10px;min-height:40px;font-size:14px}
+.seg button.on{background:#1b2a5e;color:#fff}
+@media(prefers-color-scheme:dark){.seg button.on{background:var(--gold);color:#1b2a5e}}
+/* list items */
+.item{border-radius:14px;border:1px solid var(--line);background:var(--panel);box-shadow:0 1px 2px #1b2a5e0a}
+.item.picked{border-color:#1b2a5e;box-shadow:inset 4px 0 0 #f5c518,0 2px 8px #1b2a5e1a}
+.badge{border-radius:20px}
+.today{padding:10px 0}
+details.fdgrp{box-shadow:var(--sh);border:0!important;border-radius:var(--r)!important}
+details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›";float:right;transform:rotate(90deg);transition:transform .2s;color:var(--soft)}details.fdgrp[open]>summary::after{transform:rotate(-90deg)}
+/* home */
+.hello{position:relative;overflow:hidden;border-left:0;border-radius:22px;padding:20px 20px 22px;background:linear-gradient(135deg,#1b2a5e 0%,#2b3f86 70%,#3a55a8 100%);box-shadow:var(--sh2)}
+.hello::before{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:#f5c51826}
+.hello::after{content:"";position:absolute;right:40px;bottom:-60px;width:120px;height:120px;border-radius:50%;background:#ffffff12}
+.hello>*{position:relative;z-index:1}
+.hello .hi{font-size:22px;font-weight:750}
+#gSearch{border-radius:30px;padding-left:42px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%235d667d' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='m14 14 4 4'/%3E%3C/svg%3E") 14px 50%/18px no-repeat;min-height:48px}
+.tiles{gap:12px}
+.tile{border:0;border-radius:18px;box-shadow:var(--sh);padding:14px;flex-direction:row;align-items:center;gap:12px;min-height:78px}
+.tile .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px}
+.tile .tv{display:flex;flex-direction:column}
+.tile b{font-size:30px}
+.qa.icons{grid-template-columns:repeat(4,1fr);gap:14px 8px}
+.qa.icons button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;box-shadow:none;padding:4px 2px;min-height:0;font-size:12.5px;font-weight:600;line-height:1.2;color:var(--ink)}
+.qa.icons button .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;box-shadow:0 3px 10px #1b2a5e14}
+.qa.icons button:active .ic{transform:scale(.92)}
+.c1{background:#e7ecff}.c2{background:#fff3c4}.c3{background:#dff5e6}.c4{background:#ffe4e6}.c5{background:#ede4ff}.c6{background:#dff3fb}.c7{background:#ffe9d6}.c8{background:#eef0f4}
+@media(prefers-color-scheme:dark){.c1,.c2,.c3,.c4,.c5,.c6,.c7,.c8{background:#ffffff14}}
+/* bottom nav on phones: white bar, gold pill on the active icon */
+@media(max-width:700px){
+  .nav{background:var(--panel);border-top:0;box-shadow:0 -4px 18px #1b2a5e1f;border-radius:20px 20px 0 0;padding-top:6px}
+  .nav button{color:var(--soft);background:transparent!important;font-weight:600}
+  .nav button svg{padding:3px 12px;width:48px;height:30px;border-radius:16px;box-sizing:border-box;transition:background .2s}
+  .nav button.on{color:#1b2a5e;background:transparent;box-shadow:none}
+  .nav button.on svg{background:#f5c518;color:#1b2a5e}
+  @media(prefers-color-scheme:dark){.nav button.on{color:var(--gold)}}
+  #helpBtn{bottom:calc(84px + env(safe-area-inset-bottom))!important;box-shadow:var(--sh2)!important}
+}
+}
 </style>
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
@@ -343,10 +407,12 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
     <h2>Choose questions</h2>
     <p class="hint">Tick the questions you want. The paper will have exactly these, in this order within each section.</p>
     <div class="row" style="margin-top:8px">
+      <select id="cFd" aria-label="Folder"><option value="">All folders / books</option></select>
       <select id="cCh" aria-label="Chapter"><option value="">All chapters</option></select>
       <select id="cSec" aria-label="Section"><option value="">All sections</option><option value="A">A · MCQ</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select>
     </div>
     <input type="text" id="cFind" placeholder="Search" aria-label="Search questions" style="margin-top:8px">
+    <div class="seg" id="cView" style="margin-top:8px"><button data-v="list">📋 Folder-wise list</button><button data-v="swipe">👆 Swipe cards</button></div>
     <div class="bar" style="margin-top:8px"><span class="total grow" id="cCount" style="margin:0"></span><button class="small" id="cOnly">Show ticked only</button><button class="small" id="cClear">Untick all</button></div>
     <div class="list" id="cList" style="max-height:520px;overflow:auto;margin-top:6px"></div>
   </div>
@@ -1614,7 +1680,7 @@ async function loadData(){
   } catch(e) { useLS = true; bank = load('kccBank', null) || sampleBank(); papers = load('kccPapers', []); students = load('kccStudents', []); results = load('kccResults', []); plan = Object.assign(plan, load('kccPlan', {})); notes = load('kccNotes', {}); arch = load('kccArch', []); libs = load('kccLib', []); }
 }
 /* ---------- folders: NCERT, Exemplar, PYQ ... (q.fd = folder, q.yr = year / paper) ---------- */
-const FOLDERS = ['NCERT','NCERT Exemplar','PYQ','CBSE Sample Paper','KCC Material','Other'];
+const FOLDERS = ['NCERT','NCERT Exemplar','RD Sharma','RS Aggarwal','PYQ','CBSE Sample Paper','KCC Material','Other'];
 function folderList(){ return [...new Set([...FOLDERS, ...(S.folders || []), ...bank.map(q => q.fd).filter(Boolean)])]; }
 function migrateFolders(list){ let n = 0; list.forEach(q => { if (!q.fd && q.src){ const m = String(q.src).match(/(CBSE|PYQ)\s*(\d{4}.*)?/i); if (m){ q.fd = 'PYQ'; if (m[2] && !q.yr) q.yr = m[2].trim(); n++; } } }); return n; }
 const inFd = q => !(S.fdSel || []).length || S.fdSel.includes(q.fd || '');
@@ -1732,15 +1798,17 @@ function renderHome(){
   $('hDate').textContent = new Date().toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
   $('hSlogan').textContent = S.slogan || '';
   const done = papers.filter(x => x.status === 'done'), ws = done.filter(x => x.settings && x.settings.mode === 'worksheet').length;
-  const tiles = [[bank.length, 'Questions', 'bank'], [done.length - ws, 'Tests made', 'papers'], [ws, 'Worksheets', 'papers'], [students.filter(x => !x.left).length, 'Students', 'stud']];
+  const tiles = [[bank.length, 'Questions', 'bank', '📚', 'c1'], [done.length - ws, 'Tests made', 'papers', '📝', 'c2'], [ws, 'Worksheets', 'papers', '📄', 'c3'], [students.filter(x => !x.left).length, 'Students', 'stud', '👥', 'c5']];
   const t = $('hTiles'); t.textContent = '';
-  tiles.forEach(([n, l, p]) => { const b = el('button', null, 'tile'); b.append(el('b', String(n)), el('span', l)); b.onclick = () => go(p); t.append(b); });
-  const q = $('hQuick'); q.textContent = '';
+  tiles.forEach(([n, l, p, ic, c]) => { const b = el('button', null, 'tile'), v = el('div', null, 'tv'); v.append(el('b', String(n)), el('span', l)); b.append(el('span', ic, 'ic ' + c), v); b.onclick = () => go(p); t.append(b); });
+  const q = $('hQuick'); q.textContent = ''; q.classList.add('icons');
+  const IC = {'New test':['📝','c1'], 'New worksheet':['📄','c3'], 'Add question':['➕','c2'], 'Import PDF':['📥','c6'], 'Attendance':['✅','c3'], 'Enter marks':['✏️','c7'], 'Results':['📊','c5'], 'Planner':['🗓️','c6'], 'Fees':['💰','c2'], 'Toppers':['🏆','c7'], 'Doubts':['❓','c4'], 'Enquiries':['📞','c1'], 'Save backup':['💾','c8'], 'Restore backup':['♻️','c8']};
   [['New test', () => { S.mode = 'test'; saveS(); go('make'); }], ['New worksheet', () => { S.mode = 'worksheet'; if (S.preset !== 'ws' && !String(S.preset).startsWith('my:')) applyPreset('ws'); saveS(); go('make'); }],
    ['Add question', () => { go('bank'); setTimeout(() => $('formTitle').scrollIntoView({behavior:'smooth'}), 60); }], ['Import PDF', () => { go('bank'); setTimeout(() => $('pdfCard').scrollIntoView({behavior:'smooth'}), 60); }],
    ['Attendance', () => { stTab = 'att'; go('stud'); }], ['Enter marks', () => { stTab = 'marks'; go('stud'); }], ['Results', () => { stTab = 'res'; go('stud'); }], ['Planner', () => { stTab = 'plan'; go('stud'); }],
+   ['Fees', () => { stTab = 'fees'; go('stud'); }], ['Toppers', () => { ofTab = 'top'; go('office'); }], ['Doubts', () => { ofTab = 'doubt'; go('office'); }], ['Enquiries', () => { ofTab = 'enq'; go('office'); }],
    ['Save backup', () => $('bkShare').click()], ['Restore backup', () => { go('setup'); setTimeout(() => $('bkLoad').scrollIntoView({behavior:'smooth', block:'center'}), 60); }]]
-    .forEach(([l, f], i) => { const b = el('button', l, i < 2 ? 'main' : ''); b.onclick = f; q.append(b); });
+    .forEach(([l, f]) => { const b = el('button'); b.type = 'button'; const [ic, c] = IC[l] || ['•', 'c8']; b.append(el('span', ic, 'ic ' + c), el('span', l)); b.onclick = f; q.append(b); });
   const days = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 864e5) : null, bk = $('hBackup');
   bk.classList.toggle('hide', cloudFresh() || !(bank.length && (days === null || days >= 7)));
   bk.textContent = ''; bk.append(el('b', days === null ? 'No backup yet. ' : `Last backup ${days} days ago. `), document.createTextNode('Your questions, students and marks are kept only on this phone. Tap “Save backup” and keep it in Google Drive or WhatsApp.'));
@@ -1848,28 +1916,93 @@ function renderSecBody(){
   total();
 }
 $('pickSeg').onclick = e => { if (!e.target.dataset.v) return; S.pick = e.target.dataset.v; saveS(); fillMake(); };
-let chooseOnly = false;
+let chooseOnly = false, swIdx = 0, swHist = [];
+const chOrder = c => { const i = (CHAPTERS[S.cls] || []).indexOf(c); return i < 0 ? 99 : i; };
+const fdOrder = f => { const i = folderList().indexOf(f); return i < 0 ? 98 : i; };
+function chooseRows(){
+  const f = {fd:$('cFd').value, ch:$('cCh').value, sec:$('cSec').value, find:$('cFind').value.trim().toLowerCase()}, set = new Set(S.chosen);
+  return bank.filter(q => q.cls === S.cls && usable(q) && (!f.fd || (q.fd || '—') === f.fd) && (!f.ch || q.ch === f.ch) && (!f.sec || q.sec === f.sec) && (!f.find || q.q.toLowerCase().includes(f.find)) && (!chooseOnly || set.has(q.id)))
+    .sort((x, y) => fdOrder(x.fd || '—') - fdOrder(y.fd || '—') || chOrder(x.ch) - chOrder(y.ch) || x.ch.localeCompare(y.ch) || x.sec.localeCompare(y.sec));
+}
+function setChosen(q, on){ const has = (S.chosen || []).includes(q.id); if (on && !has) S.chosen = (S.chosen || []).concat(q.id); if (!on && has) S.chosen = S.chosen.filter(x => x !== q.id); }
+function pickRow(q, set){
+  const it = el('label', null, 'item pick' + (set.has(q.id) ? ' picked' : '')), cb = el('input'); cb.type = 'checkbox'; cb.checked = set.has(q.id);
+  const box = el('div'); box.append(el('div', `Section ${q.sec} · ${q.diff || 'Medium'}${q.yr ? ' · ' + q.yr : ''}${q.tp ? ' · ' + q.tp : ''}${q.used ? ` · used ${q.used}×` : ''}`, 'tag'), elM('div', q.q, 'tx'));
+  if (q.options){ const o = el('div', null, 'tag'); o.append(...q.options.map((x, i) => { const sp = el('span'); sp.append(`(${'abcd'[i]}) `, mx(x), '   '); return sp; })); box.append(o); }
+  if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; box.append(im); }
+  cb.onchange = () => { setChosen(q, cb.checked); it.classList.toggle('picked', cb.checked); saveS(); chooseCount(); renderSecBody(); it.dispatchEvent(new CustomEvent('picked', {bubbles:true})); };
+  it.append(cb, box); return it;
+}
+function renderGroups(rows){
+  const list = $('cList'), set = new Set(S.chosen), byFd = new Map();
+  rows.forEach(q => { const k = q.fd || '—'; if (!byFd.has(k)) byFd.set(k, []); byFd.get(k).push(q); });
+  S.cOpen = S.cOpen || {};
+  byFd.forEach((qs, fd) => {
+    const d = el('details', null, 'fdgrp'); d.style.cssText = 'border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card,#fff)';
+    const sm = el('summary'); sm.style.cssText = 'padding:12px;cursor:pointer;font-weight:700;font-size:17px';
+    const cnt = () => `📁 ${fd === '—' ? 'No folder' : fd} · Class ${S.cls} · ${qs.length} questions${qs.filter(q => set.has(q.id)).length ? ` · ${qs.filter(q => set.has(q.id)).length} ticked ✓` : ''}`;
+    sm.textContent = cnt(); d.append(sm);
+    const fill = () => {
+      if (d.dataset.done) return; d.dataset.done = 1; const body = el('div'); body.style.padding = '0 10px 10px'; d.append(body);
+      const byCh = new Map(); qs.forEach(q => { if (!byCh.has(q.ch)) byCh.set(q.ch, []); byCh.get(q.ch).push(q); });
+      byCh.forEach((cq, ch) => {
+        const h = el('div', null, 'grp'); h.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px';
+        const all = el('button', 'Tick all', 'small'); h.append(el('span', `${ch} (${cq.length})`, 'grow'), all); body.append(h);
+        const items = cq.map(q => pickRow(q, set)); items.forEach(i => body.append(i));
+        all.onclick = e => { e.preventDefault(); const on = !cq.every(q => (S.chosen || []).includes(q.id)); cq.forEach(q => setChosen(q, on)); saveS(); items.forEach((it, i) => { it.querySelector('input').checked = on; it.classList.toggle('picked', on); }); all.textContent = on ? 'Untick all' : 'Tick all'; chooseCount(); renderSecBody(); set.clear(); (S.chosen || []).forEach(x => set.add(x)); sm.textContent = cnt(); };
+        if (cq.every(q => set.has(q.id))) all.textContent = 'Untick all';
+      });
+      d.addEventListener('picked', () => { set.clear(); (S.chosen || []).forEach(x => set.add(x)); sm.textContent = cnt(); });
+    };
+    d.ontoggle = () => { S.cOpen[fd] = d.open; saveS(); if (d.open) fill(); };
+    if (S.cOpen[fd] || byFd.size === 1){ d.open = true; fill(); }
+    list.append(d);
+  });
+}
+/* swipe cards: right = add, left = skip */
+function renderSwipe(rows){
+  const list = $('cList'), set = new Set(S.chosen);
+  if (swIdx >= rows.length){ const d = el('div', null, 'card'); d.style.textAlign = 'center'; d.append(el('h2', '🎉 All cards seen'), el('p', `${rows.filter(q => set.has(q.id)).length} of ${rows.length} added.`, 'hint'), btnS('Start again', () => { swIdx = 0; swHist = []; renderChoose(); }, 'main'), btnS('↶ Undo last', swUndo)); list.append(d); return; }
+  const q = rows[swIdx], wrap = el('div'); wrap.style.cssText = 'position:relative;touch-action:pan-y;user-select:none';
+  const card = el('div', null, 'card'); card.style.cssText = 'margin:8px 0;min-height:260px;transition:transform .25s,opacity .25s;border-width:2px;' + (set.has(q.id) ? 'border-color:var(--blue)' : '');
+  card.append(el('div', `${swIdx + 1} / ${rows.length} · 📁 ${q.fd || 'No folder'} · ${q.ch} · Section ${q.sec} · ${q.diff || 'Medium'}${q.yr ? ' · ' + q.yr : ''}${q.used ? ` · used ${q.used}×` : ''}${set.has(q.id) ? ' · ✓ added' : ''}`, 'tag'));
+  const tx = elM('div', q.q, 'tx'); tx.style.cssText = 'font-size:17px;margin-top:8px;white-space:pre-wrap'; card.append(tx);
+  if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; im.style.cssText = 'max-width:100%;margin-top:8px'; card.append(im); }
+  if (q.options){ const o = el('div'); o.style.cssText = 'display:grid;gap:4px;margin-top:8px'; q.options.forEach((x, i) => { const r = el('div'); r.append(`(${'abcd'[i]}) `, mx(x)); o.append(r); }); card.append(o); }
+  const badge = el('div'); badge.style.cssText = 'position:absolute;top:18px;padding:4px 12px;border-radius:8px;font:800 22px "Barlow Condensed",sans-serif;opacity:0;pointer-events:none';
+  wrap.append(card, badge); list.append(wrap);
+  const bar = el('div', null, 'bar'); bar.style.justifyContent = 'center';
+  bar.append(btnS('✗ Skip', () => swGo(rows, -1, card)), btnS('↶ Undo', swUndo), btnS(set.has(q.id) ? '✓ Keep (added)' : '✓ Add', () => swGo(rows, 1, card), 'main'));
+  list.append(bar, el('p', 'Swipe right to add, left to skip. Or use the buttons.', 'hint'));
+  let x0 = null, dx = 0;
+  card.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; card.style.transition = 'none'; card.setPointerCapture(e.pointerId); });
+  card.addEventListener('pointermove', e => { if (x0 == null) return; dx = e.clientX - x0; card.style.transform = `translateX(${dx}px) rotate(${dx / 25}deg)`; badge.style.opacity = Math.min(1, Math.abs(dx) / 80); badge.textContent = dx > 0 ? '✓ ADD' : '✗ SKIP'; badge.style.background = dx > 0 ? '#2e9e4f' : '#d7263d'; badge.style.color = '#fff'; badge.style.left = dx > 0 ? '18px' : ''; badge.style.right = dx > 0 ? '' : '18px'; });
+  const end = () => { if (x0 == null) return; x0 = null; card.style.transition = ''; badge.style.opacity = 0; if (Math.abs(dx) > 80) swGo(rows, dx > 0 ? 1 : -1, card); else card.style.transform = ''; };
+  card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+}
+function btnS(t, f, c){ const b = el('button', t, 'small' + (c ? ' ' + c : '')); b.type = 'button'; b.onclick = f; return b; }
+function swGo(rows, dir, card){
+  const q = rows[swIdx], was = (S.chosen || []).includes(q.id); swHist.push({id:q.id, was});
+  if (dir > 0) setChosen(q, true); saveS();
+  if (card){ card.style.transform = `translateX(${dir * 120}%) rotate(${dir * 12}deg)`; card.style.opacity = 0; }
+  setTimeout(() => { swIdx++; chooseCount(); renderSecBody(); renderChoose(); }, card ? 220 : 0);
+}
+function swUndo(){ const h = swHist.pop(); if (!h) return; const q = bank.find(x => x.id === h.id); if (q) setChosen(q, h.was); saveS(); swIdx = Math.max(0, swIdx - 1); chooseCount(); renderSecBody(); renderChoose(); }
+$('cView').onclick = e => { const v = e.target.dataset.v; if (!v) return; S.cView = v; swIdx = 0; swHist = []; saveS(); renderChoose(); };
+$('cFd').onchange = () => { swIdx = 0; renderChoose(); };
 function renderChoose(){
   const chs = [...new Set(bank.filter(q => q.cls === S.cls).map(q => q.ch))].sort(), cc = $('cCh'), keep = cc.value;
   cc.textContent = ''; const a0 = el('option', 'All chapters'); a0.value = ''; cc.append(a0); chs.forEach(c => { const o = el('option', c); o.value = c; cc.append(o); }); cc.value = chs.includes(keep) ? keep : '';
-  const f = {ch:cc.value, sec:$('cSec').value, find:$('cFind').value.trim().toLowerCase()}, set = new Set(S.chosen);
-  const rows = bank.filter(q => q.cls === S.cls && usable(q) && (!f.ch || q.ch === f.ch) && (!f.sec || q.sec === f.sec) && (!f.find || q.q.toLowerCase().includes(f.find)) && (!chooseOnly || set.has(q.id)))
-    .sort((x, y) => x.sec.localeCompare(y.sec) || x.ch.localeCompare(y.ch));
-  const list = $('cList'); list.textContent = '';
+  { const fds = [...new Set(bank.filter(q => q.cls === S.cls && usable(q)).map(q => q.fd || '—'))].sort((a, b) => fdOrder(a) - fdOrder(b)), fc = $('cFd'), kf = fc.value; fc.textContent = ''; const o0 = el('option', 'All folders / books'); o0.value = ''; fc.append(o0); fds.forEach(f => { const o = el('option', f === '—' ? 'No folder' : f); o.value = f; fc.append(o); }); fc.value = fds.includes(kf) ? kf : ''; }
+  for (const b of $('cView').children) b.classList.toggle('on', b.dataset.v === (S.cView || 'list'));
+  const rows = chooseRows(), list = $('cList'); list.textContent = '';
   if (!rows.length) list.append(el('p', 'No questions here. Change the filters, or add questions in the Question bank.', 'hint'));
-  rows.slice(0, 300).forEach(q => {
-    const it = el('label', null, 'item pick' + (set.has(q.id) ? ' picked' : '')), cb = el('input'); cb.type = 'checkbox'; cb.checked = set.has(q.id);
-    const box = el('div'); box.append(el('div', `${q.ch} · Section ${q.sec} · ${q.diff || 'Medium'}${q.used ? ` · used ${q.used}×` : ''}`, 'tag'), elM('div', q.q, 'tx'));
-    if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; box.append(im); }
-    cb.onchange = () => { S.chosen = cb.checked ? (S.chosen || []).concat(q.id) : S.chosen.filter(x => x !== q.id); it.classList.toggle('picked', cb.checked); saveS(); chooseCount(); renderSecBody(); };
-    it.append(cb, box); list.append(it);
-  });
-  if (rows.length > 300) list.append(el('p', `Showing 300 of ${rows.length}. Use the filters.`, 'hint'));
+  else if (S.cView === 'swipe') renderSwipe(rows); else renderGroups(rows);
   chooseCount();
 }
 function chooseCount(){ const cq = chosenQs(); $('cCount').textContent = `${cq.length} ticked · ` + Object.keys(TYPES).map(k => `${k}: ${cq.filter(q => q.sec === k).length}`).join('  '); $('cOnly').textContent = chooseOnly ? 'Show all' : 'Show ticked only'; }
-for (const id of ['cCh','cSec']) $(id).onchange = renderChoose;
-$('cFind').oninput = renderChoose;
+for (const id of ['cCh','cSec']) $(id).onchange = () => { swIdx = 0; renderChoose(); };
+$('cFind').oninput = () => { swIdx = 0; renderChoose(); };
 $('cOnly').onclick = () => { chooseOnly = !chooseOnly; renderChoose(); };
 $('cClear').onclick = () => { const b = $('cClear'); if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again'; return; } delete b.dataset.sure; b.textContent = 'Untick all'; S.chosen = []; saveS(); renderChoose(); renderSecBody(); };
 function renderBp(){
