@@ -226,6 +226,30 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
   .hi{font-size:23px}
 }
 @media print{.nav{display:none}}
+/* ---- Make paper: 4 ways, book tabs, live marks bar ---- */
+.pick4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.pick4 button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:center;text-align:left;padding:10px;border-radius:14px;background:var(--panel);border:2px solid var(--line);box-shadow:none;min-height:0;color:var(--ink)}
+.pick4 .ic{grid-row:1 / 3;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;align-self:start}
+.pick4 b{font-size:14.5px;line-height:1.15}.pick4 small{font-size:11.5px;color:var(--soft);font-weight:500;line-height:1.25}
+.pick4 button.on{border-color:#1b2a5e;background:#fff8dc}
+@media(prefers-color-scheme:dark){.pick4 button.on{border-color:var(--gold);background:#ffffff14}}
+.lblbar{margin:12px 0 0;align-items:flex-end}.lblbar label{margin:0}
+.ftabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.ftabs::-webkit-scrollbar{display:none}
+.ftabs button{flex:0 0 auto;border-radius:10px;padding:7px 12px;min-height:0;font-size:14px;background:var(--panel);border:1.5px solid var(--line);box-shadow:none;color:var(--ink);white-space:nowrap}
+.ftabs button small{color:var(--soft);font-weight:500}
+.ftabs button.on{border-color:#1b2a5e;color:#1b2a5e;background:#fff8dc;font-weight:700}
+@media(prefers-color-scheme:dark){.ftabs button.on{border-color:var(--gold);color:var(--gold);background:#ffffff14}}
+.tymix{font-size:12px;color:var(--soft);font-weight:500;margin-top:2px;line-height:1.35}
+#mkBar{position:fixed;left:0;right:0;bottom:0;z-index:19;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-top:2px solid var(--gold);box-shadow:0 -4px 14px #0002;max-width:900px;margin:auto}
+#mkBar .mkt{flex:1;min-width:0;line-height:1.2}#mkBar .mkt b{font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--blue)}#mkBar .mkt span{display:block;font-size:12px;color:var(--soft)}
+#mkBar .mkt b.ok{color:#2e9e4f}#mkBar .mkt b.over{color:var(--red)}
+#mkBar button{flex:0 0 auto;min-height:44px}
+body.mkOn{padding-bottom:70px}
+@media(max-width:600px){#mkBar{bottom:calc(66px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0}body.mkOn{padding-bottom:calc(136px + env(safe-area-inset-bottom))}body.mkOn #helpBtn{bottom:calc(140px + env(safe-area-inset-bottom))!important}}
+@media print{#mkBar,#exitSheet{display:none!important}}
+#helpBtn{width:auto!important;padding:0 12px 0 4px!important;border-radius:19px!important;display:flex;align-items:center;gap:6px;font-size:13px!important}
+body.mkOn #helpBtn .t{display:none}body.mkOn #helpBtn{padding:0 4px!important}
+#helpBtn .q{width:26px;height:26px;border-radius:50%;background:#f5c518;color:#1b2a5e;display:grid;place-items:center;font-size:15px;font-weight:800}
 
 @media print{body:not(.haspdf) *{visibility:hidden}body:not(.haspdf) .paper,body:not(.haspdf) .paper *{visibility:visible}body:not(.haspdf) .paper{position:absolute;left:0;top:0;box-shadow:none}.paper button{display:none}
   body.haspdf>*:not(#printRoot){display:none!important}body.haspdf #printRoot{display:block}body.haspdf{background:#fff;margin:0}}
@@ -317,7 +341,9 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
 <div id="fbToast" class="hide" role="status"><span id="fbToastText"></span><button type="button" id="fbToastGo" class="main small">Bring it to this phone</button><button type="button" id="fbToastLater" class="small">Later</button></div>
 
 <!-- ============ HOME ============ -->
-<button type="button" id="helpBtn" aria-label="Help" style="position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;width:38px;height:38px;border-radius:50%;padding:0;font-weight:800;font-size:18px;background:#fff;color:#1b2a5e;border:2px solid #1b2a5e;box-shadow:0 2px 8px #0003">?</button>
+<button type="button" id="helpBtn" aria-label="Help" style="position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;width:38px;height:38px;border-radius:50%;padding:0;font-weight:800;font-size:18px;background:#fff;color:#1b2a5e;border:2px solid #1b2a5e;box-shadow:0 2px 8px #0003"><span class="q">?</span><span class="t">How to use</span></button>
+<div id="mkBar" class="hide" role="status" aria-live="polite"><div class="mkt"><b id="mkMarks">0 marks</b><span id="mkSub"></span></div><button type="button" class="main" id="mkGo">Make paper</button></div>
+<div id="exitSheet" class="hide" style="position:fixed;inset:0;z-index:270;background:#0007;display:grid;place-items:center;padding:20px" role="dialog" aria-modal="true" aria-labelledby="exTitle"><div class="card" style="max-width:380px;width:100%;margin:0"><h2 id="exTitle" style="margin-top:0">Paper not saved</h2><p id="exText" class="hint" style="font-size:15px"></p><div style="display:grid;gap:8px;margin-top:12px"><button type="button" class="main" id="exSave">Save as draft</button><button type="button" id="exLeave">Leave without saving</button><button type="button" id="exStay">Stay in the app</button></div></div></div>
 <div id="helpSheet" class="hide" style="position:fixed;inset:0;z-index:260;background:#0006" role="dialog" aria-label="Help"><div style="position:absolute;left:0;right:0;bottom:0;max-height:75vh;overflow:auto;background:var(--bg,#f7f3ea);border-radius:16px 16px 0 0;padding:16px 16px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto"><h2 id="helpTitle" style="margin-top:0"></h2><div id="helpBody"></div><button type="button" class="small" id="helpClose" style="margin-top:10px">Close</button></div></div>
 <div id="moreSheet" class="hide" style="position:fixed;inset:0;z-index:250;background:#0006" role="dialog" aria-label="More">
   <div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg,#f7f3ea);border-radius:16px 16px 0 0;padding:14px 14px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto">
@@ -344,8 +370,13 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
 <section>
   <div class="card">
     <h2>1. Paper</h2>
-    <div id="pickBox"><label>How to pick questions</label>
-    <div class="seg" id="pickSeg"><button data-v="random">Random</button><button data-v="choose">Choose myself</button><button data-v="blueprint">Blueprint</button></div>
+    <div id="pickBox"><label>How to make the paper</label>
+    <div class="pick4" id="pickSeg">
+      <button type="button" data-v="random"><span class="ic c1">🎲</span><b>Random</b><small>Set how many questions – the app picks them</small></button>
+      <button type="button" data-v="choose"><span class="ic c3">✅</span><b>Choose myself</b><small>Tick each question, book by book</small></button>
+      <button type="button" data-v="blueprint"><span class="ic c2">📐</span><b>Blueprint</b><small>How many from each chapter &amp; section</small></button>
+      <button type="button" data-v="lib"><span class="ic c5">⭐</span><b>Ready-made papers</b><small>PYQ, sample, mock, pre-board</small></button>
+    </div>
     <p class="hint" id="pickHint"></p></div>
     <label>What to make</label><div class="seg" id="modeSeg"><button data-v="test">Test</button><button data-v="worksheet">Worksheet</button><button data-v="qb">Question bank booklet</button><button data-v="rev">Revision booklet</button></div>
     <div id="wsBox" class="hide">
@@ -360,9 +391,9 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
     <div id="pbBox"><label for="pbSel">Class X paper</label><select id="pbSel"><option value="">Standard + Basic (all questions)</option><option value="S">Mathematics Standard (041)</option><option value="B">Mathematics Basic (241)</option></select><p class="hint" style="margin-top:4px">Standard leaves out questions marked “Basic only”; Basic leaves out questions marked “Standard only”.</p></div>
     <label for="title">Title on paper</label><input type="text" id="title">
     <label for="date">Date (optional)</label><input type="text" id="date" placeholder="e.g. 05-12-2026">
-    <label>Folders (none ticked = all)</label>
+    <div class="bar lblbar"><label class="grow">Folders / books (none ticked = all)</label><button type="button" class="small" id="fdAll">Tick all</button><button type="button" class="small" id="fdNone">Untick all</button></div>
     <div class="chips" id="fdPick"></div>
-    <label>Chapters (none ticked = all)</label>
+    <div class="bar lblbar"><label class="grow">Chapters (none ticked = all)</label><button type="button" class="small" id="chAll">Tick all</button><button type="button" class="small" id="chNone">Untick all</button></div>
     <div class="chips" id="chapChips"></div>
     <div id="tpBox"><label>Topics (none ticked = all)</label><div class="chips" id="tpChips"></div></div>
     <div id="tagBox"><label>Only questions with these tags (none ticked = any)</label><div class="chips" id="tagChips"></div></div>
@@ -406,8 +437,9 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
   <div class="card hide" id="chooseCard">
     <h2>Choose questions</h2>
     <p class="hint">Tick the questions you want. The paper will have exactly these, in this order within each section.</p>
+    <div class="ftabs" id="cTabs" role="tablist" aria-label="Books"></div>
     <div class="row" style="margin-top:8px">
-      <select id="cFd" aria-label="Folder"><option value="">All folders / books</option></select>
+      <select id="cFd" aria-label="Folder" class="hide"><option value="">All folders / books</option></select>
       <select id="cCh" aria-label="Chapter"><option value="">All chapters</option></select>
       <select id="cSec" aria-label="Section"><option value="">All sections</option><option value="A">A · MCQ</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select>
     </div>
@@ -736,7 +768,8 @@ Level: Hard</pre>
   <div class="card" id="lbCard">
     <h2>Paper library</h2>
     <p class="hint">Ready-made papers kept as they are: CBSE previous years, sample papers, mock tests, pre-boards. Keep the answers / marking scheme with each one.</p>
-    <div class="row"><select id="lbCls" aria-label="Class"><option value="">All classes</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select><select id="lbFolder" aria-label="Folder"></select></div>
+    <div class="ftabs" id="lbTabs" role="tablist" aria-label="Paper folders"></div>
+    <div class="row"><select id="lbCls" aria-label="Class"><option value="">All classes</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select><select id="lbFolder" aria-label="Folder" class="hide"></select></div>
     <details style="margin-top:8px" id="lbAddDet"><summary style="font-weight:600;cursor:pointer">Add a paper</summary>
       <label for="lbTitle">Title</label><input type="text" id="lbTitle" placeholder="e.g. CBSE 2025 Standard – 30/1/1">
       <div class="row"><div><label for="lbFold">Folder</label><select id="lbFold"></select></div><div><label for="lbC">Class</label><select id="lbC"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="lbYear">Year</label><input type="text" id="lbYear" inputmode="numeric" placeholder="2025"></div></div>
@@ -1736,15 +1769,16 @@ $('nav').addEventListener('click', e => {
   window.scrollTo(0, 0);
   if (!navBusy) navSaveScroll();
   if (viewArch && p !== 'stud') exitArch();
+  mkBarUpd();
   if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); fillSubjUI(); fillTeachersUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); renderLib(); } if (p === 'office') renderOffice();
   navPush(); navMoreOn();
 });
 
 const HELP = {
   home:['Home', ['“Today’s work” lists what is still to do: attendance not marked, fees overdue, questions in Draft, backup. Tap the button on a line to do it.', 'Search at the top finds questions, students, papers and results.', 'Quick actions open the most used screens.']],
-  make:['Make paper', ['Pick the class, the pattern (Board 80, Unit test 40, Class test 20 or your own) and how to pick questions: Random, Choose myself or Blueprint.', 'Tap “Make paper from bank”. Use Swap on any question to change it – the new one keeps the same chapter and level. Use Pick to see 6 similar questions and choose one yourself. In Random mode, tick chapter marks and tap “CBSE weightage” to fill marks as per the CBSE unit weightage.', 'Open “Paper check” before downloading: it checks marks, answers, repeats, chapter coverage, A-R, case studies, typology, competency %, time and removed topics.', 'Download the paper, answer key, marking scheme and blueprint. Word files keep real equations.']],
+  make:['Make paper', ['There are 4 ways to make a paper. Random: set how many questions per section, the app picks them. Choose myself: open a book tab (NCERT, Exemplar, RD Sharma, PYQ…), open a chapter and tick questions – each chapter shows how many MCQ, A-R, 2, 3, 5 mark and case questions it has. Blueprint: type how many questions from each chapter in each section. Ready-made papers: opens the paper library (PYQ, sample, mock, pre-board).', 'The bar at the bottom shows the marks so far against the pattern (e.g. 64 / 80 marks) – it turns green when the marks match. Tap “Make paper” there.', 'Use “Tick all” / “Untick all” next to Folders and Chapters to select quickly.', 'If you made a paper and did not save it, the app asks before you close it, so you can save it as a draft.', 'Tap “Make paper from bank”. Use Swap on any question to change it – the new one keeps the same chapter and level. Use Pick to see 6 similar questions and choose one yourself. In Random mode, tick chapter marks and tap “CBSE weightage” to fill marks as per the CBSE unit weightage.', 'Open “Paper check” before downloading: it checks marks, answers, repeats, chapter coverage, A-R, case studies, typology, competency %, time and removed topics.', 'Download the paper, answer key, marking scheme and blueprint. Word files keep real equations.']],
   bank:['Question bank', ['Add one question with the form, or import many from PDF, Word or pasted text – you check them before they are saved.', 'Set chapter, level, typology and (Class X) Standard / Basic for each question. Use “Change shown questions” to set them for many at once.', '“Find similar questions” shows near-duplicates. Archive keeps a question but never uses it in papers.']],
-  papers:['My papers', ['Papers are saved here when you download or share them. Open one to change it, or make a copy.', 'Archive old papers to keep the list short – they stay safe under “Archived”.']],
+  papers:['My papers', ['Paper library: tap a tab (PYQ, CBSE sample paper, Mock test, Pre-board) to see those papers. Open, share or publish any of them for students.', 'Papers are saved here when you download or share them. Open one to change it, or make a copy.', 'Archive old papers to keep the list short – they stay safe under “Archived”.']],
   setup:['Settings', ['Paper header: save one header per school / coaching and switch with one tap.', 'Cloud backup: log in with Google once – your work is saved to the cloud automatically.', 'Removed topics: words that Paper check warns about.']],
   'stud:list':['Students', ['Add students one by one or many at once. Each student can have a photo, roll number, batch and parent phone.']],
   'stud:att':['Attendance', ['Tap a name to mark absent, tap again for present. Nothing is saved until you tap “Mark attendance”.', 'After marking, share the class summary or message the parents of absent students.']],
@@ -1763,7 +1797,7 @@ $('moreSheet').onclick = e => { if (e.target === $('moreSheet')) $('moreSheet').
 function navMoreOn(){ const p = ['papers','setup','office'].find(id => !$('p-' + id).classList.contains('hide')); $('navMore').classList.toggle('on', !!p); }
 $('navAtt').onclick = () => { stTab = 'att'; go('stud'); $('atDate').value = ymd(); renderAtt(); };
 /* ---------- PHONE BACK BUTTON: go to the previous screen instead of leaving the app ---------- */
-let navBusy = false, navExitAt = 0;
+let navBusy = false, navExitAt = 0, navExitOk = false;
 const navCur = () => ({p: ['home','make','bank','papers','stud','setup','office'].find(id => !$('p-' + id).classList.contains('hide')) || 'home', st: stTab});
 const navSame = (a, b) => !!(a && b && a.p === b.p && (a.p !== 'stud' || a.st === b.st));
 function navSaveScroll(){ const h = history.state; if (h && h.kcc && !h.root) try { history.replaceState({...h, y: window.scrollY}, ''); } catch(e){} }
@@ -1772,6 +1806,7 @@ function navToast(t){ let d = $('navToast'); if (!d){ d = el('div', null); d.id 
 window.addEventListener('popstate', e => {
   const h = e.state;
   if (h && h.kcc && h.root){
+    if (paperUnsaved() && !navExitOk){ try { history.pushState({kcc:1, p:navCur().p, st:stTab, y:0}, ''); } catch(err){} askExit(() => { navExitOk = true; navExitAt = Date.now(); history.back(); }); return; }
     if (Date.now() - navExitAt < 2000){ history.back(); return; }
     navExitAt = Date.now(); navToast('Press back again to close the app');
     try { history.pushState({kcc:1, p:'home', st:stTab, y:0}, ''); } catch(err){}
@@ -1898,7 +1933,7 @@ function effCount(k){
   if (S.pick === 'blueprint') return chaptersInUse().reduce((t, c) => t + (+((S.bp[c] || {})[k]) || 0), 0);
   return S.secs[k].on ? S.secs[k].count : 0;
 }
-function total(){ let t = 0, n = 0; for (const k in S.secs){ const c = effCount(k); t += c * S.secs[k].marks; n += c; } $('total').textContent = `${n} questions · ${t} marks`; return t; }
+function total(){ let t = 0, n = 0; for (const k in S.secs){ const c = effCount(k); t += c * S.secs[k].marks; n += c; } $('total').textContent = `${n} questions · ${t} marks`; mkBarUpd(); return t; }
 function renderSecBody(){
   const tb = $('secBody'); tb.textContent = ''; const fixed = S.pick !== 'random';
   for (const k in TYPES){
@@ -1915,7 +1950,35 @@ function renderSecBody(){
   }
   total();
 }
-$('pickSeg').onclick = e => { if (!e.target.dataset.v) return; S.pick = e.target.dataset.v; saveS(); fillMake(); };
+$('pickSeg').onclick = e => { const b = e.target.closest('button'), v = b && b.dataset.v; if (!v) return;
+  if (v === 'lib'){ go('papers'); const c = $('lbCls'); if (c && !c.value) { c.value = S.cls; renderLib(); } setTimeout(() => $('lbCard').scrollIntoView({behavior:'smooth', block:'start'}), 80); return; }
+  S.pick = v; saveS(); fillMake(); };
+/* tick all / untick all for folders and chapters */
+$('fdAll').onclick = () => { S.fdSel = [...folderList(), ...(bank.some(q => !q.fd) ? [''] : [])].filter(f => bank.some(q => q.cls === S.cls && (q.fd || '') === f)); saveS(); fillMake(); };
+$('fdNone').onclick = () => { S.fdSel = []; saveS(); fillMake(); };
+$('chAll').onclick = () => { S.chapters = [...new Set(bank.filter(q => q.cls === S.cls && okSt(q) && inFd(q)).map(q => q.ch))]; saveS(); fillMake(); };
+$('chNone').onclick = () => { S.chapters = []; saveS(); fillMake(); };
+/* type-wise count of a list of questions: MCQ 12 · A-R 3 · VSA 5 … */
+function typeMix(qs, set){ const TY_LBL = {A:'MCQ', B:'2m', C:'3m', D:'5m', E:'Case'}, n = {}, t = {}; qs.forEach(q => { const k = q.ar ? 'AR' : q.sec; n[k] = (n[k] || 0) + 1; if (set && set.has(q.id)) t[k] = (t[k] || 0) + 1; }); return ['A','AR','B','C','D','E'].filter(k => n[k]).map(k => `${k === 'AR' ? 'A-R' : TY_LBL[k] || k} ${t[k] ? t[k] + '/' : ''}${n[k]}`).join(' · '); }
+/* live marks bar at the bottom of Make paper */
+function patTarget(){ let t = 0; for (const k in S.secs) if (S.secs[k].on) t += S.secs[k].count * S.secs[k].marks; return t; }
+function mkBarUpd(){
+  const show = !$('p-make').classList.contains('hide') && !isBook();
+  $('mkBar').classList.toggle('hide', !show); document.body.classList.toggle('mkOn', show); if (!show) return;
+  let t = 0, n = 0; for (const k in S.secs){ const c = effCount(k); t += c * S.secs[k].marks; n += c; }
+  const tg = patTarget(), m = $('mkMarks'), fixed = S.pick !== 'random';
+  m.textContent = fixed && tg ? `${t} / ${tg} marks` : `${t} marks`; m.className = !fixed || !tg ? '' : t === tg ? 'ok' : t > tg ? 'over' : '';
+  $('mkSub').textContent = `${n} question${n === 1 ? '' : 's'} · ${({random:'Random', choose:'Chosen by you', blueprint:'Blueprint'})[S.pick] || ''}` + (fixed && tg && t !== tg ? (t > tg ? ` · ${t - tg} marks over` : ` · ${tg - t} marks to go`) : '');
+}
+$('mkGo').onclick = () => { $('build').click(); setTimeout(() => { const p = $('paper'); if (paper && p) $('tabs').scrollIntoView({behavior:'smooth', block:'start'}); }, 120); };
+/* warn before closing the app with a paper that is not saved */
+function paperUnsaved(){ return !!(paper && paper.sets && paper.sets.some(s => s.sections && s.sections.some(x => x.qs && x.qs.length))) && !/^Saved/.test($('savedNote').textContent); }
+let exitGo = null;
+function askExit(onLeave){ exitGo = onLeave; $('exText').textContent = 'The paper you made has not been saved. If you leave now it will be lost. Save it as a draft in My papers?'; $('exitSheet').classList.remove('hide'); }
+$('exStay').onclick = () => { exitGo = null; $('exitSheet').classList.add('hide'); };
+$('exLeave').onclick = () => { $('exitSheet').classList.add('hide'); const f = exitGo; exitGo = null; if (f) f(); };
+$('exSave').onclick = () => { $('exitSheet').classList.add('hide'); exitGo = null; $('saveDraft').click(); };
+window.addEventListener('beforeunload', e => { if (paperUnsaved()){ e.preventDefault(); e.returnValue = ''; } });
 let chooseOnly = false, swIdx = 0, swHist = [];
 const chOrder = c => { const i = (CHAPTERS[S.cls] || []).indexOf(c); return i < 0 ? 99 : i; };
 const fdOrder = f => { const i = folderList().indexOf(f); return i < 0 ? 98 : i; };
@@ -1952,9 +2015,9 @@ function renderGroups(rows){
       chs.forEach((cq, ch) => {
         const key = fd + '|' + ch, cd = el('details'); cd.style.cssText = 'border-top:1px solid var(--line)';
         const cs = el('summary'); cs.style.cssText = 'display:flex;align-items:center;gap:8px;padding:10px 4px;cursor:pointer;list-style:none';
-        const lab = el('span', '', 'grow'), tb = el('button', 'Tick all', 'small');
-        const upd = () => { const t = nTick(cq); lab.textContent = `▸ ${ch} (${cq.length})${t ? ` · ${t} ✓` : ''}`; tb.textContent = t === cq.length ? 'Untick all' : 'Tick all'; };
-        upd(); cs.append(lab, tb); cd.append(cs);
+        const lw = el('div', null, 'grow'), lab = el('div', ''), mix = el('div', '', 'tymix'), tb = el('button', 'Tick all', 'small'); lab.style.fontWeight = '600'; lw.append(lab, mix);
+        const upd = () => { const t = nTick(cq), set = new Set(S.chosen || []); lab.textContent = `▸ ${ch} (${cq.length})${t ? ` · ${t} ✓` : ''}`; mix.textContent = typeMix(cq, t ? set : null); tb.textContent = t === cq.length ? 'Untick all' : 'Tick all'; };
+        upd(); cs.append(lw, tb); cd.append(cs);
         const box = el('div'); cd.append(box); let shown = 0, items = [];
         const more = () => { const set = new Set(S.chosen || []); const part = cq.slice(shown, shown + 60); part.forEach(q => { const it = pickRow(q, set); items.push(it); box.insertBefore(it, mb); }); shown += part.length; mb.classList.toggle('hide', shown >= cq.length); mb.textContent = `Show more (${cq.length - shown} left)`; };
         const mb = el('button', '', 'small full'); box.append(mb); mb.type = 'button'; mb.onclick = more;
@@ -2006,12 +2069,17 @@ function renderChoose(){
   cc.textContent = ''; const a0 = el('option', 'All chapters'); a0.value = ''; cc.append(a0); chs.forEach(c => { const o = el('option', c); o.value = c; cc.append(o); }); cc.value = chs.includes(keep) ? keep : '';
   { const fds = [...new Set(bank.filter(q => q.cls === S.cls && usable(q)).map(q => q.fd || '—'))].sort((a, b) => fdOrder(a) - fdOrder(b)), fc = $('cFd'), kf = fc.value; fc.textContent = ''; const o0 = el('option', 'All folders / books'); o0.value = ''; fc.append(o0); fds.forEach(f => { const o = el('option', f === '—' ? 'No folder' : f); o.value = f; fc.append(o); }); fc.value = fds.includes(kf) ? kf : ''; }
   for (const b of $('cView').children) b.classList.toggle('on', b.dataset.v === (S.cView || 'list'));
+  { const tb = $('cTabs'), fc = $('cFd'), base = bank.filter(q => q.cls === S.cls && usable(q)); tb.textContent = '';
+    [...fc.options].forEach(o => { const n = o.value ? base.filter(q => (q.fd || '—') === o.value).length : base.length, b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', fc.value === o.value ? 'true' : 'false');
+      b.append(o.value ? o.textContent : 'All books', ' ', el('small', `(${n})`)); b.classList.toggle('on', fc.value === o.value);
+      b.onclick = () => { fc.value = o.value; swIdx = 0; renderChoose(); b.scrollIntoView({block:'nearest', inline:'center'}); }; tb.append(b); });
+    tb.classList.toggle('hide', fc.options.length <= 2); }
   const rows = chooseRows(), list = $('cList'); list.textContent = '';
   if (!rows.length) list.append(el('p', 'No questions here. Change the filters, or add questions in the Question bank.', 'hint'));
   else if (S.cView === 'swipe') renderSwipe(rows); else renderGroups(rows);
   chooseCount();
 }
-function chooseCount(){ const cq = chosenQs(); $('cCount').textContent = `${cq.length} ticked · ` + Object.keys(TYPES).map(k => `${k}: ${cq.filter(q => q.sec === k).length}`).join('  '); $('cOnly').textContent = chooseOnly ? 'Show all' : 'Show ticked only'; }
+function chooseCount(){ const cq = chosenQs(), cc = $('cCount'); cc.textContent = ''; cc.append(`${cq.length} ticked`); if (cq.length) cc.append(el('div', typeMix(cq), 'tymix')); $('cOnly').textContent = chooseOnly ? 'Show all' : 'Show ticked only'; }
 for (const id of ['cCh','cSec']) $(id).onchange = () => { swIdx = 0; renderChoose(); };
 $('cFind').oninput = () => { swIdx = 0; renderChoose(); };
 $('cOnly').onclick = () => { chooseOnly = !chooseOnly; renderChoose(); };
@@ -4285,6 +4353,8 @@ function fillLibSel(){
 }
 function renderLib(){
   fillLibSel(); const c = $('lbCls').value, f = $('lbFolder').value, box = $('lbList'); box.textContent = '';
+  { const tb = $('lbTabs'); tb.textContent = ''; const inC = libs.filter(x => !c || x.cls === c);
+    [['', 'All'], ...LIBF.map(x => [x, x])].forEach(([v, t]) => { const n = v ? inC.filter(x => x.folder === v).length : inC.length, b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', f === v ? 'true' : 'false'); b.append(t, ' ', el('small', `(${n})`)); b.classList.toggle('on', f === v); b.onclick = () => { $('lbFolder').value = v; renderLib(); }; tb.append(b); }); }
   const rows = libs.filter(x => (!c || x.cls === c) && (!f || x.folder === f)).sort((a, b) => LIBF.indexOf(a.folder) - LIBF.indexOf(b.folder) || String(b.year || '').localeCompare(String(a.year || '')) || a.title.localeCompare(b.title));
   if (!rows.length) box.append(el('p', libs.length ? 'No paper in this folder.' : 'No papers yet. Tap “Add a paper”.', 'hint'));
   let last = null;
