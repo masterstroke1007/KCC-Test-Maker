@@ -244,7 +244,7 @@ h2{font-size:19px;font-weight:750;display:flex;align-items:center;gap:8px}
 .top{background:linear-gradient(120deg,#16224d 0%,#1b2a5e 55%,#2b3f86 100%);border-bottom:0;box-shadow:0 4px 14px #1b2a5e33}
 .top::after{content:"";display:block;height:3px;margin:0 calc(-1 * max(4vw,14px));background:linear-gradient(90deg,#f5c518,#ffdf6b,#f5c518)}
 /* buttons */
-button{border-radius:12px;transition:transform .08s,box-shadow .15s,background .15s;border-color:var(--line)}
+button{border-radius:12px;border-color:var(--line)}
 button:active{transform:scale(.97)}
 button.main{background:linear-gradient(180deg,#ffd43b,#f5c518);border-color:#e9b900;color:#1b2a5e;box-shadow:0 2px 0 #d4a800,0 6px 14px #f5c51840}
 button.small{border-radius:10px}
@@ -258,7 +258,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#1b2a5e;box-sh
 .seg button.on{background:#1b2a5e;color:#fff}
 @media(prefers-color-scheme:dark){.seg button.on{background:var(--gold);color:#1b2a5e}}
 /* list items */
-.item{border-radius:14px;border:1px solid var(--line);background:var(--panel);box-shadow:0 1px 2px #1b2a5e0a}
+.item{border-radius:14px;border:1px solid var(--line);background:var(--panel)}
 .item.picked{border-color:#1b2a5e;box-shadow:inset 4px 0 0 #f5c518,0 2px 8px #1b2a5e1a}
 .badge{border-radius:20px}
 .today{padding:10px 0}
@@ -1921,8 +1921,10 @@ const chOrder = c => { const i = (CHAPTERS[S.cls] || []).indexOf(c); return i < 
 const fdOrder = f => { const i = folderList().indexOf(f); return i < 0 ? 98 : i; };
 function chooseRows(){
   const f = {fd:$('cFd').value, ch:$('cCh').value, sec:$('cSec').value, find:$('cFind').value.trim().toLowerCase()}, set = new Set(S.chosen);
+  const fl = folderList(), fo = new Map(fl.map((x, i) => [x, i])), co = new Map((CHAPTERS[S.cls] || []).map((x, i) => [x, i]));
+  const F = x => fo.has(x) ? fo.get(x) : 98, Cc = x => co.has(x) ? co.get(x) : 99;
   return bank.filter(q => q.cls === S.cls && usable(q) && (!f.fd || (q.fd || '—') === f.fd) && (!f.ch || q.ch === f.ch) && (!f.sec || q.sec === f.sec) && (!f.find || q.q.toLowerCase().includes(f.find)) && (!chooseOnly || set.has(q.id)))
-    .sort((x, y) => fdOrder(x.fd || '—') - fdOrder(y.fd || '—') || chOrder(x.ch) - chOrder(y.ch) || x.ch.localeCompare(y.ch) || x.sec.localeCompare(y.sec));
+    .sort((x, y) => F(x.fd || '—') - F(y.fd || '—') || Cc(x.ch) - Cc(y.ch) || x.ch.localeCompare(y.ch) || x.sec.localeCompare(y.sec));
 }
 function setChosen(q, on){ const has = (S.chosen || []).includes(q.id); if (on && !has) S.chosen = (S.chosen || []).concat(q.id); if (!on && has) S.chosen = S.chosen.filter(x => x !== q.id); }
 function pickRow(q, set){
@@ -1934,28 +1936,37 @@ function pickRow(q, set){
   it.append(cb, box); return it;
 }
 function renderGroups(rows){
-  const list = $('cList'), set = new Set(S.chosen), byFd = new Map();
-  rows.forEach(q => { const k = q.fd || '—'; if (!byFd.has(k)) byFd.set(k, []); byFd.get(k).push(q); });
+  // folders → chapters; questions are drawn only when a chapter is opened (fast even with thousands of questions)
+  const list = $('cList'), byFd = new Map(), narrow = !!($('cFind').value.trim() || $('cCh').value || chooseOnly);
+  rows.forEach(q => { const k = q.fd || '—'; if (!byFd.has(k)) byFd.set(k, new Map()); const m = byFd.get(k); if (!m.has(q.ch)) m.set(q.ch, []); m.get(q.ch).push(q); });
   S.cOpen = S.cOpen || {};
-  byFd.forEach((qs, fd) => {
-    const d = el('details', null, 'fdgrp'); d.style.cssText = 'border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card,#fff)';
+  const nTick = qs => { const set = new Set(S.chosen || []); return qs.filter(q => set.has(q.id)).length; };
+  byFd.forEach((chs, fd) => {
+    const all = [...chs.values()].flat(), d = el('details', null, 'fdgrp'); d.style.cssText = 'border-radius:12px;margin:8px 0;background:var(--panel)';
     const sm = el('summary'); sm.style.cssText = 'padding:12px;cursor:pointer;font-weight:700;font-size:17px';
-    const cnt = () => `📁 ${fd === '—' ? 'No folder' : fd} · Class ${S.cls} · ${qs.length} questions${qs.filter(q => set.has(q.id)).length ? ` · ${qs.filter(q => set.has(q.id)).length} ticked ✓` : ''}`;
-    sm.textContent = cnt(); d.append(sm);
+    const cnt = () => { const t = nTick(all); sm.textContent = `📁 ${fd === '—' ? 'No folder' : fd} · ${all.length} questions${t ? ` · ${t} ticked ✓` : ''}`; };
+    cnt(); d.append(sm);
+    const body = el('div'); body.style.padding = '0 8px 8px'; d.append(body);
     const fill = () => {
-      if (d.dataset.done) return; d.dataset.done = 1; const body = el('div'); body.style.padding = '0 10px 10px'; d.append(body);
-      const byCh = new Map(); qs.forEach(q => { if (!byCh.has(q.ch)) byCh.set(q.ch, []); byCh.get(q.ch).push(q); });
-      byCh.forEach((cq, ch) => {
-        const h = el('div', null, 'grp'); h.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px';
-        const all = el('button', 'Tick all', 'small'); h.append(el('span', `${ch} (${cq.length})`, 'grow'), all); body.append(h);
-        const items = cq.map(q => pickRow(q, set)); items.forEach(i => body.append(i));
-        all.onclick = e => { e.preventDefault(); const on = !cq.every(q => (S.chosen || []).includes(q.id)); cq.forEach(q => setChosen(q, on)); saveS(); items.forEach((it, i) => { it.querySelector('input').checked = on; it.classList.toggle('picked', on); }); all.textContent = on ? 'Untick all' : 'Tick all'; chooseCount(); renderSecBody(); set.clear(); (S.chosen || []).forEach(x => set.add(x)); sm.textContent = cnt(); };
-        if (cq.every(q => set.has(q.id))) all.textContent = 'Untick all';
+      if (d.dataset.done) return; d.dataset.done = 1;
+      chs.forEach((cq, ch) => {
+        const key = fd + '|' + ch, cd = el('details'); cd.style.cssText = 'border-top:1px solid var(--line)';
+        const cs = el('summary'); cs.style.cssText = 'display:flex;align-items:center;gap:8px;padding:10px 4px;cursor:pointer;list-style:none';
+        const lab = el('span', '', 'grow'), tb = el('button', 'Tick all', 'small');
+        const upd = () => { const t = nTick(cq); lab.textContent = `▸ ${ch} (${cq.length})${t ? ` · ${t} ✓` : ''}`; tb.textContent = t === cq.length ? 'Untick all' : 'Tick all'; };
+        upd(); cs.append(lab, tb); cd.append(cs);
+        const box = el('div'); cd.append(box); let shown = 0, items = [];
+        const more = () => { const set = new Set(S.chosen || []); const part = cq.slice(shown, shown + 60); part.forEach(q => { const it = pickRow(q, set); items.push(it); box.insertBefore(it, mb); }); shown += part.length; mb.classList.toggle('hide', shown >= cq.length); mb.textContent = `Show more (${cq.length - shown} left)`; };
+        const mb = el('button', '', 'small full'); box.append(mb); mb.type = 'button'; mb.onclick = more;
+        cd.ontoggle = () => { S.cOpen[key] = cd.open; saveS(); if (cd.open && !shown) more(); };
+        tb.onclick = e => { e.preventDefault(); e.stopPropagation(); const on = nTick(cq) !== cq.length; cq.forEach(q => setChosen(q, on)); saveS(); items.forEach(it => { it.querySelector('input').checked = on; it.classList.toggle('picked', on); }); upd(); cnt(); chooseCount(); renderSecBody(); };
+        cd.addEventListener('picked', () => { upd(); cnt(); });
+        if (S.cOpen[key] || (narrow && cq.length <= 60)){ cd.open = true; }
+        body.append(cd);
       });
-      d.addEventListener('picked', () => { set.clear(); (S.chosen || []).forEach(x => set.add(x)); sm.textContent = cnt(); });
     };
     d.ontoggle = () => { S.cOpen[fd] = d.open; saveS(); if (d.open) fill(); };
-    if (S.cOpen[fd] || byFd.size === 1){ d.open = true; fill(); }
+    if (S.cOpen[fd] || byFd.size === 1 || narrow){ d.open = true; fill(); }
     list.append(d);
   });
 }
