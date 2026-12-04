@@ -555,6 +555,12 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
     <label for="pFile">Choose a PDF or Word (.docx) file</label>
     <input type="file" id="pFile" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
     <p class="hint">Set the Class first. Chapter names are read from the PDF when it has chapter headings; otherwise the name above is used. Works with typed PDFs, one or two columns. Needs internet the first time. Scanned PDFs are read with text recognition (slower; check the text carefully).</p>
+    <div class="aibox" id="pAiBox" style="border:1px solid #d6dcf0;border-radius:10px;padding:8px 10px;margin-top:6px">
+      <label class="chk" style="margin:0"><input type="checkbox" id="pAi" checked> 🤖 Smart read with AI (exact maths, matrices, fractions; sorts questions from theory &amp; answers)</label>
+      <p class="hint" id="pAiNote" style="margin:4px 0 0"></p>
+      <div class="row" id="pAiOpts"><div><label for="pPg">Pages (optional)</label><input type="text" id="pPg" placeholder="all, or e.g. 3-12"></div><div><label>&nbsp;</label><label class="chk" style="margin:0"><input type="checkbox" id="pEx"> Also take solved examples (with solutions)</label></div></div>
+      <button class="small hide" id="pAiStop" type="button" style="margin-top:6px">Stop reading</button>
+    </div>
     <label class="btnfile" style="margin-top:6px"><input type="file" id="pPhoto" accept="image/*" multiple>📷 Photos of a book page or paper</label>
     <label class="btnfile" style="margin-top:6px"><input type="file" id="pCam" accept="image/*" capture="environment">📷 Take a photo now</label>
     <p class="hint">The app reads the questions from the photos and shows them below to check. Works best with a clear, straight, well-lit photo. Formulas may need fixing.</p>
@@ -562,7 +568,7 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
   </div>
   <div class="card hide" id="reviewCard">
     <h2 id="reviewTitle">Check the questions</h2>
-    <p class="hint">Fix the section, options or text if needed, untick anything that isn't a question, then save. Check the preview under each question: that is how the formulas will print. Questions with a formula problem or an unknown MCQ answer are saved as Draft, so they never go into a paper until you fix them.</p>
+    <p class="hint">Fix the section, options or text if needed, untick anything that isn't a question, then save. Check the preview under each question: that is how the formulas will print. Questions with a formula problem, an unknown MCQ answer or a possible out-of-syllabus topic are saved as Draft, so they never go into a paper until you fix and approve them. With Smart read, the original picture is shown above each question – compare the two.</p>
     <div class="bar" style="margin-top:8px"><button class="main grow" id="rSave">Save to bank</button><button id="rCancel">Cancel</button></div>
     <div class="list" id="rList" style="margin-top:8px"></div>
     <div class="bar" style="margin-top:10px"><button class="main grow" id="rSave2">Save to bank</button></div>
@@ -1097,6 +1103,13 @@ Level: Hard</pre>
 
 <main class="wrap one hide" id="p-setup">
 <section style="max-width:640px">
+  <div class="card" id="aiKeyCard"><h2>Smart PDF import (AI key)</h2>
+    <p class="hint">With this key, “Import PDF” and book photos are read by Google’s Gemini AI <b>like a person reads the page</b>: matrices, fractions, roots, powers and symbols come out exact, theory / solved examples / answers are kept apart from questions, and chapter, type, marks and syllabus are checked. The key is free and stays only on this phone (not in backups or the cloud).</p>
+    <p class="hint"><b>Get the key (2 minutes, once):</b> open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → log in with Gmail → “Create API key” → copy it → paste below → Save.</p>
+    <label for="aiKeyIn">Gemini API key</label><input type="password" id="aiKeyIn" autocomplete="off" placeholder="AIza…">
+    <details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Advanced: AI model</summary><label for="aiModelIn">Model name (leave empty – the app picks the best one by itself)</label><input type="text" id="aiModelIn" placeholder="automatic"></details>
+    <div class="bar" style="margin-top:8px"><button class="small main" id="aiKeySave" type="button">Save &amp; test</button><button class="small" id="aiKeyDel" type="button">Remove key</button></div>
+    <p class="status" id="aiKeyMsg" aria-live="polite"></p></div>
   <div class="card" id="dropCard"><h2>Removed topics (syllabus)</h2><p class="hint">Paper check warns when a question has one of these words. One per line. For Mathematics a starting list is filled in – check it against the current CBSE syllabus and change it as needed.</p>
     <div class="row"><div><label for="dropCls">Class</label><select id="dropCls"><option>IX</option><option selected>X</option><option>XI</option><option>XII</option></select></div></div>
     <textarea id="dropTxt" rows="6" style="margin-top:6px"></textarea><div class="bar" style="margin-top:6px"><button class="small" id="dropSave" type="button">Save list</button><button class="small" id="dropReset" type="button">Use starting list</button><span class="hint" id="dropMsg"></span></div></div>
@@ -3563,7 +3576,7 @@ function allowedMin(t){ t = String(t || '').toLowerCase().replace('½', '.5').re
 const fmtMin = m => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `${m} min`;
 // Topics removed from the CBSE syllabus (rationalised). Teacher can edit the list in Settings.
 const DROP_DEFAULT = {X:["euclid's division lemma","euclid's division algorithm","euclid division","division algorithm for polynomials","cross-multiplication","cross multiplication","reducible to a pair of linear","frustum","melted and recast","is melted","recast into","ogive","cumulative frequency curve","complementary angle","construct a tangent","divide a line segment","draw a pair of tangents"],
-  XII:['binary operation','rolle','mean value theorem',"lagrange's mean",'elementary operation','elementary transformation','elementary row','tangent and normal','equation of the normal','approximat','limit of a sum','binomial distribution','bernoulli trial','equation of the plane','equation of a plane','coplanar','between two curves','enclosed between the curves']};
+  XII:['mathematical induction','binary operation','rolle','mean value theorem',"lagrange's mean",'elementary operation','elementary transformation','elementary row','tangent and normal','equation of the normal','approximat','limit of a sum','binomial distribution','bernoulli trial','equation of the plane','equation of a plane','coplanar','between two curves','enclosed between the curves']};
 function dropList(cls){ if (S.drop && S.drop[cls] != null) return String(S.drop[cls]).split('\n').map(x => x.trim().toLowerCase()).filter(Boolean); return subjNow() === 'Mathematics' ? (DROP_DEFAULT[cls] || []) : []; }
 function auditPaper(){
   const R = [], add = (lv, t) => R.push({lv, t}); if (!paper) return {R, bad:0, warn:0};
@@ -5685,7 +5698,7 @@ function dropRepeats(pages){
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function knownChapters(){ return [...new Set([...Object.values(CHAPTERS).flat(), ...bank.map(q => q.ch)])].filter(c => c && c.length > 3); }
 function parsePdfLines(lines){
-  const qs = []; let cur = null, mode = 'q', sec = null, last = 0, instr = false, keyText = '', inKey = false, skip = false, ch = '';
+  const qs = []; let cur = null, mode = 'q', sec = null, last = 0, instr = false, keyText = '', inKey = false, skip = false, ch = '', theory = false;
   const chs = knownChapters(), cn = t => t.toLowerCase().replace(/[^a-z ]/g, ' ').replace(/s\b/g, '').replace(/\s+/g, ''), chMap = new Map(chs.map(c => [cn(c), c]));
   const chOf = l => { const t = l.replace(/^\s*(chapter|unit|ch\.?)\s*[-–:]?\s*/i, '').replace(/^\d{1,2}\s*[.):\-–]?\s*/, '').replace(/^chapter\s*/i, '').replace(/\s*\d{1,2}\s*$/, '').trim(); return t.length > 3 ? chMap.get(cn(t)) : undefined; };
   const HEAD = /^(?:[A-E]\s+)?(?:section\s*[-–:]?\s*[A-E]\s*[-–:]?\s*)?(?:\(?\s*)?(multiple\s+choice\s+questions?|mcqs?|assertion\s*[–\-]\s*reason(?:\s+questions?)?|very\s+short\s+answer|short\s+answer|long\s+answer|case[\s-]*(?:study|based)[^.?]*?)\b[^.?]*$/i;
@@ -5702,14 +5715,17 @@ function parsePdfLines(lines){
     if (/^(page\s*\d+(\s*of\s*\d+)?|\d{1,3}|-\s*\d+\s*-|chapter)$/i.test(line) || /\bpage\s*\d+\s*of\s*\d+\s*$/i.test(line)) continue;
     if (/^(answer\s*key|answers?\s*(sheet|key)?|solutions?|hints?\s*(and|&)\s*solutions?)\s*[:.\-]?\s*$/i.test(line) && qs.length + (cur ? 1 : 0) > 2){ finish(); inKey = true; continue; }
     if (/general\s+instructions/i.test(line)){ finish(); instr = true; continue; }
+    // book theory, solved examples and answer lists are not questions: skip them until the next exercise / section
+    if (/^(SOLVED\s+EXAMPLES?|EXAMPLES?\s*\d+|ILLUSTRATIONS?\s*\d*|THEOREM\s*\d*|PROOF\b|SUMMARY\b|REMARKS?\b|ANSWERS?\s*[(\[]?\s*EXERCISE|ANSWERS?\s*$|HINTS?\s*(AND|&)\s*SOLUTIONS?)/.test(line)){ finish(); theory = true; continue; }
+    if (/^EXERCISE\s*[-–]?\s*[\dA-Z.]{1,6}\s*$/i.test(line)){ finish(); theory = false; instr = false; last = 0; continue; }
     const c = !/^\d{1,3}\s*[.)]\s*\S+.*[?=]/.test(line) && line.length < 70 ? chOf(line) : null;
-    if (c){ finish(); ch = c; last = 0; sec = null; skip = false; instr = false; continue; }
+    if (c){ finish(); ch = c; last = 0; sec = null; skip = false; instr = false; theory = false; continue; }
     let m = line.match(/^SECTION\s*[-–:]?\s*([A-E])\b/i);
-    if (m && line.length < 60){ finish(); sec = m[1].toUpperCase(); instr = false; last = 0; skip = false; continue; }
+    if (m && line.length < 60){ finish(); sec = m[1].toUpperCase(); instr = false; last = 0; skip = false; theory = false; continue; }
     if (HEAD.test(line) && line.length < 90 && !/^\d/.test(line)){ finish(); skip = false; if (/choice|mcq|assertion/i.test(line)) sec = 'A'; continue; }
     if (/^codes?\s*:/i.test(line)){ finish(); skip = true; continue; }
     m = line.match(/^(?:Q(?:ue(?:stion)?)?\s*\.?\s*(?:No\.?)?\s*)?(\d{1,3})\s*[.):]\s*(.*)$/i) || line.match(/^Q\s*\.?\s*(\d{1,3})\s+(.*)$/i);
-    if (m && !instr){
+    if (m && !instr && !theory){
       const n = +m[1];
       if (n === last + 1 || n === last + 2 || n === 1 || last === 0){
         finish(); skip = false; cur = {num:n, q:'', opts:[], answer:'', solution:'', sec, marks:0, ch}; last = n; mode = 'q';
@@ -5718,7 +5734,7 @@ function parsePdfLines(lines){
         continue;
       }
     }
-    if (instr || skip || !cur) continue;
+    if (instr || skip || theory || !cur) continue;
     line_into(line);
   }
   finish();
@@ -5866,9 +5882,10 @@ $('pFile').onchange = async e => {
   try {
     ps('Opening PDF…'); const lib = await loadPdfJs();
     const doc = await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+    if (aiOn()) return aiImportPdf(doc, ps);
     const pages = [];
     for (let p = 1; p <= doc.numPages; p++){ ps(`Reading page ${p} of ${doc.numPages}…`); const pg = await doc.getPage(p); pages.push(pageLines((await pg.getTextContent()).items, pg.view[2] - pg.view[0])); }
-    const lines = dropRepeats(pages);
+    let lines = dropRepeats(pages); const garbled = symFontPdf(lines); if (garbled) lines = lines.map(symFontFix);
     if (lines.join('').replace(/\s/g, '').length < 40){
       const imgs = [];
       for (let p = 1; p <= Math.min(doc.numPages, 30); p++){ ps(`Scanned PDF: preparing page ${p} of ${doc.numPages}…`); const pg = await doc.getPage(p), vp = pg.getViewport({scale:2}), cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height; await pg.render({canvasContext:cv.getContext('2d'), viewport:vp}).promise; imgs.push(cv); }
@@ -5878,11 +5895,215 @@ $('pFile').onchange = async e => {
     { const keys = new Set(bank.map(q => norm(q.q))); review.forEach(r => { if (keys.has(norm(r.q))){ r.dup = true; r.keep = false; } }); }
     if (!review.length){ ps('Could not find numbered questions in this PDF. Questions should start with 1. 2. 3. or Q1, Q2.'); return; }
     const nch = new Set(review.map(r => r.ch).filter(Boolean)).size, nk = review.filter(r => r.options && r.correct >= 0).length, nm = review.filter(r => r.options).length;
-    ps(`Found ${review.length} questions in ${doc.numPages} pages` + (nch ? ` across ${nch} chapters (chapter names taken from the PDF)` : '') + (nm ? `. Answers found for ${nk} of ${nm} MCQs.` : '.')); showReview();
+    ps(`Found ${review.length} questions in ${doc.numPages} pages` + (nch ? ` across ${nch} chapters (chapter names taken from the PDF)` : '') + (nm ? `. Answers found for ${nk} of ${nm} MCQs.` : '.') + (garbled ? ' ⚠ This PDF uses old maths fonts: matrices and fractions cannot be read from its text. Turn on “Smart read with AI” (key in Settings) for exact formulas.' : '')); showReview();
   } catch(err) {
     ps(err && err.message === 'net' ? 'Could not load the PDF reader. Connect to the internet and try again.' : 'Could not read this PDF. It may be locked or damaged.');
   }
 };
+/* ---------- SMART IMPORT (AI): every PDF page / photo is read as a picture by Google Gemini (teacher's own free key) ---------- */
+// Old book PDFs use Symbol / MT Extra fonts: their text comes out as é ê ë ù ú û ´ Þ ¹ …
+function symFontPdf(lines){ const t = lines.join(' '); return ((t.match(/[éêëùúû]/g) || []).length > 15) || ((t.match(/ ´ ?\d| Þ |[^\s] ¹ [^\s]/g) || []).length > 5); }
+function symFontFix(l){ return l.replace(/´/g, '×').replace(/Þ/g, '⇒').replace(/Û/g, '⇔').replace(/(\S) ¹ (\S)/g, '$1 ≠ $2').replace(/¢/g, '′').replace(/Î/g, '∈').replace(/³/g, '≥').replace(/£/g, '≤').replace(/¼/g, '…').replace(/\s*[éêëùúû]+\s*/g, ' ').replace(/\s+/g, ' ').trim(); }
+const AI_KEY = 'kccAiKey', AI_MODEL = 'kccAiModel';
+const aiKey = () => { try { return localStorage.getItem(AI_KEY) || ''; } catch(e) { return ''; } };
+function aiOn(){ return !!aiKey() && $('pAi').checked; }
+function aiNote(){
+  const k = !!aiKey(); $('pAi').disabled = !k; if (!k) $('pAi').checked = false; $('pAiOpts').classList.toggle('hide', !k || !$('pAi').checked);
+  $('pAiNote').innerHTML = k ? ($('pAi').checked ? 'Each page is read by AI (about 10–30 seconds a page). You still check everything before it is saved.' : 'Off: the PDF text is read directly (fast, but formulas in old book PDFs come out wrong).') : 'Needs a free Gemini key once: <a href="#" id="pAiSet">Settings → Smart PDF import</a>.';
+  const a = $('pAiSet'); if (a) a.onclick = e => { e.preventDefault(); go('setup'); setTimeout(() => $('aiKeyCard').scrollIntoView({behavior:'smooth'}), 60); };
+}
+$('pAi').onchange = aiNote;
+const GEM = 'https://generativelanguage.googleapis.com/v1beta/';
+async function gemFetch(path, body, key){
+  const r = await fetch(GEM + path, body ? {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':key}, body:JSON.stringify(body)} : {headers:{'x-goog-api-key':key}});
+  let j = null; try { j = await r.json(); } catch(e) {}
+  if (!r.ok){ const e = new Error((j && j.error && j.error.message) || ('HTTP ' + r.status)); e.status = r.status; e.retry = ((((j && j.error && j.error.details) || []).find(d => d.retryDelay) || {}).retryDelay || ''); throw e; }
+  return j;
+}
+// picks the newest "flash" model that this key can use, so the app keeps working when Google renames models
+async function aiPickModel(key, fresh){
+  let own = ''; try { own = localStorage.getItem(AI_MODEL) || ''; } catch(e) {}
+  if (own) return own.replace(/^models\//, '');
+  if (!fresh && S.aiAuto && Date.now() - (S.aiAutoAt || 0) < 7 * 864e5) return S.aiAuto;
+  const j = await gemFetch('models?pageSize=200', null, key);
+  const ok = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && /flash/i.test(m.name) && !/lite|image|tts|audio|live|embed|robotics|computer|8b|exp/i.test(m.name));
+  const ver = n => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/i); return m ? parseFloat(m[1]) : 0; };
+  ok.sort((a, b) => ver(b.name) - ver(a.name) || (/preview/i.test(a.name) - /preview/i.test(b.name)) || (/latest/i.test(b.name) - /latest/i.test(a.name)));
+  const best = ok.length ? ok[0].name.replace(/^models\//, '') : 'gemini-2.5-flash';
+  S.aiAuto = best; S.aiAutoAt = Date.now(); saveS(); return best;
+}
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+let aiStop = false;
+async function aiAsk(parts, ps, label){
+  const key = aiKey(); let model = await aiPickModel(key), renamed = false;
+  for (let t = 0; t < 6; t++){
+    if (aiStop) throw new Error('stop');
+    try {
+      const j = await gemFetch(`models/${model}:generateContent`, {contents:[{role:'user', parts}], generationConfig:{responseMimeType:'application/json'}}, key);
+      const txt = (((j.candidates || [])[0] || {}).content || {parts:[]}).parts.map(p => p.text || '').join('');
+      if (!txt) throw Object.assign(new Error('empty'), {status:500});
+      return JSON.parse(txt.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, ''));
+    } catch(e) {
+      if (e instanceof SyntaxError){ if (t < 2) continue; throw new Error('The AI reply could not be read'); }
+      if (e.status === 404 && !renamed){ renamed = true; try { localStorage.removeItem(AI_MODEL); } catch(x) {} model = await aiPickModel(key, true); continue; }
+      if (e.status === 400 && /api key/i.test(e.message)) throw new Error('The AI key is not valid. Check it in Settings → Smart PDF import.');
+      if (e.status === 403) throw new Error('This AI key is not allowed to use Gemini. Make a new key at aistudio.google.com/apikey.');
+      if (e.status === 429 || e.status >= 500 || e.message === 'Failed to fetch'){
+        if (/per day|daily|PerDay/i.test(e.message)) throw new Error('Today’s free AI limit is used up. Try again tomorrow (the questions read so far are kept below).');
+        const w = Math.min(65, Math.max(8, parseFloat(e.retry) || 15 * (t + 1)));
+        for (let s = Math.ceil(w); s > 0; s--){ if (aiStop) throw new Error('stop'); ps(`${label}: the AI is busy, trying again in ${s} s…`); await sleep(1000); }
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw new Error('The AI did not answer after several tries');
+}
+function aiPrompt2(cls, n, total){
+  const subj = subjNow(), chs = (CHAPTERS[cls] || []).join(' | '), drop = dropList(cls).join(', ');
+  return `This picture is page ${n} of ${total} of a CBSE Class ${cls} ${subj} book, worksheet or question paper. Read it like a careful teacher and return JSON only.
+
+Find every block on the page and give it a "kind":
+- "question": a question for students to answer (exercise question, test question, MCQ, assertion–reason, case study).
+- "example": a solved example (EXAMPLE / Illustration with its SOLUTION).
+- "answer": answers to exercise questions printed separately (e.g. "ANSWERS (EXERCISE 5B)", "1. (b)", "3. x = 2, y = 4"). Make ONE item per answered number.
+- "continuation": text at the very top that continues a question, its options or its solution from the previous page.
+- "theory": definitions, results, theorems, proofs, summaries, remarks, notes, headings, instructions.
+Ignore headers, footers, page numbers, logos, watermarks and decorations.
+
+Copy the wording EXACTLY as printed: do not solve, correct, shorten or change any number. Write ALL maths in LaTeX between single $ signs, for example: fraction $\\frac{2}{3}$, power $x^{2}$, subscript $a_{ij}$, root $\\sqrt{5}$, matrix $\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$, determinant $\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix}$, $\\theta$, $\\neq$, $\\Rightarrow$, $\\in$, $\\times$, transpose $A'$ or $A^{T}$ as printed. Every row of a matrix must have the same number of entries. Plain words stay outside $. Put parts (i), (ii), (iii) and "OR" on new lines (\\n).
+
+JSON:
+{"items":[{
+ "kind":"question|example|answer|continuation|theory",
+ "group":"exercise or section this belongs to, e.g. \\"Exercise 5B\\" or \\"Section A\\", else \\"\\"",
+ "num":"number as printed, else \\"\\"",
+ "text":"the question (for examples: the problem) without its number, options and marks",
+ "options":["4 option texts without (a)(b)(c)(d)"] only for MCQs, else [],
+ "assertion_reason":true or false,
+ "correct":"a|b|c|d if the right option is printed, else \\"\\"",
+ "answer":"final answer if printed (for kind answer: the answer)",
+ "solution":"the printed working, one step per line, else \\"\\"",
+ "marks":marks printed for this question, or 0,
+ "type":"MCQ|AR|VSA|SA|LA|CASE",
+ "chapter":"best match from this list, or \\"\\": ${chs}",
+ "topic":"short topic name",
+ "level":"Easy|Medium|Hard",
+ "typology":"R (remembering/understanding) | A (applying) | E (analysing/evaluating/creating)",
+ "out_of_syllabus":"\\"\\" or a short reason if it needs a topic that is NOT in the current CBSE Class ${cls} ${subj} syllabus${drop ? ` (removed topics include: ${drop})` : ''}",
+ "figure":[ymin,xmin,ymax,xmax] (0-1000) of a diagram, graph or figure that belongs to this item, else [],
+ "box":[ymin,xmin,ymax,xmax] (0-1000) of the whole item on the page
+}]}
+In the JSON, write every LaTeX backslash doubled ("\\\\frac{1}{2}" ). If the page has nothing, return {"items":[]}.`;
+}
+async function aiPageImg(src){ // canvas from a PDF page, or a photo File
+  if (src.getContext) return src;
+  const img = await loadImg(URL.createObjectURL(src)); if (!img) throw new Error('img');
+  const sc = Math.min(1, 2000 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); return c;
+}
+function aiCrop(cv, b, pad){
+  if (!Array.isArray(b) || b.length !== 4 || b.some(v => typeof v !== 'number')) return null;
+  let [y0, x0, y1, x1] = b.map(v => Math.max(0, Math.min(1000, v)) / 1000); if (y1 - y0 < 0.01 || x1 - x0 < 0.01) return null;
+  const p = pad || 0.01; y0 = Math.max(0, y0 - p); x0 = Math.max(0, x0 - p); y1 = Math.min(1, y1 + p); x1 = Math.min(1, x1 + p);
+  const c = document.createElement('canvas'); c.width = Math.round((x1 - x0) * cv.width); c.height = Math.round((y1 - y0) * cv.height);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(cv, x0 * cv.width, y0 * cv.height, c.width, c.height, 0, 0, c.width, c.height); return c;
+}
+const AI_SEC = {MCQ:'A', AR:'A', VSA:'B', SA:'C', LA:'D', CASE:'E'};
+function aiSec(it){
+  if ((it.options || []).length || it.assertion_reason || /^(MCQ|AR)$/i.test(it.type)) return 'A';
+  if (/^CASE$/i.test(it.type)) return 'E';
+  return {1:'A', 2:'B', 3:'C', 5:'D', 4:'E'}[+it.marks] || AI_SEC[String(it.type || '').toUpperCase()] || 'C';
+}
+function aiChapter(c, cls){ const t = String(c || '').toLowerCase().trim(); if (!t) return ''; return (CHAPTERS[cls] || []).concat(knownChapters()).find(x => x.toLowerCase() === t) || ''; }
+// extra checks on what the AI (or the PDF text) gave: leftover font junk, unequal matrix rows, empty options
+function importWarns(r){
+  const w = [], all = [r.q, ...(r.options || []), r.answer, r.solution].join(' ');
+  if (/[éêëùúû]{1}\s*[éêëùúû]|[´Þ¢]/.test(all)) w.push('strange letters from the PDF font are left (é ê ë ´ Þ) – retype that part');
+  for (const m of all.matchAll(/\\begin\{([pbBvV]?matrix)\}([\s\S]*?)\\end\{\1\}/g)){ const rows = m[2].split(/\\\\/).map(x => x.trim()).filter(Boolean); if (rows.length > 1 && new Set(rows.map(x => x.split('&').length)).size > 1){ w.push('a matrix has rows of different lengths'); break; } }
+  if (/(^|[\s=])(×|\$\\times\$)\s*\(/.test(r.q) && /a_?\{?ij/.test(r.q)) w.push('a fraction may be missing before “×” – compare with the original');
+  if (r.sec === 'A' && r.options && r.options.some(o => !String(o || '').trim())) w.push('an option is empty');
+  return w;
+}
+function dropHit(r, cls){ const t = ((r.q || '') + ' ' + (r.tp || '')).toLowerCase(), k = dropList(cls).find(x => t.includes(x)); return k ? `has “${k}” (Settings → Removed topics)` : ''; }
+async function aiReadAll(srcs, ps, note){
+  const cls = $('pCls').value, withEx = $('pEx').checked, out = [], ans = [], fails = []; let last = null, group = '', stopped = '';
+  aiStop = false; $('pAiStop').classList.remove('hide');
+  try {
+    for (let i = 0; i < srcs.length; i++){
+      const label = `Page ${i + 1} of ${srcs.length}`; ps(`${label}: AI is reading… (${out.length} questions so far)`);
+      let cv, res;
+      try {
+        cv = await aiPageImg(typeof srcs[i] === 'function' ? await srcs[i]() : srcs[i]);
+        const b64 = cv.toDataURL('image/jpeg', 0.85).split(',')[1];
+        res = await aiAsk([{text:aiPrompt2(cls, i + 1, srcs.length)}, {inline_data:{mime_type:'image/jpeg', data:b64}}], ps, label);
+      } catch(e) {
+        if (e.message === 'stop'){ stopped = 'Stopped. '; break; }
+        if (/not valid|not allowed|limit is used up/.test(e.message)){ stopped = e.message + ' '; break; }
+        fails.push(i + 1); continue;
+      }
+      for (const it of (res && res.items) || []){
+        const k = String(it.kind || '').toLowerCase(); if (it.group) group = String(it.group);
+        if (k === 'answer'){ ans.push({g:group, n:String(it.num || '').trim(), a:String(it.answer || it.text || '').trim(), c:String(it.correct || '').trim()}); continue; }
+        if (k === 'continuation'){ if (last){ if (it.text) last.q += '\n' + it.text; if (it.solution) last.solution = (last.solution ? last.solution + '\n' : '') + it.solution; if ((it.options || []).length === 4 && !(last.options || []).some(o => o)) last.options = it.options.map(String); } continue; }
+        if (!(k === 'question' || (k === 'example' && withEx)) || !String(it.text || '').trim()){ last = null; continue; }
+        const r = {keep:true, q:String(it.text).trim(), answer:String(it.answer || '').trim(), solution:String(it.solution || '').trim(), sec:aiSec(it), ch:aiChapter(it.chapter, cls), num:String(it.num || '').trim(), grp:group, page:i + 1};
+        if (it.topic) r.tp = String(it.topic).trim(); if (/^(Easy|Medium|Hard)$/.test(it.level)) r.diff = it.level; if (/^[RAE]$/.test(String(it.typology || '').trim()[0])) r.ty = String(it.typology).trim()[0];
+        if (r.sec === 'A'){
+          if (it.assertion_reason){ r.options = AR_OPTS.slice(); r.ar = true; r.q = r.q.replace(/\s*\n?\s*(Reason\s*\(R\))/i, '\n$1'); }
+          else r.options = [0, 1, 2, 3].map(j => String((it.options || [])[j] || '').replace(/^\s*\(?[a-dA-D][).]\s*/, '').trim());
+          const l = String(it.correct || '').trim().toLowerCase()[0]; r.correct = 'abcd'.indexOf(l); r.answer = '';
+        }
+        r.oos = String(it.out_of_syllabus || '').trim() || dropHit(r, cls);
+        try { const sc = aiCrop(cv, it.box, 0.012); if (sc) r.src = sc.toDataURL('image/jpeg', 0.7); } catch(e) {}
+        try { const fc = aiCrop(cv, it.figure, 0.005); if (fc){ const blob = await new Promise(ok => fc.toBlob(ok, 'image/png')); r.img = {...await readImage(blob, 1000, 0.8), size:6}; } } catch(e) {}
+        out.push(r); last = r;
+      }
+    }
+  } finally { $('pAiStop').classList.add('hide'); }
+  // answers printed separately → join them to their questions (same exercise first, then by number alone)
+  let joined = 0;
+  for (const a of ans){
+    const q = out.find(r => r.num === a.n && r.grp === a.g && !r._a) || out.find(r => r.num === a.n && !r._a && out.filter(x => x.num === a.n).length === 1);
+    if (!q) continue; q._a = 1; joined++;
+    if (q.sec === 'A' && !q.ar && q.options){ const l = (a.c || (a.a.match(/^\(?([a-d])\b/i) || [])[1] || '').toLowerCase(); if (l) q.correct = 'abcd'.indexOf(l); }
+    else if (q.sec === 'A' && q.ar){ const l = (a.c || (a.a.match(/^\(?([a-d])\b/i) || [])[1] || '').toLowerCase(); if (l) q.correct = 'abcd'.indexOf(l); }
+    else if (!q.answer) q.answer = a.a;
+  }
+  out.forEach(r => { r.warns = importWarns(r); delete r._a; });
+  if (!out.length) return ps(stopped + (fails.length ? `The AI could not read page${fails.length > 1 ? 's' : ''} ${fails.join(', ')}. ` : '') + 'No questions were found.');
+  review = out; reviewSrc = 'pdf';
+  { const keys = new Set(bank.map(q => norm(q.q))); review.forEach(r => { if (keys.has(norm(r.q))){ r.dup = true; r.keep = false; } }); }
+  const nOos = out.filter(r => r.oos).length, nW = out.filter(r => r.warns.length).length;
+  ps(stopped + `AI found ${out.length} questions${note || ''}` + (joined ? `, answers joined for ${joined}` : '') + (nOos ? `, ${nOos} may be out of syllabus` : '') + (nW ? `, ${nW} need a look` : '') + '.' + (fails.length ? ` ⚠ Page${fails.length > 1 ? 's' : ''} ${fails.join(', ')} could not be read – import ${fails.length > 1 ? 'them' : 'it'} again later (Pages box).` : '') + ' Compare each one with the original picture, then save.');
+  showReview();
+}
+function pageRange(txt, max){
+  const t = String(txt || '').trim(); if (!t || /^all$/i.test(t)) return Array.from({length:max}, (_, i) => i + 1);
+  const set = new Set(); t.split(/[,\s]+/).forEach(p => { const m = p.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/); if (!m) return; const a = +m[1], b = m[2] ? +m[2] : a; for (let i = Math.max(1, Math.min(a, b)); i <= Math.min(max, Math.max(a, b)); i++) set.add(i); });
+  return [...set].sort((a, b) => a - b);
+}
+async function aiImportPdf(doc, ps){
+  const pages = pageRange($('pPg').value, doc.numPages); if (!pages.length) return ps('The Pages box is not right. Write like 3-12 or 1,4,7.');
+  const render = p => async () => { const pg = await doc.getPage(p), v1 = pg.getViewport({scale:1}), vp = pg.getViewport({scale:Math.min(3, 1600 / v1.width)}), cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); await pg.render({canvasContext:g, viewport:vp}).promise; return cv; };
+  try { await aiReadAll(pages.map(render), ps, pages.length < doc.numPages ? ` (pages ${$('pPg').value.trim()})` : ''); }
+  catch(e) { ps('Smart read stopped: ' + (e.message || 'error') + '. Check the internet and try again.'); }
+}
+async function aiImportImages(files, ps){ try { await aiReadAll(files, ps, ` in ${files.length} photo${files.length > 1 ? 's' : ''}`); } catch(e) { ps('Smart read stopped: ' + (e.message || 'error') + '. Check the internet and try again.'); } }
+$('pAiStop').onclick = () => { aiStop = true; $('pStatus').textContent = 'Stopping after this page…'; };
+// Settings: save & test the key
+$('aiKeyIn').value = aiKey(); try { $('aiModelIn').value = localStorage.getItem(AI_MODEL) || ''; } catch(e) {}
+$('aiKeySave').onclick = async () => {
+  const k = $('aiKeyIn').value.trim(), m = $('aiModelIn').value.trim(), msg = t => $('aiKeyMsg').textContent = t;
+  if (!k) return msg('Paste the key first.');
+  try { localStorage.setItem(AI_KEY, k); m ? localStorage.setItem(AI_MODEL, m) : localStorage.removeItem(AI_MODEL); } catch(e) { return msg('This browser blocked saving the key.'); }
+  msg('Testing the key…');
+  try { const mod = await aiPickModel(k, true); await gemFetch(`models/${mod}:generateContent`, {contents:[{role:'user', parts:[{text:'Reply with the word OK.'}]}]}, k); msg(`✓ Key works (model: ${mod}). Smart read is now on in Question bank → Import PDF.`); $('pAi').checked = true; }
+  catch(e) { msg('✗ ' + (e.status === 400 || e.status === 403 ? 'This key does not work. Copy it again from aistudio.google.com/apikey.' : e.status === 429 ? 'Key saved; the free limit is busy right now – it will work a little later.' : 'Could not reach Google: ' + e.message)); }
+  aiNote();
+};
+$('aiKeyDel').onclick = () => { try { localStorage.removeItem(AI_KEY); localStorage.removeItem(AI_MODEL); } catch(e) {} $('aiKeyIn').value = ''; $('aiModelIn').value = ''; $('aiKeyMsg').textContent = 'Key removed from this phone.'; aiNote(); };
+aiNote();
 /* ================= OFFICE: toppers poster, certificates, ID cards, birthdays, enquiries, expenses & salary ================= */
 let ofTab = 'top';
 const OF_TABS = [['top','Toppers'],['mist','Mistake sheets'],['doubt','Doubts'],['cert','Certificates'],['id','ID cards'],['bday','Birthdays'],['enq','Enquiries'],['exp','Expenses']];
@@ -6283,6 +6504,7 @@ async function ocrToReview(srcs, ps, note){
 for (const id of ['pPhoto', 'pCam']) $(id).onchange = async e => {
   const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return;
   if (!$('pCh').value.trim()) $('pCh').value = 'Photo questions ' + ymd();
+  if (aiOn()) return aiImportImages(fs, t => $('pStatus').textContent = t);
   ocrToReview(fs, t => $('pStatus').textContent = t);
 };
 $('fOcr').onchange = async e => {
@@ -6309,11 +6531,13 @@ function showReview(){
     const sel = el('select'); sel.style.width = 'auto'; sel.style.minHeight = '38px';
     Object.keys(TYPES).forEach(k => { const o = el('option', `${k} · ${TYPES[k][1]}`); o.value = k; sel.append(o); }); sel.value = r.sec;
     sel.onchange = () => { r.sec = sel.value; if (r.sec === 'A' && !r.options){ r.options = ['','','','']; r.correct = -1; } showReview(); };
-    top.append(keep, el('b', `Q${i+1}`), sel); if (r.ch) top.append(el('span', r.ch, 'tag')); if (r.dup) top.append(el('span', 'Already in bank', 'dup')); it.append(top); if (r.sim){ const sd = el('div', 'Similar to: ' + r.sim, 'tag'); sd.style.color = '#a06800'; it.append(sd); }
+    top.append(keep, el('b', `Q${i+1}`), sel); if (r.ch) top.append(el('span', r.ch, 'tag')); if (r.tp) top.append(el('span', r.tp, 'tag')); if (r.page) top.append(el('span', 'page ' + r.page, 'tag')); if (r.dup) top.append(el('span', 'Already in bank', 'dup')); it.append(top);
+    if (r.oos){ const od = el('div', '⚠ May be out of syllabus: ' + r.oos + ' – untick it if it is, or keep it (it is saved as Draft).', 'rvwarn'); od.style.color = '#a06800'; it.append(od); }
+    if (r.src){ const d = el('details'); d.open = true; d.append(el('summary', '📄 Original from the PDF / photo', 'hint')); const im = new Image(); im.src = r.src; im.alt = 'Original'; im.style.cssText = 'max-width:100%;display:block;margin:4px 0;border:1px solid #d6dcf0;border-radius:6px'; d.append(im); it.append(d); } if (r.sim){ const sd = el('div', 'Similar to: ' + r.sim, 'tag'); sd.style.color = '#a06800'; it.append(sd); }
     const ta = el('textarea'); ta.value = r.q; ta.style.minHeight = '70px'; ta.setAttribute('aria-label', 'Question text'); it.append(ta);
     if (r.img){ const im = new Image(); im.src = r.img.data; im.alt = 'Figure from the file'; im.style.cssText = 'max-width:60%;display:block;margin:6px 0'; const rm = el('button', 'Remove picture', 'small'); rm.onclick = () => { delete r.img; showReview(); }; it.append(im, rm); }
     const pv = el('div', null, 'rvpv'), warn = el('div', null, 'rvwarn'); let tmr = null;
-    const refresh = () => { const errs = [r.q, ...(r.options || []), r.answer, r.solution].flatMap(mathErrs); r.mathBad = errs.length > 0; warn.textContent = errs.length ? '✗ Formula problem: ' + [...new Set(errs)].join('; ') + '. Fix the text above (formulas go between $ signs).' : ''; warn.classList.toggle('hide', !errs.length);
+    const refresh = () => { const errs = [r.q, ...(r.options || []), r.answer, r.solution].flatMap(mathErrs), iw = importWarns(r); r.mathBad = errs.length > 0 || iw.length > 0; warn.textContent = (errs.length ? '✗ Formula problem: ' + [...new Set(errs)].join('; ') + '. Fix the text above (formulas go between $ signs). ' : '') + (iw.length ? '✗ Check: ' + iw.join('; ') + '.' : ''); warn.classList.toggle('hide', !r.mathBad);
       pv.innerHTML = mh(r.q) + (r.sec === 'A' && r.options ? '<div>' + r.options.map((o, j) => `(${'abcd'[j]}) ${mh(o || '')}`).join('&nbsp;&nbsp; ') + '</div>' : ''); };
     ta.oninput = () => { r.q = ta.value; clearTimeout(tmr); tmr = setTimeout(refresh, 400); };
     if (r.sec === 'A'){
@@ -6353,14 +6577,15 @@ function saveReview(ev){
       if (opts.length !== 4 || opts.some(o => !o)){ skipped++; return; }
       item.options = opts; item.ar = !!r.ar; item.correct = r.correct >= 0 ? r.correct : 0; item.answer = ''; if (!(r.correct >= 0)){ noKey++; item.st = 'draft'; }
     }
-    if (r.mathBad) item.st = 'draft';
+    if (r.mathBad || r.oos) item.st = 'draft';
+    if (r.oos) item.tags = [...new Set([...(item.tags || []), 'Syllabus?'])];
     if (item.st === 'draft') drafts++;
     bank.push(item); n++; savedIds.push(item.id);
   });
   saveBank(); const review0 = review; review = []; if (reviewSrc === 'paste'){ $('bText').value = ''; $('bStatus').textContent = ''; }
   $('reviewCard').classList.add('hide'); $('doneCard').classList.remove('hide');
   const chList = [...new Set(review0.filter(r => r.keep).map(r => r.ch || ch))];
-  $('doneText').textContent = `${n} questions saved to ${chList.length > 1 ? chList.length + ' chapters' : '“' + chList[0] + '”'} (Class ${cls}).` + (drafts ? ` ${drafts} saved as Draft (${noKey ? noKey + ' MCQ answer' + (noKey > 1 ? 's' : '') + ' unknown' : ''}${noKey && drafts > noKey ? ', ' : ''}${drafts > noKey ? 'formula problems' : ''}): open them in the Question bank, fix and approve.` : '') + (skipped ? ` ${skipped} MCQ(s) without 4 options were skipped.` : '');
+  $('doneText').textContent = `${n} questions saved to ${chList.length > 1 ? chList.length + ' chapters' : '“' + chList[0] + '”'} (Class ${cls}).` + (drafts ? ` ${drafts} saved as Draft (${noKey ? noKey + ' MCQ answer' + (noKey > 1 ? 's' : '') + ' unknown' : ''}${noKey && drafts > noKey ? ', ' : ''}${drafts > noKey ? 'formula / syllabus checks' : ''}): open them in the Question bank, fix and approve.` : '') + (skipped ? ` ${skipped} MCQ(s) without 4 options were skipped.` : '');
   $('makeOnlyThese').onclick = () => {
     const ok = savedIds.filter(id => { const q = bank.find(x => x.id === id); return q && okSt(q); });
     if (!ok.length) return ($('doneText').textContent += ' None of these are approved yet (Drafts are never used). Fix them in the Question bank first.');
