@@ -232,9 +232,9 @@ button.on{background:#1b2a5e;color:#fff;border-color:#1b2a5e}
 
 /* ================= MODERN CLEAN THEME (screen only; printing is unchanged) ================= */
 @media screen{
-:root{--r:16px;--sh:0 1px 2px #1b2a5e0f,0 6px 18px #1b2a5e12;--sh2:0 2px 6px #1b2a5e1a,0 12px 28px #1b2a5e1f}
+:root{--r:16px;--sh:0 1px 3px #1b2a5e1a;--sh2:0 2px 8px #1b2a5e26}
 @media(prefers-color-scheme:light){:root{--bg:#f3f5fa;--line:#e4e8f1;--soft:#5d667d;--field:#ffffff;--cream:#fff6d6}}
-@media(prefers-color-scheme:dark){:root{--sh:0 1px 2px #0006,0 8px 22px #0005;--sh2:0 2px 8px #0007,0 14px 30px #0006}}
+@media(prefers-color-scheme:dark){:root{--sh:0 1px 3px #0006;--sh2:0 2px 8px #0007}}
 body{font-family:"Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.2px}
 h2{font-size:19px;font-weight:750;display:flex;align-items:center;gap:8px}
@@ -246,10 +246,10 @@ h2{font-size:19px;font-weight:750;display:flex;align-items:center;gap:8px}
 /* buttons */
 button{border-radius:12px;border-color:var(--line)}
 button:active{transform:scale(.97)}
-button.main{background:linear-gradient(180deg,#ffd43b,#f5c518);border-color:#e9b900;color:#1b2a5e;box-shadow:0 2px 0 #d4a800,0 6px 14px #f5c51840}
+button.main{background:#f5c518;border-color:#e9b900;color:#1b2a5e;box-shadow:0 2px 0 #d4a800}
 button.small{border-radius:10px}
 button.on{box-shadow:0 2px 8px #1b2a5e33}
-input[type=text],input[type=number],input[type=date],input[type=month],input[type=search],input[type=tel],select,textarea{border-radius:12px;border:1.5px solid var(--line);background:var(--field);transition:border-color .15s,box-shadow .15s}
+input[type=text],input[type=number],input[type=date],input[type=month],input[type=search],input[type=tel],select,textarea{border-radius:12px;border:1.5px solid var(--line);background:var(--field)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#1b2a5e;box-shadow:0 0 0 3px #1b2a5e1f}
 @media(prefers-color-scheme:dark){input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f5c51833}}
 /* segmented controls look like pills */
@@ -278,15 +278,15 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
 .tile b{font-size:30px}
 .qa.icons{grid-template-columns:repeat(4,1fr);gap:14px 8px}
 .qa.icons button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;box-shadow:none;padding:4px 2px;min-height:0;font-size:12.5px;font-weight:600;line-height:1.2;color:var(--ink)}
-.qa.icons button .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;box-shadow:0 3px 10px #1b2a5e14}
+.qa.icons button .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px}
 .qa.icons button:active .ic{transform:scale(.92)}
 .c1{background:#e7ecff}.c2{background:#fff3c4}.c3{background:#dff5e6}.c4{background:#ffe4e6}.c5{background:#ede4ff}.c6{background:#dff3fb}.c7{background:#ffe9d6}.c8{background:#eef0f4}
 @media(prefers-color-scheme:dark){.c1,.c2,.c3,.c4,.c5,.c6,.c7,.c8{background:#ffffff14}}
 /* bottom nav on phones: white bar, gold pill on the active icon */
 @media(max-width:700px){
-  .nav{background:var(--panel);border-top:0;box-shadow:0 -4px 18px #1b2a5e1f;border-radius:20px 20px 0 0;padding-top:6px}
+  .nav{background:var(--panel);border-top:1px solid var(--line);box-shadow:none;border-radius:20px 20px 0 0;padding-top:6px}
   .nav button{color:var(--soft);background:transparent!important;font-weight:600}
-  .nav button svg{padding:3px 12px;width:48px;height:30px;border-radius:16px;box-sizing:border-box;transition:background .2s}
+  .nav button svg{padding:3px 12px;width:48px;height:30px;border-radius:16px;box-sizing:border-box}
   .nav button.on{color:#1b2a5e;background:transparent;box-shadow:none}
   .nav button.on svg{background:#f5c518;color:#1b2a5e}
   @media(prefers-color-scheme:dark){.nav button.on{color:var(--gold)}}
@@ -2649,6 +2649,7 @@ function runSimFind(){
   box.scrollIntoView({behavior:'smooth', block:'start'});
 }
 $('simFind').onclick = runSimFind;
+let bankLim = 60;
 function renderList(){
   fillFolderSelects();
   const chs = [...new Set(bank.filter(q => !$('lCls').value || q.cls === $('lCls').value).map(q => q.ch))].sort(), lc = $('lCh'), keep = lc.value;
@@ -2663,9 +2664,10 @@ function renderList(){
   const list = $('list'); list.textContent = '';
   if (!rows.length) list.append(el('p', bank.length ? 'No questions match these filters.' : 'The bank is empty. Add your first question above.', 'hint'));
   let grp = '';
-  rows.slice(0, 300).forEach(q => {
+  const gc = {}; rows.forEach(x => { const k = x.ch + '|' + x.cls + '|' + x.sec; gc[k] = (gc[k] || 0) + 1; });
+  rows.slice(0, bankLim).forEach(q => {
     const g = `${q.ch} · Class ${q.cls} · Section ${q.sec}`;
-    if (g !== grp){ grp = g; const n = rows.filter(x => x.ch === q.ch && x.cls === q.cls && x.sec === q.sec).length; list.append(el('div', `${q.ch} (Class ${q.cls}) · Section ${q.sec} – ${TYPES[q.sec][0]} · ${n}`, 'grp')); }
+    if (g !== grp){ grp = g; const n = gc[q.ch + '|' + q.cls + '|' + q.sec]; list.append(el('div', `${q.ch} (Class ${q.cls}) · Section ${q.sec} – ${TYPES[q.sec][0]} · ${n}`, 'grp')); }
     const it = el('div', null, 'item' + (S.picks.includes(q.id) ? ' picked' : ''));
     it.append(el('div', `${q.chk ? '✓ CHECKED · ' : ''}${q.st && q.st !== 'approved' ? q.st.toUpperCase() + ' · ' : ''}${q.fd ? q.fd + (q.yr ? ' ' + q.yr : '') + ' · ' : ''}${q.tp ? q.tp + (q.stp ? ' › ' + q.stp : '') + ' · ' : ''}${(q.tags || []).length ? '#' + q.tags.join(' #') + ' · ' : ''}${q.ar ? 'Assertion–Reason · ' : ''}${q.alt && q.alt.q ? 'has OR · ' : ''}${q.diff || 'Medium'}${q.ty ? ' · ' + TY_SHORT[q.ty] : ''}${q.pb ? ' · ' + (q.pb === 'S' ? 'Standard only' : 'Basic only') : ''}${q.used ? ` · used ${q.used}× (last ${new Date(q.last).toLocaleDateString('en-IN')})` : ' · not used yet'}`, 'tag'), elM('div', q.q, 'tx'));
     if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; it.append(im); }
@@ -2677,10 +2679,10 @@ function renderList(){
     const ck = el('button', q.chk ? 'Checked ✓' : 'Mark checked', 'small' + (q.chk ? ' main' : '')); ck.onclick = () => { if (q.chk) delete q.chk; else q.chk = Date.now(); saveBank(); renderList(); };
     b.append(ck, pk, ed, ar, del); it.append(b); list.append(it);
   });
-  if (rows.length > 300) list.append(el('p', `Showing 300 of ${rows.length}. Use the filters to narrow down.`, 'hint'));
+  if (rows.length > bankLim){ const mb = el('button', `Show more (${rows.length - bankLim} more)`, 'small full'); mb.type = 'button'; mb.onclick = () => { bankLim += 60; renderList(); }; list.append(mb); }
 }
-for (const id of ['lCls','lSec','lCh','lDiff','lFd','lTp','lTag','lSt','lTy','lPb','lChk']) $(id).onchange = () => { lStatus(''); renderList(); };
-$('lFind').oninput = renderList;
+for (const id of ['lCls','lSec','lCh','lDiff','lFd','lTp','lTag','lSt','lTy','lPb','lChk']) $(id).onchange = () => { lStatus(''); bankLim = 60; renderList(); };
+$('lFind').oninput = () => { bankLim = 60; renderList(); };
 $('fdAdd').onclick = () => { const n = $('fdNew').value.trim(); if (!n) return $('fdNew').focus(); if (!folderList().includes(n)){ S.folders = (S.folders || []).concat(n); saveS(); } $('fdNew').value = ''; lStatus(`Folder “${n}” is ready. Choose it when you add or import questions.`); renderList(); };
 document.querySelector('.jump').onclick = e => { const id = e.target.dataset.j; if (id) $(id).closest('.card').scrollIntoView({behavior:'smooth'}); };
 $('clearF').onclick = () => { $('lFd').value = '*'; for (const id of ['lCls','lSec','lCh','lDiff','lTp','lTag','lSt','lTy','lPb','lChk']) $(id).value = ''; $('lFind').value = ''; lStatus(''); renderList(); };
@@ -4014,9 +4016,10 @@ function printReport(inner, title){
 // s.fee = {t:'y', total, n, first:'YYYY-MM-DD', gap}  or  {t:'m', amt, from:'YYYY-MM', day}
 // s.pays = [{id, amt, at:'YYYY-MM-DD', mode, note, no}]  (cleared when a new session starts; the old ones stay in the old session)
 const rs = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
-const fullDate = d => new Date(d + 'T00:00').toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+const _fd = new Map(), _mn = new Map(), _fmtD = new Intl.DateTimeFormat('en-IN', {day:'numeric', month:'short', year:'numeric'}), _fmtM = new Intl.DateTimeFormat('en-IN', {month:'short', year:'numeric'});
+const fullDate = d => { let v = _fd.get(d); if (v === undefined){ v = _fmtD.format(new Date(d + 'T00:00')); _fd.set(d, v); } return v; };
 const addMonths = (ym, k) => { const [y, m] = ym.split('-').map(Number), t = y * 12 + (m - 1) + k; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}`; };
-const monName = ym => new Date(ym + '-01T00:00').toLocaleDateString('en-IN', {month:'short', year:'numeric'});
+const monName = ym => { let v = _mn.get(ym); if (v === undefined){ v = _fmtM.format(new Date(ym + '-01T00:00')); _mn.set(ym, v); } return v; };
 const sesY = () => parseInt(S.session) || new Date().getFullYear();
 function feeInst(f){
   if (!f) return [];
