@@ -317,6 +317,36 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
   #helpBtn{bottom:calc(84px + env(safe-area-inset-bottom))!important;box-shadow:var(--sh2)!important}
 }
 }
+
+#mkBar{gap:6px!important;padding:8px 10px!important}#mkBar .mkt b{white-space:nowrap;font-size:20px!important}#mkBar .mkt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mkSel{min-height:44px}
+/* ---- Make paper: 4 steps ---- */
+.mkSteps{display:flex;gap:4px;background:var(--panel);border-radius:14px;padding:4px;margin-bottom:12px;box-shadow:var(--sh);position:sticky;top:0;z-index:6}
+.mkSteps{top:var(--topH,0px)}
+.mkSteps button{flex:1;border:0;background:transparent;border-radius:10px;min-height:42px;font-size:14px;font-weight:600;color:var(--soft);padding:4px 6px;display:flex;align-items:center;justify-content:center;gap:5px}
+.mkSteps button[data-s="0"]{flex:0 0 44px;font-size:18px}
+.mkSteps button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--ink,#222);font-size:13px}
+.mkSteps button.on{background:#1b2a5e;color:#fff}.mkSteps button.on b{background:var(--gold,#f5c518);color:#1b2a5e}
+.mkSteps button.done b{background:#2e9e4f;color:#fff}
+.mkSteps button:disabled{opacity:.45}
+#p-make [data-step]{display:none}
+#p-make[data-mk="0"] [data-step="0"],#p-make[data-mk="1"] [data-step="1"],#p-make[data-mk="2"] [data-step="2"],#p-make[data-mk="3"] [data-step="3"]{display:block}
+.mkNav{display:flex;gap:8px;align-items:center;margin:6px 0 14px}.mkNav .main{min-height:48px;font-size:17px}
+.hubNew{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hubNew button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:84px;font-size:15px;font-weight:700;border-radius:14px}
+.hubNew button span{font-size:26px}
+.mkCont{margin-top:12px;border:2px solid var(--gold,#f5c518);border-radius:14px;padding:12px;background:#fff8dc}
+@media(prefers-color-scheme:dark){.mkCont{background:transparent}}
+.mkCont b{font-size:16px}.mkCont .bar{margin:8px 0 0}
+details.mkMore{padding:0}details.mkMore>summary{padding:14px 16px;cursor:pointer;font-weight:700;list-style:none}
+details.mkMore>summary::after{content:" ▾";color:var(--soft)}details.mkMore[open]>summary::after{content:" ▴"}
+details.mkMore>*:not(summary){margin-left:14px;margin-right:14px}details.mkMore[open]{padding-bottom:12px}
+#mkSel{background:#fff;color:#1b2a5e;border:2px solid #1b2a5e;font-weight:700;padding:0 10px}
+#selSheet .sq{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+#selSheet .sq .tx{flex:1;min-width:0;max-height:4.4em;overflow:hidden;font-size:14px}
+#selSheet .sq .n{font-weight:700;min-width:22px}
+#selSheet .sq button{flex:0 0 auto;min-height:34px;width:34px;padding:0;border-radius:50%;color:var(--red);font-weight:800}
+#selSheet h3{margin:14px 0 2px;font-size:16px}
+#selSheet .src{font-size:12px;color:var(--soft)}
 </style>
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
@@ -342,7 +372,8 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
 
 <!-- ============ HOME ============ -->
 <button type="button" id="helpBtn" aria-label="Help" style="position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;width:38px;height:38px;border-radius:50%;padding:0;font-weight:800;font-size:18px;background:#fff;color:#1b2a5e;border:2px solid #1b2a5e;box-shadow:0 2px 8px #0003"><span class="q">?</span><span class="t">How to use</span></button>
-<div id="mkBar" class="hide" role="status" aria-live="polite"><div class="mkt"><b id="mkMarks">0 marks</b><span id="mkSub"></span></div><button type="button" class="main" id="mkGo">Make paper</button></div>
+<div id="mkBar" class="hide" role="status" aria-live="polite"><div class="mkt"><b id="mkMarks">0 marks</b><span id="mkSub"></span></div><button type="button" class="small hide" id="mkSel">Selected ▲</button><button type="button" class="main" id="mkGo">Make paper</button></div>
+<div id="selSheet" class="hide" style="position:fixed;inset:0;z-index:255;background:#0006" role="dialog" aria-modal="true" aria-labelledby="selTitle"><div style="position:absolute;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--bg,#f7f3ea);border-radius:16px 16px 0 0;padding:16px 16px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto"><div class="bar" style="margin:0"><h2 id="selTitle" class="grow" style="margin:0"></h2><button type="button" class="small" id="selClose">Close</button></div><div id="selBody"></div><div class="bar" style="margin-top:14px"><button type="button" class="small" id="selClear">Remove all</button><span class="grow"></span><button type="button" class="main" id="selDone">Done</button></div></div></div>
 <div id="exitSheet" class="hide" style="position:fixed;inset:0;z-index:270;background:#0007;display:grid;place-items:center;padding:20px" role="dialog" aria-modal="true" aria-labelledby="exTitle"><div class="card" style="max-width:380px;width:100%;margin:0"><h2 id="exTitle" style="margin-top:0">Paper not saved</h2><p id="exText" class="hint" style="font-size:15px"></p><div style="display:grid;gap:8px;margin-top:12px"><button type="button" class="main" id="exSave">Save as draft</button><button type="button" id="exLeave">Leave without saving</button><button type="button" id="exStay">Stay in the app</button></div></div></div>
 <div id="helpSheet" class="hide" style="position:fixed;inset:0;z-index:260;background:#0006" role="dialog" aria-label="Help"><div style="position:absolute;left:0;right:0;bottom:0;max-height:75vh;overflow:auto;background:var(--bg,#f7f3ea);border-radius:16px 16px 0 0;padding:16px 16px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto"><h2 id="helpTitle" style="margin-top:0"></h2><div id="helpBody"></div><button type="button" class="small" id="helpClose" style="margin-top:10px">Close</button></div></div>
 <div id="moreSheet" class="hide" style="position:fixed;inset:0;z-index:250;background:#0006" role="dialog" aria-label="More">
@@ -366,41 +397,84 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
 </main>
 
 <!-- ============ MAKE PAPER ============ -->
-<main class="wrap hide" id="p-make">
-<section>
-  <div class="card">
-    <h2>1. Paper</h2>
-    <div id="pickBox"><label>How to make the paper</label>
+<main class="wrap one hide" id="p-make">
+<section class="mk">
+  <nav class="mkSteps" id="mkSteps" aria-label="Steps"><button type="button" data-s="0" aria-label="Start">🏠</button><button type="button" data-s="1"><b>1</b>Setup</button><button type="button" data-s="2"><b>2</b>Questions</button><button type="button" data-s="3"><b>3</b>Paper</button></nav>
+
+  <!-- STEP 0 · start -->
+  <div data-step="0">
+    <div class="card">
+      <h2 style="margin-top:0">Make a paper</h2>
+      <div class="hubNew"><button type="button" class="main" id="mkNewTest"><span>📝</span>New test</button><button type="button" id="mkNewWs"><span>📄</span>New worksheet</button><button type="button" id="mkNewBook"><span>📚</span>Booklet</button></div>
+      <div id="mkCont"></div>
+      <button type="button" class="full" id="mkLib" style="margin-top:10px">⭐ Ready-made papers (PYQ, sample, mock, pre-board)</button>
+    </div>
+    <div class="card"><div class="bar" style="margin:0 0 6px"><h2 class="grow" style="margin:0">My recent papers</h2><button type="button" class="small" id="mkAllP">See all</button></div><p class="hint" style="margin-top:0">Edit questions = add / remove questions of a saved paper.</p><div class="list" id="mkRecent"></div></div>
+  </div>
+
+  <!-- STEP 1 · setup -->
+  <div data-step="1">
+    <div class="card">
+      <h2>1. Setup</h2>
+      <div id="pickBox"><label>How to make the paper</label>
     <div class="pick4" id="pickSeg">
       <button type="button" data-v="random"><span class="ic c1">🎲</span><b>Random</b><small>Set how many questions – the app picks them</small></button>
       <button type="button" data-v="choose"><span class="ic c3">✅</span><b>Choose myself</b><small>Tick each question, book by book</small></button>
       <button type="button" data-v="blueprint"><span class="ic c2">📐</span><b>Blueprint</b><small>How many from each chapter &amp; section</small></button>
-      <button type="button" data-v="lib"><span class="ic c5">⭐</span><b>Ready-made papers</b><small>PYQ, sample, mock, pre-board</small></button>
     </div>
     <p class="hint" id="pickHint"></p></div>
-    <label>What to make</label><div class="seg" id="modeSeg"><button data-v="test">Test</button><button data-v="worksheet">Worksheet</button><button data-v="qb">Question bank booklet</button><button data-v="rev">Revision booklet</button></div>
-    <div id="wsBox" class="hide">
+      <label>What to make</label><div class="seg" id="modeSeg"><button data-v="test">Test</button><button data-v="worksheet">Worksheet</button><button data-v="qb">Question bank booklet</button><button data-v="rev">Revision booklet</button></div>
+      <div id="wsBox" class="hide">
       <div class="row"><div><label for="wsType">Worksheet type</label><select id="wsType"><option>Practice</option><option>Homework</option><option>Revision</option><option>Classwork</option><option>Remedial</option></select></div>
       <div><label>Quick size</label><div class="seg" id="wsSize"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="40">40</button></div></div></div>
       <p class="hint">Quick size spreads the questions over the sections that are ticked in the pattern below.</p>
     </div>
-    <div class="row">
+      <div class="row">
       <div><label for="cls">Class</label><select id="cls"><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select></div>
       <div id="timeBox"><label for="time">Time</label><input type="text" id="time"></div>
     </div>
-    <div id="pbBox"><label for="pbSel">Class X paper</label><select id="pbSel"><option value="">Standard + Basic (all questions)</option><option value="S">Mathematics Standard (041)</option><option value="B">Mathematics Basic (241)</option></select><p class="hint" style="margin-top:4px">Standard leaves out questions marked “Basic only”; Basic leaves out questions marked “Standard only”.</p></div>
-    <label for="title">Title on paper</label><input type="text" id="title">
+      <div id="pbBox"><label for="pbSel">Class X paper</label><select id="pbSel"><option value="">Standard + Basic (all questions)</option><option value="S">Mathematics Standard (041)</option><option value="B">Mathematics Basic (241)</option></select><p class="hint" style="margin-top:4px">Standard leaves out questions marked “Basic only”; Basic leaves out questions marked “Standard only”.</p></div>
+      <label for="title">Title on paper</label><input type="text" id="title">
     <label for="date">Date (optional)</label><input type="text" id="date" placeholder="e.g. 05-12-2026">
-    <div class="bar lblbar"><label class="grow">Folders / books (none ticked = all)</label><button type="button" class="small" id="fdAll">Tick all</button><button type="button" class="small" id="fdNone">Untick all</button></div>
+    </div>
+    <div class="card" id="patCard">
+    <h2>Pattern</h2>
+    <select id="preset" aria-label="Pattern">
+      <option value="board">Board pattern – 80 marks</option>
+      <option value="unit40">Unit test – 40 marks</option>
+      <option value="class20">Class test – 20 marks</option>
+      <option value="ws">Worksheet – practice</option>
+      <optgroup label="My patterns" id="myPats"></optgroup>
+    </select>
+    <div class="bar" style="margin-top:6px"><button class="small" id="patSave">Save as my pattern</button><button class="small hide" id="patDel">Delete this pattern</button></div>
+    <div class="bar hide" id="patNameRow"><input type="text" id="patName" class="grow" placeholder="Name, e.g. Weekly Test 25" aria-label="Pattern name"><button class="small" id="patOk">Save</button></div>
+    <table class="sec" style="margin-top:10px"><thead><tr><th></th><th>Section</th><th>Qns</th><th>Marks</th><th title="Questions with internal choice">OR</th><th>In bank</th></tr></thead><tbody id="secBody"></tbody></table>
+    <div class="total" id="total"></div>
+    <label class="chk"><input type="checkbox" id="showMarks"> Print marks against questions</label>
+  </div>
+    <div class="card" id="setsCard">
+    <h2>Sets</h2>
+    <div class="seg" id="setsSeg"><button data-v="1">1 set</button><button data-v="2">2 sets</button><button data-v="3">3 sets</button></div>
+    <label for="setMode">How sets differ</label>
+    <select id="setMode"><option value="shuffle">Same questions, shuffled order &amp; options</option><option value="different">Different questions in each set</option></select>
+  </div>
+    <div class="mkNav"><button type="button" class="small" data-go="0">← Start</button><button type="button" class="main grow" id="mkNext1">Next: questions →</button></div>
+  </div>
+
+  <!-- STEP 2 · questions -->
+  <div data-step="2">
+    <div class="card" id="chapCard">
+      <h2>Chapters</h2>
+      <div class="bar lblbar"><label class="grow">Folders / books (none ticked = all)</label><button type="button" class="small" id="fdAll">Tick all</button><button type="button" class="small" id="fdNone">Untick all</button></div>
     <div class="chips" id="fdPick"></div>
     <div class="bar lblbar"><label class="grow">Chapters (none ticked = all)</label><button type="button" class="small" id="chAll">Tick all</button><button type="button" class="small" id="chNone">Untick all</button></div>
     <div class="chips" id="chapChips"></div>
     <div id="tpBox"><label>Topics (none ticked = all)</label><div class="chips" id="tpChips"></div></div>
     <div id="tagBox"><label>Only questions with these tags (none ticked = any)</label><div class="chips" id="tagChips"></div></div>
     <p class="hint" id="draftNote"></p>
-  </div>
-  <div class="card hide" id="bookCard">
-    <h2>2. Booklet</h2>
+    </div>
+    <div class="card hide" id="bookCard">
+    <h2>Booklet</h2>
     <p class="hint">Every approved question that matches the class, folders, chapters, topics and tags above goes in, chapter by chapter.</p>
     <div class="row">
       <div><label for="bkGroup">Inside each chapter</label><select id="bkGroup"><option value="type">Group by question type (MCQ, 2, 3, 5 marks…)</option><option value="topic">Group by topic</option></select></div>
@@ -419,22 +493,7 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
       <p class="status" id="ntStatus"></p>
     </div>
   </div>
-  <div class="card" id="patCard">
-    <h2>2. Pattern</h2>
-    <select id="preset" aria-label="Pattern">
-      <option value="board">Board pattern – 80 marks</option>
-      <option value="unit40">Unit test – 40 marks</option>
-      <option value="class20">Class test – 20 marks</option>
-      <option value="ws">Worksheet – practice</option>
-      <optgroup label="My patterns" id="myPats"></optgroup>
-    </select>
-    <div class="bar" style="margin-top:6px"><button class="small" id="patSave">Save as my pattern</button><button class="small hide" id="patDel">Delete this pattern</button></div>
-    <div class="bar hide" id="patNameRow"><input type="text" id="patName" class="grow" placeholder="Name, e.g. Weekly Test 25" aria-label="Pattern name"><button class="small" id="patOk">Save</button></div>
-    <table class="sec" style="margin-top:10px"><thead><tr><th></th><th>Section</th><th>Qns</th><th>Marks</th><th title="Questions with internal choice">OR</th><th>In bank</th></tr></thead><tbody id="secBody"></tbody></table>
-    <div class="total" id="total"></div>
-    <label class="chk"><input type="checkbox" id="showMarks"> Print marks against questions</label>
-  </div>
-  <div class="card hide" id="chooseCard">
+    <div class="card hide" id="chooseCard">
     <h2>Choose questions</h2>
     <p class="hint">Tick the questions you want. The paper will have exactly these, in this order within each section.</p>
     <div class="ftabs" id="cTabs" role="tablist" aria-label="Books"></div>
@@ -448,14 +507,14 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
     <div class="bar" style="margin-top:8px"><span class="total grow" id="cCount" style="margin:0"></span><button class="small" id="cOnly">Show ticked only</button><button class="small" id="cClear">Untick all</button></div>
     <div class="list" id="cList" style="max-height:520px;overflow:auto;margin-top:6px"></div>
   </div>
-  <div class="card hide" id="bpCard">
+    <div class="card hide" id="bpCard">
     <h2>Blueprint</h2>
     <p class="hint">Type how many questions you want from each chapter in each section. Marks per question come from the pattern above. The number in brackets shows how many the bank has.</p>
     <div class="scroll" style="margin-top:8px"><table class="ov bp" id="bpTable"></table></div>
     <div class="bar" style="margin-top:8px"><span class="total grow" id="bpTotal" style="margin:0"></span><button class="small" id="bpClear">Clear</button></div>
   </div>
-  <div class="card" id="smartCard">
-    <h2>3. Smart choice</h2>
+    <div class="card" id="smartCard">
+    <h2>Smart choice</h2>
     <label class="chk"><input type="checkbox" id="avoid"> Use fresh questions first (avoid ones used in earlier papers)</label>
     <label class="chk"><input type="checkbox" id="onlyChk"> Use only checked ✓ questions (proofread)</label>
     <label class="chk"><input type="checkbox" id="mixOn"> Difficulty mix</label>
@@ -463,15 +522,48 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
     <label class="chk"><input type="checkbox" id="wOn"> Chapter weightage (marks per chapter)</label>
     <div class="hide" id="wBox"><table class="sec" id="wTable"></table><div class="bar" style="margin-top:6px"><span class="hint grow" id="wTotal"></span><button class="small" id="wCbse">CBSE weightage</button><button class="small" id="wEqual">Split equally</button></div></div>
   </div>
-  <div class="card" id="setsCard">
-    <h2>4. Sets</h2>
-    <div class="seg" id="setsSeg"><button data-v="1">1 set</button><button data-v="2">2 sets</button><button data-v="3">3 sets</button></div>
-    <label for="setMode">How sets differ</label>
-    <select id="setMode"><option value="shuffle">Same questions, shuffled order &amp; options</option><option value="different">Different questions in each set</option></select>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="mkNav"><button type="button" class="small" data-go="1">← Setup</button><button class="main grow" id="build">Make paper</button></div>
   </div>
-  <div class="card">
-    <h2>5. Layout &amp; print</h2>
-    <label for="style">Paper style</label>
+
+  <!-- STEP 3 · paper -->
+  <div data-step="3">
+    <div class="bar"><button type="button" class="small" data-go="2">← Change questions</button><button id="saveDraft" class="main">💾 Save</button><span class="hint grow" id="savedNote"></span></div>
+    <div class="bar"><div class="seg grow" id="tabs"></div><label class="chk" style="margin:0"><input type="checkbox" id="showAns"> Show answers</label></div>
+    <div class="bar"><span class="hint" style="margin:0">File type</span><div class="seg grow" id="fmtSeg"><button data-v="docx">Word (.docx)</button><button data-v="pdf">PDF</button><button data-v="png">Image (PNG)</button></div></div>
+    <button id="dlPaper" class="main full" style="margin-bottom:8px">Download paper</button>
+    <details class="card mkMore"><summary>More downloads – answer key, solutions, MCQ sheet…</summary>
+      <div class="bar dl" style="margin-top:10px"><button id="dlKey">Download answer key</button><button id="dlOmr">Download MCQ answer sheet</button><button id="dlSol">Download solutions</button><button id="dlMs">Download marking scheme</button><button id="dlBp">Download blueprint</button></div>
+      <div class="bar dl hide" id="shBar"><button id="shPaper">Share paper</button><button id="shKey">Share answer key</button><button id="shOmr">Share MCQ sheet</button><button id="shSol">Share solutions</button><button id="shMs">Share marking scheme</button></div>
+    </details>
+    <div class="bar"><button id="auOpen" class="small">✔ Paper check</button><button id="pubOpen" class="small">📤 Publish for students</button><button id="aiPaper" class="small">Copy for AI solutions</button></div>
+    <div class="card hide" id="auBox" aria-live="polite">
+    <h2>Paper check <span id="auHead" class="hint"></span></h2>
+    <div id="auList"></div>
+    <div class="bar hide" id="auAckBar" style="margin-top:8px"><button class="small" id="auAck">I have checked – allow download anyway</button></div>
+  </div>
+    <div class="card hide" id="pubBox">
+    <h2>Publish for students</h2>
+    <p class="hint">Students see this paper on their phones exactly as it prints, and can save it as PDF.</p>
+    <label for="pbTitle">Title students will see</label><input type="text" id="pbTitle">
+    <div class="row"><div><label for="pbCls">Class</label><select id="pbCls"><option value="IX">IX</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="pbBatch">Batch (optional)</label><input type="text" id="pbBatch" list="batchList" placeholder="All batches"></div></div>
+    <div id="pbModeBox"><label for="pbMode">How students use it</label>
+    <select id="pbMode"><option value="view">Read &amp; save as PDF</option><option value="online">Online test – timer, one try only</option><option value="practice">Practice worksheet – no timer, try many times</option></select>
+    <div id="pbOnBox" class="hide">
+      <div class="row" id="pbTimeRow"><div><label for="pbMins">Time (minutes)</label><input type="number" id="pbMins" min="1" max="300" value="20"></div><div><label for="pbRes">Score to students</label><select id="pbRes"><option value="instant">Right after they submit</option><option value="later">After I release answers</option></select></div></div>
+      <p class="hint hide" id="pbPracHint">Practice: no timer. Students see right and wrong answers after each try and can try again as many times as they like. Their first try comes to you in “Get results”.</p>
+      <p class="hint">MCQs are checked automatically. Other questions show on the phone for students to write in their copy; add those marks later in Class → Enter marks. Each student can submit only once, after logging in with their PIN.</p>
+    </div></div>
+    <div id="pbAnsBox"><label for="pbAns">Answer key &amp; solutions</label>
+    <select id="pbAns"><option value="later">Upload now, show after the test (I will switch it on)</option><option value="now">Show to students now</option><option value="no">Don't share answers</option></select>
+    <label class="chk"><input type="checkbox" id="pbSol" checked> Include detailed solutions</label></div>
+    <div class="bar" style="margin-top:10px"><button class="main grow" id="pbGo">Publish</button><button id="pbCancel">Cancel</button></div>
+    <p class="status" id="pbStatus" aria-live="polite"></p><div class="bar hide" id="pbDone"></div>
+  </div>
+    <div class="card hide" id="pngBox" aria-live="polite"></div>
+    <p class="status" id="status2" aria-live="polite"></p>
+    <details class="card mkMore" id="layDet"><summary>⚙️ Layout &amp; print – columns, font, size, cover…</summary>
+      <label for="style">Paper style</label>
     <select id="style"><option value="simple">Simple</option><option value="kcc">Designed (coloured header &amp; footer)</option></select>
     <div id="kccBox" class="hide">
       <div class="row">
@@ -501,42 +593,9 @@ details.fdgrp>summary{list-style:none}details.fdgrp>summary::after{content:"›"
     <label class="chk"><input type="checkbox" id="arOnce"> Assertion–Reason: print the 4 codes once, not under every question</label>
     <label class="chk"><input type="checkbox" id="coverOn"> Add cover page (one before each set)</label>
     <p class="hint" id="coverHint"></p>
+    </details>
+    <div class="paper" id="paper"></div>
   </div>
-  <button class="main full" id="build">Make paper from bank</button>
-  <p class="status" id="status" aria-live="polite"></p>
-</section>
-<section>
-  <div class="bar"><div class="seg grow" id="tabs"></div><label class="chk" style="margin:0"><input type="checkbox" id="showAns"> Show answers</label></div>
-  <div class="bar"><button id="saveDraft">Save as draft</button><button id="aiPaper" class="small">Copy all questions for AI solutions</button><button id="pubOpen" class="small">Publish for students</button><button id="auOpen" class="small">Paper check</button><span class="hint grow" id="savedNote"></span></div>
-  <div class="card hide" id="auBox" aria-live="polite">
-    <h2>Paper check <span id="auHead" class="hint"></span></h2>
-    <div id="auList"></div>
-    <div class="bar hide" id="auAckBar" style="margin-top:8px"><button class="small" id="auAck">I have checked – allow download anyway</button></div>
-  </div>
-  <div class="bar"><span class="hint" style="margin:0">File type</span><div class="seg grow" id="fmtSeg"><button data-v="docx">Word (.docx)</button><button data-v="pdf">PDF</button><button data-v="png">Image (PNG)</button></div></div>
-  <div class="bar dl"><button id="dlPaper">Download paper</button><button id="dlKey">Download answer key</button><button id="dlOmr">Download MCQ answer sheet</button><button id="dlSol">Download solutions</button><button id="dlMs">Download marking scheme</button><button id="dlBp">Download blueprint</button></div>
-  <div class="bar dl hide" id="shBar"><button id="shPaper">Share paper</button><button id="shKey">Share answer key</button><button id="shOmr">Share MCQ sheet</button><button id="shSol">Share solutions</button><button id="shMs">Share marking scheme</button></div>
-  <div class="card hide" id="pubBox">
-    <h2>Publish for students</h2>
-    <p class="hint">Students see this paper on their phones exactly as it prints, and can save it as PDF.</p>
-    <label for="pbTitle">Title students will see</label><input type="text" id="pbTitle">
-    <div class="row"><div><label for="pbCls">Class</label><select id="pbCls"><option value="IX">IX</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="pbBatch">Batch (optional)</label><input type="text" id="pbBatch" list="batchList" placeholder="All batches"></div></div>
-    <div id="pbModeBox"><label for="pbMode">How students use it</label>
-    <select id="pbMode"><option value="view">Read &amp; save as PDF</option><option value="online">Online test – timer, one try only</option><option value="practice">Practice worksheet – no timer, try many times</option></select>
-    <div id="pbOnBox" class="hide">
-      <div class="row" id="pbTimeRow"><div><label for="pbMins">Time (minutes)</label><input type="number" id="pbMins" min="1" max="300" value="20"></div><div><label for="pbRes">Score to students</label><select id="pbRes"><option value="instant">Right after they submit</option><option value="later">After I release answers</option></select></div></div>
-      <p class="hint hide" id="pbPracHint">Practice: no timer. Students see right and wrong answers after each try and can try again as many times as they like. Their first try comes to you in “Get results”.</p>
-      <p class="hint">MCQs are checked automatically. Other questions show on the phone for students to write in their copy; add those marks later in Class → Enter marks. Each student can submit only once, after logging in with their PIN.</p>
-    </div></div>
-    <div id="pbAnsBox"><label for="pbAns">Answer key &amp; solutions</label>
-    <select id="pbAns"><option value="later">Upload now, show after the test (I will switch it on)</option><option value="now">Show to students now</option><option value="no">Don't share answers</option></select>
-    <label class="chk"><input type="checkbox" id="pbSol" checked> Include detailed solutions</label></div>
-    <div class="bar" style="margin-top:10px"><button class="main grow" id="pbGo">Publish</button><button id="pbCancel">Cancel</button></div>
-    <p class="status" id="pbStatus" aria-live="polite"></p><div class="bar hide" id="pbDone"></div>
-  </div>
-  <div class="card hide" id="pngBox" aria-live="polite"></div>
-  <p class="status" id="status2" aria-live="polite"></p>
-  <div class="paper" id="paper"></div>
 </section>
 </main>
 
@@ -1533,8 +1592,8 @@ function buildBooklet(){
     return {ch, groups:groups.map(g => ({...g, qs:g.qs.map(clone)})), notes:S.mode === 'rev' ? (notes[`${S.cls}|${ch}`] || '') : ''};
   });
   const n = chapters.reduce((t, c) => t + c.groups.reduce((u, g) => u + g.qs.length, 0), 0);
-  paper = {booklet:S.mode, chapters, sets:[{label:'', sections:[]}], n};
-  cur = 0; renderPaper(); $('paper').scrollIntoView({behavior:'smooth', block:'start'});
+  const pid = paper && paper.pid; paper = {booklet:S.mode, chapters, sets:[{label:'', sections:[]}], n}; if (pid) paper.pid = pid;
+  cur = 0; mkGoStep(3);
   status(`${BOOK_NAME[S.mode]} ready: ${n} questions in ${chapters.length} chapter${chapters.length > 1 ? 's' : ''}.`);
 }
 const bookAnsMode = () => S.bkAns || (S.mode === 'rev' ? 'inline' : 'chapter');
@@ -1772,7 +1831,7 @@ function renderFolders(){
 }
 function alertBank(){ status('Could not save the bank in this browser. Download a backup now.', true); }
 
-let paper = null, cur = 0;
+let paper = null, cur = 0, mkStep = 0, mkNextStep = null;
 
 /* ---------- navigation ---------- */
 $('nav').addEventListener('click', e => {
@@ -1783,13 +1842,13 @@ $('nav').addEventListener('click', e => {
   if (!navBusy) navSaveScroll();
   if (viewArch && p !== 'stud') exitArch();
   mkBarUpd();
-  if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make') fillMake(); if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); fillSubjUI(); fillTeachersUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); renderLib(); } if (p === 'office') renderOffice();
+  if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make'){ fillMake(); mkGoStep(mkNextStep ?? 0); mkNextStep = null; } if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); fillSubjUI(); fillTeachersUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); renderLib(); } if (p === 'office') renderOffice();
   navPush(); navMoreOn();
 });
 
 const HELP = {
   home:['Home', ['“Today’s work” lists what is still to do: attendance not marked, fees overdue, questions in Draft, backup. Tap the button on a line to do it.', 'Search at the top finds questions, students, papers and results.', 'Quick actions open the most used screens.']],
-  make:['Make paper', ['There are 4 ways to make a paper. Random: set how many questions per section, the app picks them. Choose myself: open a book tab (NCERT, Exemplar, RD Sharma, PYQ…), open a chapter and tick questions – each chapter shows how many MCQ, A-R, 2, 3, 5 mark and case questions it has. Blueprint: type how many questions from each chapter in each section. Ready-made papers: opens the paper library (PYQ, sample, mock, pre-board).', 'The bar at the bottom shows the marks so far against the pattern (e.g. 64 / 80 marks) – it turns green when the marks match. Tap “Make paper” there.', 'Use “Tick all” / “Untick all” next to Folders and Chapters to select quickly.', 'If you made a paper and did not save it, the app asks before you close it, so you can save it as a draft.', 'Tap “Make paper from bank”. Use Swap on any question to change it – the new one keeps the same chapter and level. Use Pick to see 6 similar questions and choose one yourself. In Random mode, tick chapter marks and tap “CBSE weightage” to fill marks as per the CBSE unit weightage.', 'Open “Paper check” before downloading: it checks marks, answers, repeats, chapter coverage, A-R, case studies, typology, competency %, time and removed topics.', 'Download the paper, answer key, marking scheme and blueprint. Word files keep real equations.']],
+  make:['Make paper', ['Start screen: tap New test, New worksheet or Booklet – this clears the old ticks and starts fresh. “Continue” takes you back to unfinished work.', 'Step 1 Setup: how to make it (Random / Choose myself / Blueprint), class, title, pattern and sets.', 'Step 2 Questions: tap a book tab (NCERT, Exemplar, PYQ…), open a chapter and tick questions. The bar at the bottom shows marks against the pattern. Tap “Selected” to see every ticked question section-wise and remove any with ✕.', 'Step 3 Paper: preview, then Swap / Edit / Remove any question and tap Download paper. Answer key, solutions and Layout & print settings are in the folding boxes.', 'To change a saved paper, tap “Edit questions” on it (Start screen or My papers). Its questions come back ticked in step 2; add or remove, then tap Make paper. Saving keeps the older version too.', 'Open “Paper check” before downloading: it checks marks, answers, repeats, chapter coverage, A-R, case studies and time.']],
   bank:['Question bank', ['Add one question with the form, or import many from PDF, Word or pasted text – you check them before they are saved.', 'Set chapter, level, typology and (Class X) Standard / Basic for each question. Use “Change shown questions” to set them for many at once.', '“Find similar questions” shows near-duplicates. Archive keeps a question but never uses it in papers.']],
   papers:['My papers', ['Paper library: tap a tab (PYQ, CBSE sample paper, Mock test, Pre-board) to see those papers. Open, share or publish any of them for students.', 'Papers are saved here when you download or share them. Open one to change it, or make a copy.', 'Archive old papers to keep the list short – they stay safe under “Archived”.']],
   setup:['Settings', ['Paper header: save one header per school / coaching and switch with one tap.', 'Cloud backup: log in with Google once – your work is saved to the cloud automatically.', 'Removed topics: words that Paper check warns about.']],
@@ -1851,7 +1910,7 @@ function renderHome(){
   tiles.forEach(([n, l, p, ic, c]) => { const b = el('button', null, 'tile'), v = el('div', null, 'tv'); v.append(el('b', String(n)), el('span', l)); b.append(el('span', ic, 'ic ' + c), v); b.onclick = () => go(p); t.append(b); });
   const q = $('hQuick'); q.textContent = ''; q.classList.add('icons');
   const IC = {'New test':['📝','c1'], 'New worksheet':['📄','c3'], 'Add question':['➕','c2'], 'Import PDF':['📥','c6'], 'Attendance':['✅','c3'], 'Enter marks':['✏️','c7'], 'Results':['📊','c5'], 'Planner':['🗓️','c6'], 'Fees':['💰','c2'], 'Toppers':['🏆','c7'], 'Doubts':['❓','c4'], 'Enquiries':['📞','c1'], 'Save backup':['💾','c8'], 'Restore backup':['♻️','c8']};
-  [['New test', () => { S.mode = 'test'; saveS(); go('make'); }], ['New worksheet', () => { S.mode = 'worksheet'; if (S.preset !== 'ws' && !String(S.preset).startsWith('my:')) applyPreset('ws'); saveS(); go('make'); }],
+  [['New test', () => mkNew('test')], ['New worksheet', () => mkNew('worksheet')],
    ['Add question', () => { go('bank'); setTimeout(() => $('formTitle').scrollIntoView({behavior:'smooth'}), 60); }], ['Import PDF', () => { go('bank'); setTimeout(() => $('pdfCard').scrollIntoView({behavior:'smooth'}), 60); }],
    ['Attendance', () => { stTab = 'att'; go('stud'); }], ['Enter marks', () => { stTab = 'marks'; go('stud'); }], ['Results', () => { stTab = 'res'; go('stud'); }], ['Planner', () => { stTab = 'plan'; go('stud'); }],
    ['Fees', () => { stTab = 'fees'; go('stud'); }], ['Toppers', () => { ofTab = 'top'; go('office'); }], ['Doubts', () => { ofTab = 'doubt'; go('office'); }], ['Enquiries', () => { ofTab = 'enq'; go('office'); }],
@@ -1881,11 +1940,11 @@ function fillPresetSelect(){
   $('patDel').classList.toggle('hide', !S.preset.startsWith('my:'));
 }
 function fillMake(){
-  $('cls').value = S.cls; $('pbSel').value = S.pb || ''; $('pbBox').classList.toggle('hide', S.cls !== 'X' || isBook()); $('time').value = S.time; $('title').value = S.title; $('date').value = S.date;
+  $('cls').value = S.cls; $('pbSel').value = S.pb || ''; $('pbBox').classList.toggle('hide', S.cls !== 'X' || isBook()); $('time').value = S.time; $('title').value = S.style === 'kcc' ? (S.testName || S.title) : S.title; $('date').value = S.date;
   fillPresetSelect(); $('showMarks').checked = S.showMarks; $('setMode').value = S.setMode;
   for (const b of $('modeSeg').children) b.classList.toggle('on', b.dataset.v === S.mode);
   { const bk = isBook(); $('bookCard').classList.toggle('hide', !bk); for (const id of ['pickBox','timeBox','patCard','setsCard']) $(id).classList.toggle('hide', bk);
-    $('notesBox').classList.toggle('hide', S.mode !== 'rev'); $('build').textContent = bk ? `Make ${BOOK_NAME[S.mode].toLowerCase()}` : 'Make paper from bank';
+    $('notesBox').classList.toggle('hide', S.mode !== 'rev'); $('build').textContent = bk ? `Make ${BOOK_NAME[S.mode].toLowerCase()}` : 'Make paper';
     $('bkGroup').value = S.bkGroup || 'type'; $('bkMax').value = String(S.bkMax || 0); $('bkAns').value = bookAnsMode(); $('bkSol').checked = !!S.bkSol; $('bkTags').checked = !!S.bkTags;
     $('font').value = S.font || 'Cambria'; $('fsz').value = String(S.fsz || 11); $('margin').value = S.margin || 'normal';
     for (const id of ['dlKey','dlOmr','dlSol','dlMs','dlBp','shKey','shOmr','shSol','shMs']) $(id).classList.toggle('hide', bk);
@@ -1926,7 +1985,8 @@ function fillMake(){
     const nd = bank.filter(q => q.cls === S.cls && !okSt(q)).length; $('draftNote').textContent = nd ? `${nd} draft / rejected question(s) of Class ${S.cls} are not used in papers. Approve them in the Question bank.` : ''; }
   renderSecBody();
   for (const b of $('pickSeg').children) b.classList.toggle('on', b.dataset.v === S.pick);
-  $('pickHint').textContent = {random:'Questions are picked at random from your bank, using the pattern below.', choose:'Tick the exact questions you want in the list below. Marks per question come from the pattern.', blueprint:'Type how many questions you want from each chapter in each section, in the blueprint below.'}[S.pick];
+  $('pickHint').textContent = {random:'The app picks questions at random using the pattern below. In step 2 you choose the chapters.', choose:'In step 2 you tick the exact questions, book by book. Marks per question come from the pattern below.', blueprint:'In step 2 you type how many questions you want from each chapter in each section.'}[S.pick] || '';
+  $('chapCard').classList.toggle('hide', !isBook() && S.pick === 'choose');
   $('chooseCard').classList.toggle('hide', isBook() || S.pick !== 'choose'); $('bpCard').classList.toggle('hide', isBook() || S.pick !== 'blueprint');
   $('smartCard').classList.toggle('hide', isBook() || S.pick === 'choose'); $('wOn').parentElement.classList.toggle('hide', S.pick !== 'random');
   if (S.pick === 'choose') renderChoose(); if (S.pick === 'blueprint') renderBp();
@@ -1976,14 +2036,80 @@ function typeMix(qs, set){ const TY_LBL = {A:'MCQ', B:'2m', C:'3m', D:'5m', E:'C
 /* live marks bar at the bottom of Make paper */
 function patTarget(){ let t = 0; for (const k in S.secs) if (S.secs[k].on) t += S.secs[k].count * S.secs[k].marks; return t; }
 function mkBarUpd(){
-  const show = !$('p-make').classList.contains('hide') && !isBook();
+  const show = !$('p-make').classList.contains('hide') && !isBook() && (mkStep === 1 || mkStep === 2);
   $('mkBar').classList.toggle('hide', !show); document.body.classList.toggle('mkOn', show); if (!show) return;
   let t = 0, n = 0; for (const k in S.secs){ const c = effCount(k); t += c * S.secs[k].marks; n += c; }
   const tg = patTarget(), m = $('mkMarks'), fixed = S.pick !== 'random';
   m.textContent = fixed && tg ? `${t} / ${tg} marks` : `${t} marks`; m.className = !fixed || !tg ? '' : t === tg ? 'ok' : t > tg ? 'over' : '';
+  $('mkGo').textContent = mkStep === 1 ? 'Next →' : 'Make paper';
+  $('mkSel').classList.toggle('hide', S.pick !== 'choose'); $('mkSel').textContent = `Selected ${n} ▲`;
   $('mkSub').textContent = `${n} question${n === 1 ? '' : 's'} · ${({random:'Random', choose:'Chosen by you', blueprint:'Blueprint'})[S.pick] || ''}` + (fixed && tg && t !== tg ? (t > tg ? ` · ${t - tg} marks over` : ` · ${tg - t} marks to go`) : '');
 }
-$('mkGo').onclick = () => { $('build').click(); setTimeout(() => { const p = $('paper'); if (paper && p) $('tabs').scrollIntoView({behavior:'smooth', block:'start'}); }, 120); };
+$('mkGo').onclick = () => { if (mkStep === 1) return mkGoStep(2); $('build').click(); };
+/* ---------- MAKE PAPER in 4 steps: Start · 1 Setup · 2 Questions · 3 Paper ---------- */
+function mkGoStep(n){
+  if (n === 3 && !paper){ n = 2; status('Make the paper first – tap “Make paper”.', true); }
+  mkStep = n; $('p-make').dataset.mk = n;
+  [...$('mkSteps').children].forEach(b => { const s = +b.dataset.s; b.classList.toggle('on', s === n); b.classList.toggle('done', s > 0 && s < n); b.disabled = s === 3 && !paper; });
+  const hd = document.querySelector('header.top'); document.documentElement.style.setProperty('--topH', hd && getComputedStyle(hd).position === 'sticky' ? hd.offsetHeight + 'px' : '0px');
+  if (n === 0) renderHub();
+  if (n === 2 && S.pick === 'choose' && !isBook()) renderChoose();
+  if (n === 3) renderPaper();
+  window.scrollTo(0, 0); mkBarUpd();
+}
+$('mkSteps').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) mkGoStep(+b.dataset.s); };
+$('p-make').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) mkGoStep(+b.dataset.go); });
+$('mkNext1').onclick = () => mkGoStep(2);
+/* a new paper always starts clean: no old ticks, no old paper */
+function mkNew(mode){
+  if (paperUnsaved()) return askExit(() => { paper = null; mkNew(mode); });
+  paper = null; cur = 0; Object.assign(S, {chosen:[], bp:{}, chapters:[], fdSel:[], tpSel:[], tagSel:[], cOpen:{}, date:''});
+  chooseOnly = false; swIdx = 0; swHist = [];
+  if (mode === 'worksheet'){ if (S.preset !== 'ws' && !String(S.preset).startsWith('my:')) applyPreset('ws'); S.title = 'Worksheet'; }
+  else if (mode === 'test'){ if (S.preset === 'ws') applyPreset('class20'); S.title = 'Practice Test'; }
+  else S.title = 'Question Bank';
+  S.mode = mode; if (S.style === 'kcc') S.testName = S.title;
+  $('savedNote').textContent = ''; status(''); saveS();
+  mkNextStep = 1; go('make');
+}
+$('mkNewTest').onclick = () => mkNew('test'); $('mkNewWs').onclick = () => mkNew('worksheet'); $('mkNewBook').onclick = () => mkNew('qb');
+$('mkAllP').onclick = () => go('papers');
+$('mkLib').onclick = () => { go('papers'); const c = $('lbCls'); if (c && !c.value){ c.value = S.cls; renderLib(); } setTimeout(() => $('lbCard').scrollIntoView({behavior:'smooth', block:'start'}), 80); };
+function renderHub(){
+  const c = $('mkCont'); c.textContent = ''; c.className = '';
+  if (paper){
+    const rec = paper.pid && papers.find(x => x.id === paper.pid), n = paper.booklet ? paper.n : paper.sets[0].sections.reduce((t, x) => t + x.qs.length, 0);
+    c.className = 'mkCont'; c.append(el('div', paperUnsaved() ? '⏳ Paper not saved yet' : '📄 Open paper', 'tag'), el('b', rec ? rec.name : paperName()), el('div', `Class ${S.cls} · ${n} questions${paper.booklet ? '' : ' · ' + paperMarks() + ' marks'}`, 'hint'));
+    const bar = el('div', null, 'bar'); bar.append(btnS('Continue →', () => mkGoStep(3), 'main'), ...(paper.booklet ? [] : [btnS('Change questions', () => mkGoStep(2))])); c.append(bar);
+  } else if (S.pick === 'choose' && chosenQs().length){
+    c.className = 'mkCont'; c.append(el('div', '⏳ Not finished', 'tag'), el('b', `${chosenQs().length} questions ticked`), el('div', `Class ${S.cls}${S.title ? ' · ' + S.title : ''}`, 'hint'));
+    const bar = el('div', null, 'bar'); bar.append(btnS('Continue →', () => mkGoStep(2), 'main'), btnS('Discard', () => { S.chosen = []; saveS(); renderHub(); mkBarUpd(); })); c.append(bar);
+  }
+  const r = $('mkRecent'); r.textContent = ''; const ps = papers.filter(x => !x.arch).slice(0, 6);
+  if (!ps.length) r.append(el('p', 'No saved papers yet.', 'hint'));
+  ps.forEach(x => { const it = el('div', null, 'item'), top = el('div'); top.append(el('span', x.status === 'draft' ? 'Draft' : 'Generated', 'badge' + (x.status === 'draft' ? ' d' : '')), el('b', x.name));
+    it.append(top, el('div', `${new Date(x.date).toLocaleDateString('en-IN', {day:'numeric', month:'short'})} · Class ${x.cls} · ${x.marks} marks · ${x.nq} questions`, 'tag'));
+    const b = el('div', null, 'b'); b.append(...(x.paper && x.paper.booklet ? [] : [btnS('✏️ Edit questions', () => openPaper(x, false, 2), 'main')]), btnS('Open', () => openPaper(x, false)), btnS('Copy', () => openPaper(x, true))); it.append(b); r.append(it); });
+}
+/* "Selected" sheet: every ticked question, section-wise, with ✕ to remove */
+let selDirty = false;
+function renderSel(){
+  const cq = chosenQs(), body = $('selBody'); body.textContent = ''; let t = 0, n = 0;
+  cq.forEach(q => t += S.secs[q.sec] ? S.secs[q.sec].marks : 0);
+  $('selTitle').textContent = `Selected: ${cq.length} question${cq.length === 1 ? '' : 's'} · ${t} marks`;
+  if (!cq.length) body.append(el('p', 'Nothing ticked yet. Open a chapter in step 2 and tick questions.', 'hint'));
+  Object.keys(TYPES).forEach(k => { const qs = cq.filter(q => q.sec === k); if (!qs.length) return; const m = S.secs[k].marks;
+    body.append(el('h3', `Section ${k} · ${TYPES[k][1]} — ${qs.length} × ${m} = ${qs.length * m} marks`));
+    qs.forEach(q => { const r = el('div', null, 'sq'), w = el('div', null, 'tx'); w.append(el('div', `📁 ${q.fd || 'No folder'} · ${q.ch}${q.yr ? ' · ' + q.yr : ''}`, 'src'), elM('div', q.q));
+      const x = el('button', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Remove this question');
+      x.onclick = () => { setChosen(q, false); saveS(); selDirty = true; renderSel(); chooseCount(); renderSecBody(); };
+      r.append(el('span', ++n + '.', 'n'), w, x); body.append(r); }); });
+  $('selClear').classList.toggle('hide', !cq.length);
+}
+function closeSel(){ $('selSheet').classList.add('hide'); if (selDirty && mkStep === 2) renderChoose(); selDirty = false; if (mkStep === 0) renderHub(); }
+$('mkSel').onclick = () => { selDirty = false; renderSel(); $('selSheet').classList.remove('hide'); };
+$('selClose').onclick = closeSel; $('selDone').onclick = closeSel; $('selSheet').onclick = e => { if (e.target === $('selSheet')) closeSel(); };
+$('selClear').onclick = () => { const b = $('selClear'); if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again to remove all'; return; } delete b.dataset.sure; b.textContent = 'Remove all'; const ids = new Set(chosenQs().map(q => q.id)); S.chosen = (S.chosen || []).filter(id => !ids.has(id)); saveS(); selDirty = true; renderSel(); chooseCount(); renderSecBody(); };
 /* warn before closing the app with a paper that is not saved */
 function paperUnsaved(){ return !!(paper && paper.sets && paper.sets.some(s => s.sections && s.sections.some(x => x.qs && x.qs.length))) && !/^Saved/.test($('savedNote').textContent); }
 let exitGo = null;
@@ -2118,7 +2244,7 @@ function renderBp(){
 function bpTotal(){ const keys = Object.keys(TYPES), n = keys.reduce((a, k) => a + effCount(k), 0), m = keys.reduce((a, k) => a + effCount(k) * S.secs[k].marks, 0); $('bpTotal').textContent = `${n} questions · ${m} marks`; }
 $('bpClear').onclick = () => { const b = $('bpClear'); if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again'; return; } delete b.dataset.sure; b.textContent = 'Clear'; S.bp = {}; saveS(); renderBp(); renderSecBody(); };
 function weightTotal(){ const sum = chaptersInUse().reduce((t, c) => t + (+S.weights.map[c] || 0), 0), tot = total(); $('wTotal').textContent = `Chapters add up to ${sum} of ${tot} marks` + (sum === tot ? ' ✓' : ''); $('wTotal').style.color = sum === tot ? '' : 'var(--red)'; }
-for (const id of ['time','title','date']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); renderPaper(); });
+for (const id of ['time','title','date']) $(id).addEventListener('input', () => { S[id] = $(id).value; if (id === 'title' && S.style === 'kcc'){ S.testName = S.title; $('testName').value = S.title; } saveS(); renderPaper(); });
 $('cls').onchange = () => { S.cls = $('cls').value; S.chapters = []; saveS(); fillMake(); };
 $('pbSel').onchange = () => { S.pb = $('pbSel').value; saveS(); fillMake(); };
 $('showMarks').onchange = () => { S.showMarks = $('showMarks').checked; saveS(); renderPaper(); };
@@ -2152,7 +2278,7 @@ $('wsSize').onclick = e => {
   const tw = keys.reduce((t, k) => t + W8[k], 0); let left = n;
   keys.forEach((k, i) => { const c = i === keys.length - 1 ? left : Math.max(1, Math.round(n * W8[k] / tw)); S.secs[k] = {...S.secs[k], on:true, count:Math.max(1, Math.min(c, left - (keys.length - 1 - i)))}; left -= S.secs[k].count; });
   if (S.space === 'none' || !S.space) S.space = 'medium';
-  saveS(); fillMake(); status(`Worksheet set to ${n} questions: ` + keys.map(k => `${k} ${S.secs[k].count}`).join(', ') + '. Press “Make paper from bank”.');
+  saveS(); fillMake(); status(`Worksheet set to ${n} questions: ` + keys.map(k => `${k} ${S.secs[k].count}`).join(', ') + '. Tap “Next” and then “Make paper”.');
 };
 $('bwSeg').onclick = e => { if (!e.target.dataset.v) return; S.bw = e.target.dataset.v === '1'; saveS(); fillMake(); };
 $('fmtSeg').onclick = e => { if (!e.target.dataset.v) return; S.fmt = e.target.dataset.v; saveS(); fillMake(); status(S.fmt === 'pdf' ? 'PDF: the Download buttons open the print screen. Choose “Save as PDF” there.' : S.fmt === 'png' ? 'Image: every A4 page becomes a PNG picture. Download one page, or share all on WhatsApp.' : 'Word: the Download buttons save a .docx file.'); };
@@ -2190,7 +2316,7 @@ $('wEqual').onclick = () => {
 $('instrOn').onchange = () => { S.instrOn = $('instrOn').checked; saveS(); fillMake(); };
 $('instr').oninput = () => { S.instr = $('instr').value; saveS(); renderPaper(); };
 $('style').onchange = () => { S.style = $('style').value; if (S.style === 'kcc'){ S.cols = 2; S.instrOn = true; } saveS(); fillMake(); };
-for (const id of ['testName','testNo','chNo','chName','topics']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); renderPaper(); });
+for (const id of ['testName','testNo','chNo','chName','topics']) $(id).addEventListener('input', () => { S[id] = $(id).value; if (id === 'testName'){ S.title = S.testName; $('title').value = S.title; } saveS(); renderPaper(); });
 $('coverOn').onchange = () => { S.coverOn = $('coverOn').checked; saveS(); renderPaper(); };
 $('arOnce').onchange = () => { S.arCodes = $('arOnce').checked; saveS(); renderPaper(); };
 $('keepQ').onchange = () => { S.keepQ = $('keepQ').checked; saveS(); };
@@ -2296,7 +2422,7 @@ $('build').onclick = () => {
   if (isBook()){ $('savedNote').textContent = ''; return buildBooklet(); }
   const secs = Object.keys(TYPES).map(k => ({key:k, count:effCount(k), marks:S.secs[k].marks})).filter(s => s.count > 0);
   if (!secs.length) return status(S.pick === 'choose' ? 'Tick some questions first.' : S.pick === 'blueprint' ? 'Type some numbers in the blueprint first.' : 'Turn on at least one section.', true);
-  const warn = []; paper = {sets:[]}; cur = 0; $('savedNote').textContent = '';
+  const warn = [], pid = paper && paper.pid; paper = {sets:[]}; if (pid) paper.pid = pid; cur = 0; $('savedNote').textContent = '';
   const inPaper = new Set();
   if (S.pick === 'choose' && S.setMode === 'different' && S.sets > 1) warn.push('With “Choose myself”, the extra sets use the same questions shuffled');
   for (let i = 0; i < S.sets; i++){
@@ -2340,8 +2466,7 @@ $('build').onclick = () => {
     const got = {}; paper.sets[0].sections.forEach(sec => sec.qs.forEach(q => got[q.ch] = (got[q.ch] || 0) + sec.marks));
     info = ' Chapter marks (Set A): ' + chaptersInUse().filter(c => (+S.weights.map[c] || 0) || got[c]).map(c => `${c} ${got[c] || 0}/${+S.weights.map[c] || 0}`).join(', ') + '.';
   }
-  renderPaper();
-  if (window.innerWidth < 900) $('tabs').parentElement.scrollIntoView({behavior:'smooth'});
+  mkGoStep(3);
   status((warn.length ? [...new Set(warn)].join(' · ') + '. Add more questions to the bank for a full paper.' : 'Paper ready. Swap any question you don’t like, then download.') + info, warn.length > 0);
 };
 function editable(){ return S.setMode === 'different' || cur === 0; }
@@ -2421,7 +2546,7 @@ function renderPaper(){
   const tabs = $('tabs'); tabs.textContent = '';
   if (paper && paper.sets.length > 1) paper.sets.forEach((st, i) => { const b = el('button', st.label); if (i === cur) b.className = 'on'; b.onclick = () => { cur = i; renderPaper(); }; tabs.append(b); });
   if (S.instrOn){ const d = el('div', null, 'instr'); d.append(el('b', 'General Instructions:')); d.append(document.createTextNode('\n' + instrText())); p.append(d); }
-  if (!set){ p.append(el('p', 'Choose the pattern and press “Make paper from bank”. Questions are picked from your question bank.', 'empty')); return; }
+  if (!set){ p.append(el('p', 'Paper not made yet. Go to step 2 and tap “Make paper”.', 'empty')); return; }
   const showAns = $('showAns').checked; let n = 0;
   const body = el('div', null, 'pbody'); p.append(body);
   set.sections.forEach((sec, si) => {
@@ -2514,18 +2639,24 @@ function renderPapers(){
     del.onclick = () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again to delete'; return; } papers = papers.filter(y => y.id !== x.id); savePapers(); renderPapers(); };
     const pb = el('button', 'Publish for students', 'small'); pb.onclick = () => { openPaper(x, false); setTimeout(() => $('pubOpen').click(), 120); };
     const ab = el('button', x.arch ? 'Restore' : 'Archive', 'small'); ab.onclick = () => { if (x.arch) delete x.arch; else x.arch = 1; savePapers(); renderPapers(); };
-    b.append(op, cp, pb, ab, del);
+    const eq = el('button', '✏️ Edit questions', 'small main'); eq.onclick = () => openPaper(x, false, 2);
+    b.append(...(x.paper && x.paper.booklet ? [] : [eq]), op, cp, pb, ab, del);
     if ((x.versions || []).length){ const vb = el('button', `Older versions (${x.versions.length})`, 'small'); vb.onclick = () => { const box = it.querySelector('.vers'); if (box){ box.remove(); return; } const d = el('div', null, 'vers'); x.versions.forEach((v, i) => { const r = el('div', null, 'bar'); r.append(el('span', `${new Date(v.date).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})} · ${v.marks} marks · ${v.nq} questions`, 'grow')); const o = el('button', 'Open as copy', 'small'); o.onclick = () => openPaper({...x, name:x.name + ' (older)', settings:v.settings, paper:v.paper}, true); r.append(o); d.append(r); }); it.append(d); }; b.append(vb); }
     it.append(b); list.append(it);
   });
 }
-function openPaper(x, copy){
+function openPaper(x, copy, step){
   Object.keys(x.settings).forEach(k => { if (x.settings[k] !== null) S[k] = clone(x.settings[k]); }); saveS();
   const r = restorePaper(x.paper); paper = r.p; if (!copy) paper.pid = x.id; cur = 0;
-  document.querySelector('#nav [data-p=make]').click();
-  $('savedNote').textContent = copy ? 'This is a copy. Save it to keep it.' : '';
-  status(`Opened “${x.name}”.` + (r.lost ? ` ${r.lost} figure(s) are missing because those questions were deleted from the bank.` : ''), r.lost > 0);
-  setTimeout(() => $('tabs').parentElement.scrollIntoView({behavior:'smooth'}), 60);
+  let note = '';
+  if (step === 2 && !paper.booklet){ // bring the paper's questions back as ticks, so questions can be added or removed
+    const ids = new Set(bank.map(q => q.id)), all = paper.sets[0].sections.flatMap(sc => sc.qs.map(q => q.id)), got = [...new Set(all.filter(id => ids.has(id)))];
+    S.pick = 'choose'; S.chosen = got; chooseOnly = false; swIdx = 0; swHist = []; saveS();
+    note = ` ${got.length} of its questions are ticked – tick or untick, then tap “Make paper”. Saving keeps the old version too.` + (all.length > got.length ? ` ${all.length - got.length} question(s) are no longer in your bank and will drop out.` : '');
+  }
+  mkNextStep = step || 3; document.querySelector('#nav [data-p=make]').click();
+  $('savedNote').textContent = copy ? 'This is a copy. Save it to keep it.' : 'Saved in My papers ✓';
+  status(`Opened “${x.name}”.` + note + (r.lost ? ` ${r.lost} figure(s) are missing because those questions were deleted from the bank.` : ''), r.lost > 0);
 }
 $('pFilter').onclick = e => { if (!e.target.dataset.v) return; pFilter = e.target.dataset.v; renderPapers(); };
 $('pFind').oninput = renderPapers;
@@ -5965,17 +6096,19 @@ function aiPrompt2(cls, n, total){
 
 Find every block on the page and give it a "kind":
 - "question": a question for students to answer (exercise question, test question, MCQ, assertion–reason, case study).
-- "example": a solved example (EXAMPLE / Illustration with its SOLUTION).
+- "example": a solved example. ANYTHING printed with a label like EXAMPLE, Example, Illustration or Solved Example, or followed by SOLUTION, is "example" – even when its wording looks like a question. Only exercise / test / worksheet questions are "question".
 - "answer": answers to exercise questions printed separately (e.g. "ANSWERS (EXERCISE 5B)", "1. (b)", "3. x = 2, y = 4"). Make ONE item per answered number.
-- "continuation": text at the very top that continues a question, its options or its solution from the previous page.
+- "continuation": text at the very top that continues something from the previous page (a question, its options, its solution, or an example's solution). Lines like "Hence, …", "Thus, …", "∴ …" at the top are almost always the end of a solution.
 - "theory": definitions, results, theorems, proofs, summaries, remarks, notes, headings, instructions.
 Ignore headers, footers, page numbers, logos, watermarks and decorations.
 
-Copy the wording EXACTLY as printed: do not solve, correct, shorten or change any number. Write ALL maths in LaTeX between single $ signs, for example: fraction $\\frac{2}{3}$, power $x^{2}$, subscript $a_{ij}$, root $\\sqrt{5}$, matrix $\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$, determinant $\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix}$, $\\theta$, $\\neq$, $\\Rightarrow$, $\\in$, $\\times$, transpose $A'$ or $A^{T}$ as printed. Every row of a matrix must have the same number of entries. Plain words stay outside $. Put parts (i), (ii), (iii) and "OR" on new lines (\\n).
+Copy the wording EXACTLY as printed: do not solve, correct, shorten or change any number. Write ALL maths in LaTeX between single $ signs, for example: fraction $\\frac{2}{3}$, power $x^{2}$, subscript $a_{ij}$, root $\\sqrt{5}$, matrix $\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$, determinant $\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix}$, $\\theta$, $\\neq$, $\\Rightarrow$, $\\in$, $\\times$, transpose $A'$ or $A^{T}$ as printed. Every row of a matrix must have the same number of entries. Inside a matrix, a small number above another small number with a line between them is ONE fraction entry ($\\frac{1}{2}$), never two rows. Before answering, count the rows and columns of every matrix again against the picture. Plain words stay outside $. Put parts (i), (ii), (iii) and "OR" on new lines (\\n).
 
 JSON:
 {"items":[{
  "kind":"question|example|answer|continuation|theory",
+ "label":"the label printed before it exactly, e.g. \\"3.\\", \\"Q5\\", \\"EXAMPLE 3\\", \\"Illustration 2\\", else \\"\\"",
+ "part":"for continuation only: question|options|solution",
  "group":"exercise or section this belongs to, e.g. \\"Exercise 5B\\" or \\"Section A\\", else \\"\\"",
  "num":"number as printed, else \\"\\"",
  "text":"the question (for examples: the problem) without its number, options and marks",
@@ -6045,8 +6178,9 @@ async function aiReadAll(srcs, ps, note){
       for (const it of (res && res.items) || []){
         const k = String(it.kind || '').toLowerCase(); if (it.group) group = String(it.group);
         if (k === 'answer'){ ans.push({g:group, n:String(it.num || '').trim(), a:String(it.answer || it.text || '').trim(), c:String(it.correct || '').trim()}); continue; }
-        if (k === 'continuation'){ if (last){ if (it.text) last.q += '\n' + it.text; if (it.solution) last.solution = (last.solution ? last.solution + '\n' : '') + it.solution; if ((it.options || []).length === 4 && !(last.options || []).some(o => o)) last.options = it.options.map(String); } continue; }
-        if (!(k === 'question' || (k === 'example' && withEx)) || !String(it.text || '').trim()){ last = null; continue; }
+        if (k === 'continuation'){ const solPart = it.part === 'solution' || /^\s*(hence|thus|therefore|∴|so,|\$\\therefore)/i.test(String(it.text || '')); if (last && solPart && it.text && !it.solution){ last.solution = (last.solution ? last.solution + '\n' : '') + it.text; continue; } if (last){ if (it.text) last.q += '\n' + it.text; if (it.solution) last.solution = (last.solution ? last.solution + '\n' : '') + it.solution; if ((it.options || []).length === 4 && !(last.options || []).some(o => o)) last.options = it.options.map(String); } continue; }
+        const isEx = k === 'example' || /example|illustration|solved/i.test(String(it.label || '') + ' ' + String(it.num || '')) || (k === 'question' && /^\s*(consider|let)\b/i.test(String(it.text || '')) && String(it.solution || '').trim());
+        if (!((k === 'question' && !isEx) || (isEx && withEx)) || !String(it.text || '').trim()){ last = null; continue; }
         const r = {keep:true, q:String(it.text).trim(), answer:String(it.answer || '').trim(), solution:String(it.solution || '').trim(), sec:aiSec(it), ch:aiChapter(it.chapter, cls), num:String(it.num || '').trim(), grp:group, page:i + 1};
         if (it.topic) r.tp = String(it.topic).trim(); if (/^(Easy|Medium|Hard)$/.test(it.level)) r.diff = it.level; if (/^[RAE]$/.test(String(it.typology || '').trim()[0])) r.ty = String(it.typology).trim()[0];
         if (r.sec === 'A'){
@@ -6085,7 +6219,7 @@ function pageRange(txt, max){
 }
 async function aiImportPdf(doc, ps){
   const pages = pageRange($('pPg').value, doc.numPages); if (!pages.length) return ps('The Pages box is not right. Write like 3-12 or 1,4,7.');
-  const render = p => async () => { const pg = await doc.getPage(p), v1 = pg.getViewport({scale:1}), vp = pg.getViewport({scale:Math.min(3, 1600 / v1.width)}), cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); await pg.render({canvasContext:g, viewport:vp}).promise; return cv; };
+  const render = p => async () => { const pg = await doc.getPage(p), v1 = pg.getViewport({scale:1}), vp = pg.getViewport({scale:Math.min(3.5, 2000 / v1.width)}), cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); await pg.render({canvasContext:g, viewport:vp}).promise; return cv; };
   try { await aiReadAll(pages.map(render), ps, pages.length < doc.numPages ? ` (pages ${$('pPg').value.trim()})` : ''); }
   catch(e) { ps('Smart read stopped: ' + (e.message || 'error') + '. Check the internet and try again.'); }
 }
@@ -6589,8 +6723,8 @@ function saveReview(ev){
   $('makeOnlyThese').onclick = () => {
     const ok = savedIds.filter(id => { const q = bank.find(x => x.id === id); return q && okSt(q); });
     if (!ok.length) return ($('doneText').textContent += ' None of these are approved yet (Drafts are never used). Fix them in the Question bank first.');
-    S.cls = cls; S.chapters = chList; S.pick = 'choose'; S.chosen = ok; saveS(); document.querySelector('#nav [data-p=make]').click();
-    status(`${ok.length} questions from the file are ticked. Press “Make paper from bank”.`); setTimeout(() => $('build').scrollIntoView({behavior:'smooth', block:'center'}), 80);
+    S.cls = cls; S.chapters = chList; S.pick = 'choose'; S.chosen = ok; paper = null; saveS(); mkNextStep = 2; document.querySelector('#nav [data-p=make]').click();
+    status(`${ok.length} questions from the file are ticked. Tap “Make paper”.`); setTimeout(() => $('build').scrollIntoView({behavior:'smooth', block:'center'}), 80);
   };
   $('makeFromPdf').onclick = () => { S.cls = cls; S.chapters = chList; saveS(); document.querySelector('#nav [data-p=make]').click(); setTimeout(() => $('preset').scrollIntoView({behavior:'smooth', block:'center'}), 50); };
   $('pStatus').textContent = ''; renderList(); $('doneCard').scrollIntoView({behavior:'smooth'});
