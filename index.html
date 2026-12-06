@@ -619,6 +619,7 @@ details.mkMore>*:not(summary){margin-left:14px;margin-right:14px}details.mkMore[
       <p class="hint" id="pAiNote" style="margin:4px 0 0"></p>
       <div class="row" id="pAiOpts"><div><label for="pPg">Pages (optional)</label><input type="text" id="pPg" placeholder="all, or e.g. 3-12"></div><div><label>&nbsp;</label><label class="chk" style="margin:0"><input type="checkbox" id="pEx"> Also take solved examples (with solutions)</label></div></div>
       <button class="small hide" id="pAiStop" type="button" style="margin-top:6px">Stop reading</button>
+      <p class="status" id="pAiMsg" aria-live="polite" style="font-weight:600"></p>
     </div>
     <label class="btnfile" style="margin-top:6px"><input type="file" id="pPhoto" accept="image/*" multiple>📷 Photos of a book page or paper</label>
     <label class="btnfile" style="margin-top:6px"><input type="file" id="pCam" accept="image/*" capture="environment">📷 Take a photo now</label>
@@ -6044,9 +6045,13 @@ function aiNote(){
   const a = $('pAiSet'); if (a) a.onclick = e => { e.preventDefault(); go('setup'); setTimeout(() => $('aiKeyCard').scrollIntoView({behavior:'smooth'}), 60); };
 }
 $('pAi').onchange = aiNote;
+let aiAC = null;
 const GEM = 'https://generativelanguage.googleapis.com/v1beta/';
-async function gemFetch(path, body, key){
-  const r = await fetch(GEM + path, body ? {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':key}, body:JSON.stringify(body)} : {headers:{'x-goog-api-key':key}});
+async function gemFetch(path, body, key, ms){
+  const ac = new AbortController(); aiAC = ac; const tm = setTimeout(() => ac.abort(), ms || (body ? 100000 : 20000)); let r;
+  try { r = await fetch(GEM + path, body ? {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':key}, body:JSON.stringify(body), signal:ac.signal} : {headers:{'x-goog-api-key':key}, signal:ac.signal}); }
+  catch(e) { throw Object.assign(new Error(ac.signal.aborted ? 'timeout' : 'Failed to fetch'), {status:ac.signal.aborted ? 504 : 0}); }
+  finally { clearTimeout(tm); }
   let j = null; try { j = await r.json(); } catch(e) {}
   if (!r.ok){ const e = new Error((j && j.error && j.error.message) || ('HTTP ' + r.status)); e.status = r.status; e.retry = ((((j && j.error && j.error.details) || []).find(d => d.retryDelay) || {}).retryDelay || ''); throw e; }
   return j;
@@ -6074,7 +6079,7 @@ async function aiModels(key, fresh){
 }
 const sleep = ms => new Promise(ok => setTimeout(ok, ms));
 let aiStop = false;
-const aiWhy = e => e.status === 429 ? 'free limit per minute reached' : e.status >= 500 ? 'Google’s server is overloaded' : 'no internet';
+const aiWhy = e => e.status === 429 ? 'free limit per minute reached' : e.status === 504 ? 'no reply for 100 s' : e.status >= 500 ? 'Google’s server is overloaded' : 'no internet';
 async function aiWait(ms, ps, txt){ for (let s = Math.ceil(ms / 1000); s > 0; s--){ if (aiStop) throw new Error('stop'); if (txt) ps(txt.replace('#', s)); await sleep(1000); } }
 async function aiAsk(parts, ps, label){
   const key = aiKey(), list = await aiModels(key); let mi = 0, busy = 0, daily = 0;
@@ -6085,7 +6090,9 @@ async function aiAsk(parts, ps, label){
     const gap = 7000 - (Date.now() - aiLast); if (gap > 0) await aiWait(gap, ps, '');
     aiLast = Date.now();
     try {
-      const j = await gemFetch(`models/${model}:generateContent`, {contents:[{role:'user', parts}], generationConfig:{responseMimeType:'application/json'}}, key);
+      const gc = {responseMimeType:'application/json'}; if (/2\.5-flash/i.test(model)) gc.thinkingConfig = {thinkingBudget:0};
+      const t0 = Date.now(), tick = setInterval(() => ps(`${label}: AI is reading with ${model}… ${Math.round((Date.now() - t0) / 1000)} s`), 1000);
+      let j; try { j = await gemFetch(`models/${model}:generateContent`, {contents:[{role:'user', parts}], generationConfig:gc}, key); } finally { clearInterval(tick); }
       const txt = (((j.candidates || [])[0] || {}).content || {parts:[]}).parts.map(p => p.text || '').join('');
       if (!txt) throw Object.assign(new Error('empty'), {status:500});
       const out = JSON.parse(txt.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, ''));
@@ -6093,6 +6100,7 @@ async function aiAsk(parts, ps, label){
       if (mi){ aiList = [model, ...list.filter(x => x !== model)]; }
       return out;
     } catch(e) {
+      if (aiStop) throw new Error('stop');
       if (e instanceof SyntaxError){ if (t < 2) continue; throw new Error('The AI reply could not be read'); }
       if (e.status === 400 && /api key/i.test(e.message)) throw new Error('The AI key is not valid. Check it in Settings → Smart PDF import.');
       if (e.status === 403 && /api key|permission|denied|blocked/i.test(e.message) && !/model/i.test(e.message)) throw new Error('This AI key is not allowed to use Gemini. Make a new key at aistudio.google.com/apikey.');
@@ -6184,9 +6192,10 @@ function importWarns(r){
   return w;
 }
 function dropHit(r, cls){ const t = ((r.q || '') + ' ' + (r.tp || '')).toLowerCase(), k = dropList(cls).find(x => t.includes(x)); return k ? `has “${k}” (Settings → Removed topics)` : ''; }
-async function aiReadAll(srcs, ps, note){
+async function aiReadAll(srcs, ps0, note){
+  const ps = t => { ps0(t); const m = $('pAiMsg'); if (m) m.textContent = t; };
   const cls = $('pCls').value, withEx = $('pEx').checked, out = [], ans = [], fails = []; let last = null, group = '', stopped = '';
-  aiStop = false; $('pAiStop').classList.remove('hide');
+  aiStop = false; $('pAiStop').classList.remove('hide'); ps('Starting the AI… (checking your key)');
   try {
     for (let i = 0; i < srcs.length; i++){
       const label = `Page ${i + 1} of ${srcs.length}`; ps(`${label}: AI is reading… (${out.length} questions so far)`);
@@ -6219,7 +6228,7 @@ async function aiReadAll(srcs, ps, note){
         out.push(r); last = r;
       }
     }
-  } finally { $('pAiStop').classList.add('hide'); }
+  } finally { $('pAiStop').classList.add('hide'); $('pAiMsg').textContent = ''; }
   // answers printed separately → join them to their questions (same exercise first, then by number alone)
   let joined = 0;
   for (const a of ans){
@@ -6249,7 +6258,7 @@ async function aiImportPdf(doc, ps){
   catch(e) { ps('Smart read stopped: ' + (e.message || 'error') + '. Check the internet and try again.'); }
 }
 async function aiImportImages(files, ps){ try { await aiReadAll(files, ps, ` in ${files.length} photo${files.length > 1 ? 's' : ''}`); } catch(e) { ps('Smart read stopped: ' + (e.message || 'error') + '. Check the internet and try again.'); } }
-$('pAiStop').onclick = () => { aiStop = true; $('pStatus').textContent = 'Stopping after this page…'; };
+$('pAiStop').onclick = () => { aiStop = true; $('pStatus').textContent = $('pAiMsg').textContent = 'Stopping…'; try { aiAC && aiAC.abort(); } catch(e) {} };
 // Settings: save & test the key
 $('aiKeyIn').value = aiKey(); try { $('aiModelIn').value = localStorage.getItem(AI_MODEL) || ''; } catch(e) {}
 $('aiKeySave').onclick = async () => {
