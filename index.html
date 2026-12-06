@@ -6051,38 +6051,63 @@ async function gemFetch(path, body, key){
   if (!r.ok){ const e = new Error((j && j.error && j.error.message) || ('HTTP ' + r.status)); e.status = r.status; e.retry = ((((j && j.error && j.error.details) || []).find(d => d.retryDelay) || {}).retryDelay || ''); throw e; }
   return j;
 }
-// picks the newest "flash" model that this key can use, so the app keeps working when Google renames models
-async function aiPickModel(key, fresh){
-  let own = ''; try { own = localStorage.getItem(AI_MODEL) || ''; } catch(e) {}
-  if (own) return own.replace(/^models\//, '');
-  if (!fresh && S.aiAuto && Date.now() - (S.aiAutoAt || 0) < 7 * 864e5) return S.aiAuto;
-  const j = await gemFetch('models?pageSize=200', null, key);
-  const ok = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && /flash/i.test(m.name) && !/lite|image|tts|audio|live|embed|robotics|computer|8b|exp/i.test(m.name));
+// list of "flash" models this key can use, best first. Stable models come before preview ones (free-tier
+// preview models are often full or overloaded). When one model is full or busy, the app moves to the next one.
+const AI_SPARE = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
+let aiList = null, aiListKey = '', aiLast = 0;
+async function aiModels(key, fresh){
+  let own = ''; try { own = (localStorage.getItem(AI_MODEL) || '').replace(/^models\//, ''); } catch(e) {}
+  if (!fresh && aiList && aiListKey === key + '|' + own) return aiList;
+  let names = [];
+  try {
+    const j = await gemFetch('models?pageSize=200', null, key);
+    names = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && /flash/i.test(m.name) && !/image|tts|audio|live|embed|robotics|computer|8b|exp|thinking/i.test(m.name)).map(m => m.name.replace(/^models\//, ''));
+  } catch(e) { if (e.status === 400 || e.status === 403) throw e; }
   const ver = n => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/i); return m ? parseFloat(m[1]) : 0; };
-  ok.sort((a, b) => ver(b.name) - ver(a.name) || (/preview/i.test(a.name) - /preview/i.test(b.name)) || (/latest/i.test(b.name) - /latest/i.test(a.name)));
-  const best = ok.length ? ok[0].name.replace(/^models\//, '') : 'gemini-2.5-flash';
-  S.aiAuto = best; S.aiAutoAt = Date.now(); saveS(); return best;
+  const rank = n => (/preview/i.test(n) ? 2 : 0) + (/lite/i.test(n) ? 4 : 0) + (/latest/i.test(n) ? 1 : 0);
+  names.sort((a, b) => rank(a) - rank(b) || ver(b) - ver(a) || a.length - b.length);
+  let list = [own, ...names.slice(0, 8), ...AI_SPARE].filter(Boolean);
+  list = [...new Set(list)];
+  // start with the model that worked last time
+  if (!own && S.aiAuto && list.includes(S.aiAuto)) list = [S.aiAuto, ...list.filter(x => x !== S.aiAuto)];
+  aiList = list; aiListKey = key + '|' + own; return list;
 }
 const sleep = ms => new Promise(ok => setTimeout(ok, ms));
 let aiStop = false;
+const aiWhy = e => e.status === 429 ? 'free limit per minute reached' : e.status >= 500 ? 'Google’s server is overloaded' : 'no internet';
+async function aiWait(ms, ps, txt){ for (let s = Math.ceil(ms / 1000); s > 0; s--){ if (aiStop) throw new Error('stop'); if (txt) ps(txt.replace('#', s)); await sleep(1000); } }
 async function aiAsk(parts, ps, label){
-  const key = aiKey(); let model = await aiPickModel(key), renamed = false;
-  for (let t = 0; t < 6; t++){
+  const key = aiKey(), list = await aiModels(key); let mi = 0, busy = 0, daily = 0;
+  for (let t = 0; t < 14; t++){
     if (aiStop) throw new Error('stop');
+    const model = list[mi];
+    // free keys allow about 10 pages a minute: keep at least 7 s between pages
+    const gap = 7000 - (Date.now() - aiLast); if (gap > 0) await aiWait(gap, ps, '');
+    aiLast = Date.now();
     try {
       const j = await gemFetch(`models/${model}:generateContent`, {contents:[{role:'user', parts}], generationConfig:{responseMimeType:'application/json'}}, key);
       const txt = (((j.candidates || [])[0] || {}).content || {parts:[]}).parts.map(p => p.text || '').join('');
       if (!txt) throw Object.assign(new Error('empty'), {status:500});
-      return JSON.parse(txt.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, ''));
+      const out = JSON.parse(txt.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, ''));
+      if (S.aiAuto !== model){ S.aiAuto = model; S.aiAutoAt = Date.now(); saveS(); }
+      if (mi){ aiList = [model, ...list.filter(x => x !== model)]; }
+      return out;
     } catch(e) {
       if (e instanceof SyntaxError){ if (t < 2) continue; throw new Error('The AI reply could not be read'); }
-      if (e.status === 404 && !renamed){ renamed = true; try { localStorage.removeItem(AI_MODEL); } catch(x) {} model = await aiPickModel(key, true); continue; }
       if (e.status === 400 && /api key/i.test(e.message)) throw new Error('The AI key is not valid. Check it in Settings → Smart PDF import.');
-      if (e.status === 403) throw new Error('This AI key is not allowed to use Gemini. Make a new key at aistudio.google.com/apikey.');
+      if (e.status === 403 && /api key|permission|denied|blocked/i.test(e.message) && !/model/i.test(e.message)) throw new Error('This AI key is not allowed to use Gemini. Make a new key at aistudio.google.com/apikey.');
+      const next = why => { if (mi + 1 >= list.length) return false; mi++; busy = 0; ps(`${label}: ${model} ${why} – switching to ${list[mi]}…`); return true; };
+      // model missing / not allowed for this key → next model
+      if (e.status === 404 || e.status === 403 || (e.status === 400 && /model/i.test(e.message))){ if (next('is not available')) continue; throw new Error('No Gemini model works with this key. Make a new key at aistudio.google.com/apikey.'); }
       if (e.status === 429 || e.status >= 500 || e.message === 'Failed to fetch'){
-        if (/per day|daily|PerDay/i.test(e.message)) throw new Error('Today’s free AI limit is used up. Try again tomorrow (the questions read so far are kept below).');
-        const w = Math.min(65, Math.max(8, parseFloat(e.retry) || 15 * (t + 1)));
-        for (let s = Math.ceil(w); s > 0; s--){ if (aiStop) throw new Error('stop'); ps(`${label}: the AI is busy, trying again in ${s} s…`); await sleep(1000); }
+        const isDay = /per ?day|daily|PerDay/i.test(e.message), zero = /limit:\s*0\b/i.test(e.message);
+        if (isDay || zero){ daily++; if (next(isDay ? 'has used today’s free limit' : 'is not free for this key')) continue; if (isDay) throw new Error('Today’s free AI limit is used up. Try again tomorrow (the questions read so far are kept below).'); }
+        // busy twice on the same model → try the next model instead of waiting again
+        if (e.message !== 'Failed to fetch' && busy >= 1 && next('is busy')) { await sleep(1500); continue; }
+        busy++;
+        const w = Math.min(60, Math.max(10, parseFloat(e.retry) || 12 * busy));
+        await aiWait(w * 1000, ps, `${label}: AI busy (${aiWhy(e)}, ${model}) – trying again in # s…`);
+        if (busy >= 3 && mi + 1 >= list.length){ mi = 0; busy = 0; }
         continue;
       }
       throw e;
@@ -6232,7 +6257,12 @@ $('aiKeySave').onclick = async () => {
   if (!k) return msg('Paste the key first.');
   try { localStorage.setItem(AI_KEY, k); m ? localStorage.setItem(AI_MODEL, m) : localStorage.removeItem(AI_MODEL); } catch(e) { return msg('This browser blocked saving the key.'); }
   msg('Testing the key…');
-  try { const mod = await aiPickModel(k, true); await gemFetch(`models/${mod}:generateContent`, {contents:[{role:'user', parts:[{text:'Reply with the word OK.'}]}]}, k); msg(`✓ Key works (model: ${mod}). Smart read is now on in Question bank → Import PDF.`); $('pAi').checked = true; }
+  try {
+    const list = await aiModels(k, true); let ok = '', last = null;
+    for (const mod of list){ msg(`Testing the key with ${mod}…`); try { await gemFetch(`models/${mod}:generateContent`, {contents:[{role:'user', parts:[{text:'Reply with the word OK.'}]}]}, k); ok = mod; break; } catch(e) { if (e.status === 400 && /api key/i.test(e.message)) throw e; last = e; } }
+    if (!ok) throw last || new Error('no model');
+    S.aiAuto = ok; S.aiAutoAt = Date.now(); saveS(); aiList = [ok, ...list.filter(x => x !== ok)];
+    msg(`✓ Key works (model: ${ok}). Smart read is now on in Question bank → Import PDF.`); $('pAi').checked = true; }
   catch(e) { msg('✗ ' + (e.status === 400 || e.status === 403 ? 'This key does not work. Copy it again from aistudio.google.com/apikey.' : e.status === 429 ? 'Key saved; the free limit is busy right now – it will work a little later.' : 'Could not reach Google: ' + e.message)); }
   aiNote();
 };
