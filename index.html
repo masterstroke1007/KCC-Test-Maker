@@ -1233,6 +1233,14 @@ Level: Hard</pre>
     <p class="status" id="tcStatus" aria-live="polite"></p><div class="bar hide" id="tcDone"></div>
     <div class="list" id="tcList" style="margin-top:8px"></div>
   </div>
+  <div class="card" id="dsCard">
+    <h2>Data safety</h2>
+    <p class="hint">Your data is kept in three places: inside this app, in your Firebase cloud, and in backup files on your phone or Drive. If Chrome data is ever cleared, open your recovery link and log in with Google to bring everything back.</p>
+    <div class="list" id="dsList"></div>
+    <div class="bar" style="margin-top:8px"><button class="main" id="dsLink">Save my recovery link</button><button class="small" id="dsPersist">Protect storage</button></div>
+    <p class="hint">Keep the recovery link in WhatsApp (“Message yourself”) or Notes. It holds only your cloud address, not your data or password. Your Gemini AI key is not in it — keep that key noted separately.</p>
+    <p class="status" id="dsStatus" aria-live="polite"></p>
+  </div>
   <div class="card" id="fbCard">
     <h2>Cloud backup (Firebase)</h2>
     <p class="hint">Log in with your Google ID and everything (questions, papers, students, marks, attendance, planner) is saved in your own Firebase cloud automatically. On a new phone, open the app, paste the same config and log in with the same ID to get it all back.</p>
@@ -1249,7 +1257,7 @@ Level: Hard</pre>
   </div>
   <div class="card">
     <h2>Automatic backup</h2>
-    <p class="hint">Every day the app keeps a copy of everything inside itself (last 7 days), and one more before big changes such as restoring a backup or deleting many questions. Use these if something goes wrong. They are lost if the phone is lost, so also save a copy outside.</p>
+    <p class="hint">Every day the app keeps a copy of everything inside itself (last 3 days), and one more before big changes such as restoring a backup or deleting many questions. Use these if something goes wrong. They are lost if the phone is lost, so also save a copy outside.</p>
     <label for="bkEvery">Remind me to save a copy to Google Drive / WhatsApp every</label>
     <select id="bkEvery"><option value="1">day</option><option value="3">3 days</option><option value="7">week</option><option value="15">15 days</option><option value="0">never remind</option></select>
     <div class="list" id="snapList" style="margin-top:10px"></div>
@@ -1257,7 +1265,7 @@ Level: Hard</pre>
   </div>
   <div class="card">
     <h2>Backup</h2>
-    <p class="hint">Your questions, papers, students and marks are saved only in this app on this phone. Download a backup every week, and use it to move everything to another phone.</p>
+    <p class="hint">A backup file is a full copy of your questions, papers, students and marks. It stays safe even if Chrome data is cleared. Keep one in Google Drive or WhatsApp, and use it to move everything to another phone.</p>
     <div class="bar" style="margin-top:10px"><button id="bkShare" class="main">Save backup to Google Drive / WhatsApp</button><button id="bkSave">Download backup</button><label class="grow" style="margin:0"><span class="hint">Restore from backup:</span><input type="file" id="bkLoad" accept=".json,application/json"></label></div>
     <p class="status" id="bkStatus"></p>
   </div>
@@ -1749,7 +1757,8 @@ const IDB = (() => {
   const open = () => dbp || (dbp = new Promise((ok, bad) => { try { const rq = indexedDB.open('kccTestMaker', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('kv'); rq.onsuccess = () => ok(rq.result); rq.onerror = () => bad(rq.error); } catch(e) { bad(e); } }));
   return {
     get: k => open().then(db => new Promise((ok, bad) => { const t = db.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => ok(t.result); t.onerror = () => bad(t.error); })),
-    set: (k, v) => open().then(db => new Promise((ok, bad) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => ok(true); tx.onerror = () => bad(tx.error); tx.onabort = () => bad(tx.error); }))
+    set: (k, v) => open().then(db => new Promise((ok, bad) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => ok(true); tx.onerror = () => bad(tx.error); tx.onabort = () => bad(tx.error); })),
+    del: k => open().then(db => new Promise((ok, bad) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => ok(true); tx.onerror = () => bad(tx.error); tx.onabort = () => bad(tx.error); }))
   };
 })();
 let bank = [], useLS = false, cover = null;
@@ -3013,8 +3022,8 @@ function markUsed(){
   bank.forEach(q => { if (ids.has(q.id)){ q.used = (q.used || 0) + 1; q.last = now; } }); saveBank();
 }
 function saveFile(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
-function backupBlob(){ return new Blob([JSON.stringify(allData(), null, 1)], {type:'application/json'}); }
-$('bkShare').onclick = async () => { const d = ymd(), f = new File([backupBlob()], `kcc-backup-${d}.json`, {type:'application/json'}); try { if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:brandTxt() + ' backup ' + d}); S.lastBackup = Date.now(); saveS(); $('bkStatus').textContent = 'Backup shared. Choose Google Drive or WhatsApp (“Message yourself”) to keep it safe.'; } else { $('bkSave').click(); $('bkStatus').textContent = 'This phone cannot share files from here, so the backup was downloaded. Upload it to Google Drive from your Downloads.'; } } catch(e) { if (e && e.name !== 'AbortError') $('bkStatus').textContent = 'Could not share. Use Download backup.'; } };
+function backupBlob(){ const d = allData(); if (fbS && fbS.cfg) d.fbCfg = fbS.cfg; return new Blob([JSON.stringify(d, null, 1)], {type:'application/json'}); }
+$('bkShare').onclick = async () => { const d = ymd(), f = new File([backupBlob()], `kcc-backup-${d}.json`, {type:'application/json'}); try { if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:brandTxt() + ' backup ' + d}); S.lastBackup = Date.now(); saveS(); try { dsRender(); } catch(e) {} $('bkStatus').textContent = 'Backup shared. Choose Google Drive or WhatsApp (“Message yourself”) to keep it safe.'; } else { $('bkSave').click(); $('bkStatus').textContent = 'This phone cannot share files from here, so the backup was downloaded. Upload it to Google Drive from your Downloads.'; } } catch(e) { if (e && e.name !== 'AbortError') $('bkStatus').textContent = 'Could not share. Use Download backup.'; } };
 $('bkSave').onclick = () => { const d = new Date().toISOString().slice(0,10); saveFile(backupBlob(), `kcc-backup-${d}.json`); $('bkStatus').textContent = 'Backup downloaded.'; S.lastBackup = Date.now(); delete S.bkSnooze; saveS(); $('bkToast').classList.add('hide'); if (!$('p-home').classList.contains('hide')) renderHome(); };
 // add everything from a backup (file or cloud) that this phone does not have yet; nothing here is deleted
 async function mergeBackup(j){
@@ -3035,7 +3044,7 @@ async function mergeBackup(j){
 }
 $('bkLoad').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  try { const j = JSON.parse(await f.text()); $('bkStatus').textContent = `Restored. ${await mergeBackup(j)} added (duplicates skipped).`; }
+  try { const j = JSON.parse(await f.text()); let extra = ''; if (j.fbCfg && j.fbCfg.apiKey && j.fbCfg.projectId && !fbS.cfg){ fbS.cfg = j.fbCfg; saveFb(); try { fillFbUI(); } catch(e2) {} extra = ' Cloud settings also restored: tap “Log in with Google” in Cloud backup.'; } $('bkStatus').textContent = `Restored. ${await mergeBackup(j)} added (duplicates skipped).` + extra; try { dsRender(); } catch(e2) {} }
   catch(err) { $('bkStatus').textContent = 'That file is not a backup from this tool.'; }
   e.target.value = '';
 };
@@ -4925,15 +4934,40 @@ if (lockCfg) showLock('unlock');
 let snaps = [];
 const allData = () => viewArch ? {app:'kcc-test-maker', v:2, bank, settings:S, papers, students:live.students, results:live.results, plan:Object.assign({}, plan, {att:live.att, syl:live.syl, hw:live.hw}), notes, arch, libs}
   : {app:'kcc-test-maker', v:2, bank, settings:S, papers, students, results, plan, notes, arch, libs};
-async function saveSnaps(){ try { if (!useLS) await IDB.set('snaps', snaps); } catch(e) { snaps = snaps.slice(0, Math.max(1, snaps.length - 2)); try { await IDB.set('snaps', snaps); } catch(e2) {} } }
-async function makeSnap(why){
+// Light automatic copies: each copy is saved on its own and gzip-compressed; the list ('snapIdx') holds only small details,
+// so the app never has to hold all copies in memory at once (the old way kept every copy in one big 'snaps' block).
+const SNAP_KEEP = {daily:3, other:2}, snapGz = typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
+async function snapPack(str){ if (!snapGz) return str; return new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); }
+async function snapRead(x){ const v = await IDB.get('snap_' + x.id); if (v == null) throw new Error('missing'); return typeof v === 'string' ? v : new Response(v.stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+async function saveSnaps(){ if (!useLS) await IDB.set('snapIdx', snaps); }
+async function trimSnaps(){
+  const daily = snaps.filter(x => x.why === 'daily').slice(0, SNAP_KEEP.daily), other = snaps.filter(x => x.why !== 'daily').slice(0, SNAP_KEEP.other);
+  const keep = new Set(daily.concat(other).map(x => x.id)), drop = snaps.filter(x => !keep.has(x.id));
+  snaps = snaps.filter(x => keep.has(x.id)).sort((a, b) => b.at - a.at);
+  await saveSnaps(); for (const x of drop) await IDB.del('snap_' + x.id).catch(() => {});
+}
+async function makeSnap(why, force){
   if (useLS) return;
-  const json = JSON.stringify(allData()), day = ymd();
+  const day = ymd(), now = Date.now();
   if (why === 'daily' && snaps.some(x => x.why === 'daily' && x.day === day)) return;
-  snaps.unshift({id:uid(), day, at:Date.now(), why, size:json.length, nq:bank.length, ns:students.length, np:papers.length, data:json});
-  const daily = snaps.filter(x => x.why === 'daily').slice(0, 7), other = snaps.filter(x => x.why !== 'daily').slice(0, 3);
-  snaps = daily.concat(other).sort((a, b) => b.at - a.at);
-  await saveSnaps(); if (!$('p-setup').classList.contains('hide')) renderSnaps();
+  if (why !== 'daily' && !force && snaps.some(x => x.why !== 'daily' && now - x.at < 15 * 60000)) return;   // several imports in a row need only one copy
+  let json = JSON.stringify(allData()); const size = json.length; let data = await snapPack(json); json = null;
+  const x = {id:uid(), day, at:now, why, size, zsize:typeof data === 'string' ? data.length : data.size, nq:bank.length, ns:students.length, np:papers.length};
+  try { await IDB.set('snap_' + x.id, data); }
+  catch(e) {   // phone storage full: remove the oldest copies and try once more
+    const old = snaps.slice().sort((a, b) => a.at - b.at); snaps = snaps.filter(y => y.id !== (old[0] && old[0].id)); if (old[0]) await IDB.del('snap_' + old[0].id).catch(() => {});
+    try { await IDB.set('snap_' + x.id, data); } catch(e2) { data = null; await saveSnaps().catch(() => {}); return; }
+  }
+  data = null; snaps.unshift(x); await trimSnaps();
+  if (!$('p-setup').classList.contains('hide')) renderSnaps();
+}
+async function loadSnaps(){
+  if (useLS) return [];
+  const idx = await IDB.get('snapIdx');
+  if (Array.isArray(idx)) return idx;
+  // first start after this update: the old all-in-one 'snaps' block is removed without reading it (reading it is what ran out of memory)
+  await IDB.del('snaps').catch(() => {}); await IDB.set('snapIdx', []).catch(() => {});
+  return [];
 }
 const autoSnap = () => { if (bank.length || students.length) makeSnap('daily').catch(() => {}); };
 setInterval(autoSnap, 60 * 60 * 1000);
@@ -4941,19 +4975,19 @@ const WHY = {daily:'Daily copy', before:'Before a big change'};
 function renderSnaps(){
   const box = $('snapList'); if (!box) return; box.textContent = '';
   if (useLS){ box.append(el('p', 'Automatic copies need the app’s full storage, which this browser has blocked.', 'hint')); return; }
-  if (!snaps.length){ box.append(el('p', 'The first copy is made today. One copy a day is kept for the last 7 days.', 'hint')); return; }
+  if (!snaps.length){ box.append(el('p', 'The first copy is made today. One copy a day is kept for the last 3 days, plus 2 copies made before big changes.', 'hint')); return; }
   snaps.forEach(x => {
-    const it = el('div', null, 'item'); it.append(el('div', `${WHY[x.why] || x.why} · ${new Date(x.at).toLocaleString('en-IN', {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}`, 'tag'), el('div', `${x.nq} questions · ${x.np} papers · ${x.ns} students · ${(x.size / 1024 / 1024).toFixed(1)} MB`));
+    const it = el('div', null, 'item'); it.append(el('div', `${WHY[x.why] || x.why} · ${new Date(x.at).toLocaleString('en-IN', {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}`, 'tag'), el('div', `${x.nq} questions · ${x.np} papers · ${x.ns} students · ${(x.size / 1024 / 1024).toFixed(1)} MB${x.zsize ? ` (saved as ${(x.zsize / 1024 / 1024).toFixed(1)} MB)` : ''}`));
     const b = el('div', null, 'b'), rs = el('button', 'Go back to this copy', 'small'), dl = el('button', 'Download', 'small');
     rs.onclick = async () => {
       if (!rs.dataset.sure){ rs.dataset.sure = 1; rs.textContent = 'Tap again: everything now will be replaced'; return; }
-      await makeSnap('before');
-      try { const j = JSON.parse(x.data); bank = j.bank || []; papers = j.papers || []; students = j.students || []; results = j.results || []; plan = Object.assign({tt:[], syl:{}, hw:[], rem:[], att:{}}, j.plan || {}); notes = j.notes || {}; if (Array.isArray(j.arch)) arch = j.arch; if (Array.isArray(j.libs)) libs = j.libs; if (j.settings) { S = Object.assign(S, j.settings); saveS(); }
+      await makeSnap('before', true).catch(() => {});
+      try { const j = JSON.parse(await snapRead(x)); bank = j.bank || []; papers = j.papers || []; students = j.students || []; results = j.results || []; plan = Object.assign({tt:[], syl:{}, hw:[], rem:[], att:{}}, j.plan || {}); notes = j.notes || {}; if (Array.isArray(j.arch)) arch = j.arch; if (Array.isArray(j.libs)) libs = j.libs; if (j.settings) { S = Object.assign(S, j.settings); saveS(); }
         saveBank(); savePapers(); saveStudents(); saveResults(); savePlan(); saveNotes(); saveArch(); saveLibs(); fillSetup(); fillMake(); renderSnaps();
         $('snapStatus').textContent = `Done. The app is back to ${new Date(x.at).toLocaleString('en-IN')}. (A copy of what you had just now was kept, in case you change your mind.)`;
       } catch(e) { $('snapStatus').textContent = 'That copy could not be read.'; }
     };
-    dl.onclick = () => saveFile(new Blob([x.data], {type:'application/json'}), `kcc-backup-${x.day}.json`);
+    dl.onclick = async () => { try { saveFile(new Blob([await snapRead(x)], {type:'application/json'}), `kcc-backup-${x.day}.json`); } catch(e) { $('snapStatus').textContent = 'That copy could not be read.'; } };
     b.append(rs, dl); it.append(b); box.append(it);
   });
 }
@@ -5074,7 +5108,7 @@ function fillFbUI(){
   if (!has) st.textContent = 'Step 1: paste the Firebase config and tap Save config.';
   else if (!on) st.textContent = 'Step 2: log in with your Google ID.';
   else { st.append(el('span', '☁ Cloud backup is ON', 'cloudok'), document.createTextNode(` · ${fbUser.email || fbUser.displayName || ''}`)); if (fbS.last) st.append(el('div', `Last saved from this phone: ${new Date(fbS.last).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}${fbDirty ? ' · new changes waiting' : ''}`, 'hint')); }
-  fbCloudInfo();
+  fbCloudInfo(); try { dsRender(); } catch(e) {}
 }
 $('fbCfgSave').onclick = () => {
   const c = parseFbCfg($('fbCfg').value);
@@ -5123,6 +5157,35 @@ $('fbToastLater').onclick = () => $('fbToast').classList.add('hide');
 document.addEventListener('visibilitychange', () => { if (document.hidden && fbUser && fbDirty && fbS.auto !== false) fbUpload(); });
 window.addEventListener('online', () => { if (fbUser && fbDirty && fbS.auto !== false) fbUpload(); });
 window.__kcc.fb = {parseFbCfg, gz, gunz, mergeBackup, get state(){ return fbS; }};
+
+/* ---------- DATA SAFETY: protected storage, recovery link, one place to see where data is kept ---------- */
+const dsWhen = t => t ? new Date(t).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}) : '';
+async function dsPersisted(){ try { return !!(navigator.storage && navigator.storage.persisted && await navigator.storage.persisted()); } catch(e) { return false; } }
+async function dsAskPersist(){ try { if (navigator.storage && navigator.storage.persist) return !!(await navigator.storage.persist()); } catch(e) {} return false; }
+function dsLinkUrl(){ const c = fbS.cfg; if (!c) return ''; return new URL('index.html', location.href.split('#')[0].split('?')[0]).href + '#join=' + btoa(JSON.stringify({k:c.apiKey, p:c.projectId, a:c.appId})).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_') + '&r=1'; }
+async function dsRender(){
+  const box = $('dsList'); if (!box) return;
+  const per = await dsPersisted(), row = (ok, t, sub) => { const it = el('div', null, 'item'); it.append(el('div', (ok ? '✅ ' : '⚠️ ') + t, 'tag')); if (sub) it.append(el('div', sub, 'hint')); return it; };
+  box.textContent = '';
+  box.append(row(per, per ? 'Storage protected' : 'Storage not protected yet', per ? 'Chrome will not remove app data by itself when the phone is low on space. (“Delete cookies and site data” still removes it.)' : 'Tap “Protect storage”. If Chrome says no, add the app to your home screen (Install) and open it from there a few times, then tap again.'));
+  box.append(row(!!(fbUser && fbS.last), fbUser ? 'Cloud backup on' : fbS.cfg ? 'Cloud: not logged in' : 'Cloud backup not set up', fbUser ? (fbS.last ? 'Last saved: ' + dsWhen(fbS.last) + (fbDirty ? ' · new changes waiting' : '') : 'Not saved yet') : 'Log in with Google in Cloud backup below.'));
+  const fresh = S.lastBackup && Date.now() - S.lastBackup < 15 * 864e5;
+  box.append(row(!!fresh, S.lastBackup ? 'Backup file saved ' + dsWhen(S.lastBackup) : 'No backup file saved yet', 'Use “Save backup to Google Drive / WhatsApp” below.'));
+  box.append(row(!!S.recLink, S.recLink ? 'Recovery link saved' : 'Recovery link not saved', S.recLink ? 'Open it if the app ever opens empty.' : 'Tap “Save my recovery link” and keep it in WhatsApp.'));
+  $('dsPersist').classList.toggle('hide', per); $('dsLink').disabled = !fbS.cfg;
+}
+$('dsPersist').onclick = async () => { const ok = await dsAskPersist(); $('dsStatus').textContent = ok ? 'Done. Storage is protected.' : 'Chrome did not allow it yet. Install the app to your home screen, use it for a few days, then try again.'; dsRender(); };
+$('dsLink').onclick = async () => {
+  const url = dsLinkUrl(); if (!url) return ($('dsStatus').textContent = 'Set up Cloud backup first (paste the Firebase config).');
+  const done = how => { S.recLink = Date.now(); saveS(); $('dsStatus').textContent = how; dsRender(); };
+  try { if (navigator.share){ await navigator.share({title:brandTxt() + ' recovery link', text:'My ' + brandTxt() + ' app recovery link. Open it if the app ever opens empty, then log in with Google:', url}); return done('Link shared. Keep that message safe.'); } } catch(e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); return done('Link copied. Paste it in WhatsApp “Message yourself” and send.'); } catch(e) {}
+  prompt('Copy this recovery link and keep it safe:', url); done('Keep the link you copied safe.');
+};
+// ask for protected storage on the first tap too (Chrome often allows it only after the user has used the page)
+document.addEventListener('click', function dsOnce(){ document.removeEventListener('click', dsOnce, true); dsAskPersist().then(() => dsRender()); }, true);
+window.addEventListener('appinstalled', () => dsAskPersist().then(() => dsRender()));
+setTimeout(dsRender, 1500);
 
 /* ---------- SUBJECTS: chapter lists per subject (CBSE / NCERT rationalised), editable per class ---------- */
 const MATHS = JSON.parse(JSON.stringify(CHAPTERS));
@@ -5216,7 +5279,7 @@ $('tcAdd').onclick = async () => {
   finally { $('tcAdd').disabled = false; }
 };
 // invite link: index.html#join=<config>  → fills the Firebase config for a new teacher
-(() => { const m = location.hash.match(/join=([\w-]+)/); if (!m) return; try { const j = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); if (j.k && j.p && j.a){ if (!fbS.cfg || fbS.cfg.projectId !== j.p){ fbS.cfg = {apiKey:j.k, authDomain:j.p + '.firebaseapp.com', projectId:j.p, storageBucket:'', messagingSenderId:'', appId:j.a}; saveFb(); } history.replaceState(null, '', location.href.split('#')[0]); setTimeout(() => { go('setup'); fbMsg('Welcome! Tap “Log in with Google” and choose the Gmail your institute added.'); $('fbCard').scrollIntoView({block:'start'}); }, 600); } } catch(e) {} })();
+(() => { const m = location.hash.match(/join=([\w-]+)/); if (!m) return; try { const j = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); if (j.k && j.p && j.a){ const rec = /[#&]r=1/.test(location.hash); if (!fbS.cfg || fbS.cfg.projectId !== j.p){ fbS.cfg = {apiKey:j.k, authDomain:j.p + '.firebaseapp.com', projectId:j.p, storageBucket:'', messagingSenderId:'', appId:j.a}; saveFb(); } if (rec && !S.setupDone){ S.setupDone = true; saveS(); } history.replaceState(null, '', location.href.split('#')[0]); setTimeout(() => { go('setup'); fbMsg(rec ? 'Recovery: tap “Log in with Google” with your own Gmail. Then tap “Bring it to this phone” to get all your data back.' : 'Welcome! Tap “Log in with Google” and choose the Gmail your institute added.'); $('fbCard').scrollIntoView({block:'start'}); }, 600); } } catch(e) {} })();
 fillSubjUI();
 
 /* ---------- STUDENT PORTAL: papers and files go to Firestore "pub"; students read them on student.html (no login) ---------- */
@@ -6773,7 +6836,7 @@ $('rCancel').onclick = () => { review = []; $('reviewCard').classList.add('hide'
 $('pCls').onchange = () => { $('fCls').value = $('pCls').value; fillChapList(); };
 window.__kcc.parsePdfLines = parsePdfLines; window.__kcc.pageLines = pageLines; window.__kcc.dropRepeats = dropRepeats;
 
-loadData().then(async () => { try { snaps = (useLS ? [] : (await IDB.get('snaps'))) || []; } catch(e) { snaps = []; } setTimeout(() => { autoSnap(); backupDueCheck(); }, 1500); if (fbS.cfg) fbInit().catch(e => fbMsg(fbErr(e), true)); $('ntBar').append(makeMathBar()); fillFolderSelects(); fillChapList(); renderFormTags(); mcqShow(); fillMake(); renderHome(); });
+loadData().then(async () => { try { snaps = await loadSnaps(); } catch(e) { snaps = []; } setTimeout(() => { autoSnap(); backupDueCheck(); }, 1500); if (fbS.cfg) fbInit().catch(e => fbMsg(fbErr(e), true)); $('ntBar').append(makeMathBar()); fillFolderSelects(); fillChapList(); renderFormTags(); mcqShow(); fillMake(); renderHome(); });
 /* ---------- FIRST-RUN SETUP: shown once on a new phone ---------- */
 let wzAt = 1;
 function wzShow(n){ wzAt = n; [1, 2, 3].forEach(i => $('wz' + i).classList.toggle('hide', i !== n)); $('wzStep').textContent = `Step ${n} of 3`; $('wzBack').style.visibility = n > 1 ? '' : 'hidden'; $('wzNext').textContent = n === 3 ? 'Start using the app' : 'Next'; $('wzStatus').textContent = ''; $('wz').scrollTop = 0; }
