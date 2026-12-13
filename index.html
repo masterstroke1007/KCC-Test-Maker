@@ -5121,34 +5121,85 @@ function fbInit(){
   return fbReady;
 }
 const fbCol = () => firebase.firestore().collection('users').doc(fbUser.uid).collection('backup');
-async function fbMeta(){ const d = await withTO(fbCol().doc('meta').get(), 25000); fbMeta0 = d.exists ? d.data() : null; fbCloudInfo(); return fbMeta0; }
 async function gz(str){ const u = new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
 async function gunz(b){ const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
 const otherNewer = m => !!(m && m.dev !== fbS.dev && m.at > (fbS.last || 0));
+// The cloud copy is kept in separate parts: settings, students, results, planner, papers, other, and the question bank in 16 pieces.
+// Each part has a fingerprint; a save sends only the parts that changed. meta2 lists every part; it is written last, so a half-finished save never spoils the cloud copy.
+// (Older versions kept everything in one bundle under 'meta'. That copy is left untouched as a spare and is read only if meta2 is not there yet.)
+const BANK_PIECES = 16, PARTS = ['set','stu','res','plan','pap','misc'].concat([...Array(BANK_PIECES)].map((_, i) => 'b' + i.toString(16)));
+const PART_NAME = {set:'settings', stu:'students & fees', res:'results', plan:'attendance & planner', pap:'papers', misc:'notes & library'};
+function hashStr(str){ let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++){ const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36) + ':' + str.length; }
+const bankPiece = id => 'b' + (parseInt(hashStr(String(id)).split(':')[0].slice(-4), 36) % BANK_PIECES).toString(16);
+function partsOf(d){
+  const p = {set:d.settings, stu:d.students, res:d.results, plan:d.plan, pap:d.papers, misc:{notes:d.notes, arch:d.arch, libs:d.libs}};
+  for (let i = 0; i < BANK_PIECES; i++) p['b' + i.toString(16)] = [];
+  (d.bank || []).forEach(q => p[bankPiece(q.id)].push(q));
+  return p;
+}
+const partJson = v => JSON.stringify(v === undefined ? null : v);
+async function fbMeta(){
+  let d = await withTO(fbCol().doc('meta2').get(), 25000);
+  if (d.exists) fbMeta0 = d.data();
+  else { d = await withTO(fbCol().doc('meta').get(), 25000); fbMeta0 = d.exists ? Object.assign({legacy:true}, d.data()) : null; }
+  fbCloudInfo(); return fbMeta0;
+}
 async function fbUpload(){
   if (!fbUser || fbBusy) return false;
   fbBusy = true; clearTimeout(fbTimer); fillFbUI();
   try {
     fbMsg('Saving to cloud…');
     let meta = await fbMeta();
-    if (otherNewer(meta)){ await fbPull(meta, true); meta = fbMeta0; }   // another phone saved after us: take its data in first
-    const json = JSON.stringify(allData()), body = canGz ? await gz(json) : json, ver = uid(), n = Math.max(1, Math.ceil(body.length / CHUNK));
-    for (let i = 0; i < n; i++){ if (n > 1) fbMsg(`Saving to cloud… part ${i + 1} of ${n}`); await withTO(fbCol().doc(`${ver}_${i}`).set({ver, i, d:body.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000); }
-    const at = Date.now();
-    await withTO(fbCol().doc('meta').set({ver, n, z:canGz, at, dev:fbS.dev, size:json.length, nq:bank.length, ns:students.length, np:papers.length, nr:results.length}), 30000);
-    if (meta && meta.ver && meta.ver !== ver) for (let i = 0; i < (meta.n || 0); i++) fbCol().doc(`${meta.ver}_${i}`).delete().catch(() => {});
-    fbMeta0 = {ver, n, z:canGz, at, dev:fbS.dev, nq:bank.length, ns:students.length, np:papers.length, nr:results.length};
+    if (otherNewer(meta)){ await fbPull(meta, true, true); meta = fbMeta0; }   // another phone saved after us: take its changes in first
+    const old = meta && !meta.legacy ? (meta.parts || {}) : {}, parts = partsOf(allData()), ver = uid(), map = {}, todo = [];
+    let size = 0;
+    for (const k of PARTS){ const json = partJson(parts[k]), h = hashStr(json); size += json.length; if (old[k] && old[k].h === h) map[k] = old[k]; else todo.push({k, json, h}); }
+    for (let t = 0; t < todo.length; t++){
+      const {k, json, h} = todo[t], body = canGz ? await gz(json) : json, n = Math.max(1, Math.ceil(body.length / CHUNK));
+      fbMsg(`Saving to cloud… ${PART_NAME[k] || 'question bank'} (${t + 1} of ${todo.length})`);
+      for (let i = 0; i < n; i++) await withTO(fbCol().doc(`p_${k}_${ver}_${i}`).set({k, ver, i, d:body.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000);
+      map[k] = {ver, n, h, z:canGz, size:json.length}; todo[t].json = null;
+    }
+    const at = Date.now(), info = {v:3, parts:map, at, dev:fbS.dev, size, nq:bank.length, ns:students.length, np:papers.length, nr:results.length};
+    if (todo.length || !meta || meta.legacy) await withTO(fbCol().doc('meta2').set(info), 30000);
+    for (const {k} of todo){ const o = old[k]; if (o && o.ver) for (let i = 0; i < (o.n || 0); i++) fbCol().doc(`p_${k}_${o.ver}_${i}`).delete().catch(() => {}); }
+    fbMeta0 = todo.length || !meta || meta.legacy ? info : meta;
     fbS.last = at; saveFb(); fbDirty = false; store('kccFbDirty', false); clearTimeout(fbTimer);
-    fbMsg('Saved to cloud ✓'); $('hBackup') && !$('p-home').classList.contains('hide') && renderHome(); $('bkToast').classList.add('hide');
+    fbMsg(todo.length ? `Saved to cloud ✓ (sent only what changed: ${todo.length} of ${PARTS.length} parts)` : 'Cloud is up to date ✓');
+    $('hBackup') && !$('p-home').classList.contains('hide') && renderHome(); $('bkToast').classList.add('hide');
     return true;
   } catch(e) { fbMsg(fbErr(e), true); return false; }
   finally { fbBusy = false; fillFbUI(); }
 }
-async function fbPull(meta, quiet){
-  meta = meta || await fbMeta(); if (!meta) { fbMsg('There is nothing in the cloud yet.'); return ''; }
+// read one part (all its pieces) from the cloud
+async function fbReadPart(k, p){
+  let body = '';
+  for (let i = 0; i < p.n; i++){ const d = await withTO(fbCol().doc(`p_${k}_${p.ver}_${i}`).get(), 90000); if (!d.exists) throw {code:'incomplete'}; body += d.data().d; }
+  return JSON.parse(p.z ? await gunz(body) : body);
+}
+async function fbPullLegacy(meta){
   let body = '';
   for (let i = 0; i < meta.n; i++){ fbMsg(`Reading the cloud copy… ${meta.n > 1 ? `part ${i + 1} of ${meta.n}` : ''}`); const d = await withTO(fbCol().doc(`${meta.ver}_${i}`).get(), 90000); if (!d.exists) throw {code:'incomplete'}; body += d.data().d; }
-  const j = JSON.parse(meta.z ? await gunz(body) : body), got = await mergeBackup(j);
+  return JSON.parse(meta.z ? await gunz(body) : body);
+}
+// onlyDiff: read only the parts that are different from this phone
+async function fbPull(meta, quiet, onlyDiff){
+  meta = meta || await fbMeta(); if (!meta) { fbMsg('There is nothing in the cloud yet.'); return ''; }
+  let j;
+  if (meta.legacy) j = await fbPullLegacy(meta);
+  else {
+    const all = meta.parts || {}, loc = onlyDiff ? partsOf(allData()) : null;
+    const keys = Object.keys(all).filter(k => !onlyDiff || hashStr(partJson(loc[k])) !== all[k].h);
+    j = {app:'kcc-test-maker', v:3, bank:[]};
+    for (let t = 0; t < keys.length; t++){
+      const k = keys[t]; fbMsg(`Reading the cloud copy… ${PART_NAME[k] || 'question bank'} (${t + 1} of ${keys.length})`);
+      const v = await fbReadPart(k, all[k]);
+      if (k[0] === 'b' && k.length === 2){ if (Array.isArray(v)) j.bank = j.bank.concat(v); }
+      else if (k === 'set') j.settings = v; else if (k === 'stu') j.students = v; else if (k === 'res') j.results = v; else if (k === 'plan') j.plan = v; else if (k === 'pap') j.papers = v;
+      else if (k === 'misc' && v){ j.notes = v.notes; j.arch = v.arch; j.libs = v.libs; }
+    }
+  }
+  const got = await mergeBackup(j);
   fbS.last = Math.max(fbS.last || 0, meta.at); saveFb();
   if (!quiet){ fillSetup(); const on = document.querySelector('#nav button.on'); if (on && on.dataset.p !== 'setup') on.click(); else { fillMake(); fillFbUI(); } }
   else if (!$('p-home').classList.contains('hide')) renderHome();
@@ -5158,7 +5209,7 @@ async function fbAfterLogin(){
   try {
     const meta = await fbMeta();
     if (otherNewer(meta)){ $('fbToastText').textContent = `Your cloud has data saved from another phone on ${new Date(meta.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}: ${meta.nq} questions, ${meta.ns} students, ${meta.np} papers.`; $('fbToast').classList.remove('hide'); }
-    else if (!meta || fbDirty) fbUpload();
+    else if (!meta || meta.legacy || fbDirty) fbUpload();
   } catch(e) { fbMsg(fbErr(e), true); }
 }
 function fbCloudInfo(){
