@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “core” — Shared helpers · Err (errors + Problems log) · UI (reusable pieces) · Store (all data) · Safe/esc (escaping, cleaning) · Net (online/offline) · retry · Dep (internet libraries) · status pill
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
 const $ = id => document.getElementById(id);
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
 const TYPES = {A:['Multiple Choice Questions','MCQ'],B:['Very Short Answer Questions','VSA'],C:['Short Answer Questions','SA'],D:['Long Answer Questions','LA'],E:['Case Study Based Questions','Case']};

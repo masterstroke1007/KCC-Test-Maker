@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “lock” — App lock (PIN), erase phone
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
 /* ---------- APP LOCK (PIN): 6-digit PIN, data encrypted with it (see VAULT), wrong tries remembered even after closing the app ---------- */
 const LOCK_KEY = 'kccLock', FAIL_KEY = 'kccLockFails', PIN_LEN = 6;
 let lockCfg = VAULT.cfg, hiddenAt = 0, pinBuf = '', pinMode = 'unlock', pinFirst = '', pinNext = null, pinForced = false, pinBusy = false, lastAct = Date.now();

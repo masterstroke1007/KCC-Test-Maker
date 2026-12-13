@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “make” — Make paper wizard, My papers
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
 /* ---------- MAKE ---------- */
 const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } };
 function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && usable(q) && (!S.chapters.length || S.chapters.includes(q.ch))); }
@@ -557,10 +557,10 @@ function swapChoices(row, si, qi){
   const pool = eligible(sec.key).filter(q => !inPaper.has(q.id));
   if (!pool.length) return status(`No other Section ${sec.key} questions left in the bank for these chapters.`, true);
   const list = pool.map(q => [matchScore(q, t), q]).sort((x, y) => x[0] - y[0]).slice(0, 6).map(x => x[1]);
-  const box = el('div', null, 'pickBox'); box.style.cssText = 'grid-column:1/-1;border:1px solid #ccc;border-radius:8px;padding:6px;margin-top:6px';
+  const box = el('div', null, 'pickBox'); box.style.cssText = 'grid-column:1/-1;border:1px solid var(--grey-2);border-radius:8px;padding:6px;margin-top:6px';
   box.append(el('div', 'Tap “Use” on the question you want:', 'hint'));
   list.forEach(q => {
-    const r = el('div'); r.style.cssText = 'border-top:1px solid #eee;padding:6px 0';
+    const r = el('div'); r.style.cssText = 'border-top:1px solid var(--grey);padding:6px 0';
     r.append(elM('div', qText(q)), el('div', `${q.ch || ''} · ${q.diff || 'Medium'}${q.used ? ` · used ${q.used}×` : ' · fresh'}`, 'tag'));
     const u = el('button', 'Use', 'small'); u.onclick = () => { sec.qs[qi] = clone(q); sec.qs = sec.qs.filter(x => !x.ar).concat(sec.qs.filter(x => x.ar)); status('Question replaced.'); afterEdit(); };
     r.append(u); box.append(r);

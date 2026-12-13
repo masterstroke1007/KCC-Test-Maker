@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “nav” — Screens, back button, Home dashboard
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
 /* ---------- navigation ---------- */
 $('nav').addEventListener('click', e => {
   const btn = e.target.closest('button'), p = btn && btn.dataset.p; if (!p) return;
@@ -14,7 +14,7 @@ $('nav').addEventListener('click', e => {
 });
 
 const HELP = {
-  home:['Home', ['“Today’s work” lists what is still to do: attendance not marked, fees overdue, questions in Draft, backup. Tap the button on a line to do it.', 'Search at the top finds questions, students, papers and results.', 'Quick actions open the most used screens.']],
+  home:['Dashboard', ['The 6 cards show today’s key numbers; tap a card to open that work.', 'Below: recent activities, upcoming tests (from Planner reminders of type “Test”), fee collection and the performance graph.', '⚡ in the profile card opens Quick actions, 🔍 searches everything.', 'Menu: on the phone use the bar at the bottom (6 groups) or ☰ for the full list; on a big screen the menu is on the left.']],
   make:['Make paper', ['Start screen: tap New test, New worksheet or Booklet – this clears the old ticks and starts fresh. “Continue” takes you back to unfinished work.', 'Step 1 Setup: how to make it (Random / Choose myself / Blueprint), class, title, pattern and sets.', 'Step 2 Questions: tap a book tab (NCERT, Exemplar, PYQ…), open a chapter and tick questions. The bar at the bottom shows marks against the pattern. Tap “Selected” to see every ticked question section-wise and remove any with ✕.', 'Step 3 Paper: preview, then Swap / Edit / Remove any question and tap Download paper. Answer key, solutions and Layout & print settings are in the folding boxes.', 'To change a saved paper, tap “Edit questions” on it (Start screen or My papers). Its questions come back ticked in step 2; add or remove, then tap Make paper. Saving keeps the older version too.', 'Open “Paper check” before downloading: it checks marks, answers, repeats, chapter coverage, A-R, case studies and time.']],
   bank:['Question bank', ['Add one question with the form, or import many from PDF, Word or pasted text – you check them before they are saved.', 'Set chapter, level, typology and (Class X) Standard / Basic for each question. Use “Change shown questions” to set them for many at once.', '“Find similar questions” shows near-duplicates. Archive keeps a question but never uses it in papers.']],
   papers:['My papers', ['Paper library: tap a tab (PYQ, CBSE sample paper, Mock test, Pre-board) to see those papers. Open, share or publish any of them for students.', 'Papers are saved here when you download or share them. Open one to change it, or make a copy.', 'Archive old papers to keep the list short – they stay safe under “Archived”.']],
@@ -41,7 +41,7 @@ const navCur = () => ({p: ['home','make','bank','papers','stud','setup','office'
 const navSame = (a, b) => !!(a && b && a.p === b.p && (a.p !== 'stud' || a.st === b.st));
 function navSaveScroll(){ const h = history.state; if (h && h.kcc && !h.root) try { history.replaceState({...h, y: window.scrollY}, ''); } catch(e){} }
 function navPush(){ if (navBusy) return; const c = navCur(), h = history.state; if (h && h.kcc && !h.root && navSame(h, c)) return; try { history.pushState({kcc:1, ...c, y:0}, ''); } catch(e){} }
-function navToast(t){ let d = $('navToast'); if (!d){ d = el('div', null); d.id = 'navToast'; d.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b2a5e;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:200;box-shadow:0 4px 14px #0004;pointer-events:none;transition:opacity .3s;white-space:nowrap'; document.body.append(d); } d.textContent = t; d.style.opacity = '1'; clearTimeout(d._t); d._t = setTimeout(() => d.style.opacity = '0', 1800); }
+function navToast(t){ let d = $('navToast'); if (!d){ d = el('div', null); d.id = 'navToast'; d.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:200;box-shadow:0 4px 14px #0004;pointer-events:none;transition:opacity .3s;white-space:nowrap'; document.body.append(d); } d.textContent = t; d.style.opacity = '1'; clearTimeout(d._t); d._t = setTimeout(() => d.style.opacity = '0', 1800); }
 window.addEventListener('popstate', e => {
   const h = e.state;
   if (h && h.kcc && h.root){
@@ -67,33 +67,10 @@ function brand(){
 }
 function renderHome(){
   brand();
-  const h = new Date().getHours(), name = (S.teacher || '').trim();
-  $('hHi').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (name ? ', ' + name : '');
-  $('hDate').textContent = new Date().toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-  $('hSlogan').textContent = S.slogan || '';
-  const done = papers.filter(x => x.status === 'done'), ws = done.filter(x => x.settings && x.settings.mode === 'worksheet').length;
-  const tiles = [[bank.length, 'Questions', 'bank', '📚', 'c1'], [done.length - ws, 'Tests made', 'papers', '📝', 'c2'], [ws, 'Worksheets', 'papers', '📄', 'c3'], [students.filter(x => !x.left).length, 'Students', 'stud', '👥', 'c5']];
-  const t = $('hTiles'); t.textContent = '';
-  tiles.forEach(([n, l, p, ic, c]) => { const b = el('button', null, 'tile'), v = el('div', null, 'tv'); v.append(el('b', String(n)), el('span', l)); b.append(el('span', ic, 'ic ' + c), v); b.onclick = () => go(p); t.append(b); });
-  const q = $('hQuick'); q.textContent = ''; q.classList.add('icons');
-  const IC = {'New test':['📝','c1'], 'New worksheet':['📄','c3'], 'Add question':['➕','c2'], 'Import PDF':['📥','c6'], 'Attendance':['✅','c3'], 'Enter marks':['✏️','c7'], 'Results':['📊','c5'], 'Planner':['🗓️','c6'], 'Fees':['💰','c2'], 'Toppers':['🏆','c7'], 'Doubts':['❓','c4'], 'Enquiries':['📞','c1'], 'Save backup':['💾','c8'], 'Restore backup':['♻️','c8'], 'Lock app':['🔒','c1']};
-  [['New test', () => mkNew('test')], ['New worksheet', () => mkNew('worksheet')],
-   ['Add question', () => { go('bank'); setTimeout(() => $('formTitle').scrollIntoView({behavior:'smooth'}), 60); }], ['Import PDF', () => { go('bank'); setTimeout(() => $('pdfCard').scrollIntoView({behavior:'smooth'}), 60); }],
-   ['Attendance', () => { stTab = 'att'; go('stud'); }], ['Enter marks', () => { stTab = 'marks'; go('stud'); }], ['Results', () => { stTab = 'res'; go('stud'); }], ['Planner', () => { stTab = 'plan'; go('stud'); }],
-   ['Fees', () => { stTab = 'fees'; go('stud'); }], ['Toppers', () => { ofTab = 'top'; go('office'); }], ['Doubts', () => { ofTab = 'doubt'; go('office'); }], ['Enquiries', () => { ofTab = 'enq'; go('office'); }],
-   ['Save backup', () => $('bkShare').click()], ['Restore backup', () => { go('setup'); setTimeout(() => $('bkLoad').scrollIntoView({behavior:'smooth', block:'center'}), 60); }]].concat(lockCfg ? [['Lock app', () => showLock('unlock')]] : [])
-    .forEach(([l, f]) => { const b = el('button'); b.type = 'button'; const [ic, c] = IC[l] || ['•', 'c8']; b.append(el('span', ic, 'ic ' + c), el('span', l)); b.onclick = f; q.append(b); });
   const days = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 864e5) : null, bk = $('hBackup');
   bk.classList.toggle('hide', cloudFresh() || !(bank.length && (days === null || days >= 7)));
-  bk.textContent = ''; bk.append(el('b', days === null ? 'No backup yet. ' : `Last backup ${days} days ago. `), document.createTextNode('Your questions, students and marks are kept only on this phone. Tap “Save backup” and keep it in Google Drive or WhatsApp.'));
-  homeToday();
-  const r = $('hRecent'); r.textContent = '';
-  if (!papers.some(x => !x.arch)) r.append(el('p', 'No papers yet. Tap “New test” to make one.', 'hint'));
-  papers.filter(x => !x.arch).slice(0, 5).forEach(x => { const it = el('div', null, 'item'), top = el('div'); top.append(el('span', x.status === 'draft' ? 'Draft' : 'Generated', 'badge' + (x.status === 'draft' ? ' d' : '')), el('b', x.name)); it.append(top, el('div', `${new Date(x.date).toLocaleDateString('en-IN', {day:'numeric', month:'short'})} · Class ${x.cls} · ${x.marks} marks · ${x.nq} questions`, 'tag')); const b = el('div', null, 'b'), op = el('button', 'Open', 'small'); op.onclick = () => openPaper(x, false); b.append(op); it.append(b); r.append(it); });
-  const tb = $('hBank'); tb.textContent = ''; const hr = el('tr'); hr.append(el('th', 'Class'), ...Object.keys(TYPES).map(k => el('th', k)), el('th', 'All')); tb.append(hr);
-  ['IX','X','XI','XII'].filter(c => bank.some(q => q.cls === c)).forEach(c => { const tr = el('tr'), src = bank.filter(q => q.cls === c); tr.append(el('td', 'Class ' + c), ...Object.keys(TYPES).map(k => el('td', String(src.filter(q => q.sec === k).length))), el('td', String(src.length))); tb.append(tr); });
-  if (!bank.length){ const tr = el('tr'); tr.append(el('td', 'No questions yet.')); tb.append(tr); }
-  const hf = $('hFolders'); hf.textContent = '';
-  folderList().forEach(f => { const n = bank.filter(q => q.fd === f).length; if (!n) return; const b = el('button', `${f} (${n})`); b.type = 'button'; b.onclick = () => { go('bank'); $('lFd').value = f; renderList(); }; hf.append(b); });
+  bk.textContent = ''; bk.append(el('b', days === null ? 'No backup yet. ' : `Last backup ${days} days ago. `), document.createTextNode('Your questions, students and marks are kept only on this phone. Keep a copy in Google Drive or WhatsApp. '));
+  bk.append(UI.btn('Save backup', 'small main', () => $('bkShare').click()));
+  renderDash();   // see kcc-dash.js
 }
 KCCAPP.mods.push("nav");

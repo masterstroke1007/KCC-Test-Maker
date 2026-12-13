@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “output” — Paper design, Word, PDF, paper check, blueprint, sharing
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
 /* ---------- KCC designed style: drawn header, banner, section headings, watermark ---------- */
 const NAVY = '#1b2a5e', YEL = '#f5c518', CREAM = '#fff4cc', FC = '"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TYPE_LONG = {A:'MCQs', B:'Very Short Answer Type', C:'Short Answer Type', D:'Long Answer Type', E:'Case Study / Competency Based'};

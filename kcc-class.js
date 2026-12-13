@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “class” — Students, sessions, fees, marks, attendance, planner
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
 /* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */
@@ -272,7 +272,7 @@ function fillResSelect(id){
 }
 function renderResult(){
   const r = fillResSelect('rsTest'), t = $('rsTable'), tl = $('rsTiles'); t.textContent = ''; tl.textContent = '';
-  if (!r){ t.append(el('tr')).append(el('td', 'Enter marks first (Enter marks tab).')); return; }
+  if (!r){ const tr = el('tr'); tr.append(el('td', 'Enter marks first (Enter marks tab).')); t.append(tr); return; }
   const {rows, sat} = resRows(r), avg = sat.length ? sat.reduce((a, x) => a + x.t, 0) / sat.length : 0, pass = sat.filter(x => x.p >= 33).length;
   [[`${sat.length}/${rows.length}`, 'Appeared'], [sat.length ? `${Math.round(avg * 10) / 10}` : '—', `Average (${pct(avg, r.max)}%)`], [sat.length ? sat[0].t : '—', sat.length ? 'Highest · ' + sat.filter(x => x.t === sat[0].t).map(x => x.s.name).join(', ') : 'Highest'], [sat.length ? sat[sat.length - 1].t : '—', 'Lowest'], [sat.length ? `${Math.round(pass / sat.length * 100)}%` : '—', `Passed (33%+): ${pass}`]]
     .forEach(([a, b]) => { const d = el('div', null, 'tile'); d.append(el('b', String(a)), el('span', b)); tl.append(d); });
@@ -757,7 +757,7 @@ function qbRender(){
   const tot = qbDraft.reduce((t, q) => t + q.max, 0), withCh = qbDraft.filter(q => q.ch).length;
   box.append(el('p', `${qbDraft.length} questions · ${tot} marks · chapter set for ${withCh} of ${qbDraft.length}`, 'total'));
   qbDraft.forEach((q, k) => {
-    const r = el('div'); r.style.cssText = 'display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee';
+    const r = el('div'); r.style.cssText = 'display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--grey)';
     const lab = el('b', `Q${q.n} · ${q.sec ? 'Sec ' + q.sec + ' · ' : ''}${q.max} m${q.type ? ' · ' + q.type : ''}`); lab.style.fontSize = '14px';
     const ch = el('select'); ch.setAttribute('aria-label', `Chapter of question ${q.n}`); qbChOpts(ch, q.ch); ch.onchange = () => { q.ch = ch.value; qbRender(); };
     const tp = el('input'); tp.type = 'text'; tp.placeholder = 'Topic (optional)'; tp.value = q.tp || ''; tp.setAttribute('aria-label', `Topic of question ${q.n}`); tp.oninput = () => q.tp = tp.value.trim(); tp.style.gridColumn = '2';

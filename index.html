@@ -6,13 +6,15 @@
 <title>KCC Teacher Pro</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+Math&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#1b2a5e">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- KCC type system: Inter (body), Poppins (headings), Noto Sans Math (maths when Cambria Math is not on the phone); Barlow Condensed only for the printed KCC paper design -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+Math&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#142B49">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="kcc.css?v=v41">
+<link rel="stylesheet" href="kcc.css?v=v44">
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
 <body>
@@ -26,12 +28,16 @@
     <div class="bar" style="justify-content:center;margin-top:10px"><button type="button" id="lkForgot" class="small">Forgot PIN?</button><button type="button" id="lkCancel" class="small hide">Cancel</button></div>
     <div id="lkRec" class="hide"><label for="lkRecIn" style="color:#fff">Recovery code</label><input type="text" id="lkRecIn" placeholder="e.g. ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" id="lkRecGo" class="main full" style="margin-top:8px">Unlock and set a new PIN</button>
       <button type="button" id="lkWipeShow" class="small" style="margin-top:12px">Lost the recovery code too?</button>
-      <div id="lkWipe" class="hide" style="color:#d6dcf0;font-size:14px;margin-top:8px"><p style="margin:0 0 8px">Your data on this phone cannot be opened without the PIN or recovery code. You can erase this phone’s copy and get everything back from your cloud backup (log in with Google).</p><button type="button" id="lkWipeGo" class="small" style="border-color:#ff8a80;color:#ffcdd2">Erase this phone’s data</button></div></div>
+      <div id="lkWipe" class="hide" style="color:var(--on-navy-soft);font-size:14px;margin-top:8px"><p style="margin:0 0 8px">Your data on this phone cannot be opened without the PIN or recovery code. You can erase this phone’s copy and get everything back from your cloud backup (log in with Google).</p><button type="button" id="lkWipeGo" class="small" style="border-color:var(--bad);color:var(--bad-soft)">Erase this phone’s data</button></div></div>
   </div>
 </div>
 
+<nav id="sideNav" class="sidenav" aria-label="Main menu"></nav>
+<nav id="botNav" class="botnav" aria-label="Main menu"></nav>
+<div id="grpSheet" class="hide" role="dialog" aria-modal="true" aria-label="Menu group"><div id="grpBody"></div></div>
+<div id="drawer" class="hide" role="dialog" aria-modal="true" aria-label="All features"><div class="dwin"><div class="dwhead"><b>All features</b><button type="button" id="drawerClose" class="small" aria-label="Close menu">✕</button></div><div id="drawerList"></div></div></div>
 <header class="top">
-  <div class="brand"><div class="logo" id="brandLogo"></div><div class="bt"><h1>KCC Teacher Pro</h1><div class="sub" id="brandSub">Test &amp; Worksheet Maker</div></div><button class="install hide" id="install">Install app</button><button type="button" id="netPill" class="netpill ok" aria-live="polite">Online</button></div>
+  <div class="brand"><button type="button" id="navMenuBtn" class="menubtn" aria-label="Open the menu with all features" aria-controls="drawer">☰</button><div class="logo" id="brandLogo"></div><div class="bt"><h1>KCC Teacher Pro</h1><div class="sub" id="brandSub">Test &amp; Worksheet Maker</div></div><button class="install hide" id="install">Install app</button><button type="button" id="netPill" class="netpill ok" aria-live="polite">Online</button></div>
   <div class="nav" id="nav"><button data-p="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button data-p="make"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Make paper</span></button><button data-p="bank"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Question bank</span></button><button data-p="papers" class="nh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>My papers</span></button><button data-p="stud"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>Class</span></button><button type="button" id="navAtt" data-a="att"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="m8.5 12.5 2.3 2.3 4.7-4.7"/></svg><span>Attendance</span></button><button data-p="office" class="nh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/><path d="M9 10h6"/></svg><span>Office</span></button><button data-p="setup" class="nh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Settings</span></button><button type="button" id="navMore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></button></div>
 </header>
 <div id="bkToast" class="hide" role="status"><span><b>Backup due.</b> Your data is only on this phone. Save a copy to Google Drive or WhatsApp.</span><button type="button" id="bkToastGo" class="main small">Save now</button><button type="button" id="bkToastLater" class="small">Later</button></div>
@@ -41,27 +47,27 @@
 <div id="fbToast" class="hide" role="status"><span id="fbToastText"></span><button type="button" id="fbToastGo" class="main small">Bring it to this phone</button><button type="button" id="fbToastLater" class="small">Later</button></div>
 
 <!-- ============ HOME ============ -->
-<button type="button" id="helpBtn" aria-label="Help" style="position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;width:38px;height:38px;border-radius:50%;padding:0;font-weight:800;font-size:18px;background:#fff;color:#1b2a5e;border:2px solid #1b2a5e;box-shadow:0 2px 8px #0003"><span class="q">?</span><span class="t">How to use</span></button>
+<button type="button" id="helpBtn" aria-label="Help" style="position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;width:38px;height:38px;border-radius:50%;padding:0;font-weight:800;font-size:18px;background:#fff;color:var(--navy);border:2px solid var(--navy);box-shadow:0 2px 8px #0003"><span class="q">?</span><span class="t">How to use</span></button>
 <div id="mkBar" class="hide" role="status" aria-live="polite"><div class="mkt"><b id="mkMarks">0 marks</b><span id="mkSub"></span></div><button type="button" class="small hide" id="mkSel">Selected ▲</button><button type="button" class="main" id="mkGo">Make paper</button></div>
-<div id="selSheet" class="hide" style="position:fixed;inset:0;z-index:255;background:#0006" role="dialog" aria-modal="true" aria-labelledby="selTitle"><div style="position:absolute;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--bg,#f7f3ea);border-radius:16px 16px 0 0;padding:16px 16px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto"><div class="bar" style="margin:0"><h2 id="selTitle" class="grow" style="margin:0"></h2><button type="button" class="small" id="selClose">Close</button></div><div id="selBody"></div><div class="bar" style="margin-top:14px"><button type="button" class="small" id="selClear">Remove all</button><span class="grow"></span><button type="button" class="main" id="selDone">Done</button></div></div></div>
+<div id="selSheet" class="hide" style="position:fixed;inset:0;z-index:255;background:#0006" role="dialog" aria-modal="true" aria-labelledby="selTitle"><div style="position:absolute;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--bg,var(--bg));border-radius:16px 16px 0 0;padding:16px 16px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto"><div class="bar" style="margin:0"><h2 id="selTitle" class="grow" style="margin:0"></h2><button type="button" class="small" id="selClose">Close</button></div><div id="selBody"></div><div class="bar" style="margin-top:14px"><button type="button" class="small" id="selClear">Remove all</button><span class="grow"></span><button type="button" class="main" id="selDone">Done</button></div></div></div>
 <div id="exitSheet" class="hide" style="position:fixed;inset:0;z-index:270;background:#0007;display:grid;place-items:center;padding:20px" role="dialog" aria-modal="true" aria-labelledby="exTitle"><div class="card" style="max-width:380px;width:100%;margin:0"><h2 id="exTitle" style="margin-top:0">Paper not saved</h2><p id="exText" class="hint" style="font-size:15px"></p><div style="display:grid;gap:8px;margin-top:12px"><button type="button" class="main" id="exSave">Save as draft</button><button type="button" id="exLeave">Leave without saving</button><button type="button" id="exStay">Stay in the app</button></div></div></div>
-<div id="helpSheet" class="hide" style="position:fixed;inset:0;z-index:260;background:#0006" role="dialog" aria-label="Help"><div style="position:absolute;left:0;right:0;bottom:0;max-height:75vh;overflow:auto;background:var(--bg,#f7f3ea);border-radius:16px 16px 0 0;padding:16px 16px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto"><h2 id="helpTitle" style="margin-top:0"></h2><div id="helpBody"></div><button type="button" class="small" id="helpClose" style="margin-top:10px">Close</button></div></div>
+<div id="helpSheet" class="hide" style="position:fixed;inset:0;z-index:260;background:#0006" role="dialog" aria-label="Help"><div style="position:absolute;left:0;right:0;bottom:0;max-height:75vh;overflow:auto;background:var(--bg,var(--bg));border-radius:16px 16px 0 0;padding:16px 16px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto"><h2 id="helpTitle" style="margin-top:0"></h2><div id="helpBody"></div><button type="button" class="small" id="helpClose" style="margin-top:10px">Close</button></div></div>
 <div id="moreSheet" class="hide" style="position:fixed;inset:0;z-index:250;background:#0006" role="dialog" aria-label="More">
-  <div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg,#f7f3ea);border-radius:16px 16px 0 0;padding:14px 14px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto">
+  <div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg,var(--bg));border-radius:16px 16px 0 0;padding:14px 14px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto">
     <div class="qa" id="moreList"></div>
   </div>
 </div>
 <main class="wrap one" id="p-home">
-<section class="home">
-  <div class="hello"><div><div class="hi" id="hHi">Namaste</div><div class="hd" id="hDate"></div></div><div class="slogan" id="hSlogan"></div></div>
-  <div class="card"><input type="search" id="gSearch" placeholder="Search questions, students, papers, results…" aria-label="Search everything"><div id="gResults"></div></div>
-  <div class="card"><h2>Today’s work</h2><div id="hWork"></div><div id="hToday"></div></div>
-  <div class="tiles" id="hTiles"></div>
-  <div class="card"><h2>Quick actions</h2><div class="qa" id="hQuick"></div></div>
+<section class="home dash">
+  <div class="card prof" id="dProf"></div>
+  <div class="card hide" id="dSearchBox"><input type="search" id="gSearch" placeholder="Search questions, students, papers, results…" aria-label="Search everything"><div id="gResults"></div></div>
   <div class="card hide warnc" id="hBackup"></div>
-  <div class="twocol">
-    <div class="card"><h2>Recent papers</h2><div class="list" id="hRecent"></div></div>
-    <div class="card"><h2>Question bank</h2><table class="ov" id="hBank"></table><div class="chips" id="hFolders" style="margin-top:10px"></div></div>
+  <div class="kpis" id="dKpi"></div>
+  <div class="dgrid">
+    <div class="card"><h2>Recent activities</h2><div id="dAct"></div></div>
+    <div class="card"><h2>Upcoming tests</h2><div id="dTests"></div></div>
+    <div class="card"><h2>Fee collection</h2><div id="dFees"></div></div>
+    <div class="card"><h2>Student performance</h2><div id="dPerf"></div></div>
   </div>
 </section>
 </main>
@@ -284,7 +290,7 @@
     <label for="pFile">Choose a PDF or Word (.docx) file</label>
     <input type="file" id="pFile" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
     <p class="hint">Set the Class first. Chapter names are read from the PDF when it has chapter headings; otherwise the name above is used. Works with typed PDFs, one or two columns. Needs internet the first time. Scanned PDFs are read with text recognition (slower; check the text carefully).</p>
-    <div class="aibox" id="pAiBox" style="border:1px solid #d6dcf0;border-radius:10px;padding:8px 10px;margin-top:6px">
+    <div class="aibox" id="pAiBox" style="border:1px solid var(--on-navy-soft);border-radius:10px;padding:8px 10px;margin-top:6px">
       <label class="chk" style="margin:0"><input type="checkbox" id="pAi" checked> 🤖 Smart read with AI (exact maths, matrices, fractions; sorts questions from theory &amp; answers)</label>
       <p class="hint" id="pAiNote" style="margin:4px 0 0"></p>
       <div class="row" id="pAiOpts"><div><label for="pPg">Pages (optional)</label><input type="text" id="pPg" placeholder="all, or e.g. 3-12"></div><div><label>&nbsp;</label><label class="chk" style="margin:0"><input type="checkbox" id="pEx"> Also take solved examples (with solutions)</label></div></div>
@@ -618,7 +624,7 @@ Level: Hard</pre>
       <select id="qbPat"><option value="cbse80">CBSE board pattern – 80 marks, 38 questions</option><option value="custom">Make my own</option></select>
       <div id="qbCustom" class="hide" style="margin-top:6px"><p class="hint">One line per section: how many questions and marks for each.</p><div id="qbRows"></div><button class="small" id="qbAddRow">+ Add a section</button></div>
       <button class="small main" id="qbMake" style="margin-top:8px">Make the question list</button>
-      <div id="qbRange" class="hide" style="margin-top:10px;background:#f6f2e4;border-radius:10px;padding:8px">
+      <div id="qbRange" class="hide" style="margin-top:10px;background:var(--cream);border-radius:10px;padding:8px">
         <b>Quick fill:</b> set one chapter for many questions at once
         <div class="row"><div><label for="qbFrom">From Q</label><input type="number" id="qbFrom" min="1"></div><div><label for="qbTo">To Q</label><input type="number" id="qbTo" min="1"></div><div><label for="qbRCh">Chapter</label><select id="qbRCh"></select></div></div>
         <button class="small" id="qbRGo" style="margin-top:6px">Set chapter</button>
@@ -796,7 +802,7 @@ Level: Hard</pre>
 </main>
 <datalist id="batchList"></datalist>
 
-<div id="wz" class="hide" style="position:fixed;inset:0;z-index:300;background:var(--bg,#f7f3ea);overflow:auto;padding:16px 14px 40px">
+<div id="wz" class="hide" style="position:fixed;inset:0;z-index:300;background:var(--bg,var(--bg));overflow:auto;padding:16px 14px 40px">
   <div class="card" style="max-width:560px;margin:0 auto">
     <p class="hint" id="wzStep" style="margin:0"></p>
     <div id="wz1">
@@ -966,23 +972,25 @@ Level: Hard</pre>
 <datalist id="chapList"></datalist><datalist id="tpList"></datalist><datalist id="stpList"></datalist>
 <div id="printRoot"></div>
 
-<script>window.KCCAPP = {v:"v41", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "portal", "tools", "office", "start"]};</script>
-<script src="kcc-core.js?v=v41"></script>
-<script src="kcc-math.js?v=v41"></script>
-<script src="kcc-booklet.js?v=v41"></script>
-<script src="kcc-storage.js?v=v41"></script>
-<script src="kcc-nav.js?v=v41"></script>
-<script src="kcc-make.js?v=v41"></script>
-<script src="kcc-bank.js?v=v41"></script>
-<script src="kcc-setup.js?v=v41"></script>
-<script src="kcc-output.js?v=v41"></script>
-<script src="kcc-class.js?v=v41"></script>
-<script src="kcc-lock.js?v=v41"></script>
-<script src="kcc-backup.js?v=v41"></script>
-<script src="kcc-portal.js?v=v41"></script>
-<script src="kcc-tools.js?v=v41"></script>
-<script src="kcc-office.js?v=v41"></script>
-<script src="kcc-start.js?v=v41"></script>
+<script>window.KCCAPP = {v:"v44", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "portal", "tools", "office", "dash", "menu", "start"]};</script>
+<script src="kcc-core.js?v=v44"></script>
+<script src="kcc-math.js?v=v44"></script>
+<script src="kcc-booklet.js?v=v44"></script>
+<script src="kcc-storage.js?v=v44"></script>
+<script src="kcc-nav.js?v=v44"></script>
+<script src="kcc-make.js?v=v44"></script>
+<script src="kcc-bank.js?v=v44"></script>
+<script src="kcc-setup.js?v=v44"></script>
+<script src="kcc-output.js?v=v44"></script>
+<script src="kcc-class.js?v=v44"></script>
+<script src="kcc-lock.js?v=v44"></script>
+<script src="kcc-backup.js?v=v44"></script>
+<script src="kcc-portal.js?v=v44"></script>
+<script src="kcc-tools.js?v=v44"></script>
+<script src="kcc-office.js?v=v44"></script>
+<script src="kcc-dash.js?v=v44"></script>
+<script src="kcc-menu.js?v=v44"></script>
+<script src="kcc-start.js?v=v44"></script>
 <script>
 // Start-up check: every module file must have loaded, from the same update. If one is missing, old or broken, say so plainly.
 (function(){
@@ -990,7 +998,7 @@ Level: Hard</pre>
   if (!bad.length) return;
   var d = document.createElement('div');
   d.setAttribute('role', 'alert');
-  d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;color:#1b2a5e;padding:24px;font:16px/1.5 system-ui,sans-serif;overflow:auto';
+  d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;color:#142B49;padding:24px;font:16px/1.5 system-ui,sans-serif;overflow:auto';
   d.innerHTML = '<h2 style="margin-top:0">The app could not start</h2><p>These app files are missing, old or damaged:</p><p style="font:600 15px monospace"></p><p>Upload <b>all</b> files of the latest update to GitHub (index.html, kcc.css, sw.js and every kcc-….js file), wait 2 minutes, then close the app fully and open it again.</p><p>Your data is safe on this phone.</p><button type="button" style="font-size:17px;padding:10px 18px">Try again</button>';
   d.querySelector('p[style]').textContent = bad.map(function(n){ return 'kcc-' + n + '.js'; }).join(', ');
   d.querySelector('button').onclick = function(){ location.reload(); };

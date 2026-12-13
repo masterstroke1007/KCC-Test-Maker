@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “tools” — Images, Excel, AI helper, search, PDF/Word/AI import
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
 /* ---------- IMAGES: every A4 page as a PNG (for WhatsApp, status, printing a single page) ---------- */
 const MM = 96 / 25.4; // px per mm
 function stripPage(css){ // remove @page { … } blocks (they have nested braces)

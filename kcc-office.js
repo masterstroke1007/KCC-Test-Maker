@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “office” — Office: posters, certificates, ID cards, OCR
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
 /* ================= OFFICE: toppers poster, certificates, ID cards, birthdays, enquiries, expenses & salary ================= */
 let ofTab = 'top';
 const OF_TABS = [['top','Toppers'],['mist','Mistake sheets'],['doubt','Doubts'],['cert','Certificates'],['id','ID cards'],['bday','Birthdays'],['enq','Enquiries'],['exp','Expenses']];
@@ -246,7 +246,7 @@ function ofExp(box){
   const mon = inpt('month', '', m); mon.id = 'expM'; mon.onchange = () => { expM = mon.value || ym(); renderOffice(); };
   top.append(el('h2', 'Income & expenses'), lbl('Month', mon));
   const fees = feesIn(m), fin = fees.reduce((t, x) => t + (+x.p.amt || 0), 0), ex = plan.exp.filter(x => (x.date || '').startsWith(m)), fout = ex.reduce((t, x) => t + (+x.amt || 0), 0);
-  const tl = el('div', null, 'tiles'); [['Fees received', rs(fin), `${fees.length} payment${fees.length === 1 ? '' : 's'}`], ['Expenses', rs(fout), `${ex.length} entr${ex.length === 1 ? 'y' : 'ies'}`], [fin - fout >= 0 ? 'Saving' : 'Loss', rs(Math.abs(fin - fout)), monName(m)]].forEach(([a, b, c2]) => { const t = el('div', null, 'tile'); const bb = el('b', b); bb.style.cssText = 'display:block;font-size:18px;white-space:nowrap'; t.append(el('div', a, 'tag'), bb, el('div', c2, 'hint')); t.style.cssText = 'padding:8px;border:1px solid #ddd;border-radius:10px;background:#fff;min-width:0;overflow:hidden'; tl.append(t); });
+  const tl = el('div', null, 'tiles'); [['Fees received', rs(fin), `${fees.length} payment${fees.length === 1 ? '' : 's'}`], ['Expenses', rs(fout), `${ex.length} entr${ex.length === 1 ? 'y' : 'ies'}`], [fin - fout >= 0 ? 'Saving' : 'Loss', rs(Math.abs(fin - fout)), monName(m)]].forEach(([a, b, c2]) => { const t = el('div', null, 'tile'); const bb = el('b', b); bb.style.cssText = 'display:block;font-size:18px;white-space:nowrap'; t.append(el('div', a, 'tag'), bb, el('div', c2, 'hint')); t.style.cssText = 'padding:8px;border:1px solid var(--grey-2);border-radius:10px;background:#fff;min-width:0;overflow:hidden'; tl.append(t); });
   tl.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0'; top.append(tl);
   const byCat = {}; ex.forEach(x => byCat[x.cat] = (byCat[x.cat] || 0) + (+x.amt || 0));
   if (ex.length) top.append(el('p', Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${rs(v)}`).join(' · '), 'hint'));
@@ -428,7 +428,7 @@ function showReview(){
     sel.onchange = () => { r.sec = sel.value; if (r.sec === 'A' && !r.options){ r.options = ['','','','']; r.correct = -1; } showReview(); };
     top.append(keep, el('b', `Q${i+1}`), sel); if (r.ch) top.append(el('span', r.ch, 'tag')); if (r.tp) top.append(el('span', r.tp, 'tag')); if (r.page) top.append(el('span', 'page ' + r.page, 'tag')); if (r.dup) top.append(el('span', 'Already in bank', 'dup')); it.append(top);
     if (r.oos){ const od = el('div', '⚠ May be out of syllabus: ' + r.oos + ' – untick it if it is, or keep it (it is saved as Draft).', 'rvwarn'); od.style.color = '#a06800'; it.append(od); }
-    if (r.src){ const d = el('details'); d.open = true; d.append(el('summary', '📄 Original from the PDF / photo', 'hint')); const im = new Image(); im.src = r.src; im.alt = 'Original'; im.style.cssText = 'max-width:100%;display:block;margin:4px 0;border:1px solid #d6dcf0;border-radius:6px'; d.append(im); it.append(d); } if (r.sim){ const sd = el('div', 'Similar to: ' + r.sim, 'tag'); sd.style.color = '#a06800'; it.append(sd); }
+    if (r.src){ const d = el('details'); d.open = true; d.append(el('summary', '📄 Original from the PDF / photo', 'hint')); const im = new Image(); im.src = r.src; im.alt = 'Original'; im.style.cssText = 'max-width:100%;display:block;margin:4px 0;border:1px solid var(--on-navy-soft);border-radius:6px'; d.append(im); it.append(d); } if (r.sim){ const sd = el('div', 'Similar to: ' + r.sim, 'tag'); sd.style.color = '#a06800'; it.append(sd); }
     const ta = el('textarea'); ta.value = r.q; ta.style.minHeight = '70px'; ta.setAttribute('aria-label', 'Question text'); it.append(ta);
     if (r.img){ const im = new Image(); im.src = r.img.data; im.alt = 'Figure from the file'; im.style.cssText = 'max-width:60%;display:block;margin:6px 0'; const rm = el('button', 'Remove picture', 'small'); rm.onclick = () => { delete r.img; showReview(); }; it.append(im, rm); }
     const pv = el('div', null, 'rvpv'), warn = el('div', null, 'rvwarn'); let tmr = null;

@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “storage” — Phone storage (IndexedDB), encryption vault, settings, loading all data via Store
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
 // Bank and cover live in IndexedDB (room for figures); small settings stay in localStorage.
 const RAWDB = (() => {
   let dbp = null;
