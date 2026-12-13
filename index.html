@@ -347,6 +347,20 @@ details.mkMore>*:not(summary){margin-left:14px;margin-right:14px}details.mkMore[
 #selSheet .sq button{flex:0 0 auto;min-height:34px;width:34px;padding:0;border-radius:50%;color:var(--red);font-weight:800}
 #selSheet h3{margin:14px 0 2px;font-size:16px}
 #selSheet .src{font-size:12px;color:var(--soft)}
+#abBox{position:fixed;inset:0;z-index:60;background:rgba(10,14,30,.55);display:flex;align-items:flex-end;justify-content:center}
+#abBox.hide{display:none}
+#abBox .abIn{background:var(--bg);color:var(--ink);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px 22px}
+#abBox .abHead{display:flex;align-items:center;gap:8px;position:sticky;top:-14px;background:var(--bg);padding:6px 0 8px;z-index:1}
+#abBox .abHead b{flex:1;font-size:17px}
+#abBox .abTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
+#abBox .abTiles div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:var(--soft)}
+#abBox .abTiles b{display:block;font-size:18px;color:var(--ink)}
+#abBox .abMo{margin:8px 0 2px;font-weight:700;font-size:14px}
+#abBox .abDays{display:flex;flex-wrap:wrap;gap:5px}
+#abBox .abDays span{background:#fde2e4;color:#9b1c2c;border-radius:8px;padding:3px 8px;font:600 13px system-ui,sans-serif}
+#abBox .abRow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+#abBox .abWarn{background:#fde7c8;color:#7a4a00;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
+#abBox h3{margin:14px 0 4px;font-size:15px}
 </style>
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
@@ -1154,6 +1168,7 @@ Level: Hard</pre>
     <div class="bar" style="margin-top:10px"><button id="wzBack" type="button">Back</button><button class="main grow" id="wzNext" type="button">Next</button></div>
   </div>
 </div>
+<div id="abBox" class="hide" role="dialog" aria-modal="true" aria-label="Absent dates and missed tests"><div class="abIn" id="abIn"></div></div>
 <main class="wrap one hide" id="p-office">
 <section class="home">
   <div class="seg" id="ofTabs" style="margin-bottom:12px"></div>
@@ -3995,8 +4010,9 @@ function renderStuList(){
     const rp = el('button', 'Report', 'small'); rp.onclick = () => { stTab = 'ana'; anTab = 'stu'; $('anCls').value = s.cls; renderStud(); $('anStuSel').value = s.id; renderStuAna(); };
     const lv = el('button', s.left ? 'Back in class' : 'Mark as left', 'small'); lv.onclick = () => { s.left = !s.left; saveStudents(); renderStuList(); };
     const del = el('button', 'Delete', 'small'); del.onclick = () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again (marks also go)'; return; } makeSnap('before').catch(() => {}); students = students.filter(x => x.id !== s.id); results.forEach(r => delete r.marks[s.id]); saveStudents(); saveResults(); renderStuList(); };
-    b.append(ed, rp, lv, del);
-    if (viewArch){ b.textContent = ''; b.append(rp); }
+    const abB = el('button', 'Absent & tests', 'small'); abB.onclick = () => openAbsence(s);
+    b.append(abB, ed, rp, lv, del);
+    if (viewArch){ b.textContent = ''; b.append(abB, rp); }
     else if (s.pin && !s.left){ const sp = el('button', 'Send PIN', 'small'); sp.onclick = () => sendPin(s); const np = el('button', 'New PIN', 'small'); np.onclick = () => { if (!np.dataset.sure){ np.dataset.sure = 1; np.textContent = 'Tap again: old PIN stops'; return; } newPin(s); }; b.append(sp, np); }
     if (s.phone){ const w = el('a', 'WhatsApp', 'small btnlink'); w.href = 'https://wa.me/' + (s.phone.replace(/\D/g, '').length === 10 ? '91' : '') + s.phone.replace(/\D/g, ''); w.target = '_blank'; w.rel = 'noopener'; b.append(w); }
     it.append(b); list.append(it);
@@ -4746,6 +4762,58 @@ $('atPdf').onclick = () => {
   printReport(`${head}<h1>Attendance · Class ${cls}${bt ? ' · ' + escH(bt) : ''} · ${new Date(m + '-01T00:00').toLocaleDateString('en-IN', {month:'long', year:'numeric'})}</h1><table class="rc-t"><tr><th>Roll</th><th>Name</th><th>Classes held</th><th>Absent</th><th>Attendance</th></tr>${rows.map(x => `<tr${x.p != null && x.p < 75 ? ' class="low"' : ''}><td>${escH(x.s.roll || '')}</td><td style="text-align:left">${escH(x.s.name)}</td><td>${x.held}</td><td>${x.abs}</td><td>${x.p ?? '—'}${x.p != null ? '%' : ''}</td></tr>`).join('')}</table><p style="font-size:9pt;color:#555">Below 75% shown in red. ${dates.length} days marked.</p>`, `Attendance-${cls}-${m}`);
 };
 function attOf(s){ let held = 0, abs = 0; Object.keys(plan.att).forEach(k => { const [c, b] = k.split('|'); if (c !== s.cls || (b && b !== s.batch)) return; held++; if (plan.att[k].ab.includes(s.id)) abs++; }); return held ? {held, abs, p:Math.round((held - abs) / held * 100)} : null; }
+/* --- one tap: on which dates a student was absent, and which tests were missed --- */
+function stuJoined(s){ const t = parseInt(String(s.id || '').slice(0, -5), 36); return t > 1577836800000 && t <= Date.now() + 864e5 ? t : 0; }   // id starts with the time the student was added
+function absenceInfo(s){
+  const days = [];
+  Object.keys(plan.att).forEach(k => { const [c, b, d] = k.split('|'); if (c !== s.cls || (b && b !== s.batch)) return; days.push({d, ab:(plan.att[k].ab || []).includes(s.id)}); });
+  days.sort((a, b) => a.d.localeCompare(b.d));
+  const absDates = days.filter(x => x.ab).map(x => x.d);
+  let streak = 0; for (let i = days.length - 1; i >= 0 && days[i].ab; i--) streak++;   // absent on the last classes in a row
+  const joined = stuJoined(s), tests = results.filter(r => r.cls === s.cls && (!r.batch || r.batch === s.batch)).sort((a, b) => (a.date || 0) - (b.date || 0));
+  const missed = [], notEntered = [], given = [];
+  tests.forEach(r => { const m = r.marks[s.id]; if (m && m.ab) missed.push(r); else if (m && calcTotal(m, r) != null) given.push(r); else if (!joined || (r.date || 0) >= joined - 864e5) notEntered.push(r); });
+  return {held:days.length, absDates, streak, missed, notEntered, given, testsHeld:missed.length + given.length};
+}
+const abTestDate = r => r.dateText || (r.date ? new Date(r.date).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) : '');
+function absenceText(s, x){
+  const L = [`*${S.inst || 'Attendance report'}*`, `Student: ${s.name}${s.roll ? ' (Roll ' + s.roll + ')' : ''} · Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}`, ''];
+  L.push(x.held ? `Attendance: present ${x.held - x.absDates.length} of ${x.held} classes (${Math.round((x.held - x.absDates.length) / x.held * 100)}%)` : 'Attendance: not marked yet');
+  if (x.absDates.length){ L.push('Absent on:'); const by = {}; x.absDates.forEach(d => { const mo = new Date(d + 'T00:00').toLocaleDateString('en-IN', {month:'short', year:'numeric'}); (by[mo] = by[mo] || []).push(+d.slice(8)); }); Object.keys(by).forEach(mo => L.push(`• ${mo}: ${by[mo].join(', ')}`)); }
+  L.push('', x.testsHeld ? `Tests: appeared in ${x.given.length} of ${x.testsHeld}` : 'Tests: none yet');
+  if (x.missed.length){ L.push('Tests missed:'); x.missed.forEach(r => L.push(`• ${abTestDate(r)} – ${r.name}`)); }
+  if (S.teacher) L.push('', '– ' + S.teacher);
+  return L.join('\n');
+}
+function openAbsence(s){
+  const x = absenceInfo(s), box = $('abIn'); box.textContent = '';
+  const head = el('div', null, 'abHead'), cl = el('button', '✕ Close', 'small'); cl.onclick = closeAbsence; head.append(el('b', `${s.roll ? s.roll + '. ' : ''}${s.name}`), cl); box.append(head);
+  box.append(el('div', `Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}${viewArch ? ' · old session' : ''}`, 'hint'));
+  const pc = x.held ? Math.round((x.held - x.absDates.length) / x.held * 100) : null, tiles = el('div', null, 'abTiles');
+  [[pc == null ? '–' : pc + '%', 'Attendance'], [String(x.absDates.length), 'Days absent'], [String(x.missed.length), 'Tests missed']].forEach(([v, t]) => { const d = el('div'); d.append(el('b', v), document.createTextNode(t)); tiles.append(d); });
+  box.append(tiles);
+  if (x.streak >= 3) box.append(el('div', `⚠️ Absent in the last ${x.streak} classes in a row. Please call the parent.`, 'abWarn'));
+  if (pc != null && pc < 75) box.append(el('div', '⚠️ Attendance is below 75%.', 'abWarn'));
+  box.append(el('h3', `Absent dates (${x.absDates.length} of ${x.held} classes)`));
+  if (!x.held) box.append(el('p', 'No attendance marked for this class yet.', 'hint'));
+  else if (!x.absDates.length) box.append(el('p', 'Present in every class. 👍', 'hint'));
+  else { const by = {}; x.absDates.slice().reverse().forEach(d => { const mo = d.slice(0, 7); (by[mo] = by[mo] || []).push(d); });
+    Object.keys(by).forEach(mo => { box.append(el('div', new Date(mo + '-01T00:00').toLocaleDateString('en-IN', {month:'long', year:'numeric'}) + ` · ${by[mo].length} day${by[mo].length > 1 ? 's' : ''}`, 'abMo')); const ch = el('div', null, 'abDays'); by[mo].slice().reverse().forEach(d => ch.append(el('span', new Date(d + 'T00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric'})))); box.append(ch); }); }
+  box.append(el('h3', `Tests missed (${x.missed.length} of ${x.testsHeld})`));
+  if (!x.missed.length) box.append(el('p', x.testsHeld ? 'Gave every test. 👍' : 'No tests yet.', 'hint'));
+  x.missed.slice().reverse().forEach(r => { const row = el('div', null, 'abRow'); row.append(el('span', r.name), el('b', abTestDate(r))); box.append(row); });
+  if (x.notEntered.length){ box.append(el('h3', `Marks not entered (${x.notEntered.length})`), el('p', 'Tests of this class with no marks and no “Absent” for this student. Enter marks or mark Absent in “Enter marks”.', 'hint'));
+    x.notEntered.slice().reverse().forEach(r => { const row = el('div', null, 'abRow'); row.append(el('span', r.name), el('b', abTestDate(r))); box.append(row); }); }
+  const bar = el('div', null, 'bar'); bar.style.marginTop = '14px';
+  const ph = phoneOf(s), txt = absenceText(s, x);
+  if (ph){ const wa = el('button', 'Send to parent (WhatsApp)', 'main'); wa.onclick = () => window.open(waUrl(ph, txt), '_blank'); bar.append(wa); }
+  const sh = el('button', ph ? 'Share' : 'Share (WhatsApp)', ph ? '' : 'main'); sh.onclick = () => shareText(txt); bar.append(sh);
+  box.append(bar);
+  $('abBox').classList.remove('hide'); document.body.style.overflow = 'hidden';
+}
+function closeAbsence(){ $('abBox').classList.add('hide'); document.body.style.overflow = ''; }
+$('abBox').addEventListener('click', e => { if (e.target.id === 'abBox') closeAbsence(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('abBox').classList.contains('hide')) closeAbsence(); });
 /* --- planner --- */
 let plTab = 'tt', ttEdit = null;
 $('plTabs').onclick = e => { const v = e.target.dataset.v; if (!v) return; plTab = v; renderPlan(); };
