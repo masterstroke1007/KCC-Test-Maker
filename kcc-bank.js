@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “bank” — Question bank, maths keyboard, similar questions
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
 /* ---------- BANK ---------- */
 // Read a photo, shrink it, and keep whichever of JPEG/PNG is smaller.
 function readImage(file, maxSide, quality){

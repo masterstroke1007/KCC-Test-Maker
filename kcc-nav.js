@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “nav” — Screens, back button, Home dashboard
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
 /* ---------- navigation ---------- */
 $('nav').addEventListener('click', e => {
   const btn = e.target.closest('button'), p = btn && btn.dataset.p; if (!p) return;

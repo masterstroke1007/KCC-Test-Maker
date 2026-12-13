@@ -1,5 +1,5 @@
-/* KCC Teacher Pro · module “core” — Shared helpers · Err (one error handler + Problems log) · UI (reusable pieces) · Store (one register of all data) · Safe/esc/safeImg (escaping and cleaning of HTML, pictures, links)
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
+/* KCC Teacher Pro · module “core” — Shared helpers · Err (errors + Problems log) · UI (reusable pieces) · Store (all data) · Safe/esc (escaping, cleaning) · Net (online/offline) · retry · Dep (internet libraries) · status pill
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
 const $ = id => document.getElementById(id);
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
 const TYPES = {A:['Multiple Choice Questions','MCQ'],B:['Very Short Answer Questions','VSA'],C:['Short Answer Questions','SA'],D:['Long Answer Questions','LA'],E:['Case Study Based Questions','Case']};
@@ -189,4 +189,136 @@ const Safe = (() => {
     html(html){ const d = document.createElement('div'); d.append(frag(html)); return d.innerHTML; }
   };
 })();
+
+/* ---------- NETWORK: is the phone really online? ----------
+   navigator.onLine only says “Wi-Fi/data is on”; Net.check() asks the app's own website, so “online” means the internet really works.
+   Net.on(fn) runs fn whenever it changes; the pill at the top (Online / Offline / Saving…) always shows the current state. */
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+const Net = (() => {
+  let state = navigator.onLine ? 'online' : 'offline', checking = null, lastOk = Date.now();
+  const subs = [];
+  function set(s){ const was = state; state = s; if (s === 'online') lastOk = Date.now(); if (was !== s) subs.forEach(f => { try { f(s, was); } catch(e) { Err.log(e, 'network change'); } }); }
+  function check(){
+    if (checking) return checking;
+    checking = (async () => {
+      if (!navigator.onLine){ set('offline'); return false; }
+      try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000); const r = await fetch('manifest.webmanifest?ping=' + Date.now(), {cache:'no-store', signal:ctl.signal}); clearTimeout(t); set(r.ok || r.status < 500 ? 'online' : 'offline'); }
+      catch(e) { set('offline'); }
+      return state === 'online';
+    })().finally(() => { checking = null; });
+    return checking;
+  }
+  addEventListener('online', () => check());
+  addEventListener('offline', () => set('offline'));
+  setInterval(() => { if (state === 'offline' || Date.now() - lastOk > 5 * 60000) check(); }, 20000);   // look again every 20 s while offline
+  // wait until online (or give up after ms)
+  function waitOnline(ms){ if (state === 'online') return Promise.resolve(true); return new Promise(ok => { const t = setTimeout(() => { off(); ok(false); }, ms); const f = s => { if (s === 'online'){ clearTimeout(t); off(); ok(true); } }; const off = () => { const i = subs.indexOf(f); if (i >= 0) subs.splice(i, 1); }; subs.push(f); }); }
+  // a feature that needs the internet calls Net.need('…') first: offline → one clear message instead of a long wait and a strange error
+  function need(what){ if (state === 'offline') throw {code:'offline', userMsg:`${what} needs the internet, and this phone is offline right now. Everything else in the app works without internet. Try again when you are connected.`}; }
+  return {get online(){ return state === 'online'; }, get state(){ return state; }, check, on:f => subs.push(f), waitOnline, need, failed:() => check()};
+})();
+Err.isNet = e => { const c = String((e && (e.code || e.name || e.message)) || e || ''); return /^(net|timeout|offline|unavailable|deadline-exceeded|aborted|cancelled)$|network|Failed to fetch|Load failed|AbortError|ERR_INTERNET|TypeError: NetworkError/i.test(c); };
+
+/* ---------- RETRY: try again automatically when the network fails ----------
+   retry(fn, {tries, delay, label, onTry}) — waits 1 s, 2.5 s, 6 s … between tries (a little random, so phones do not all retry together);
+   while the phone is offline it waits for the internet to come back (up to 30 s) instead of failing at once. Only network problems are retried. */
+async function retry(fn, o = {}){
+  const tries = o.tries || 3, base = o.delay || 1000, ok = o.retryIf || Err.isNet;
+  let last;
+  for (let i = 0; i < tries; i++){
+    try { return await fn(i); }
+    catch(e){
+      last = e; if (i === tries - 1 || !ok(e)) break;
+      Net.failed();
+      const wait = Math.min(o.max || 20000, base * Math.pow(2.5, i)) * (0.8 + Math.random() * 0.4);
+      if (o.onTry) try { o.onTry(i + 1, Math.round(wait / 1000), e); } catch(x) {}
+      if (!Net.online) await Net.waitOnline(30000); else await sleep(wait);
+    }
+  }
+  throw last;
+}
+
+/* ---------- LIBRARIES from the internet (loaded only when a feature first needs them; then kept for offline use) ----------
+   Dep.load('pdf' | 'qr' | 'ocr' | 'firebase') — tries 3 times, and if it still fails says exactly what is missing, what it is
+   needed for, and what to do (offline? network blocking the site? try mobile data). Dep.status() lists them for the status screen. */
+const Dep = (() => {
+  const FB = 'https://www.gstatic.com/firebasejs/10.12.2/', PDF = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  const LIBS = {
+    firebase:{name:'Cloud (Firebase)', need:'cloud backup, login, the student portal and teachers', urls:[FB + 'firebase-app-compat.js', FB + 'firebase-auth-compat.js', FB + 'firebase-firestore-compat.js'], test:() => !!(window.firebase && firebase.auth && firebase.firestore)},
+    pdf:{name:'PDF reader', need:'importing questions from a PDF', urls:[PDF + 'pdf.min.js'], test:() => !!window.pdfjsLib, after:() => { pdfjsLib.GlobalWorkerOptions.workerSrc = PDF + 'pdf.worker.min.js'; }},
+    qr:{name:'QR code maker', need:'QR codes on ID cards', urls:['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'], test:() => !!window.qrcode},
+    ocr:{name:'Text recognition', need:'reading photos and scanned PDFs', urls:['https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'], test:() => !!window.Tesseract}
+  };
+  const st = {};
+  function script(url, ms){
+    return new Promise((ok, bad) => {
+      const old = [...document.scripts].find(s => s.src === url); if (old && old.dataset.ok) return ok(); if (old) old.remove();
+      const s = document.createElement('script'); s.src = url;
+      const t = setTimeout(() => { s.remove(); bad({code:'timeout'}); }, ms);
+      s.onload = () => { clearTimeout(t); s.dataset.ok = 1; ok(); }; s.onerror = () => { clearTimeout(t); s.remove(); bad({code:'net'}); };
+      document.head.append(s);
+    });
+  }
+  const host = u => { try { return new URL(u).hostname; } catch(e) { return u; } };
+  function why(name, kind){
+    const L = LIBS[name], h = host(L.urls[0]);
+    const msg = kind === 'offline' ? `${L.name} is needed for ${L.need}. It downloads once from the internet, and this phone is offline now. Connect to the internet and tap “Try again”.`
+      : kind === 'broken' ? `${L.name} downloaded but did not start. Close the app fully, open it again and try once more.`
+      : `${L.name} (needed for ${L.need}) could not be downloaded from ${h}. The internet works, so this network may be blocking that site — try mobile data instead of this Wi-Fi, then tap “Try again”.`;
+    return {code:'dep', dep:name, kind, userMsg:msg};
+  }
+  async function load(name){
+    const L = LIBS[name]; if (!L) throw new Error('Unknown library ' + name);
+    if (L.test()){ st[name] = {s:'ok', at:Date.now()}; return true; }
+    if (st[name] && st[name].p) return st[name].p;
+    const p = (async () => {
+      try {
+        for (const u of L.urls) await retry(() => script(u, 30000), {tries:3, delay:1500, retryIf:() => true});
+        if (!L.test()) throw why(name, 'broken');
+        if (L.after) L.after();
+        st[name] = {s:'ok', at:Date.now()}; renderNet(); return true;
+      } catch(e) {
+        const online = await Net.check(), err = e && e.code === 'dep' ? e : why(name, online ? 'blocked' : 'offline');
+        st[name] = {s:'failed', at:Date.now(), msg:err.userMsg}; Err.log(err, 'library · ' + L.name); renderNet(); throw err;
+      }
+    })();
+    st[name] = {s:'loading', p}; renderNet();
+    return p;
+  }
+  const status = () => Object.keys(LIBS).map(k => ({key:k, name:LIBS[k].name, need:LIBS[k].need, s:LIBS[k].test() ? 'ok' : (st[k] && st[k].s) || 'not needed yet', msg:st[k] && st[k].msg}));
+  return {load, status, LIBS};
+})();
+
+/* ---------- STATUS PILL (top of the app): Online · Offline · Saving… · changes waiting — tap it for details ---------- */
+function renderNet(){
+  const p = $('netPill'); if (!p) return;
+  const cloudOn = typeof fbUser !== 'undefined' && !!fbUser, dirty = typeof fbDirty !== 'undefined' && fbDirty, busy = typeof fbBusy !== 'undefined' && fbBusy;
+  let cls = 'ok', txt = 'Online';
+  if (Net.state === 'offline'){ cls = 'off'; txt = dirty && cloudOn ? 'Offline · changes saved on phone' : 'Offline'; }
+  else if (busy){ cls = 'busy'; txt = 'Saving to cloud…'; }
+  else if (cloudOn && dirty){ cls = 'wait'; txt = 'Online · changes waiting'; }
+  else if (cloudOn){ txt = 'Online · cloud up to date'; }
+  p.className = 'netpill ' + cls; p.textContent = txt; p.setAttribute('aria-label', 'Connection: ' + txt + '. Tap for details.');
+}
+function netDetails(){
+  const cloudOn = typeof fbUser !== 'undefined' && !!fbUser;
+  const rows = [
+    UI.item({title:Net.online ? '🟢 Internet: working' : '🔴 Internet: not available', tag:Net.online ? 'The app can save to the cloud and download what it needs.' : 'You can keep working: everything is saved on this phone and goes to the cloud when the internet is back.'}),
+    UI.item({title:cloudOn ? (fbDirty ? '☁ Cloud: changes waiting to be saved' : '☁ Cloud: up to date') : '☁ Cloud: not logged in', tag:cloudOn ? (fbS.last ? 'Last saved: ' + new Date(fbS.last).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}) : 'Not saved yet') : 'Settings → Cloud backup → Log in with Google.'}),
+    el('h3', 'Downloaded parts of the app')
+  ].concat(Dep.status().map(d => UI.item({title:`${d.s === 'ok' ? '✅' : d.s === 'failed' ? '⚠️' : d.s === 'loading' ? '⏳' : '▫️'} ${d.name}`, tag:d.s === 'failed' ? d.msg : d.s === 'ok' ? 'Ready (works offline too)' : d.s === 'loading' ? 'Downloading…' : `Downloads the first time you use ${d.need}.`,
+    buttons:d.s === 'failed' ? [UI.btn('Try again', 'small', async () => { await Dep.load(d.key); netDetails(); }, 'library retry')] : []})));
+  const st = el('p', '', 'status');
+  UI.dialog([el('h2', 'Connection'), ...rows, st, el('div', null, 'bar')]);
+  const bar = $('rpBody').lastChild;
+  bar.append(UI.btn('Check again', 'small main', async () => { UI.msg(st, 'Checking…'); await Net.check(); renderNet(); netDetails(); }, 'check connection'));
+  if (cloudOn && Net.online && fbDirty) bar.append(UI.btn('Save to cloud now', 'small', async () => { UI.closeDialog(); await fbUpload(); }, 'cloud save'));
+  bar.append(UI.btn('Close', 'small', () => UI.closeDialog()));
+}
+Net.on((s, was) => {
+  renderNet();
+  if (typeof status !== 'function' || was == null) return;
+  if (s === 'offline') status('You are offline. Keep working — everything is saved on this phone and goes to the cloud when the internet is back.');
+  else if (s === 'online' && was === 'offline') status('Back online ✓' + (typeof fbUser !== 'undefined' && fbUser && fbDirty ? ' Saving your changes to the cloud…' : ''));
+});
 KCCAPP.mods.push("core");

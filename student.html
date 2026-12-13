@@ -86,6 +86,7 @@ body.viewing main>*:not(#viewer){display:none}
 </style>
 </head>
 <body>
+<div id="offBar" class="hide" role="status" style="background:#b3261e;color:#fff;text-align:center;padding:8px 10px;font:600 14px system-ui,sans-serif">You are offline. Answers you type are saved on this phone; the page reloads by itself when the internet is back.</div>
 <header class="top"><div class="brand"><div class="logo" id="logo">KCC</div><div class="bt"><h1 id="inst">Student Corner</h1><div class="sub" id="subl">Tests · Worksheets · Notes</div><div class="who hide" id="who"><span id="whoTxt"></span><button id="logout">Log out</button></div><div class="subs hide" id="subBar"></div></div></div></header>
 <main>
   <div class="card" id="noLink"><h2>Link not complete</h2><p>Please open the full link your teacher sent on WhatsApp.</p></div>
@@ -167,10 +168,17 @@ let cfg = null;
 try { if (hp.get('c')){ const j = JSON.parse(atob(hp.get('c').replace(/-/g, '+').replace(/_/g, '/'))); if (j.k && j.p && j.a){ cfg = j; LS.set('stuCfg', j); } } } catch(e) {}
 if (!cfg) cfg = LS.get('stuCfg');
 const linkFor = id => location.href.split('#')[0] + '#c=' + btoa(JSON.stringify(cfg)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_') + (id ? '&id=' + id : '');
-const script = src => new Promise((ok, bad) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad({code:'net'}); document.head.append(s); });
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+const isNet = e => /^(net|timeout|offline|unavailable|deadline-exceeded|aborted)$|network|Failed to fetch/i.test(String((e && (e.code || e.message)) || e || ''));
+// try again after 1 s, 2.5 s, 6 s when the network fails; while offline, wait for the internet (up to 30 s)
+async function retry(f, tries = 3){ let last; for (let i = 0; i < tries; i++){ try { return await f(); } catch(e) { last = e; if (i === tries - 1 || !isNet(e)) break; if (!navigator.onLine) await waitOnline(30000); else await sleep(1000 * Math.pow(2.5, i)); } } throw last; }
+function waitOnline(ms){ return navigator.onLine ? Promise.resolve(true) : new Promise(ok => { const f = () => { clearTimeout(t); removeEventListener('online', f); ok(true); }, t = setTimeout(() => { removeEventListener('online', f); ok(false); }, ms); addEventListener('online', f); }); }
+const scriptOnce = src => new Promise((ok, bad) => { const old = [...document.scripts].find(x => x.src === src); if (old && old.dataset.ok) return ok(); if (old) old.remove(); const s = document.createElement('script'); s.src = src; const t = setTimeout(() => { s.remove(); bad({code:'timeout'}); }, 30000); s.onload = () => { clearTimeout(t); s.dataset.ok = 1; ok(); }; s.onerror = () => { clearTimeout(t); s.remove(); bad({code:'net'}); }; document.head.append(s); });
+const script = src => retry(() => scriptOnce(src)).catch(e => { throw {code:'dep', why:navigator.onLine ? 'blocked' : 'offline'}; });
 const withTO = (p, ms) => Promise.race([p, new Promise((_, bad) => setTimeout(() => bad({code:'timeout'}), ms))]);
+const withRetry = (f, ms) => retry(() => withTO(f(), ms));
 const msg = (id, t, err) => { $(id).textContent = t; $(id).classList.toggle('err', !!err); };
-function errText(e){ const c = String((e && (e.code || e.message)) || e); if (c === 'net' || /timeout|unavailable|network/.test(c)) return 'No internet. Connect and tap Refresh.'; if (/operation-not-allowed|admin-restricted/.test(c)) return 'Login is not switched on yet. Please tell sir.'; if (/permission/.test(c)) return 'Not allowed. Log out and log in again with your PIN.'; return 'Something went wrong: ' + c; }
+function errText(e){ const c = String((e && (e.code || e.message)) || e); if (c === 'dep') return e.why === 'offline' ? 'You are offline. The page will load by itself when the internet is back.' : 'The internet works, but this network blocks a site the page needs (gstatic.com). Try mobile data instead of this Wi-Fi.'; if (!navigator.onLine) return 'You are offline. It will load by itself when the internet is back.'; if (c === 'net' || /timeout|unavailable|network/.test(c)) return 'The internet is very slow or not working. Tap Refresh to try again.'; if (/operation-not-allowed|admin-restricted/.test(c)) return 'Login is not switched on yet. Please tell sir.'; if (/permission/.test(c)) return 'Not allowed. Log out and log in again with your PIN.'; return 'Something went wrong: ' + c; }
 async function gunz(b){ const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
 const when = t => new Date(t).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
 function show(id){ for (const s of ['noLink','login','home']) $(s).classList.toggle('hide', s !== id); }
@@ -182,7 +190,7 @@ async function start(){
     if (!(window.firebase && firebase.auth && firebase.firestore)){ await script(SDK + 'firebase-app-compat.js'); await script(SDK + 'firebase-auth-compat.js'); await script(SDK + 'firebase-firestore-compat.js'); }
     if (!firebase.apps.length) firebase.initializeApp({apiKey:cfg.k, authDomain:cfg.p + '.firebaseapp.com', projectId:cfg.p, appId:cfg.a});
     db = firebase.firestore(); auth = firebase.auth();
-    withTO(db.collection('site').doc('info').get(), 20000).then(d => { if (!d.exists) return; const s = d.data(); site = s; if (s.inst){ $('inst').textContent = s.inst; document.title = s.inst + ' – Student Corner'; } $('subl').textContent = [s.teacher, 'Student Corner'].filter(Boolean).join(' · '); const lg = $('logo'); if (safeImg(s.logo)){ lg.textContent = ''; const i = new Image(); i.src = safeImg(s.logo); i.alt = ''; lg.append(i); lg.classList.add('img'); } else lg.textContent = s.brand || 'KCC'; }).catch(() => {});
+    withRetry(() => db.collection('site').doc('info').get(), 20000).then(d => { if (!d.exists) return; const s = d.data(); site = s; if (s.inst){ $('inst').textContent = s.inst; document.title = s.inst + ' – Student Corner'; } $('subl').textContent = [s.teacher, 'Student Corner'].filter(Boolean).join(' · '); const lg = $('logo'); if (safeImg(s.logo)){ lg.textContent = ''; const i = new Image(); i.src = safeImg(s.logo); i.alt = ''; lg.append(i); lg.classList.add('img'); } else lg.textContent = s.brand || 'KCC'; }).catch(() => {});
     await new Promise(ok => { const un = auth.onAuthStateChanged(() => { un(); ok(); }); });
     await loadSubjects();
     if (LS.get('stuLogin')){ LS.del('stuLogin'); msg('lgMsg', 'The app was updated. Please log in once more.'); }
@@ -194,7 +202,7 @@ async function start(){
 }
 let logins = [], tlist = [];
 async function loadSubjects(){
-  try { tlist = (await withTO(db.collection('tlist').where('on', '==', true).get(), 20000)).docs.map(d => ({t:d.id, ...d.data()})).sort((a, b) => (a.subject || '').localeCompare(b.subject || '')); } catch(e) { tlist = []; }
+  try { tlist = (await withRetry(() => db.collection('tlist').where('on', '==', true).get(), 20000)).docs.map(d => ({t:d.id, ...d.data()})).sort((a, b) => (a.subject || '').localeCompare(b.subject || '')); } catch(e) { tlist = []; }
   const sel = $('lgSubj'); sel.textContent = '';
   tlist.forEach(x => { const o = el('option', `${x.subject}${x.name ? ' – ' + x.name : ''}`); o.value = x.t; sel.append(o); });
   if (!tlist.length){ const o = el('option', 'No subjects yet'); o.value = ''; sel.append(o); }
@@ -204,8 +212,8 @@ const subjOf = t => tlist.find(x => x.t === t) || {};
 function dropLogin(t){ logins = logins.filter(x => x.t !== t); LS.set('stuLogins', logins); }
 async function bind(k){ // connect this phone's anonymous login to the student for one teacher (rules check the key exists)
   if (!auth.currentUser) await withTO(auth.signInAnonymously(), 25000);
-  const d = await withTO(db.collection('keys').doc(k.k).get(), 20000); if (!d.exists) throw {code:'permission-denied'};
-  const s = d.data(); await withTO(db.collection('bind').doc(auth.currentUser.uid + '_' + s.t).set({k:k.k, t:s.t, sid:s.sid, cls:s.cls, at:Date.now()}), 20000);
+  const d = await withRetry(() => db.collection('keys').doc(k.k).get(), 20000); if (!d.exists) throw {code:'permission-denied'};
+  const s = d.data(); await withRetry(() => db.collection('bind').doc(auth.currentUser.uid + '_' + s.t).set({k:k.k, t:s.t, sid:s.sid, cls:s.cls, at:Date.now()}), 20000);
   const sj = subjOf(s.t); me = {k:k.k, t:s.t, sid:s.sid, cls:s.cls, batch:s.batch || '', name:s.name, roll:s.roll, subj:sj.subject || 'Subject', tname:sj.name || ''};
   logins = logins.filter(x => x.t !== me.t).concat(me); LS.set('stuLogins', logins); LS.set('stuCur', me.t);
 }
@@ -222,7 +230,7 @@ $('lgGo').onclick = async () => {
   if (Date.now() < (LS.get('stuWait') || 0)) return msg('lgMsg', 'Too many wrong tries. Wait a minute and try again.', true);
   $('lgGo').disabled = true; msg('lgMsg', 'Checking…'); LS.set('stuCls', cls);
   try { if (!auth.currentUser) await withTO(auth.signInAnonymously(), 25000);
-    const k = `${t}_${cls}_${roll}_${pin}`, d = await withTO(db.collection('keys').doc(k).get(), 20000); if (!d.exists){ const n = (LS.get('stuBad') || 0) + 1; LS.set('stuBad', n); if (n % 5 === 0) LS.set('stuWait', Date.now() + 60000); msg('lgMsg', 'Subject, class, roll no. or PIN is not right. Check the message from sir.', true); return; } LS.del('stuBad'); await bind({k}); $('lgPin').value = ''; home(); }
+    const k = `${t}_${cls}_${roll}_${pin}`, d = await withRetry(() => db.collection('keys').doc(k).get(), 20000); if (!d.exists){ const n = (LS.get('stuBad') || 0) + 1; LS.set('stuBad', n); if (n % 5 === 0) LS.set('stuWait', Date.now() + 60000); msg('lgMsg', 'Subject, class, roll no. or PIN is not right. Check the message from sir.', true); return; } LS.del('stuBad'); await bind({k}); $('lgPin').value = ''; home(); }
   catch(e) { msg('lgMsg', errText(e), true); }
   finally { $('lgGo').disabled = false; }
 };
@@ -233,22 +241,22 @@ async function home(){
   show('home'); $('who').classList.remove('hide'); $('whoTxt').textContent = `${me.name} · Class ${me.cls}${me.batch ? ' ' + me.batch : ''} · Roll ${me.roll}`; subBar(); $('repBtn').classList.add('hide'); $('notes').classList.add('hide'); items = []; done = {}; cache = {}; $('list').textContent = ''; $('kinds').textContent = '';
   if (me.tname) $('subl').textContent = `${me.subj} · ${me.tname} · Student Corner`;
   msg('status', 'Loading…');
-  withTO(db.collection('reports').doc(`${me.t}_${me.sid}`).get(), 20000).then(d => {
+  withRetry(() => db.collection('reports').doc(`${me.t}_${me.sid}`).get(), 20000).then(d => {
     rep = d.exists ? d.data() : null; const b = $('repBtn'); b.classList.toggle('hide', !rep); if (!rep) return; b.textContent = '';
     const t = el('div'); t.append(el('span', '📊 Report card', 'badge done')); b.append(t, el('b', 'My report card'), el('div', `${rep.tests.filter(x => x.p != null).length} tests${rep.avg != null ? ` · average ${rep.avg}%` : ''}${rep.att ? ` · attendance ${rep.att.p}%` : ''}${rep.fee && rep.fee.pending ? ' · fees pending' : ''}`, 'tag'));
     b.onclick = () => showReport(true);
   }).catch(() => {});
   loadDoubts();
-  withTO(db.collection('site').doc('notices_' + me.t).get(), 20000).then(d => {
+  withRetry(() => db.collection('site').doc('notices_' + me.t).get(), 20000).then(d => {
     const t0 = new Date(), today = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`, box = $('noteList'); box.textContent = '';
     const rows = (d.exists ? d.data().list || [] : []).filter(n => n.until >= today && (!n.cls || n.cls === me.cls) && (!n.batch || n.batch === me.batch)).sort((a, b) => b.at - a.at);
     rows.forEach(n => { const p = el('p', n.text); p.style.cssText = 'margin:6px 0;white-space:pre-wrap;font-weight:500'; box.append(p); });
     $('notes').classList.toggle('hide', !rows.length);
   }).catch(() => {});
   try {
-    const q = await withTO(db.collection('pub').where('t', '==', me.t).where('cls', '==', me.cls).get(), 25000);
+    const q = await withRetry(() => db.collection('pub').where('t', '==', me.t).where('cls', '==', me.cls).get(), 25000);
     items = q.docs.map(d => ({id:d.id, ...d.data()})).filter(x => !x.batch || x.batch === me.batch).sort((a, b) => b.at - a.at);
-    const sq = await withTO(db.collection('subs').where('t', '==', me.t).where('sid', '==', me.sid).get(), 25000).catch(() => null);
+    const sq = await withRetry(() => db.collection('subs').where('t', '==', me.t).where('sid', '==', me.sid).get(), 25000).catch(() => null);
     done = {}; if (sq) sq.docs.forEach(d => done[d.data().pub] = d.data());
     msg('status', ''); renderList();
     const want = new URLSearchParams(location.hash.slice(1)).get('id'); if (want && !cur){ const x = items.find(y => y.id === want); if (x) open(x, false); else msg('status', 'That item is not available for your class, or sir removed it.', true); }
@@ -294,7 +302,7 @@ function open(x, push){
 function tabs(parts){ const t = $('vTabs'); t.textContent = ''; if (parts.length > 1) parts.forEach(k => { const b = el('button', TAB[k]); b.dataset.k = k; b.onclick = () => showPart(k); t.append(b); }); }
 async function part(x, k){
   const key = x.id + '|' + k; if (cache[key]) return cache[key];
-  let s = ''; for (let i = 0; i < x.has[k]; i++){ const d = await withTO(db.collection('pub').doc(x.id).collection('parts').doc(`${k}_${i}`).get(), 60000); if (!d.exists) throw {code:'gone'}; s += d.data().d; }
+  let s = ''; for (let i = 0; i < x.has[k]; i++){ const d = await withRetry(() => db.collection('pub').doc(x.id).collection('parts').doc(`${k}_${i}`).get(), 60000); if (!d.exists) throw {code:'gone'}; s += d.data().d; }
   if (x.z) s = await gunz(s); return cache[key] = s;
 }
 async function showPart(k){
@@ -364,7 +372,7 @@ async function runTest(x){
   const t = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); tm.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; tm.classList.toggle('low', s <= 60); if (!s){ clearInterval(tick); submit(x, all, ans, true); } };
   t(); tick = setInterval(t, 1000);
 }
-let sending = false;
+let sending = false, pendingSub = null;
 const pracKey = x => `prac_${x.id}_${me.sid}`;
 async function submit(x, all, ans, auto){
   if (x.practice && done[x.id]){ const rec = {ans:all.map(q => q.o ? (ans[q.n - 1] ?? null) : null), at:Date.now()}; const pk = LS.get(pracKey(x)) || {tries:1}; pk.tries++; pk.last = rec; LS.set(pracKey(x), pk); LS.del(ansKey(x)); LS.del(startKey(x)); open(x, false); return; }
@@ -372,17 +380,17 @@ async function submit(x, all, ans, auto){
   msg('vStatus', auto ? 'Time is over. Submitting…' : 'Submitting…');
   const rec = {pub:x.id, t:me.t, sid:me.sid, name:me.name, roll:me.roll, cls:me.cls, batch:me.batch, ans:all.map(q => q.o ? (ans[q.n - 1] ?? null) : null), at:Date.now(), started:LS.get(startKey(x)) || null, auto:!!auto};
   for (let t = 0; t < 4; t++){
-    try { await withTO(db.collection('subs').doc(`${x.id}_${me.sid}`).set(rec), 25000); done[x.id] = rec; LS.del(ansKey(x)); LS.del(startKey(x)); sending = false; $('timer').classList.add('hide'); renderList(); open(x, false); return; }
+    try { await withTO(db.collection('subs').doc(`${x.id}_${me.sid}`).set(rec), 25000); pendingSub = null; done[x.id] = rec; LS.del(ansKey(x)); LS.del(startKey(x)); sending = false; $('timer').classList.add('hide'); renderList(); open(x, false); return; }
     catch(e) { const c = String(e.code || e); if (/permission/.test(c)){ sending = false; $('timer').classList.add('hide'); return msg('vStatus', 'Could not submit: the test is closed, or it was already submitted. Show this screen to sir.', true); } msg('vStatus', `No internet. Trying again… (${t + 1})`, true); await new Promise(r => setTimeout(r, 4000)); }
   }
-  sending = false; msg('vStatus', 'Could not submit because there is no internet. Your answers are saved on this phone. Connect and tap Submit again.', true);
+  sending = false; pendingSub = [x, all, ans, auto]; msg('vStatus', 'No internet, so the test is not sent yet. Your answers are saved on this phone and will be sent by themselves when the internet is back (keep this page open), or tap Submit again.', true);
 }
 /* ---------- DOUBT BOX: student sends a doubt (text + photo), sir answers in the app ---------- */
 let dbPhoto = null;
 async function loadDoubts(){
   const card = $('dbCard'), list = $('dbList'); list.textContent = '';
   try {
-    const q = await withTO(db.collection('doubts').where('t', '==', me.t).where('sid', '==', me.sid).get(), 20000);
+    const q = await withRetry(() => db.collection('doubts').where('t', '==', me.t).where('sid', '==', me.sid).get(), 20000);
     card.classList.remove('hide');
     const rows = q.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => b.at - a.at).slice(0, 20);
     if (rows.length) list.append(el('div', 'My doubts', 'qsec'));
@@ -478,6 +486,17 @@ function showReport(push){
 }
 $('print').onclick = () => { if (!cur) return; if (titleKeep == null) titleKeep = document.title; document.title = cur.title.replace(/[^\w\- ]+/g, '').trim() || 'paper'; setTimeout(() => { try { window.print(); } catch(e) {} }, 50); };
 window.addEventListener('afterprint', () => { if (titleKeep != null){ document.title = titleKeep; titleKeep = null; } });
+// online / offline: a clear bar, and everything reloads by itself when the internet comes back
+function netBar(){ const b = $('offBar'); if (b) b.classList.toggle('hide', navigator.onLine); }
+addEventListener('offline', netBar);
+addEventListener('online', async () => {
+  netBar();
+  if (pendingSub && !sending){ const a = pendingSub; pendingSub = null; return submit(...a); }
+  if (!db) return start();                                  // the page never loaded: load it now
+  if (me && !cur) { try { await home(); } catch(e) {} }       // refresh the list (not while a test is open)
+});
+netBar();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 start();
 }
 </script>

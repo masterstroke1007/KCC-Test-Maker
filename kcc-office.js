@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “office” — Office: posters, certificates, ID cards, OCR
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
 /* ================= OFFICE: toppers poster, certificates, ID cards, birthdays, enquiries, expenses & salary ================= */
 let ofTab = 'top';
 const OF_TABS = [['top','Toppers'],['mist','Mistake sheets'],['doubt','Doubts'],['cert','Certificates'],['id','ID cards'],['bday','Birthdays'],['enq','Enquiries'],['exp','Expenses']];
@@ -153,7 +153,8 @@ function ofCert(box){
 }
 /* ---- 6. ID CARDS ---- */
 let qrLib = null;
-function loadQr(){ if (qrLib) return Promise.resolve(qrLib); return new Promise(ok => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = () => { qrLib = window.qrcode || null; ok(qrLib); }; s.onerror = () => ok(null); document.head.append(s); setTimeout(() => ok(qrLib), 6000); }); }
+function loadQr(){ return Dep.load('qr').then(() => (qrLib = window.qrcode || null), e => { qrMsg = Err.text(e); return null; }); }
+let qrMsg = '';
 function qrData(txt){ if (!qrLib) return ''; try { const q = qrLib(0, 'M'); q.addData(txt); q.make(); return q.createDataURL(4, 0); } catch(e) { return ''; } }
 function ofId(box){
   const c = el('div', null, 'card'); box.append(c); c.append(el('h2', 'Student ID cards'));
@@ -167,7 +168,7 @@ function ofId(box){
   [cls, bt].forEach(x => x.oninput = x.onchange = upd); upd();
   c.append(btn('Print ID cards', async () => {
     S.idValid = valid.value.trim(); S.idQr = qc.checked; saveS(); const L = list(); if (!L.length) return (st.textContent = 'No students in this class / batch.');
-    if (qc.checked){ st.textContent = 'Loading QR maker…'; await loadQr(); st.textContent = qrLib ? '' : 'QR codes need internet; printing without them.'; }
+    if (qc.checked){ st.textContent = 'Loading QR maker…'; await loadQr(); st.textContent = qrLib ? '' : 'Printing without QR codes. ' + qrMsg; }
     const card = s => `<div class="idc"><div class="idh">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><span>${escH(S.line2 || '')}</span></div></div>
       <div class="idb"><div class="idp">${s.photo ? `<img src="${safeImg(s.photo)}" alt="">` : `<span>${escH(s.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</span>`}</div>
       <div class="idt"><b>${escH(s.name)}</b><div>Class <b>${escH(s.cls)}</b>${s.batch ? ' · ' + escH(s.batch) : ''}</div>${s.roll ? `<div>Roll no. <b>${escH(s.roll)}</b></div>` : ''}${s.phone || s.parent ? `<div>Ph: ${escH(s.phone || s.parent)}</div>` : ''}<div>Session ${escH(S.session || '')}</div>${S.idValid ? `<div>Valid till ${escH(S.idValid)}</div>` : ''}</div>
@@ -285,7 +286,7 @@ function ofExp(box){
 let doubts = null, doubtAt = 0, doubtShow = 'open';
 async function fetchDoubts(){
   if (!(fbS.cfg && fbUser && isStaff())) return null;
-  const q = await withTO(firebase.firestore().collection('doubts').where('t', '==', fbUser.uid).get(), 20000);
+  const q = await retry(() => withTO(firebase.firestore().collection('doubts').where('t', '==', fbUser.uid).get(), 20000), {tries:3});
   // sent by students: treat as outside content — plain text only, real pictures only
   doubts = q.docs.map(d => { const x = d.data() || {}; return {id:d.id, ...x, text:cleanText(x.text, 2000), name:cleanText(x.name, 100), cls:cleanText(x.cls, 10), batch:cleanText(x.batch, 50), roll:cleanText(x.roll, 30), img:safeImg(x.img), ansImg:safeImg(x.ansImg), at:+x.at || 0}; }).sort((a, b) => (!!a.ans - !!b.ans) || b.at - a.at); doubtAt = Date.now(); return doubts;
 }
@@ -312,11 +313,11 @@ function ofDoubt(box){
       const b = el('div', null, 'b'); const say = el('span', '', 'hint');
       b.append(fl, btn(x.ans ? 'Update answer' : 'Send answer', async () => {
         const a = ta.value.trim(); if (!a && !aImg) return (say.textContent = 'Write the answer first.'); say.textContent = 'Saving…';
-        try { const up = {ans:a || '(see photo)', ansAt:Date.now()}; if (aImg) up.ansImg = aImg; await withTO(firebase.firestore().collection('doubts').doc(x.id).update(up), 30000); Object.assign(x, up); say.textContent = 'Sent ✓ The student sees it on the student page.'; draw(); }
+        try { const up = {ans:a || '(see photo)', ansAt:Date.now()}; if (aImg) up.ansImg = aImg; await retry(() => withTO(firebase.firestore().collection('doubts').doc(x.id).update(up), 30000), {tries:3}); Object.assign(x, up); say.textContent = 'Sent ✓ The student sees it on the student page.'; draw(); }
         catch(e) { say.textContent = spErr(e); }
       }, 'main small'));
       const ph = s ? phoneOf(s) : ''; if (ph) b.append(btn('WhatsApp the student', () => window.open(waUrl(ph, `Dear ${x.name || (s && s.name)}, your doubt is answered. Open the student page to see it: ${stuLink()}`), '_blank')));
-      b.append(btn('Delete', async function(){ if (!UI.sure(this, 'Tap again to delete')) return; try { await withTO(firebase.firestore().collection('doubts').doc(x.id).delete(), 20000); doubts = doubts.filter(y => y.id !== x.id); draw(); } catch(e) { say.textContent = spErr(e); } }), say);
+      b.append(btn('Delete', async function(){ if (!UI.sure(this, 'Tap again to delete')) return; try { await retry(() => withTO(firebase.firestore().collection('doubts').doc(x.id).delete(), 20000), {tries:3}); doubts = doubts.filter(y => y.id !== x.id); draw(); } catch(e) { say.textContent = spErr(e); } }), say);
       it.append(prev, b); list.append(it);
     });
   };
@@ -374,16 +375,13 @@ function ofMist(box){
 
 /* ---------- PHOTO / SCANNED PDF -> TEXT (text recognition, loaded from the internet when first used) ---------- */
 let tessLib = null;
-function loadTess(){
-  if (tessLib) return Promise.resolve(tessLib);
-  return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; s.onload = () => { tessLib = window.Tesseract; tessLib ? ok(tessLib) : bad(new Error('net')); }; s.onerror = () => bad(new Error('net')); document.head.append(s); });
-}
+function loadTess(){ return Dep.load('ocr').then(() => (tessLib = window.Tesseract)); }
 // clean the usual mistakes of text recognition in maths papers
 function ocrFix(t){
   return t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/—/g, '-').replace(/(^|[^(\w])([a-dA-D])\)/gm, '$1($2)').replace(/\(\s*([a-dA-D])\s*\)/g, '($1)').replace(/^\s*Q\s*\.?\s*(\d+)/gim, '$1.').replace(/^(\d+)\s*[,)]\s/gm, '$1. ').replace(/[ \t]+/g, ' ');
 }
 async function ocrImages(srcs, ps){
-  const T = await loadTess(); const w = await T.createWorker('eng'); const pages = [];
+  const T = await loadTess(); const w = await retry(() => T.createWorker('eng'), {tries:2, delay:2000}); const pages = [];
   try { for (let i = 0; i < srcs.length; i++){ ps(`Reading text from page ${i + 1} of ${srcs.length}… (about 10–20 seconds a page)`); const r = await w.recognize(srcs[i]); pages.push(ocrFix(r.data.text || '').split('\n').map(l => l.trim()).filter(Boolean)); } }
   finally { try { await w.terminate(); } catch(e) {} }
   return pages;
@@ -396,7 +394,7 @@ async function ocrToReview(srcs, ps, note){
     if (!review.length) return ps('Text was read, but no numbered questions were found. Questions should start with 1. 2. 3. or Q1, Q2.');
     { const keys = new Set(bank.map(q => norm(q.q))); review.forEach(r => { if (keys.has(norm(r.q))){ r.dup = true; r.keep = false; } }); }
     ps(`Found ${review.length} questions${note || ''}. Text from photos can have mistakes: read each one, fix formulas, then save.`); showReview();
-  } catch(err) { ps(err && err.message === 'net' ? 'Could not load the text reader. Connect to the internet and try again.' : 'Could not read the photo. Try a clearer photo.'); }
+  } catch(err) { Err.log(err, 'photo to text'); ps(err && (err.code === 'dep' || Err.isNet(err)) ? Err.text(err) + (err.code === 'dep' ? '' : ' (The text reader also downloads its language file the first time.)') : 'Could not read the photo. Try a clearer photo.'); }
 }
 for (const id of ['pPhoto', 'pCam']) $(id).onchange = async e => {
   const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return;

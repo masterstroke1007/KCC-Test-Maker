@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “portal” — Subjects, teachers, student portal, student PINs, online tests
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
 /* ---------- SUBJECTS: chapter lists per subject (CBSE / NCERT rationalised), editable per class ---------- */
 const MATHS = JSON.parse(JSON.stringify(CHAPTERS));
 const SUBJ = {
@@ -67,7 +67,7 @@ async function fillTeachersUI(){
   const card = $('tcCard'); card.classList.toggle('hide', fbS.role !== 'admin' || !fbUser); if (card.classList.contains('hide')) return;
   fillSubjUI(); const box = $('tcList'); box.textContent = '';
   try {
-    const list = (await withTO(firebase.firestore().collection('teachers').get(), 20000)).docs.map(d => ({em:d.id, ...d.data()}));
+    const list = (await retry(() => withTO(firebase.firestore().collection('teachers').get(), 20000), {tries:3})).docs.map(d => ({em:d.id, ...d.data()}));
     if (!list.length) box.append(el('p', 'No teachers added yet.', 'hint'));
     list.sort((a, b) => a.name.localeCompare(b.name)).forEach(x => {
       const it = el('div', null, 'item'); it.append(el('b', `${x.name} · ${x.subject}`), el('div', `${x.em} · ${x.on ? 'active' : 'switched off'}`, 'tag'));
@@ -86,7 +86,7 @@ $('tcAdd').onclick = async () => {
   if (!name) return ps('Write the teacher’s name.', true); if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(em)) return ps('Write a correct Gmail address.', true);
   if (em === (fbUser.email || '').toLowerCase()) return ps('That is your own Gmail.', true);
   $('tcAdd').disabled = true;
-  try { const x = {name, subject, on:true, at:Date.now()}; await withTO(firebase.firestore().collection('teachers').doc(em).set(x), 20000); x.em = em; $('tcName').value = ''; $('tcMail').value = '';
+  try { const x = {name, subject, on:true, at:Date.now()}; await retry(() => withTO(firebase.firestore().collection('teachers').doc(em).set(x), 20000), {tries:3}); x.em = em; $('tcName').value = ''; $('tcMail').value = '';
     ps(`${name} added ✓ Now send the invite.`); const b = $('tcDone'); b.textContent = ''; b.classList.remove('hide'); const inv = el('button', 'Send invite on WhatsApp', 'main small'); inv.onclick = () => sendInvite(x); b.append(inv); fillTeachersUI(); }
   catch(e) { ps(spErr(e), true); }
   finally { $('tcAdd').disabled = false; }
@@ -225,8 +225,8 @@ service cloud.firestore {
   }
 }`; }
 function spErr(e){ const m = fbErr(e); return /refused/.test(m) ? 'Firebase refused. Open “Rules for the student portal” (bottom of the Student portal card), copy them, paste in Firebase → Firestore Database → Rules and tap Publish.' : m; }
-function pubReady(id){ if (fbS.cfg && fbUser && isStaff()) return true; const p = $(id); p.textContent = fbUser && fbS.role === 'off' ? 'Your access has been switched off by the institute admin.' : fbUser && fbS.role === 'none' ? 'This Gmail is not added as a teacher. Ask the institute admin to add it.' : 'First turn on cloud backup and log in: Settings → Cloud backup (Firebase).'; p.classList.add('err'); return false; }
-async function putPart(ref, part, str){ const n = Math.max(1, Math.ceil(str.length / CHUNK)); for (let i = 0; i < n; i++) await withTO(ref.collection('parts').doc(`${part}_${i}`).set({d:str.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000); return n; }
+function pubReady(id){ if (fbS.cfg && fbUser && isStaff() && !Net.online){ const p = $(id); p.textContent = 'Publishing for students needs the internet, and this phone is offline. Your paper is saved here — publish it when you are connected.'; p.classList.add('err'); Net.check(); return false; } if (fbS.cfg && fbUser && isStaff()) return true; const p = $(id); p.textContent = fbUser && fbS.role === 'off' ? 'Your access has been switched off by the institute admin.' : fbUser && fbS.role === 'none' ? 'This Gmail is not added as a teacher. Ask the institute admin to add it.' : 'First turn on cloud backup and log in: Settings → Cloud backup (Firebase).'; p.classList.add('err'); return false; }
+async function putPart(ref, part, str){ const n = Math.max(1, Math.ceil(str.length / CHUNK)); for (let i = 0; i < n; i++) await retry(() => withTO(ref.collection('parts').doc(`${part}_${i}`).set({d:str.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000), {tries:3}); return n; }
 function siteInfo(){ tlistSave(); if (fbS.role !== 'admin') return Promise.resolve(); return withTO(firebase.firestore().collection('site').doc('info').set({inst:S.inst || '', line2:S.line2 || '', teacher:S.teacher || '', phone:S.phone || '', slogan:S.slogan || '', brand:brandTxt(), logo:S.logo ? S.logo.data : '', admin:fbUser.email, at:Date.now()}), 30000).catch(Err.quiet); }
 async function pageHtml(kind){ const root = await buildPdfPage(kind), h = `<div id="printRoot" class="${root.className}">${root.innerHTML}</div>`; root.innerHTML = ''; document.body.classList.remove('haspdf'); return h; }
 const shareText = async txt => { try { if (navigator.share) await navigator.share({text:txt}); else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch(e) {} };
@@ -272,7 +272,7 @@ async function renderPortal(force){
   const box = $('spList');
   if (!pubList || force){
     box.textContent = ''; box.append(el('p', 'Loading…', 'hint'));
-    try { const q = await withTO(PUBC().where('t', '==', fbUser.uid).get(), 25000); pubList = q.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => b.at - a.at).slice(0, 150); }
+    try { const q = await retry(() => withTO(PUBC().where('t', '==', fbUser.uid).get(), 25000), {tries:3}); pubList = q.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => b.at - a.at).slice(0, 150); }
     catch(e) { box.textContent = ''; box.append(el('p', spErr(e), 'status err')); return; }
   }
   box.textContent = '';
@@ -282,11 +282,11 @@ async function renderPortal(force){
     top.append(el('span', x.type || 'File', 'badge'), el('b', x.title)); it.append(top);
     it.append(el('div', `${new Date(x.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})} · Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.marks ? ` · ${x.marks} marks` : ''}${x.nq ? ` · ${x.nq} questions` : ''}${x.online ? ` · ${x.practice ? 'practice' : x.mins + ' min'} · ${x.open ? 'OPEN' : 'closed'}` : ''}${x.kind === 'video' ? ` · ${x.ch || ''}` : ''}${hasAns ? (x.ans ? ' · answers shown to students' : ' · answers hidden') : ''}`, 'tag'));
     const b = el('div', null, 'b'), sh = el('button', 'Share', 'small'); sh.onclick = () => shareText(pubMsg(x)); b.append(sh);
-    if (x.online){ const gr = el('button', 'Get results', 'small main'); gr.onclick = () => getResults(x); const oc = el('button', x.open ? (x.practice ? 'Close practice' : 'Close test') : 'Reopen', 'small'); oc.onclick = async () => { oc.disabled = true; try { await withTO(PUBC().doc(x.id).update({open:!x.open}), 20000); x.open = !x.open; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); oc.disabled = false; } }; b.append(gr, oc); }
-    if (hasAns){ const a = el('button', x.ans ? 'Hide answers' : 'Show answers', 'small' + (x.ans ? '' : ' main')); a.onclick = async () => { a.disabled = true; try { await withTO(PUBC().doc(x.id).update({ans:!x.ans}), 20000); x.ans = !x.ans; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); a.disabled = false; } }; b.append(a); }
+    if (x.online){ const gr = el('button', 'Get results', 'small main'); gr.onclick = () => getResults(x); const oc = el('button', x.open ? (x.practice ? 'Close practice' : 'Close test') : 'Reopen', 'small'); oc.onclick = async () => { oc.disabled = true; try { await retry(() => withTO(PUBC().doc(x.id).update({open:!x.open}), 20000), {tries:3}); x.open = !x.open; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); oc.disabled = false; } }; b.append(gr, oc); }
+    if (hasAns){ const a = el('button', x.ans ? 'Hide answers' : 'Show answers', 'small' + (x.ans ? '' : ' main')); a.onclick = async () => { a.disabled = true; try { await retry(() => withTO(PUBC().doc(x.id).update({ans:!x.ans}), 20000), {tries:3}); x.ans = !x.ans; renderPortal(); } catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); a.disabled = false; } }; b.append(a); }
     const del = el('button', 'Delete', 'small'); del.onclick = async () => {
       if (!UI.sure(del, 'Tap again to delete')) return; del.disabled = true;
-      try { await withTO(PUBC().doc(x.id).delete(), 20000); for (const k in (x.has || {})) for (let i = 0; i < x.has[k]; i++) PUBC().doc(x.id).collection('parts').doc(`${k}_${i}`).delete().catch(Err.quiet); pubList = pubList.filter(y => y.id !== x.id); renderPortal(); }
+      try { await retry(() => withTO(PUBC().doc(x.id).delete(), 20000), {tries:3}); for (const k in (x.has || {})) for (let i = 0; i < x.has[k]; i++) PUBC().doc(x.id).collection('parts').doc(`${k}_${i}`).delete().catch(Err.quiet); pubList = pubList.filter(y => y.id !== x.id); renderPortal(); }
       catch(e) { $('spStatus').textContent = spErr(e); $('spStatus').classList.add('err'); del.disabled = false; }
     };
     b.append(del); it.append(b); box.append(it);
@@ -334,8 +334,8 @@ async function syncKeys(){
   (await withTO(col.where('t', '==', fbUser.uid).get(), 25000)).docs.forEach(d => have[d.id] = d.data());
   const same = (a, b) => a && b && ['t','sid','name','roll','cls','batch'].every(k => a[k] === b[k]);
   let n = 0;
-  for (const id in have) if (!want[id]){ await withTO(col.doc(id).delete(), 20000); n++; }
-  for (const id in want) if (!same(want[id], have[id])){ await withTO(col.doc(id).set(want[id]), 20000); n++; }
+  for (const id in have) if (!want[id]){ await retry(() => withTO(col.doc(id).delete(), 20000), {tries:3}); n++; }
+  for (const id in want) if (!same(want[id], have[id])){ await retry(() => withTO(col.doc(id).set(want[id]), 20000), {tries:3}); n++; }
   store('kccKeysAt', Date.now()); return n;
 }
 function pinMark(){ if (!fbUser || !students.some(s => s.pin)) return; clearTimeout(keyTimer); keyTimer = setTimeout(() => syncKeys().then(() => pinInfo()).catch(Err.quiet), 4000); }
@@ -380,12 +380,12 @@ const minsOf = t => { const s = String(t || ''), h = s.match(/(\d+(?:\.\d+)?)\s*
 function quizData(){ let n = 0; return {secs:paper.sets[0].sections.map(sec => ({key:sec.key, marks:sec.marks, qs:sec.qs.map(q => { const o = {n:++n, h:mh(qText(q))}; if (q.options) o.o = q.options.map(x => mh(x)); if (q.ar) o.ar = 1; if (q.img) o.img = q.img.data; return o; })}))}; }
 function quizKey(){ const all = paper.sets[0].sections.flatMap(sec => sec.qs.map(q => ({q, sec}))); let n = 0; return {c:all.map(x => x.q.options ? x.q.correct : null), a:all.map(x => mh(keyAns(x.q))), qs:all.map(x => ({n:++n, max:x.sec.marks, sec:x.sec.key, ch:x.q.ch || '', tp:x.q.tp || '', diff:x.q.diff || 'Medium'}))}; }
 $('pbMode').onchange = () => { const m = $('pbMode').value; $('pbOnBox').classList.toggle('hide', m === 'view'); $('pbTimeRow').classList.toggle('hide', m === 'practice'); $('pbPracHint').classList.toggle('hide', m !== 'practice'); };
-async function readPart(x, k){ let s = ''; for (let i = 0; i < x.has[k]; i++){ const d = await withTO(PUBC().doc(x.id).collection('parts').doc(`${k}_${i}`).get(), 60000); if (!d.exists) throw {code:'incomplete'}; s += d.data().d; } return x.z ? gunz(s) : s; }
+async function readPart(x, k){ let s = ''; for (let i = 0; i < x.has[k]; i++){ const d = await retry(() => withTO(PUBC().doc(x.id).collection('parts').doc(`${k}_${i}`).get(), 60000), {tries:3}); if (!d.exists) throw {code:'incomplete'}; s += d.data().d; } return x.z ? gunz(s) : s; }
 async function getResults(x){
   const ps = (t, e) => UI.msg('spStatus', t, e);
   ps('Reading submissions…');
   try {
-    const kq = JSON.parse(await readPart(x, 'qkey')), subs = (await withTO(firebase.firestore().collection('subs').where('t', '==', fbUser.uid).where('pub', '==', x.id).get(), 25000)).docs.map(d => d.data());
+    const kq = JSON.parse(await readPart(x, 'qkey')), subs = (await retry(() => withTO(firebase.firestore().collection('subs').where('t', '==', fbUser.uid).where('pub', '==', x.id).get(), 25000), {tries:3})).docs.map(d => d.data());
     let r = results.find(y => y.pubId === x.id);
     if (!r){ r = {id:uid(), pubId:x.id, paperId:x.paperId || null, name:x.title, cls:x.cls, batch:x.batch || '', date:x.at, dateText:new Date(x.at).toLocaleDateString('en-IN'), max:kq.qs.reduce((t, q) => t + q.max, 0), qs:kq.qs, marks:{}, mode:'qw'}; results.push(r); }
     let n = 0, unknown = 0;

@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “tools” — Images, Excel, AI helper, search, PDF/Word/AI import
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
 /* ---------- IMAGES: every A4 page as a PNG (for WhatsApp, status, printing a single page) ---------- */
 const MM = 96 / 25.4; // px per mm
 function stripPage(css){ // remove @page { … } blocks (they have nested braces)
@@ -262,14 +262,7 @@ $('gSearch').oninput = gSearch;
 /* ---------- PDF import ---------- */
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 let pdfLib = null, review = [], reviewSrc = 'pdf';
-function loadPdfJs(){
-  if (pdfLib) return Promise.resolve(pdfLib);
-  return new Promise((ok, bad) => {
-    const s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js';
-    s.onload = () => { pdfLib = window.pdfjsLib; pdfLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(pdfLib); };
-    s.onerror = () => bad(new Error('net')); document.head.append(s);
-  });
-}
+function loadPdfJs(){ return Dep.load('pdf').then(() => (pdfLib = window.pdfjsLib)); }
 const SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','n':'ⁿ','+':'⁺','-':'⁻','−':'⁻'};
 function rowText(items, hMain){
   items = items.slice().sort((a,b) => a.x - b.x);
@@ -542,7 +535,7 @@ $('pFile').onchange = async e => {
     const nch = new Set(review.map(r => r.ch).filter(Boolean)).size, nk = review.filter(r => r.options && r.correct >= 0).length, nm = review.filter(r => r.options).length;
     ps(`Found ${review.length} questions in ${doc.numPages} pages` + (nch ? ` across ${nch} chapters (chapter names taken from the PDF)` : '') + (nm ? `. Answers found for ${nk} of ${nm} MCQs.` : '.') + (garbled ? ' ⚠ This PDF uses old maths fonts: matrices and fractions cannot be read from its text. Turn on “Smart read with AI” (key in Settings) for exact formulas.' : '')); showReview();
   } catch(err) {
-    ps(err && err.message === 'net' ? 'Could not load the PDF reader. Connect to the internet and try again.' : 'Could not read this PDF. It may be locked or damaged.');
+    Err.log(err, 'PDF import'); ps(err && err.code === 'dep' ? Err.text(err) : 'Could not read this PDF. It may be locked or damaged.');
   }
 };
 /* ---------- SMART IMPORT (AI): every PDF page / photo is read as a picture by Google Gemini (teacher's own free key) ---------- */
@@ -604,7 +597,6 @@ async function aiModels(key, fresh){
   if (!own && S.aiAuto && list.includes(S.aiAuto)) list = [S.aiAuto, ...list.filter(x => x !== S.aiAuto)];
   aiList = list; aiListKey = key + '|' + own; return list;
 }
-const sleep = ms => new Promise(ok => setTimeout(ok, ms));
 let aiStop = false;
 const aiWhy = e => e.status === 429 ? 'free limit per minute reached' : e.status === 504 ? 'no reply for 100 s' : e.status >= 500 ? 'Google’s server is overloaded' : 'no internet';
 async function aiWait(ms, ps, txt){ for (let s = Math.ceil(ms / 1000); s > 0; s--){ if (aiStop) throw new Error('stop'); if (txt) ps(txt.replace('#', s)); await sleep(1000); } }
@@ -612,6 +604,7 @@ async function aiAsk(parts, ps, label){
   const key = aiKey(), list = await aiModels(key); let mi = 0, busy = 0, daily = 0;
   for (let t = 0; t < 14; t++){
     if (aiStop) throw new Error('stop');
+    if (!Net.online && !(await Net.check())){ ps(`${label}: no internet — waiting for it to come back (pages done so far are kept)…`); if (!(await Net.waitOnline(120000))) throw {code:'offline', userMsg:'Smart import (AI) needs the internet, and this phone has been offline for 2 minutes. The pages already read are kept — try again when connected.'}; }
     const model = list[mi];
     // free keys allow about 10 pages a minute: keep at least 7 s between pages
     const gap = 7000 - (Date.now() - aiLast); if (gap > 0) await aiWait(gap, ps, '');

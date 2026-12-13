@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “class” — Students, sessions, fees, marks, attendance, planner
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
 /* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */
@@ -625,7 +625,7 @@ $('vdGo').onclick = async () => {
   $('vdGo').disabled = true;
   try {
     const id = uid(), x = {title, cls:$('vdCls').value, batch:'', kind:'video', type:y.id ? 'Video' : 'Playlist', at:Date.now(), ans:false, instant:false, has:{}, z:false, ch:$('vdCh').value, yt:y.id, list:y.list, note:''};
-    await withTO(PUBC().doc(id).set(tagT(x)), 20000); x.id = id; siteInfo();
+    await retry(() => withTO(PUBC().doc(id).set(tagT(x)), 20000), {tries:3}); x.id = id; siteInfo();
     $('vdUrl').value = ''; $('vdTitle').value = ''; ps(`Added ✓ Class ${x.cls} students can watch “${title}” now.`); doneBar('spDone', x); pubList = null; renderPortal(true);
   } catch(e) { ps(spErr(e), true); }
   finally { $('vdGo').disabled = false; }
@@ -731,7 +731,7 @@ async function syncReports(force){
   const col = firebase.firestore().collection('reports'), hash = load('kccRepHash2', {}), act = students.filter(s => !s.left), T = fbUser.uid;
   siteInfo();
   let n = 0;
-  for (const s of act){ const r = repData(s), h = djb(JSON.stringify(r)); if (!force && hash[s.id] === h) continue; await withTO(col.doc(`${T}_${s.id}`).set({...r, t:T, at:Date.now()}), 20000); hash[s.id] = h; n++; }
+  for (const s of act){ const r = repData(s), h = djb(JSON.stringify(r)); if (!force && hash[s.id] === h) continue; await retry(() => withTO(col.doc(`${T}_${s.id}`).set({...r, t:T, at:Date.now()}), 20000), {tries:3}); hash[s.id] = h; n++; }
   for (const id of Object.keys(hash)) if (!act.some(s => s.id === id)){ col.doc(`${T}_${id}`).delete().catch(Err.quiet); delete hash[id]; }
   store('kccRepHash2', hash); S.repAt = Date.now(); store('kccSettings', S);
   return n;

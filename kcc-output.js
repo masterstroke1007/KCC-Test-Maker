@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “output” — Paper design, Word, PDF, paper check, blueprint, sharing
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
 /* ---------- KCC designed style: drawn header, banner, section headings, watermark ---------- */
 const NAVY = '#1b2a5e', YEL = '#f5c518', CREAM = '#fff4cc', FC = '"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TYPE_LONG = {A:'MCQs', B:'Very Short Answer Type', C:'Short Answer Type', D:'Long Answer Type', E:'Case Study / Competency Based'};
@@ -801,7 +801,15 @@ let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('install').classList.remove('hide'); });
 $('install').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch(e) {} installEvt = null; $('install').classList.add('hide'); };
 window.addEventListener('appinstalled', () => $('install').classList.add('hide'));
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(Err.quiet);
+if ('serviceWorker' in navigator && location.protocol === 'https:'){
+  const hadSW = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(r => { setInterval(() => r.update().catch(Err.quiet), 6 * 3600e3); }).catch(e => Err.log(e, 'offline support (service worker)'));
+  // a new version has taken over: offer a reload instead of mixing old and new files
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW) $('updBar').classList.remove('hide'); });
+}
+$('updGo').onclick = () => location.reload();
+$('netPill').onclick = () => netDetails();
+renderNet(); Net.check().then(renderNet);
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
 window.__kcc = {TeX, buildPdfPage, buildDocx, parseBulk, get bank(){ return bank; }, S};
 KCCAPP.mods.push("output");

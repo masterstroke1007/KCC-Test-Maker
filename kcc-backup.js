@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “backup” — Automatic copies, cloud sync, restore preview, Valid (backup/cloud validation), backup checks, failure alerts, phones
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v41. */
 /* ---------- AUTOMATIC BACKUP: daily copies inside the app + reminder to save outside ---------- */
 let snaps = [];
 // everything the app keeps, as one object (backups, automatic copies, cloud) — built from the data register (Store)
@@ -87,7 +87,7 @@ function cloudFresh(){ return !!(fbS.cfg && fbS.last && Date.now() - fbS.last < 
 function fbMsg(t, err){ const p = $('fbStatus'); if (!p) return; p.textContent = t; p.classList.toggle('err', !!err); }
 function fbMark(){
   if (!fbDirty){ fbDirty = true; store('kccFbDirty', true); }
-  store('kccEditAt', Date.now());
+  store('kccEditAt', Date.now()); renderNet();
   if (!fbUser || fbS.auto === false) return;
   clearTimeout(fbTimer); fbTimer = setTimeout(() => { if (fbDirty) fbUpload(); }, 60000);
 }
@@ -95,9 +95,9 @@ function parseFbCfg(t){
   const o = {}; String(t || '').replace(/["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g, (m, k, v) => { o[k] = v.trim(); return m; });
   return Valid.fbConfig(o);   // only a real-looking Firebase project is accepted
 }
-function fbScript(src){ return new Promise((ok, bad) => { const old = document.querySelector(`script[src="${src}"]`); if (old && old.dataset.ok) return ok(); const s = document.createElement('script'); s.src = src; s.onload = () => { s.dataset.ok = 1; ok(); }; s.onerror = () => { s.remove(); bad({code:'net'}); }; document.head.append(s); }); }
 // cloud error → plain message (used by Err.text for every cloud code). fbErr also records it in the Problems log.
 function fbText(e){
+  if (e && e.userMsg) return e.userMsg;
   const c = String((e && (e.code || e.message)) || e || '');
   if (c === 'net') return 'Could not load Firebase. Connect to the internet and try again. (Your data is safe on this phone.)';
   if (/unauthorized-domain/.test(c)) return `This website is not allowed yet. In Firebase → Authentication → Settings → Authorized domains, add: ${location.hostname}`;
@@ -112,13 +112,23 @@ function fbText(e){
   return 'Cloud problem: ' + c;
 }
 function fbErr(e){ Err.log(e, 'cloud'); return fbText(e); }
+// automatic cloud retry after a network failure: 1, 3, 10, 30, then every 60 minutes (and at once when the internet comes back)
+let fbRetryN = 0, fbRetryT = null;
+function fbRetryLater(e){
+  if (!fbUser || fbS.auto === false) return;
+  const c = String((e && e.code) || '');
+  if (!(Err.isNet(e) || /unavailable|deadline|resource-exhausted|internal|verify|incomplete/.test(c))) return;
+  const mins = [1, 3, 10, 30, 60][Math.min(fbRetryN++, 4)];
+  clearTimeout(fbRetryT); fbRetryT = setTimeout(() => { if (fbDirty) fbUpload(); }, mins * 60000);
+  const p = $('fbStatus'); if (p) p.textContent += ` It will try again by itself in ${mins} minute${mins > 1 ? 's' : ''}.`;
+}
+Net.on(s => { if (s === 'online' && fbUser && fbDirty && fbS.auto !== false && !fbBusy){ fbRetryN = 0; clearTimeout(fbRetryT); setTimeout(() => fbUpload(), 1500); } });
 const withTO = (p, ms) => Promise.race([p, new Promise((_, bad) => setTimeout(() => bad({code:'timeout'}), ms))]);
 function fbInit(){
   if (fbReady) return fbReady;
   if (!fbS.cfg) return Promise.reject({code:'nocfg'});
   fbReady = (async () => {
-    await fbScript(FB_SDK + 'firebase-app-compat.js');
-    await fbScript(FB_SDK + 'firebase-auth-compat.js'); await fbScript(FB_SDK + 'firebase-firestore-compat.js');
+    await Dep.load('firebase');   // tries 3 times; clear message if offline or blocked
     if (!firebase.apps.length) firebase.initializeApp(fbS.cfg);
     try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch(e) {}
     try { await firebase.auth().getRedirectResult(); } catch(e) { fbMsg(fbErr(e), true); }
@@ -146,9 +156,9 @@ function partsOf(d){
 }
 const partJson = v => JSON.stringify(v === undefined ? null : v);
 async function fbMeta(){
-  let d = await withTO(fbCol().doc('meta2').get(), 25000);
+  let d = await retry(() => withTO(fbCol().doc('meta2').get(), 25000), {tries:3});
   if (d.exists) fbMeta0 = d.data();
-  else { d = await withTO(fbCol().doc('meta').get(), 25000); fbMeta0 = d.exists ? Object.assign({legacy:true}, d.data()) : null; }
+  else { d = await retry(() => withTO(fbCol().doc('meta').get(), 25000), {tries:3}); fbMeta0 = d.exists ? Object.assign({legacy:true}, d.data()) : null; }
   fbCloudInfo(); return fbMeta0;
 }
 async function fbUpload(){
@@ -156,6 +166,7 @@ async function fbUpload(){
   fbBusy = true; clearTimeout(fbTimer); fillFbUI();
   devCheck();
   try {
+    if (!Net.online && !(await Net.check())) throw {code:'offline', userMsg:'No internet right now. Your changes are safe on this phone and will be saved to the cloud by themselves when the internet is back.'};
     fbMsg('Saving to cloud…');
     let meta = await fbMeta();
     if (otherNewer(meta)){ await fbPull(meta, true, true); meta = fbMeta0; }   // another phone saved after us: take its changes in first
@@ -165,35 +176,38 @@ async function fbUpload(){
     for (let t = 0; t < todo.length; t++){
       const {k, json, h} = todo[t], body = canGz ? await gz(json) : json, n = Math.max(1, Math.ceil(body.length / CHUNK));
       fbMsg(`Saving to cloud… ${PART_NAME[k] || 'question bank'} (${t + 1} of ${todo.length})`);
-      for (let i = 0; i < n; i++) await withTO(fbCol().doc(`p_${k}_${ver}_${i}`).set({k, ver, i, d:body.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000);
+      for (let i = 0; i < n; i++) await retry(() => withTO(fbCol().doc(`p_${k}_${ver}_${i}`).set({k, ver, i, d:body.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000), {tries:3});
       map[k] = {ver, n, h, z:canGz, size:json.length}; todo[t].json = null;
     }
     const at = Date.now(), info = {v:3, parts:map, at, dev:fbS.dev, size, nq:bank.length, ns:students.length, np:papers.length, nr:results.length};
     if (todo.length || !meta || meta.legacy){
-      await withTO(fbCol().doc('meta2').set(info), 30000);
+      await retry(() => withTO(fbCol().doc('meta2').set(info), 30000), {tries:3});
       // check: read the cloud's list back and make sure it is the one just saved
-      const back = await withTO(fbCol().doc('meta2').get({source:'server'}), 30000);
+      const back = await retry(() => withTO(fbCol().doc('meta2').get({source:'server'}), 30000), {tries:3});
       if (!back.exists || back.data().at !== at || Object.keys(back.data().parts || {}).length !== PARTS.length) throw {code:'verify'};
     }
     for (const {k} of todo){ const o = old[k]; if (o && o.ver) for (let i = 0; i < (o.n || 0); i++) fbCol().doc(`p_${k}_${o.ver}_${i}`).delete().catch(Err.quiet); }
     fbMeta0 = todo.length || !meta || meta.legacy ? info : meta;
     fbS.last = at; saveFb(); fbDirty = false; store('kccFbDirty', false); clearTimeout(fbTimer);
-    await saveSyncBase(d0); failClear('cloud');
+    await saveSyncBase(d0); failClear('cloud'); fbRetryN = 0; clearTimeout(fbRetryT);
     fbMsg(todo.length ? `Saved to cloud ✓ (sent only what changed: ${todo.length} of ${PARTS.length} parts)` : 'Cloud is up to date ✓');
     $('hBackup') && !$('p-home').classList.contains('hide') && renderHome(); $('bkToast').classList.add('hide');
     return true;
-  } catch(e) { fbMsg(fbErr(e), true); failRec('cloud', fbErr(e)); return false; }
+  } catch(e) {
+    if (e && e.code === 'offline'){ fbMsg(e.userMsg); return false; }
+    fbMsg(fbErr(e), true); failRec('cloud', fbErr(e)); fbRetryLater(e); return false;
+  }
   finally { fbBusy = false; fillFbUI(); }
 }
 // read one part (all its pieces) from the cloud
 async function fbReadPart(k, p){
   let body = '';
-  for (let i = 0; i < p.n; i++){ const d = await withTO(fbCol().doc(`p_${k}_${p.ver}_${i}`).get(), 90000); if (!d.exists) throw {code:'incomplete'}; body += d.data().d; }
+  for (let i = 0; i < p.n; i++){ const d = await retry(() => withTO(fbCol().doc(`p_${k}_${p.ver}_${i}`).get(), 90000), {tries:3}); if (!d.exists) throw {code:'incomplete'}; body += d.data().d; }
   return JSON.parse(p.z ? await gunz(body) : body);
 }
 async function fbPullLegacy(meta){
   let body = '';
-  for (let i = 0; i < meta.n; i++){ fbMsg(`Reading the cloud copy… ${meta.n > 1 ? `part ${i + 1} of ${meta.n}` : ''}`); const d = await withTO(fbCol().doc(`${meta.ver}_${i}`).get(), 90000); if (!d.exists) throw {code:'incomplete'}; body += d.data().d; }
+  for (let i = 0; i < meta.n; i++){ fbMsg(`Reading the cloud copy… ${meta.n > 1 ? `part ${i + 1} of ${meta.n}` : ''}`); const d = await retry(() => withTO(fbCol().doc(`${meta.ver}_${i}`).get(), 90000), {tries:3}); if (!d.exists) throw {code:'incomplete'}; body += d.data().d; }
   return JSON.parse(meta.z ? await gunz(body) : body);
 }
 // read the cloud copy. onlyDiff: only the parts that differ from this phone. check: also compare every part with its fingerprint.
@@ -240,6 +254,7 @@ function fbCloudInfo(){
   p.textContent = !fbUser ? '' : !m ? 'Nothing saved in the cloud yet.' : `Cloud copy: ${new Date(m.at).toLocaleString('en-IN', {day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit'})} · ${m.nq} questions · ${m.np} papers · ${m.ns} students · ${m.nr || 0} results · saved from ${m.dev === fbS.dev ? 'this phone' : 'another phone'}`;
 }
 function fillFbUI(){
+  renderNet();
   if (!$('fbCard')) return;
   const has = !!fbS.cfg, on = !!fbUser;
   $('fbSetup').classList.toggle('hide', has && !fbCfgOpen); $('fbCfgCancel').classList.toggle('hide', !has);
@@ -266,6 +281,7 @@ $('fbCfgCancel').onclick = () => { fbCfgOpen = false; fillFbUI(); };
 $('fbLogin').onclick = async () => {
   fbMsg('Opening Google login…');
   try {
+    if (!Net.online && !(await Net.check())) Net.need('Logging in with Google');
     await fbInit(); const pv = new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({prompt:'select_account'});
     try { await firebase.auth().signInWithPopup(pv); }
     catch(e) { if (/popup-blocked|operation-not-supported|web-storage/.test(e.code || '')) await firebase.auth().signInWithRedirect(pv); else throw e; }
@@ -276,6 +292,7 @@ $('fbSync').onclick = () => fbUpload();
 $('fbRestore').onclick = async () => {
   if (fbBusy) return; fbBusy = true; fillFbUI();
   try {
+    if (!Net.online && !(await Net.check())) Net.need('Reading the cloud copy');
     const meta = await fbMeta(); if (!meta){ fbMsg('There is nothing in the cloud yet.'); return; }
     const {j, read, bad} = await fbReadCloud(meta, false, true); fbMsg('');
     const check = bad.length ? {ok:false, text:`⚠️ ${bad.length} part(s) of the cloud copy are damaged or incomplete (${bad.map(k => PART_NAME[k] || 'question bank').join(', ')}). Use “Combine” only, or save to cloud again from the other phone.`} : {ok:true, text:'✅ Cloud copy checked: every part is complete and matches its fingerprint.'};
@@ -288,6 +305,7 @@ $('fbRestore').onclick = async () => {
 $('fbCheck').onclick = async () => {
   if (fbBusy) return; fbBusy = true; fillFbUI();
   try {
+    if (!Net.online && !(await Net.check())) Net.need('Reading the cloud copy');
     const meta = await fbMeta(); if (!meta){ fbMsg('There is nothing in the cloud yet.'); return; }
     const {j, bad} = await fbReadCloud(meta, false, true), c = COUNT_OF(j);
     if (bad.length){ fbMsg(`⚠️ Cloud copy has a problem: ${bad.map(k => PART_NAME[k] || 'question bank').join(', ')} could not be read correctly. Tap “Save to cloud now” to save a fresh copy.`, true); failRec('cloud', 'The cloud copy is damaged. Save to cloud again.'); }
@@ -311,7 +329,7 @@ $('fbToastGo').onclick = async () => {
 };
 $('fbToastLater').onclick = () => $('fbToast').classList.add('hide');
 document.addEventListener('visibilitychange', () => { if (document.hidden && fbUser && fbDirty && fbS.auto !== false) fbUpload(); });
-window.addEventListener('online', () => { if (fbUser && fbDirty && fbS.auto !== false) fbUpload(); });
+// (back online → cloud save: see Net.on above)
 window.__kcc.fb = {parseFbCfg, gz, gunz, mergeBackup, get state(){ return fbS; }};
 
 /* ---------- TWO PHONES: item-by-item sync with conflict handling ----------
@@ -675,7 +693,7 @@ async function renderDevs(){
   const box = $('devList'); if (!box) return; $('devBox').classList.toggle('hide', !fbUser); if (!fbUser) return;
   box.textContent = '';
   try {
-    const list = (await withTO(devCol().get(), 20000)).docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const list = (await retry(() => withTO(devCol().get(), 20000), {tries:3})).docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.at || 0) - (a.at || 0));
     if (!list.length) box.append(el('p', 'No phones listed yet.', 'hint'));
     list.forEach(x => {
       const mine = x.id === fbS.dev, can = !mine && !x.out;
@@ -687,10 +705,10 @@ async function renderDevs(){
 }
 async function devOut(x, how, btn){
   if (!UI.sure(btn, how === 'erase' ? 'Tap again: erase that phone' : 'Tap again to log it out')) return;
-  try { await withTO(devCol().doc(x.id).set({out:how, outAt:Date.now()}, {merge:true}), 20000); fbMsg(how === 'erase' ? 'Done. That phone will be logged out and its data erased when it next opens the app with internet.' : 'Done. That phone will be logged out when it next opens the app with internet.'); renderDevs(); }
+  try { await retry(() => withTO(devCol().doc(x.id).set({out:how, outAt:Date.now()}, {merge:true}), 20000), {tries:3}); fbMsg(how === 'erase' ? 'Done. That phone will be logged out and its data erased when it next opens the app with internet.' : 'Done. That phone will be logged out when it next opens the app with internet.'); renderDevs(); }
   catch(e) { fbMsg(fbErr(e), true); }
 }
-async function devForget(){ try { if (fbUser) await withTO(devCol().doc(fbS.dev).delete(), 15000); } catch(e) {} }
+async function devForget(){ try { if (fbUser) await retry(() => withTO(devCol().doc(fbS.dev).delete(), 15000), {tries:3}); } catch(e) {} }
 $('fbOutWipe').onclick = async () => {
   const b = $('fbOutWipe');
   if (!UI.sure(b, 'Tap again: log out and erase this phone')) return;
