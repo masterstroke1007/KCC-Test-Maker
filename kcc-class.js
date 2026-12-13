@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “class” — Students, sessions, fees, marks, attendance, planner
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v39. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
 /* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */
@@ -355,9 +355,9 @@ function renderStuAna(){
 $('anReport').onclick = () => {
   const s = students.find(x => x.id === $('anStuSel').value); if (!s) return; const d = stuData(s), took = d.tests.filter(x => x.p != null);
   const bar = ([l, p, ex]) => `<tr><td>${escH(l)}</td><td class="rb"><i style="width:${Math.max(1, Math.min(100, p))}%;background:${p < 50 ? '#d7263d' : p >= 75 ? '#2e9e4f' : '#1b2a5e'}"></i></td><td><b>${Math.round(p)}%</b></td><td class="ex">${escH(ex || '')}</td></tr>`;
-  const html = `<div class="rc-head">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
+  const html = `<div class="rc-head">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
   <h1>Progress Report</h1>
-  ${s.photo ? `<img class="rc-photo" src="${s.photo}" alt="">` : ''}<table class="rc-info" style="width:${s.photo ? 'calc(100% - 31mm)' : '100%'}!important"><tr><td>Name: <b>${escH(s.name)}</b></td><td>Roll no.: <b>${escH(s.roll || '—')}</b>${s.broll ? ` · Board roll: <b>${escH(s.broll)}</b>` : ''}</td><td>Class: <b>${s.cls}${s.batch ? ' · ' + escH(s.batch) : ''}</b></td></tr><tr><td>Tests taken: <b>${took.length}</b></td><td>Average: <b>${took.length ? Math.round(took.reduce((a, x) => a + x.p, 0) / took.length) + '%' : '—'}</b></td><td>Attendance: <b>${(a => a ? `${a.p}% (${a.held - a.abs}/${a.held} days)` : '—')(attOf(s))}</b></td></tr></table>
+  ${s.photo ? `<img class="rc-photo" src="${safeImg(s.photo)}" alt="">` : ''}<table class="rc-info" style="width:${s.photo ? 'calc(100% - 31mm)' : '100%'}!important"><tr><td>Name: <b>${escH(s.name)}</b></td><td>Roll no.: <b>${escH(s.roll || '—')}</b>${s.broll ? ` · Board roll: <b>${escH(s.broll)}</b>` : ''}</td><td>Class: <b>${escH(s.cls)}${s.batch ? ' · ' + escH(s.batch) : ''}</b></td></tr><tr><td>Tests taken: <b>${took.length}</b></td><td>Average: <b>${took.length ? Math.round(took.reduce((a, x) => a + x.p, 0) / took.length) + '%' : '—'}</b></td><td>Attendance: <b>${(a => a ? `${a.p}% (${a.held - a.abs}/${a.held} days)` : '—')(attOf(s))}</b></td></tr></table>
   <h2>Test results</h2><table class="rc-t"><tr><th>Test</th><th>Date</th><th>Marks</th><th>%</th><th>Grade</th><th>Rank</th><th>Class avg.</th></tr>${d.tests.map(x => `<tr><td>${escH(x.r.name)}</td><td>${escH(x.r.dateText || new Date(x.r.date).toLocaleDateString('en-IN'))}</td><td>${x.ab ? 'Absent' : `${x.t}/${x.r.max}`}</td><td>${x.p ?? ''}${x.p != null ? '%' : ''}</td><td>${x.p != null ? grade(x.p) : ''}</td><td>${x.rank ? `${x.rank}/${x.of}` : ''}</td><td>${x.avg != null ? x.avg + '%' : ''}</td></tr>`).join('')}</table>
   ${d.ch.length ? `<h2>Chapter-wise performance</h2><table class="rc-b">${d.ch.map(bar).join('')}</table>` : ''}
   ${d.tp.filter(x => x[1] < 50).length ? `<h2>Topics to practise</h2><p>${d.tp.filter(x => x[1] < 50).slice(0, 10).map(x => escH(x[0])).join(' · ')}</p>` : ''}
@@ -366,19 +366,19 @@ $('anReport').onclick = () => {
 };
 $('rsPdf').onclick = () => {
   const r = curResSel('rsTest'); if (!r) return; const {rows, sat} = resRows(r), avg = sat.length ? sat.reduce((a, x) => a + x.t, 0) / sat.length : 0;
-  const html = `<div class="rc-head">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
-  <h1>Result: ${escH(r.name)}</h1><table class="rc-info"><tr><td>Class: <b>${r.cls}${r.batch ? ' · ' + escH(r.batch) : ''}</b></td><td>Max. marks: <b>${r.max}</b></td><td>Date: <b>${escH(r.dateText || new Date(r.date).toLocaleDateString('en-IN'))}</b></td></tr><tr><td>Appeared: <b>${sat.length}/${rows.length}</b></td><td>Average: <b>${Math.round(avg * 10) / 10} (${pct(avg, r.max)}%)</b></td><td>Highest / lowest: <b>${sat.length ? sat[0].t + ' / ' + sat[sat.length - 1].t : '—'}</b></td></tr></table>
+  const html = `<div class="rc-head">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
+  <h1>Result: ${escH(r.name)}</h1><table class="rc-info"><tr><td>Class: <b>${escH(r.cls)}${r.batch ? ' · ' + escH(r.batch) : ''}</b></td><td>Max. marks: <b>${r.max}</b></td><td>Date: <b>${escH(r.dateText || new Date(r.date).toLocaleDateString('en-IN'))}</b></td></tr><tr><td>Appeared: <b>${sat.length}/${rows.length}</b></td><td>Average: <b>${Math.round(avg * 10) / 10} (${pct(avg, r.max)}%)</b></td><td>Highest / lowest: <b>${sat.length ? sat[0].t + ' / ' + sat[sat.length - 1].t : '—'}</b></td></tr></table>
   <table class="rc-t"><tr><th>Rank</th><th>Roll</th>${rows.some(x => x.s.broll) ? '<th>Board roll</th>' : ''}<th>Name</th><th>Marks</th><th>%</th><th>Grade</th></tr>${sat.concat(rows.filter(x => x.t == null)).map(x => `<tr${x.p != null && x.p < 33 ? ' class="low"' : ''}><td>${x.rank || '—'}</td><td>${escH(x.s.roll || '')}</td>${rows.some(y => y.s.broll) ? `<td>${escH(x.s.broll || '')}</td>` : ''}<td style="text-align:left">${escH(x.s.name)}</td><td>${x.ab ? 'AB' : x.t ?? '—'}</td><td>${x.p ?? ''}</td><td>${x.p != null ? grade(x.p) : ''}</td></tr>`).join('')}</table>`;
   printReport(html, `Result-${r.name.replace(/\s+/g, '-')}-Class-${r.cls}`);
 };
 function printReport(inner, title){
   const root = $('printRoot'); root.className = '';
-  root.innerHTML = `<style>@page{size:A4;margin:12mm}#printRoot{font:10.5pt/1.4 Cambria,Georgia,serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  Safe.set(root, `<style>@page{size:A4;margin:12mm}#printRoot{font:10.5pt/1.4 Cambria,Georgia,serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .rc-head{display:flex;align-items:center;gap:4mm;border-bottom:2pt solid #1b2a5e;padding-bottom:2mm}.rc-head img{width:18mm;height:18mm;object-fit:contain}.rc-head b{font:800 17pt "Barlow Condensed",Arial,sans-serif;color:#1b2a5e}
   #printRoot h1{font:800 16pt "Barlow Condensed",Arial,sans-serif;color:#1b2a5e;margin:3mm 0 2mm;text-align:center}#printRoot h2{font:800 12.5pt "Barlow Condensed",Arial,sans-serif;color:#1b2a5e;margin:4mm 0 1.5mm;border-left:3pt solid #f5c518;padding-left:2mm}
   #printRoot table{border-collapse:collapse;width:100%}.rc-info td{padding:1mm 2mm;border:0.5pt solid #ccc}.rc-t th{background:#1b2a5e;color:#fff;padding:1mm}.rc-t td{border:0.5pt solid #ccc;padding:0.8mm 1.5mm;text-align:center}.rc-t tr.low td{color:#c00000}
   .rc-b td{padding:0.8mm 1mm}.rc-b td.rb{width:45%}.rc-b i{display:block;height:3.5mm;border-radius:1mm}.rc-b .ex{color:#555;font-size:9pt}.rc-photo{float:right;width:26mm;height:26mm;object-fit:cover;border:1pt solid #1b2a5e;border-radius:2mm;margin:0 0 2mm 3mm}
-  .rc-sign{display:flex;justify-content:space-between;margin-top:18mm}.rc-sign span{border-top:0.5pt solid #333;padding-top:1mm;width:55mm;text-align:center}</style>${inner}`;
+  .rc-sign{display:flex;justify-content:space-between;margin-top:18mm}.rc-sign span{border-top:0.5pt solid #333;padding-top:1mm;width:55mm;text-align:center}</style>${inner}`);
   document.body.classList.add('haspdf');
   if (titleKeep == null) titleKeep = document.title; document.title = title;
   setTimeout(() => { try { window.print(); } catch(e) {} }, 80);
@@ -431,8 +431,8 @@ function receiptText(s, p, st){ return `*Fee receipt ${p.no}*\n${S.inst || ''}\n
 function sendRemind(s, how){ const st = feeState(s), ph = phoneOf(s), t = remindText(s, st); window.open(how === 'sms' ? `sms:${ph}?body=${encodeURIComponent(t)}` : waUrl(ph, t), '_blank'); s.remind = ymd(); saveStudents(); }
 function printReceipt(s, p){
   const st = feeState(s), row = (k, v) => `<tr><td style="width:38%"><b>${k}</b></td><td>${v}</td></tr>`;
-  const html = `<div style="max-width:150mm;margin:auto;border:1pt solid #1b2a5e;border-radius:3mm;padding:5mm"><div class="rc-head">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
-    <h1>FEE RECEIPT</h1><table class="rc-info">${row('Receipt no.', escH(p.no))}${row('Date', fullDate(p.at))}${row('Student', escH(s.name))}${row('Class', `${s.cls}${s.batch ? ' · ' + escH(s.batch) : ''}${s.roll ? ' · Roll ' + escH(s.roll) : ''}`)}${row('Amount received', `<b>${rs(p.amt)}</b> (Rupees ${inWords(p.amt)} only)`)}${instLabel(s, p) ? row('For', escH(instLabel(s, p))) : ''}${row('Mode', escH(p.mode) + (p.note ? ' · ' + escH(p.note) : ''))}${row('Session', S.session)}${row('Total paid this session', rs(st.paid))}${st.plan ? row('Balance for the year', rs(st.balance)) : ''}</table>
+  const html = `<div style="max-width:150mm;margin:auto;border:1pt solid #1b2a5e;border-radius:3mm;padding:5mm"><div class="rc-head">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
+    <h1>FEE RECEIPT</h1><table class="rc-info">${row('Receipt no.', escH(p.no))}${row('Date', fullDate(p.at))}${row('Student', escH(s.name))}${row('Class', `${escH(s.cls)}${s.batch ? ' · ' + escH(s.batch) : ''}${s.roll ? ' · Roll ' + escH(s.roll) : ''}`)}${row('Amount received', `<b>${rs(p.amt)}</b> (Rupees ${inWords(p.amt)} only)`)}${instLabel(s, p) ? row('For', escH(instLabel(s, p))) : ''}${row('Mode', escH(p.mode) + (p.note ? ' · ' + escH(p.note) : ''))}${row('Session', S.session)}${row('Total paid this session', rs(st.paid))}${st.plan ? row('Balance for the year', rs(st.balance)) : ''}</table>
     <div class="rc-sign"><span>Parent</span><span>${escH(S.teacher || 'Signature')}</span></div></div>`;
   printReport(html, `Receipt-${p.no}`);
 }
@@ -749,7 +749,7 @@ $('rpGo').onclick = async () => {
 /* ---------- QUESTION LIST for any test (marks + chapter per question) → subjective analysis ---------- */
 const CBSE80 = [['A', 18, 1, 'MCQ'], ['A', 2, 1, 'Assertion-Reason'], ['B', 5, 2, ''], ['C', 6, 3, ''], ['D', 4, 5, ''], ['E', 3, 4, 'Case study']];
 let qbDraft = [];
-function qbRow(sec = '', n = 5, m = 2){ const r = el('div', null, 'row'); r.innerHTML = `<div><label>Section</label><input type="text" class="qbS" maxlength="3" value="${escH(sec)}"></div><div><label>Questions</label><input type="number" class="qbN" min="1" max="60" value="${n}"></div><div><label>Marks each</label><input type="number" class="qbM" min="0.5" step="0.5" max="20" value="${m}"></div>`; $('qbRows').append(r); }
+function qbRow(sec = '', n = 5, m = 2){ const r = el('div', null, 'row'); r.innerHTML = `<div><label>Section</label><input type="text" class="qbS" maxlength="3" value="${escH(sec)}"></div><div><label>Questions</label><input type="number" class="qbN" min="1" max="60" value="${+n || 0}"></div><div><label>Marks each</label><input type="number" class="qbM" min="0.5" step="0.5" max="20" value="${+m || 0}"></div>`; $('qbRows').append(r); }
 function qbChOpts(sel, keep){ sel.textContent = ''; [['', '— chapter —'], ...(CHAPTERS[curRes.cls] || []).map(c => [c, c]), ['Other', 'Other']].forEach(([v, l]) => { const o = el('option', l); o.value = v; sel.append(o); }); if (keep != null) sel.value = keep; }
 function qbRender(){
   const box = $('qbList'); box.textContent = ''; $('qbRange').classList.toggle('hide', !qbDraft.length);
@@ -825,8 +825,8 @@ function deepAna(r, ids, box){
 function anaPdf(r, ids, st, secs, rt){
   const bar = ([l, p, ex]) => `<tr><td>${escH(l)}</td><td class="rb"><i style="width:${Math.max(1, Math.min(100, p))}%;background:${p < 50 ? '#d7263d' : p >= 75 ? '#2e9e4f' : '#1b2a5e'}"></i></td><td><b>${Math.round(p)}%</b></td><td class="ex">${escH(ex || '')}</td></tr>`;
   const {sat} = resRows(r), avg = sat.length ? sat.reduce((a, x) => a + x.t, 0) / sat.length : 0, ch = groupPct(r, ids, 'ch').sort((a, b) => a[1] - b[1]);
-  const html = `<div class="rc-head">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
-  <h1>Test analysis: ${escH(r.name)}</h1><table class="rc-info"><tr><td>Class: <b>${r.cls}${r.batch ? ' · ' + escH(r.batch) : ''}</b></td><td>Max. marks: <b>${r.max}</b></td><td>Appeared: <b>${sat.length}</b></td><td>Average: <b>${pct(avg, r.max)}%</b></td></tr></table>
+  const html = `<div class="rc-head">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
+  <h1>Test analysis: ${escH(r.name)}</h1><table class="rc-info"><tr><td>Class: <b>${escH(r.cls)}${r.batch ? ' · ' + escH(r.batch) : ''}</b></td><td>Max. marks: <b>${r.max}</b></td><td>Appeared: <b>${sat.length}</b></td><td>Average: <b>${pct(avg, r.max)}%</b></td></tr></table>
   <h2>Chapter-wise</h2><table class="rc-b">${ch.map(bar).join('')}</table>
   ${secs.length > 1 ? `<h2>Section-wise</h2><table class="rc-b">${secs.map(([l, p, ex]) => bar([`Section ${l}`, p, ex])).join('')}</table>` : ''}
   <h2>Question-wise</h2><table class="rc-t"><tr><th>Q</th><th>Marks</th><th>Chapter</th><th>Avg %</th><th>Full marks</th><th>Zero</th></tr>${st.map(x => `<tr${x.p < 40 ? ' class="low"' : ''}><td>${x.q.n}</td><td>${x.q.max}</td><td style="text-align:left">${escH(x.q.ch || '—')}</td><td>${Math.round(x.p)}%</td><td>${x.full}</td><td>${x.zero}</td></tr>`).join('')}</table>
@@ -894,8 +894,8 @@ $('atCsv').onclick = () => {
 };
 $('atPdf').onclick = () => {
   const cls = $('atCls').value, bt = $('atBatch').value, m = $('atMonth').value, {dates, rows} = attMonth(cls, bt, m);
-  const head = `<div class="rc-head">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>`;
-  printReport(`${head}<h1>Attendance · Class ${cls}${bt ? ' · ' + escH(bt) : ''} · ${new Date(m + '-01T00:00').toLocaleDateString('en-IN', {month:'long', year:'numeric'})}</h1><table class="rc-t"><tr><th>Roll</th><th>Name</th><th>Classes held</th><th>Absent</th><th>Attendance</th></tr>${rows.map(x => `<tr${x.p != null && x.p < 75 ? ' class="low"' : ''}><td>${escH(x.s.roll || '')}</td><td style="text-align:left">${escH(x.s.name)}</td><td>${x.held}</td><td>${x.abs}</td><td>${x.p ?? '—'}${x.p != null ? '%' : ''}</td></tr>`).join('')}</table><p style="font-size:9pt;color:#555">Below 75% shown in red. ${dates.length} days marked.</p>`, `Attendance-${cls}-${m}`);
+  const head = `<div class="rc-head">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>`;
+  printReport(`${head}<h1>Attendance · Class ${escH(cls)}${bt ? ' · ' + escH(bt) : ''} · ${new Date(m + '-01T00:00').toLocaleDateString('en-IN', {month:'long', year:'numeric'})}</h1><table class="rc-t"><tr><th>Roll</th><th>Name</th><th>Classes held</th><th>Absent</th><th>Attendance</th></tr>${rows.map(x => `<tr${x.p != null && x.p < 75 ? ' class="low"' : ''}><td>${escH(x.s.roll || '')}</td><td style="text-align:left">${escH(x.s.name)}</td><td>${x.held}</td><td>${x.abs}</td><td>${x.p ?? '—'}${x.p != null ? '%' : ''}</td></tr>`).join('')}</table><p style="font-size:9pt;color:#555">Below 75% shown in red. ${dates.length} days marked.</p>`, `Attendance-${escH(cls)}-${m}`);
 };
 function attOf(s){ let held = 0, abs = 0; Object.keys(plan.att).forEach(k => { const [c, b] = k.split('|'); if (c !== s.cls || (b && b !== s.batch)) return; held++; if (plan.att[k].ab.includes(s.id)) abs++; }); return held ? {held, abs, p:Math.round((held - abs) / held * 100)} : null; }
 /* --- one tap: on which dates a student was absent, and which tests were missed --- */

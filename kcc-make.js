@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “make” — Make paper wizard, My papers
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v39. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
 /* ---------- MAKE ---------- */
 const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } };
 function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && usable(q) && (!S.chapters.length || S.chapters.includes(q.ch))); }

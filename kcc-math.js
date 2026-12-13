@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “math” — LaTeX → MathML / Word equations
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v39. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
 /* ---------- Maths: type LaTeX between $ signs. Shown as MathML on screen/PDF and as real Word equations (OMML) in .docx ---------- */
 const TeX = (() => {
   const SYM = {times:'×',div:'÷',pm:'±',mp:'∓',cdot:'·',le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',approx:'≈',equiv:'≡',sim:'∼',simeq:'≃',cong:'≅',propto:'∝',parallel:'∥',perp:'⊥',angle:'∠',triangle:'△',circ:'∘',degree:'°',therefore:'∴',because:'∵',in:'∈',notin:'∉',ni:'∋',subset:'⊂',subseteq:'⊆',supset:'⊃',supseteq:'⊇',cup:'∪',cap:'∩',setminus:'∖',to:'→',rightarrow:'→',leftarrow:'←',gets:'←',Rightarrow:'⇒',implies:'⇒',Leftarrow:'⇐',Leftrightarrow:'⇔',iff:'⇔',leftrightarrow:'↔',longrightarrow:'⟶',mapsto:'↦',forall:'∀',exists:'∃',neg:'¬',lnot:'¬',land:'∧',lor:'∨',wedge:'∧',vee:'∨',ast:'∗',star:'⋆',mid:'∣',nmid:'∤',ldots:'…',cdots:'⋯',dots:'…',vdots:'⋮',ddots:'⋱',prime:'′',nabla:'∇',partial:'∂',langle:'⟨',rangle:'⟩',lfloor:'⌊',rfloor:'⌋',lceil:'⌈',rceil:'⌉',gt:'>',lt:'<',colon:':',square:'□',checkmark:'✓',ll:'≪',gg:'≫',uparrow:'↑',downarrow:'↓',bot:'⊥',top:'⊤',oplus:'⊕',otimes:'⊗',bullet:'•','|':'‖','{':'{','}':'}','%':'%','#':'#','&':'&','_':'_',lbrace:'{',rbrace:'}',vert:'|',Vert:'‖'};
@@ -268,8 +268,8 @@ const TeX = (() => {
   return {parse, mathml, omml, split, has, width, mml};
 })();
 
-const escH = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escH = esc;   // one escaper for the whole app (also escapes quotes, so it is safe inside attributes)
 function mh(text){ return TeX.split(text).map(p => { if (p.m == null) return escH(p.t); try { return TeX.mathml(p.m, p.d); } catch(e) { return escH('$' + p.m + '$'); } }).join(''); }
-function mx(text){ const t = document.createElement('template'); t.innerHTML = mh(text); return t.content; }
+function mx(text){ return Safe.frag(mh(text)); }
 function elM(tag, text, cls){ const e = el(tag, null, cls); e.append(mx(text)); return e; }
 KCCAPP.mods.push("math");

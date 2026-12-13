@@ -1,5 +1,5 @@
-/* KCC Teacher Pro · module “backup” — Automatic copies, cloud sync, restore, backup checks, phones
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v39. */
+/* KCC Teacher Pro · module “backup” — Automatic copies, cloud sync, restore preview, Valid (backup/cloud validation), backup checks, failure alerts, phones
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
 /* ---------- AUTOMATIC BACKUP: daily copies inside the app + reminder to save outside ---------- */
 let snaps = [];
 // everything the app keeps, as one object (backups, automatic copies, cloud) — built from the data register (Store)
@@ -55,7 +55,8 @@ function renderSnaps(){
     const b = el('div', null, 'b'), rs = el('button', 'Restore from this copy…', 'small'), dl = el('button', 'Download', 'small');
     rs.onclick = async () => {
       let j; try { j = JSON.parse(await snapRead(x)); } catch(e) { $('snapStatus').textContent = '❌ That copy could not be read (it may be damaged).'; return; }
-      restorePreview(j, 'snap', {when:x.at, check:{ok:true, text:'✅ This copy opens correctly.'}}, async () => { const m = await mergeBackup(j); $('snapStatus').textContent = `Done. ${m} added from the copy.`; return m; });
+      const v = Valid.backup(j); if (!v.ok){ $('snapStatus').textContent = v.text; return; } j = v.j;
+      restorePreview(j, 'snap', {when:x.at, check:{ok:v.clean, text:'✅ This copy opens correctly. ' + v.text}}, async () => { const m = await mergeBackup(j); $('snapStatus').textContent = `Done. ${m} added from the copy.`; return m; });
     };
     dl.onclick = async () => { try { saveFile(new Blob([await lockedFile(await snapRead(x))], {type:'application/json'}), `kcc-backup-${x.day}.json`); } catch(e) { $('snapStatus').textContent = 'That copy could not be read.'; } };
     b.append(rs, dl); it.append(b); box.append(it);
@@ -92,7 +93,7 @@ function fbMark(){
 }
 function parseFbCfg(t){
   const o = {}; String(t || '').replace(/["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g, (m, k, v) => { o[k] = v.trim(); return m; });
-  return o.apiKey && o.projectId && o.appId ? {apiKey:o.apiKey, authDomain:o.authDomain || o.projectId + '.firebaseapp.com', projectId:o.projectId, storageBucket:o.storageBucket || '', messagingSenderId:o.messagingSenderId || '', appId:o.appId} : null;
+  return Valid.fbConfig(o);   // only a real-looking Firebase project is accepted
 }
 function fbScript(src){ return new Promise((ok, bad) => { const old = document.querySelector(`script[src="${src}"]`); if (old && old.dataset.ok) return ok(); const s = document.createElement('script'); s.src = src; s.onload = () => { s.dataset.ok = 1; ok(); }; s.onerror = () => { s.remove(); bad({code:'net'}); }; document.head.append(s); }); }
 // cloud error → plain message (used by Err.text for every cloud code). fbErr also records it in the Problems log.
@@ -198,7 +199,7 @@ async function fbPullLegacy(meta){
 // read the cloud copy. onlyDiff: only the parts that differ from this phone. check: also compare every part with its fingerprint.
 async function fbReadCloud(meta, onlyDiff, check){
   const read = new Set(), bad = [];
-  if (meta.legacy){ const j = await fbPullLegacy(meta); PARTS.forEach(k => read.add(k)); return {j, read, bad}; }
+  if (meta.legacy){ const v = Valid.backup(await fbPullLegacy(meta)); if (!v.ok) throw {code:'incomplete'}; PARTS.forEach(k => read.add(k)); return {j:v.j, read, bad, valid:v}; }
   const all = meta.parts || {}, loc = onlyDiff ? partsOf(allData()) : null;
   const keys = Object.keys(all).filter(k => !onlyDiff || hashStr(partJson(loc[k])) !== all[k].h);
   const j = {app:'kcc-test-maker', v:3, bank:[], saved:meta.at};
@@ -212,7 +213,10 @@ async function fbReadCloud(meta, onlyDiff, check){
     else if (k === 'set') j.settings = v; else if (k === 'stu') j.students = v; else if (k === 'res') j.results = v; else if (k === 'plan') j.plan = v; else if (k === 'pap') j.papers = v;
     else if (k === 'misc' && v){ j.notes = v.notes; j.arch = v.arch; j.libs = v.libs; }
   }
-  return {j, read, bad};
+  const val = Valid.backup(j, {cloud:true});   // the cloud copy gets the same safety check as a file
+  if (val.ok) Object.assign(j, val.j);
+  if (val.ok && !val.clean) Err.log(val.text, 'cloud copy check');
+  return {j, read, bad, valid:val};
 }
 // onlyDiff: read only the parts that are different from this phone; changes from both phones are combined item by item (see syncApply)
 async function fbPull(meta, quiet, onlyDiff){
@@ -483,6 +487,111 @@ async function fullRestore(j){
   try { fillSetup(); fillMake(); renderSnaps(); renderHome(); } catch(e) {}
 }
 
+/* ---------- BACKUP VALIDATION: every backup file, automatic copy and cloud copy is checked before it is used ----------
+   - must be a KCC Teacher Pro backup with the right shape (lists are lists, items are records with a proper id)
+   - damaged / unknown items are left out (and counted); duplicates by id are kept once
+   - text is cleaned (invisible control characters removed, very long text cut); dangerous keys (__proto__…) dropped
+   - pictures must be real pictures (data:image/…); anything else that looks like a link or code is removed
+   - a cloud address (Firebase config) inside a file is accepted only if it looks like a real Firebase project */
+const Valid = (() => {
+  const BADK = new Set(['__proto__', 'constructor', 'prototype']);
+  const ID_RE = /^[\w.:@+-]{1,100}$/;
+  const LIMIT = {bank:100000, papers:20000, students:20000, results:50000, arch:200, libs:5000};
+  const CLS_OK = new Set(['IX', 'X', 'XI', 'XII', '']);
+  function deep(v, depth, rep){
+    if (depth > 14){ rep.fixed++; return null; }
+    if (v === null || typeof v === 'boolean') return v;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : (rep.fixed++, null);
+    if (typeof v === 'string'){
+      if (v.length > 4e6){ rep.fixed++; return ''; }
+      if (/^\s*(javascript|vbscript|data:text\/html|data:application\/(x-)?javascript)/i.test(v)){ rep.unsafe++; return ''; }
+      if (v.startsWith('data:') && !IMG_RE.test(v) && !/^data:application\/pdf;base64,[A-Za-z0-9+/]+=*$/.test(v)){ rep.unsafe++; return ''; }
+      return v.length < 200 && !/[\u0000-\u001F\u007F]/.test(v) ? v : v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+    }
+    if (Array.isArray(v)) return v.length > 300000 ? (rep.fixed++, []) : v.map(x => deep(x, depth + 1, rep));
+    if (typeof v === 'object'){
+      const o = {};
+      for (const k of Object.keys(v)){ if (BADK.has(k) || k.length > 200){ rep.unsafe++; continue; } o[k] = deep(v[k], depth + 1, rep); }
+      return o;
+    }
+    rep.fixed++; return null;
+  }
+  const isRec = x => x && typeof x === 'object' && !Array.isArray(x);
+  function list(name, v, idKey, rep, check){
+    if (v == null) return undefined;
+    if (!Array.isArray(v)){ rep.bad.push(name); return []; }
+    const seen = new Set(), out = [];
+    for (const x of v.slice(0, LIMIT[name] || 100000)){
+      const id = isRec(x) ? x[idKey] : null;
+      if (!isRec(x) || id == null || !ID_RE.test(String(id)) || seen.has(String(id)) || (check && !check(x))){ rep.drop[name] = (rep.drop[name] || 0) + 1; continue; }
+      seen.add(String(id)); out.push(x);
+    }
+    if (v.length > (LIMIT[name] || 100000)) rep.drop[name] = (rep.drop[name] || 0) + v.length - LIMIT[name];
+    return out;
+  }
+  // one question: text must be there; options / answer index / marks must make sense
+  function question(q, rep){
+    if (!isRec(q) || typeof q.q !== 'string' || !q.q.trim()) return false;
+    q.q = cleanText(q.q, 20000);
+    for (const k of ['answer', 'solution', 'ch', 'tp', 'src', 'fd', 'yr', 'diff']) if (q[k] != null) q[k] = cleanText(q[k], 20000);
+    if (q.options != null){ if (!Array.isArray(q.options)) delete q.options; else q.options = q.options.slice(0, 6).map(o => cleanText(o, 5000)); }
+    if (q.correct != null && !(Number.isInteger(q.correct) && q.correct >= 0 && q.correct < 6)) delete q.correct;
+    if (q.marks != null && !(typeof q.marks === 'number' && q.marks >= 0 && q.marks <= 100)) q.marks = 1;
+    if (q.cls != null && !CLS_OK.has(q.cls)) q.cls = 'X';
+    if (q.img != null && !(isRec(q.img) && IMG_RE.test(q.img.data || ''))){ delete q.img; if (rep) rep.unsafe++; }
+    return true;
+  }
+  function student(s, rep){
+    if (!isRec(s) || typeof s.name !== 'string' || !s.name.trim()) return false;
+    s.name = cleanText(s.name, 200);
+    for (const k of ['roll', 'broll', 'batch', 'phone', 'parent', 'note']) if (s[k] != null) s[k] = cleanText(s[k], k === 'note' ? 5000 : 100);
+    if (s.cls != null && !CLS_OK.has(s.cls)) s.cls = String(s.cls).replace(/[^\w -]/g, '').slice(0, 10);
+    if (s.pin != null && !/^([A-Z0-9]{6}|\d{4})$/.test(String(s.pin))) delete s.pin;
+    if (s.aadhaar != null && !/^\d{12}$/.test(String(s.aadhaar))) delete s.aadhaar;
+    if (s.photo != null && !IMG_RE.test(String(s.photo))){ delete s.photo; if (rep) rep.unsafe++; }
+    return true;
+  }
+  // a Firebase config from a file or a link: only a real-looking Firebase project is accepted
+  function fbConfig(c){
+    if (!isRec(c)) return null;
+    const apiKey = String(c.apiKey || c.k || ''), projectId = String(c.projectId || c.p || ''), appId = String(c.appId || c.a || '');
+    if (!/^AIza[\w-]{30,45}$/.test(apiKey) || !/^[a-z][a-z0-9-]{4,40}$/.test(projectId) || !/^1:\d{6,15}:web:[0-9a-f]{6,40}$/.test(appId)) return null;
+    const ad = String(c.authDomain || projectId + '.firebaseapp.com');
+    return {apiKey, authDomain:/^[a-z0-9-]+\.(firebaseapp\.com|web\.app)$/.test(ad) ? ad : projectId + '.firebaseapp.com', projectId, storageBucket:/^[a-z0-9.-]+$/.test(c.storageBucket || '') ? c.storageBucket : '', messagingSenderId:/^\d{0,20}$/.test(c.messagingSenderId || '') ? (c.messagingSenderId || '') : '', appId};
+  }
+  // whole backup → {ok, j (cleaned), rep, text}
+  function backup(raw, opt = {}){
+    const rep = {drop:{}, bad:[], fixed:0, unsafe:0, notes:[]};
+    if (!isRec(raw)) return {ok:false, rep, text:'❌ This is not a backup from this app.'};
+    if (!opt.cloud && raw.app !== 'kcc-test-maker') return {ok:false, rep, text:'❌ This is not a backup from this app.'};
+    const j = deep(raw, 0, rep);
+    if (!opt.cloud && !Array.isArray(j.bank)) return {ok:false, rep, text:'❌ The backup has no question bank — it is damaged or not from this app.'};
+    if (j.bank != null) j.bank = list('bank', j.bank, 'id', rep, q => question(q, rep));
+    for (const [n, idk] of [['papers', 'id'], ['results', 'id'], ['libs', 'id'], ['arch', 'ses']]){ const r = list(n, j[n], idk, rep); if (r !== undefined) j[n] = r; }
+    { const r = list('students', j.students, 'id', rep, s => student(s, rep)); if (r !== undefined) j.students = r; }
+    if (j.plan != null){ if (!isRec(j.plan)){ rep.bad.push('plan'); j.plan = {}; } else for (const k of Object.keys(j.plan)) if (Array.isArray(j.plan[k])) j.plan[k] = j.plan[k].filter(x => isRec(x)); }
+    if (j.notes != null && !isRec(j.notes)){ rep.bad.push('notes'); j.notes = {}; }
+    if (j.settings != null){
+      if (!isRec(j.settings)){ rep.bad.push('settings'); delete j.settings; }
+      else {
+        const S2 = j.settings;
+        if (S2.logo != null && !(isRec(S2.logo) && IMG_RE.test(S2.logo.data || ''))){ delete S2.logo; rep.unsafe++; }
+        for (const k of ['inst', 'line2', 'teacher', 'phone', 'brand', 'slogan', 'subject', 'title', 'instr']) if (S2[k] != null) S2[k] = cleanText(S2[k], k === 'instr' ? 5000 : 300);
+        if (S2.cls != null && !CLS_OK.has(S2.cls)) S2.cls = 'X';
+        delete S2.bkNotify; delete S2.setupDone;   // these belong to one phone
+      }
+    }
+    if (j.fbCfg != null){ const c = fbConfig(j.fbCfg); if (!c){ delete j.fbCfg; rep.notes.push('The cloud address inside the file was not valid and was ignored.'); } else j.fbCfg = c; }
+    const dropped = Object.entries(rep.drop).map(([k, n]) => `${n} ${k === 'bank' ? 'question' : k === 'students' ? 'student' : k === 'results' ? 'result' : k === 'papers' ? 'paper' : k}${n > 1 ? 's' : ''}`);
+    const parts = [];
+    if (dropped.length) parts.push(`${dropped.join(', ')} damaged and left out`);
+    if (rep.bad.length) parts.push(`${rep.bad.join(', ')} had the wrong shape and ${rep.bad.length > 1 ? 'were' : 'was'} reset`);
+    if (rep.unsafe) parts.push(`${rep.unsafe} unsafe item${rep.unsafe > 1 ? 's' : ''} (link / code / non-picture) removed`);
+    const text = parts.length ? `⚠️ Safety check: ${parts.join('; ')}. Everything else is fine.` : '✅ Safety check passed: every item has the right shape.';
+    return {ok:true, j, rep, text:text + (rep.notes.length ? ' ' + rep.notes.join(' ') : ''), clean:!parts.length};
+  }
+  return {backup, question, student, fbConfig, deep};
+})();
 /* ---------- BACKUP CHECK: every backup file has a fingerprint; after saving, the file is opened again and checked ---------- */
 function sumOf(d){ const c = Object.assign({}, d); delete c.sum; return hashStr(JSON.stringify(c)); }
 // check a backup file's text: opens it (password if locked) and compares the fingerprint
@@ -491,15 +600,17 @@ async function checkBackupText(txt){
   const locked = !!(raw && raw.enc === 2);
   let j; try { j = await openBackupText(txt); } catch(e) { return {ok:false, locked, cancel:e && e.code === 'cancel', text:e && e.code === 'badpass' ? '❌ Wrong backup password.' : '❌ The file cannot be opened.'}; }
   if (!j || j.app !== 'kcc-test-maker' || !Array.isArray(j.bank)) return {ok:false, locked, text:'❌ This is not a backup from this app.'};
-  const c = COUNT_OF(j), what = `${c.q} questions, ${c.s} students, ${c.r} results, ${c.p} papers`;
-  if (j.sum && sumOf(j) !== j.sum) return {ok:false, locked, j, text:`⚠️ The file opens but its fingerprint does not match — part of it may be damaged. It holds ${what}.`};
-  return {ok:true, locked, j, text:`✅ File checked: complete and readable${j.sum ? ' (fingerprint matches)' : ''}. It holds ${what}.`};
+  const sumOk = !j.sum || sumOf(j) === j.sum, hadSum = !!j.sum;
+  const v = Valid.backup(j); if (!v.ok) return {ok:false, locked, text:v.text};
+  j = v.j; const c = COUNT_OF(j), what = `${c.q} questions, ${c.s} students, ${c.r} results, ${c.p} papers`;
+  if (!sumOk) return {ok:false, locked, j, valid:v, text:`⚠️ The file opens but its fingerprint does not match — part of it may be damaged. It holds ${what}. ${v.text}`};
+  return {ok:true, locked, j, valid:v, text:`✅ File checked: complete and readable${hadSum ? ' (fingerprint matches)' : ''}. It holds ${what}. ${v.text}`};
 }
 // right after making a backup: read the file back and compare with what was saved
 async function verifyBlob(blob, d){
   try {
     const r = await checkBackupText(await blob.text());
-    if (!r.ok || !r.j || r.j.sum !== d.sum || (r.j.bank || []).length !== (d.bank || []).length || (r.j.students || []).length !== (d.students || []).length) return {ok:false, text:r.ok ? 'The saved file does not match the app data.' : r.text};
+    if (!r.ok || !r.j || r.j.sum !== d.sum || !r.valid || !r.valid.clean || (r.j.bank || []).length !== (d.bank || []).length || (r.j.students || []).length !== (d.students || []).length) return {ok:false, text:r.ok ? 'The saved file does not match the app data.' : r.text};
     return {ok:true, text:r.text};
   } catch(e) { return {ok:false, text:'The file could not be checked: ' + Err.show('backup check', e)}; }
 }

@@ -141,6 +141,25 @@ const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const LS = {get:k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }, set:(k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }, del:k => { try { localStorage.removeItem(k); } catch(e) {} }};
 let rep = null, site = {}, kind = LS.get('stuKind') || '', db = null, auth = null, me = null, items = [], done = {}, cur = null, cache = {}, pdfUrl = null, note = '', titleKeep = null, tick = null;
+/* Everything shown here comes from the cloud, so it is cleaned first: pictures must be real pictures, and HTML loses anything that could run code. */
+const IMG_RE = /^data:image\/(png|jpe?g|gif|webp|bmp);base64,[A-Za-z0-9+/]+=*$/;
+const safeImg = v => { v = String(v || '').trim(); if (v.startsWith('data:')) return IMG_RE.test(v) ? v : ''; return /^(blob:|https:\/\/[^\s"'<>]+$)/.test(v) ? v : ''; };
+const Safe = (() => {
+  const DROP = new Set(['script','iframe','frame','frameset','object','embed','applet','link','meta','base','form','noscript','template','portal','foreignobject','annotation-xml','animate','set','animatemotion','animatetransform','handler','listener','xml']);
+  const URLA = /^(src|href|xlink:href|action|formaction|poster|background|data|srcset|lowsrc|dynsrc|ping|cite|longdesc)$/i;
+  const okUrl = (v, tag) => { v = String(v || '').replace(/[\u0000-\u001F\s]+/g, ''); if (/^data:/i.test(v)) return IMG_RE.test(v) || (tag === 'img' && /^data:image\/svg\+xml[;,]/i.test(v)); if (/^(blob:|https:|#)/i.test(v)) return true; return !/^[a-z][a-z0-9+.-]*:/i.test(v); };
+  function clean(root){
+    for (const n of [...root.querySelectorAll('*')]){
+      const tag = n.localName.toLowerCase();
+      if (DROP.has(tag)){ n.remove(); continue; }
+      if (tag === 'style'){ n.textContent = n.textContent.replace(/@import[^;]*;?/gi, '').replace(/expression\s*\(|javascript:|behavior\s*:|-moz-binding/gi, 'x'); continue; }
+      for (const a of [...n.attributes]){ const k = a.name.toLowerCase(); if (k.startsWith('on') || k === 'srcdoc' || k === 'formaction' || k === 'is' || (URLA.test(k) && !okUrl(a.value, tag)) || (k === 'style' && /expression\s*\(|javascript:|behavior\s*:|-moz-binding/i.test(a.value))) n.removeAttribute(a.name); }
+    }
+    return root;
+  }
+  const frag = h => { const t = document.createElement('template'); t.innerHTML = String(h == null ? '' : h); return clean(t.content); };
+  return {frag, set(n, h){ n.textContent = ''; n.append(frag(h)); return n; }};
+})();
 const rollId = r => String(r || '').trim().toUpperCase().replace(/[\/\s]+/g, '-');
 // link: student.html#c=<config>&id=<item>
 const hp = new URLSearchParams(location.hash.slice(1));
@@ -163,7 +182,7 @@ async function start(){
     if (!(window.firebase && firebase.auth && firebase.firestore)){ await script(SDK + 'firebase-app-compat.js'); await script(SDK + 'firebase-auth-compat.js'); await script(SDK + 'firebase-firestore-compat.js'); }
     if (!firebase.apps.length) firebase.initializeApp({apiKey:cfg.k, authDomain:cfg.p + '.firebaseapp.com', projectId:cfg.p, appId:cfg.a});
     db = firebase.firestore(); auth = firebase.auth();
-    withTO(db.collection('site').doc('info').get(), 20000).then(d => { if (!d.exists) return; const s = d.data(); site = s; if (s.inst){ $('inst').textContent = s.inst; document.title = s.inst + ' – Student Corner'; } $('subl').textContent = [s.teacher, 'Student Corner'].filter(Boolean).join(' · '); const lg = $('logo'); if (s.logo){ lg.textContent = ''; const i = new Image(); i.src = s.logo; i.alt = ''; lg.append(i); lg.classList.add('img'); } else lg.textContent = s.brand || 'KCC'; }).catch(() => {});
+    withTO(db.collection('site').doc('info').get(), 20000).then(d => { if (!d.exists) return; const s = d.data(); site = s; if (s.inst){ $('inst').textContent = s.inst; document.title = s.inst + ' – Student Corner'; } $('subl').textContent = [s.teacher, 'Student Corner'].filter(Boolean).join(' · '); const lg = $('logo'); if (safeImg(s.logo)){ lg.textContent = ''; const i = new Image(); i.src = safeImg(s.logo); i.alt = ''; lg.append(i); lg.classList.add('img'); } else lg.textContent = s.brand || 'KCC'; }).catch(() => {});
     await new Promise(ok => { const un = auth.onAuthStateChanged(() => { un(); ok(); }); });
     await loadSubjects();
     if (LS.get('stuLogin')){ LS.del('stuLogin'); msg('lgMsg', 'The app was updated. Please log in once more.'); }
@@ -256,6 +275,7 @@ const TAB = {result:'My result', paper:'Question paper', key:'Answer key', sol:'
 function showVideo(x){
   tabs([]); $('print').classList.add('hide'); $('printRoot').className = ''; $('printRoot').innerHTML = ''; msg('vStatus', x.ch || '');
   const box = $('test'); box.textContent = '';
+  const yt = /^[\w-]{11}$/.test(x.yt || '') ? x.yt : '', list = /^[\w-]{10,64}$/.test(x.list || '') ? x.list : ''; x = Object.assign({}, x, {yt, list}); if (!yt && !list) return msg('vStatus', 'This video link is not valid.', true);
   const src = x.yt ? `https://www.youtube-nocookie.com/embed/${x.yt}?rel=0&modestbranding=1${x.list ? '&list=' + x.list : ''}` : `https://www.youtube-nocookie.com/embed/videoseries?list=${x.list}`;
   const v = el('div', null, 'vbox'), f = document.createElement('iframe'); f.src = src; f.title = x.title; f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.loading = 'lazy'; v.append(f);
   const a = el('a', 'Open in YouTube app', 'btn'); a.href = x.yt ? `https://youtu.be/${x.yt}${x.list ? '?list=' + x.list : ''}` : `https://www.youtube.com/playlist?list=${x.list}`; a.target = '_blank'; a.rel = 'noopener'; a.style.marginTop = '10px';
@@ -295,10 +315,10 @@ async function showPart(k){
         const a = el('a', 'Download PDF', 'btn main'); a.href = pdfUrl; a.download = (k === 'key' ? 'Answers - ' : '') + (x.fname || (x.title + '.pdf'));
         const o = el('a', 'Open', 'btn'); o.href = pdfUrl; o.target = '_blank'; o.rel = 'noopener'; o.style.marginLeft = '8px';
         box.append(a, o); if (x.note) box.append(el('p', x.note)); root.append(box);
-      } else { const im = new Image(); im.src = s; im.alt = x.title; im.className = 'imgfile'; root.append(im); if (x.note) root.append(el('p', x.note)); }
+      } else { const im = new Image(); im.src = safeImg(s); im.alt = x.title; im.className = 'imgfile'; root.append(im); if (x.note) root.append(el('p', x.note)); }
     } else {
-      const t = document.createElement('template'); t.innerHTML = s; const inner = t.content.querySelector('#printRoot');
-      if (inner){ root.className = inner.className + ' show'; while (inner.firstChild) root.append(inner.firstChild); } else root.innerHTML = s;
+      const fr = Safe.frag(s), inner = fr.querySelector('#printRoot');
+      if (inner){ root.className = String(inner.className).replace(/[^\w -]/g, '') + ' show'; while (inner.firstChild) root.append(inner.firstChild); } else root.append(fr);
     }
     msg('vStatus', note);
   } catch(e) { root.innerHTML = ''; msg('vStatus', e && e.code === 'gone' ? 'Sir removed this.' : errText(e), true); }
@@ -326,9 +346,9 @@ async function runTest(x){
   qz.secs.forEach(sec => {
     wrap.append(el('div', `Section ${sec.key} · ${sec.marks} mark${sec.marks > 1 ? 's' : ''} each`, 'qsec'));
     sec.qs.forEach(q => {
-      const k = q.n - 1, d = el('div', null, 'qq'), h = el('div', null, 'qh'); h.innerHTML = `<b class="n">${q.n}.</b>` + q.h; d.append(h);
-      if (q.img){ const im = new Image(); im.src = q.img; im.alt = 'Figure'; d.append(im); }
-      if (q.o){ const o = el('div', null, 'opts'); q.o.forEach((t, i) => { const b = el('button', null, 'opt' + (ans[k] === i ? ' sel' : '')); b.type = 'button'; b.innerHTML = `<i>${'ABCD'[i]}</i><span>${t}</span>`; b.onclick = () => { ans[k] = ans[k] === i ? null : i; LS.set(ansKey(x), ans); [...o.children].forEach((c, j) => c.classList.toggle('sel', ans[k] === j)); count(); }; o.append(b); }); d.append(o); }
+      const k = q.n - 1, d = el('div', null, 'qq'), h = el('div', null, 'qh'); Safe.set(h, `<b class="n">${q.n}.</b>` + q.h); d.append(h);
+      if (safeImg(q.img)){ const im = new Image(); im.src = safeImg(q.img); im.alt = 'Figure'; d.append(im); }
+      if (q.o){ const o = el('div', null, 'opts'); q.o.forEach((t, i) => { const b = el('button', null, 'opt' + (ans[k] === i ? ' sel' : '')); b.type = 'button'; Safe.set(b, `<i>${'ABCD'[i]}</i><span>${t}</span>`); b.onclick = () => { ans[k] = ans[k] === i ? null : i; LS.set(ansKey(x), ans); [...o.children].forEach((c, j) => c.classList.toggle('sel', ans[k] === j)); count(); }; o.append(b); }); d.append(o); }
       else d.append(el('div', '✍ Write this answer in your copy.', 'write'));
       wrap.append(d);
     });
@@ -370,9 +390,9 @@ async function loadDoubts(){
       const it = el('div', null, 'item'); it.style.borderLeftColor = x.ans ? '#2e9e4f' : '#f5c518';
       const t = el('div'); t.append(el('span', x.ans ? 'Answered ✓' : 'Waiting for sir', 'badge' + (x.ans ? ' done' : ''))); it.append(t);
       const q1 = el('div', x.text); q1.style.cssText = 'white-space:pre-wrap;font-weight:600;margin-top:4px'; it.append(q1);
-      if (x.img){ const im = new Image(); im.src = x.img; im.alt = 'My photo'; im.style.cssText = 'max-width:100%;max-height:200px;margin-top:6px;border-radius:6px'; it.append(im); }
+      if (safeImg(x.img)){ const im = new Image(); im.src = safeImg(x.img); im.alt = 'My photo'; im.style.cssText = 'max-width:100%;max-height:200px;margin-top:6px;border-radius:6px'; it.append(im); }
       if (x.ans){ const a = el('div', null); a.style.cssText = 'margin-top:8px;background:#e3f5e8;border-radius:8px;padding:8px;white-space:pre-wrap'; a.append(el('b', 'Sir: '), document.createTextNode(x.ans)); it.append(a);
-        if (x.ansImg){ const im = new Image(); im.src = x.ansImg; im.alt = 'Answer photo'; im.style.cssText = 'max-width:100%;margin-top:6px;border-radius:6px'; it.append(im); } }
+        if (safeImg(x.ansImg)){ const im = new Image(); im.src = safeImg(x.ansImg); im.alt = 'Answer photo'; im.style.cssText = 'max-width:100%;margin-top:6px;border-radius:6px'; it.append(im); } }
       it.append(el('div', new Date(x.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}), 'tag'));
       list.append(it);
     });
@@ -396,10 +416,10 @@ function practiseMistakes(x, qs, kq){
   const wrap = el('div', null, 'qz'), state = {}; wrap.append(el('div', `Practise my mistakes · ${qs.length} question${qs.length > 1 ? 's' : ''}`, 'qsec'));
   const sc = el('div', null, 'score'); const upd = () => { const ok = qs.filter(q => state[q.n] === 'ok').length; sc.textContent = ''; sc.append(el('b', `${ok} / ${qs.length}`), el('span', ok === qs.length ? 'All correct now! Well done 🎉' : 'right so far')); };
   qs.forEach((q, i) => {
-    const k = q.n - 1, d = el('div', null, 'qq'), h = el('div', null, 'qh'); h.innerHTML = `<b class="n">${i + 1}.</b>` + q.h; d.append(h);
-    if (q.img){ const im = new Image(); im.src = q.img; im.alt = 'Figure'; d.append(im); }
+    const k = q.n - 1, d = el('div', null, 'qq'), h = el('div', null, 'qh'); Safe.set(h, `<b class="n">${i + 1}.</b>` + q.h); d.append(h);
+    if (safeImg(q.img)){ const im = new Image(); im.src = safeImg(q.img); im.alt = 'Figure'; d.append(im); }
     const o = el('div', null, 'opts'), fb = el('div', '', 'qa'); let tries = 0;
-    q.o.forEach((t, j) => { const b = el('button', null, 'btn opt'); b.innerHTML = `<i>${'ABCD'[j]}</i><span>${t}</span>`; b.onclick = () => {
+    q.o.forEach((t, j) => { const b = el('button', null, 'btn opt'); Safe.set(b, `<i>${'ABCD'[j]}</i><span>${t}</span>`); b.onclick = () => {
       if (state[q.n] === 'ok') return; tries++;
       if (j === kq.c[k]){ b.classList.add('right'); state[q.n] = 'ok'; fb.textContent = tries === 1 ? '✓ Right!' : `✓ Right (after ${tries} tries)`; fb.style.color = 'var(--green)'; [...o.children].forEach(c => c.disabled = true); }
       else { b.classList.add('wrong'); b.disabled = true; fb.textContent = '✗ Not this one. Think again.'; fb.style.color = 'var(--red)'; }
@@ -424,9 +444,9 @@ async function showResult(x){
   { const wrong = mcq.filter(q => r.ans[q.n - 1] !== kq.c[q.n - 1]); if (wrong.length){ const pb = el('button', `🔁 Practise my mistakes (${wrong.length})`, 'main full'); pb.style.marginTop = '8px'; pb.onclick = () => practiseMistakes(x, wrong, kq); c.append(pb); } }
   const wrap = el('div', null, 'qz'); wrap.append(el('div', 'Check your answers', 'qsec'));
   mcq.forEach(q => {
-    const k = q.n - 1, d = el('div', null, 'qq'), h = el('div', null, 'qh'); h.innerHTML = `<b class="n">${q.n}.</b>` + q.h; d.append(h);
-    if (q.img){ const im = new Image(); im.src = q.img; im.alt = 'Figure'; d.append(im); }
-    const o = el('div', null, 'opts'); q.o.forEach((t, i) => { const b = el('div', null, 'btn opt' + (i === kq.c[k] ? ' right' : i === r.ans[k] ? ' wrong' : '')); b.innerHTML = `<i>${'ABCD'[i]}</i><span>${t}</span>`; o.append(b); }); d.append(o);
+    const k = q.n - 1, d = el('div', null, 'qq'), h = el('div', null, 'qh'); Safe.set(h, `<b class="n">${q.n}.</b>` + q.h); d.append(h);
+    if (safeImg(q.img)){ const im = new Image(); im.src = safeImg(q.img); im.alt = 'Figure'; d.append(im); }
+    const o = el('div', null, 'opts'); q.o.forEach((t, i) => { const b = el('div', null, 'btn opt' + (i === kq.c[k] ? ' right' : i === r.ans[k] ? ' wrong' : '')); Safe.set(b, `<i>${'ABCD'[i]}</i><span>${t}</span>`); o.append(b); }); d.append(o);
     d.append(el('div', r.ans[k] == null ? 'Not answered' : r.ans[k] === kq.c[k] ? '✓ Right' : '✗ Wrong', 'qa')); wrap.append(d);
   });
   box.append(wrap);
@@ -454,7 +474,7 @@ function showReport(push){
   ${r.weak && r.weak.length ? `<h2>Topics to practise</h2><p>${r.weak.map(esc).join(' · ')}</p>` : ''}
   ${r.att && r.att.months && r.att.months.length ? `<h2>Attendance month by month</h2><table class="rc-b">${r.att.months.map(x => bar(mon(x.m), x.held ? (x.held - x.abs) / x.held * 100 : 0, `${x.held - x.abs}/${x.held} days`)).join('')}</table>` : ''}
   ${r.fee ? `<h2>Fees</h2><p>Paid ${rupee(r.fee.paid)}${r.fee.pending ? ` · <b style="color:#d7263d">Pending ${rupee(r.fee.pending)}</b> (${esc(r.fee.over.join(', '))})` : ' · nothing pending ✓'}${r.fee.next ? ` · next ${rupee(r.fee.next.amt)} by ${esc(new Date(r.fee.next.due + 'T00:00').toLocaleDateString('en-IN', {day:'numeric', month:'short'}))}` : ''}</p>` : ''}`;
-  const root = $('printRoot'); root.className = 'show rpt'; root.innerHTML = html;
+  const root = $('printRoot'); root.className = 'show rpt'; Safe.set(root, html);
 }
 $('print').onclick = () => { if (!cur) return; if (titleKeep == null) titleKeep = document.title; document.title = cur.title.replace(/[^\w\- ]+/g, '').trim() || 'paper'; setTimeout(() => { try { window.print(); } catch(e) {} }, 50); };
 window.addEventListener('afterprint', () => { if (titleKeep != null){ document.title = titleKeep; titleKeep = null; } });

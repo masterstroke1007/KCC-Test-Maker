@@ -1,5 +1,5 @@
 // Keeps the app working offline. Bump VERSION when you upload new files.
-const VERSION = 'test-maker-v39';
+const VERSION = 'test-maker-v40';
 const FILES = ['./', './index.html', './kcc.css', './kcc-core.js', './kcc-math.js', './kcc-booklet.js', './kcc-storage.js', './kcc-nav.js', './kcc-make.js', './kcc-bank.js', './kcc-setup.js', './kcc-output.js', './kcc-class.js', './kcc-lock.js', './kcc-backup.js', './kcc-portal.js', './kcc-tools.js', './kcc-office.js', './kcc-start.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))); self.clients.claim(); });

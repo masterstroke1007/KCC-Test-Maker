@@ -1,5 +1,5 @@
-/* KCC Teacher Pro · module “core” — Shared helpers and constants · Err (one error handler + Problems log) · UI (reusable buttons, lists, dialogs) · Store (one register of all app data)
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v39. */
+/* KCC Teacher Pro · module “core” — Shared helpers · Err (one error handler + Problems log) · UI (reusable pieces) · Store (one register of all data) · Safe/esc/safeImg (escaping and cleaning of HTML, pictures, links)
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
 const $ = id => document.getElementById(id);
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
 const TYPES = {A:['Multiple Choice Questions','MCQ'],B:['Very Short Answer Questions','VSA'],C:['Short Answer Questions','SA'],D:['Long Answer Questions','LA'],E:['Case Study Based Questions','Case']};
@@ -134,5 +134,59 @@ const Store = (() => {
   const saveAll = () => Promise.all([...reg.keys()].map(save));
   const on = (n, f) => { (subs[n] = subs[n] || []).push(f); };
   return {define, info, get, set, save, saveAll, loadAll, on, names:() => [...reg.keys()]};
+})();
+
+/* ---------- SAFE HTML: every piece of text from a person, a file or the cloud is escaped before it goes into HTML,
+   and every place that turns HTML text into page content goes through Safe.set / Safe.frag, which removes anything that
+   could run code (scripts, frames, on…= handlers, javascript: links, unsafe pictures) — a second guard if one escape is missed.
+     esc(text)        – text → safe for HTML and inside "quoted" attributes
+     safeImg(src)     – keeps only real pictures (data:image/png|jpeg|gif|webp, blob:, https:), else ''
+     safeUrl(url)     – keeps only https:// links (and wa.me / tel: / sms: built by the app), else ''
+     cleanText(text)  – removes invisible control characters and limits length (for imported text)
+     Safe.set(el, html) / Safe.frag(html) / Safe.html(html) – sanitised HTML */
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/`/g, '&#96;');
+const IMG_RE = /^data:image\/(png|jpe?g|gif|webp|bmp);base64,[A-Za-z0-9+/]+=*$/;
+function safeImg(v){
+  if (v && typeof v === 'object') v = v.data || v.src || '';
+  v = String(v || '').trim();
+  if (v.startsWith('data:')) return IMG_RE.test(v) ? v : '';
+  if (/^blob:/.test(v)) return v;
+  if (/^https:\/\/[^\s"'<>]+$/.test(v)) return v;
+  if (/^(\.\/)?[\w-]+\.(png|jpe?g|webp|gif)$/.test(v)) return v;   // the app's own icons
+  return '';
+}
+function safeUrl(v, more){ v = String(v || '').trim(); if (/^https:\/\/[^\s"'<>]+$/i.test(v)) return v; if (more && /^(tel|sms):[+\d][\d\s?=&%.\w-]*$/i.test(v)) return v; return ''; }
+const cleanText = (s, max = 200000) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩]/g, '').slice(0, max);
+const Safe = (() => {
+  const DROP = new Set(['script', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'link', 'meta', 'base', 'form', 'noscript', 'template', 'portal', 'foreignobject', 'annotation-xml', 'animate', 'set', 'animatemotion', 'animatetransform', 'handler', 'listener', 'xml']);
+  const URLA = /^(src|href|xlink:href|action|formaction|poster|background|data|srcset|lowsrc|dynsrc|ping|cite|longdesc)$/i;
+  function okUrl(name, v, tag){
+    v = String(v || '').trim().replace(/[\u0000-\u001F\s]+/g, '');
+    if (/^data:/i.test(v)) return IMG_RE.test(v) || (tag === 'img' && /^data:image\/svg\+xml[;,]/i.test(v));
+    if (/^(blob:|https:|#)/i.test(v)) return true;
+    if (/^(mailto|tel|sms):/i.test(v)) return /^href$/i.test(name);
+    return !/^[a-z][a-z0-9+.-]*:/i.test(v);   // relative link inside the app
+  }
+  function clean(root){
+    for (const n of [...root.querySelectorAll('*')]){
+      const tag = n.localName.toLowerCase();
+      if (DROP.has(tag)){ n.remove(); continue; }
+      if (tag === 'style'){ n.textContent = n.textContent.replace(/@import[^;]*;?/gi, '').replace(/expression\s*\(|javascript:|behavior\s*:|-moz-binding/gi, 'x'); continue; }
+      for (const a of [...n.attributes]){
+        const k = a.name.toLowerCase();
+        if (k.startsWith('on') || k === 'srcdoc' || k === 'formaction' || k === 'is') n.removeAttribute(a.name);
+        else if (URLA.test(k) && !okUrl(k, a.value, tag)) n.removeAttribute(a.name);
+        else if (k === 'style' && /expression\s*\(|javascript:|behavior\s*:|-moz-binding|url\s*\(\s*['"]?\s*(?!data:image\/|https:|#|blob:)[a-z]+:/i.test(a.value)) n.removeAttribute(a.name);
+      }
+      if (tag === 'a'){ n.setAttribute('rel', 'noopener noreferrer'); }
+    }
+    return root;
+  }
+  function frag(html){ const t = document.createElement('template'); t.innerHTML = String(html == null ? '' : html); return clean(t.content); }
+  return {
+    frag, clean,
+    set(target, html){ const n = typeof target === 'string' ? $(target) : target; n.textContent = ''; n.append(frag(html)); return n; },
+    html(html){ const d = document.createElement('div'); d.append(frag(html)); return d.innerHTML; }
+  };
 })();
 KCCAPP.mods.push("core");

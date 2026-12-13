@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “portal” — Subjects, teachers, student portal, student PINs, online tests
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v39. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
 /* ---------- SUBJECTS: chapter lists per subject (CBSE / NCERT rationalised), editable per class ---------- */
 const MATHS = JSON.parse(JSON.stringify(CHAPTERS));
 const SUBJ = {
@@ -34,14 +34,14 @@ const isStaff = () => fbS.role === 'admin' || fbS.role === 'teacher';
 function tlistSave(){ if (!fbUser || !isStaff()) return; firebase.firestore().collection('tlist').doc(fbUser.uid).set({name:S.teacher || '', subject:subjNow(), on:true, eh:djb((fbUser.email || '').toLowerCase()), at:Date.now()}).catch(Err.quiet); }
 async function fbRole(){
   const db = firebase.firestore(), em = (fbUser.email || '').toLowerCase(); let role = 'none', ti = null, info = null;
-  try { const t = await withTO(db.collection('teachers').doc(em).get(), 20000); if (t.exists){ ti = t.data(); role = ti.on ? 'teacher' : 'off'; } } catch(e) {}
+  try { const t = await withTO(db.collection('teachers').doc(em).get(), 20000); if (t.exists){ ti = t.data(); ti.name = cleanText(ti.name || '', 100); ti.subject = cleanText(ti.subject || '', 60); role = ti.on ? 'teacher' : 'off'; } } catch(e) { Err.log(e, 'teacher role'); }
   try { const i = await withTO(db.collection('site').doc('info').get(), 20000); info = i.exists ? i.data() : null; } catch(e) {}
   if (role === 'none' && (!info || !info.admin || info.admin.toLowerCase() === em)) role = 'admin';
   fbS.role = role; saveFb();
   if (role === 'teacher'){
     let ch = false;
     if (!S.joined){ S.joined = true; ch = true; if (ti.subject) setSubject(ti.subject); if (ti.name) S.teacher = ti.name;
-      if (info){ if (info.inst) S.inst = info.inst; if (info.line2 != null) S.line2 = info.line2; if (info.logo && !S.logo) S.logo = {data:info.logo, w:1, h:1}; if (info.phone) S.phone = info.phone; if (info.slogan) S.slogan = info.slogan; if (info.brand) S.brand = info.brand; }
+      if (info){ const T = v => cleanText(v, 300); if (info.inst) S.inst = T(info.inst); if (info.line2 != null) S.line2 = T(info.line2); if (info.logo && !S.logo && IMG_RE.test(String(info.logo))) S.logo = {data:info.logo, w:1, h:1}; if (info.phone) S.phone = T(info.phone); if (info.slogan) S.slogan = T(info.slogan); if (info.brand) S.brand = T(info.brand); }
       if (bank.length && bank.every(q => SAMPLE.some(x => x.q === q.q)) && subjNow() !== 'Mathematics'){ bank = []; saveBank(); } }
     if (ch){ saveS(); fillSetup(); fillMake(); fillSubjUI(); }
   }
@@ -92,7 +92,26 @@ $('tcAdd').onclick = async () => {
   finally { $('tcAdd').disabled = false; }
 };
 // invite link: index.html#join=<config>  → fills the Firebase config for a new teacher
-(() => { const m = location.hash.match(/join=([\w-]+)/); if (!m) return; try { const j = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); if (j.k && j.p && j.a){ const rec = /[#&]r=1/.test(location.hash); if (!fbS.cfg || fbS.cfg.projectId !== j.p){ fbS.cfg = {apiKey:j.k, authDomain:j.p + '.firebaseapp.com', projectId:j.p, storageBucket:'', messagingSenderId:'', appId:j.a}; saveFb(); } if (rec && !S.setupDone){ S.setupDone = true; saveS(); } history.replaceState(null, '', location.href.split('#')[0]); setTimeout(() => { go('setup'); fbMsg(rec ? 'Recovery: tap “Log in with Google” with your own Gmail. Then tap “Bring it to this phone” to get all your data back.' : 'Welcome! Tap “Log in with Google” and choose the Gmail your institute added.'); $('fbCard').scrollIntoView({block:'start'}); }, 600); } } catch(e) {} })();
+(() => {
+  const m = location.hash.match(/join=([\w-]+)/); if (!m) return;
+  const rec = /[#&]r=1/.test(location.hash);
+  history.replaceState(null, '', location.href.split('#')[0]);
+  let c = null; try { c = Valid.fbConfig(JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))); } catch(e) { Err.log(e, 'invite link'); }
+  const done = () => { if (rec && !S.setupDone){ S.setupDone = true; saveS(); } setTimeout(() => { go('setup'); fbMsg(rec ? 'Recovery: tap “Log in with Google” with your own Gmail. Then tap “Bring it to this phone” to get all your data back.' : 'Welcome! Tap “Log in with Google” and choose the Gmail your institute added.'); $('fbCard').scrollIntoView({block:'start'}); }, 600); };
+  if (!c){ setTimeout(() => status('That invite / recovery link is damaged or not from this app, so it was ignored.', true), 800); return; }
+  if (!fbS.cfg){ fbS.cfg = c; saveFb(); return done(); }
+  if (fbS.cfg.projectId === c.projectId) return done();
+  // a link for a DIFFERENT cloud: never switch silently (a wrong link could send your data to someone else's cloud)
+  setTimeout(() => {
+    const sw = UI.btn('Switch to this cloud', 'main', async function(){
+      if (!UI.sure(this, 'Tap again: switch the cloud address')) return;
+      if (fbUser){ if (fbDirty) await fbUpload(); try { await firebase.auth().signOut(); } catch(e) {} }
+      fbS.cfg = c; fbS.role = null; fbS.last = 0; saveFb(); await IDB.del('syncBase').catch(Err.quiet); UI.closeDialog();
+      status('Cloud address changed. Close the app fully and open it again, then log in with Google.'); go('setup');
+    }, 'switch cloud');
+    UI.dialog([el('h2', 'Different cloud in this link'), el('p', `This link wants to connect the app to the cloud project “${c.projectId}”. This phone now uses “${fbS.cfg.projectId}”.`), el('p', 'Switch only if your institute admin sent you this link and asked you to. If you are not sure, keep the current one — your data stays where it is.', 'hint'), sw, UI.btn('Keep the current cloud', 'small', () => UI.closeDialog())]);
+  }, 700);
+})();
 fillSubjUI();
 
 /* ---------- STUDENT PORTAL: papers and files go to Firestore "pub"; students read them on student.html (no login) ---------- */
@@ -372,6 +391,7 @@ async function getResults(x){
     let n = 0, unknown = 0;
     subs.forEach(s => {
       if (!students.some(st => st.id === s.sid)){ unknown++; return; }
+      if (!Array.isArray(s.ans)){ unknown++; Err.log('A submission with no answers was skipped', 'online test'); return; }   // sent by a student's phone: check the shape
       const m = r.marks[s.sid] = r.marks[s.sid] || {}; m.q = m.q || []; m.ab = false; m.online = s.at;
       kq.c.forEach((c, k) => { if (c != null) m.q[k] = s.ans[k] === c ? kq.qs[k].max : 0; });
       m.total = calcTotal(m, r); n++;

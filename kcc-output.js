@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “output” — Paper design, Word, PDF, paper check, blueprint, sharing
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v39. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
 /* ---------- KCC designed style: drawn header, banner, section headings, watermark ---------- */
 const NAVY = '#1b2a5e', YEL = '#f5c518', CREAM = '#fff4cc', FC = '"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TYPE_LONG = {A:'MCQs', B:'Very Short Answer Type', C:'Short Answer Type', D:'Long Answer Type', E:'Case Study / Competency Based'};
@@ -507,7 +507,7 @@ function pdfOpts(q, kcc, two, qm){
   const L = q.options.map((o, i) => `(${(kcc ? 'ABCD' : 'abcd')[i]}) ${o}`), long = Math.max(...L.map(x => TeX.width(x)));
   const cls = long <= (two ? 10 : 26) ? 'c4' : 'c2';
   const last = false;
-  return `<div class="pp-opts ${cls}">${q.options.map((o, i) => `<span><span>(${(kcc ? 'ABCD' : 'abcd')[i]})</span><span>${mh(o)}${last && i === 3 ? qm : ''}</span></span>`).join('')}${last ? '' : qm || ''}</div>`;
+  return `<div class="pp-opts ${escH(cls)}">${q.options.map((o, i) => `<span><span>(${(kcc ? 'ABCD' : 'abcd')[i]})</span><span>${mh(o)}${last && i === 3 ? qm : ''}</span></span>`).join('')}${last ? '' : qm || ''}</div>`;
 }
 function pdfBody(set, kcc, A, two){
   let h = '', n = 0; const showM = S.showMarks && S.mode === 'test';
@@ -517,7 +517,7 @@ function pdfBody(set, kcc, A, two){
   const fits = (text, ind) => { const lc = lineC - (ind || 0), len = TeX.width(String(text).split('\n').pop()) * 1.05; return len <= lc ? len + mkC + 1.5 <= lc : (len % lc) + mkC + 4 <= lc; };
   const place = (m, text, ind) => fits(text, ind) ? m : `<div class="pp-mline">${m}</div>`;
   set.sections.forEach(sec => {
-    h += kcc ? `<img class="pp-sech" alt="" src="${A.sec[`${sec.key}:${sec.qs.length}:${sec.marks}`].data}">`
+    h += kcc ? `<img class="pp-sech" alt="" src="${safeImg(A.sec[`${sec.key}:${sec.qs.length}:${sec.marks}`].data)}">`
              : `<div class="pp-sh">SECTION ${sec.key}</div><div class="pp-sn">${escH(pdfSecNote(sec.key, sec.qs.length, sec.marks))}</div>`;
     let arDone = false;
     sec.qs.forEach(q => {
@@ -527,7 +527,7 @@ function pdfBody(set, kcc, A, two){
       if (kcc){ const lines = main.split('\n'), pi = lines.findIndex(l => /^\s*\((i|ii|iii|iv|v|vi)\)/i.test(l)); if (pi > 0){ main = lines.slice(0, pi).join('\n'); parts = lines.slice(pi); } }
       const partMarks = parts.some(l => /\[(\d+)\]\s*$/.test(l));
       let b = (kcc && sec.key === 'E' ? '<span class="pp-case">Case Study :</span> ' : '') + `<span class="pp-tx">${q.ar ? mh(main).split(/\n\s*OR\s*(?:\n|$)/).join('<span class="pp-or">OR</span>').replace(/(Assertion\s*\(A\)\s*:|Reason\s*\(R\)\s*:)/g, '<b>$1</b>') : main.split(/\n\s*OR\s*(?:\n|$)/).map(mh).join('<span class="pp-or">OR</span>')}</span>`;
-      if (q.img) b += `<img class="pp-fig" alt="" src="${q.img.data}" style="width:${q.img.size || 6}cm">`;
+      if (q.img) b += `<img class="pp-fig" alt="" src="${safeImg(q.img.data)}" style="width:${q.img.size || 6}cm">`;
       parts.forEach((l, i) => {
         if (isOr(l)){ b += '<div class="pp-part"><span></span><b>OR</b></div>'; return; }
         const m = l.match(/\s*\[(\d+)\]\s*$/), txt = m ? l.slice(0, m.index) : l, mm = txt.match(/^\s*(\([ivx]+\))\s*(.*)$/i);
@@ -574,7 +574,7 @@ function pdfOmr(set){
   return h + `</table><p style="font-weight:700;font-size:10pt;margin-top:4mm">Total MCQs: ${n}&nbsp;&nbsp;&nbsp;&nbsp; Correct: ______&nbsp;&nbsp;&nbsp;&nbsp; Marks: ______</p>`;
 }
 function pdfSimpleHead(set, kind){
-  let h = '<div class="pp-head">' + (S.logo ? `<img alt="" src="${S.logo.data}">` : '<span></span>') + `<div><b>${escH(S.inst)}</b>${S.line2 ? `<div class="l2">${escH(S.line2)}</div>` : ''}${S.teacher ? `<div class="l3">${escH(S.teacher)}</div>` : ''}</div><span></span></div>`;
+  let h = '<div class="pp-head">' + (S.logo ? `<img alt="" src="${safeImg(S.logo.data)}">` : '<span></span>') + `<div><b>${escH(S.inst)}</b>${S.line2 ? `<div class="l2">${escH(S.line2)}</div>` : ''}${S.teacher ? `<div class="l3">${escH(S.teacher)}</div>` : ''}</div><span></span></div>`;
   const right = kind === 'book' ? `${paper.n} questions` : S.mode === 'test' && kind === 'paper' ? `M.M.: ${paperMarks()}${S.time ? '&nbsp;&nbsp;&nbsp; Time: ' + escH(S.time) : ''}` : (S.date ? `Date: ${escH(S.date)}` : '');
   h += `<div class="pp-meta"><span>Class: ${escH(S.cls)}</span><span>Subject: Mathematics</span><span>${right}</span></div>`;
   if ((S.mode === 'worksheet' && kind === 'paper') || kind === 'omr') h += '<div class="pp-name"><span>Name: ______________________________</span><span>Roll No.: ________</span></div>';
@@ -592,15 +592,15 @@ async function buildPdfPage(kind){
   const kcc = KCC(), A = kcc ? await makeAssets(kind) : null, two = kind === 'paper' && S.cols === 2;
   let h = '';
   if (paper.booklet){
-    if (S.coverOn && cover) h += `<div class="pp-cover"><img alt="" src="${cover.data}"></div>`;
-    h += kcc ? `<img class="pp-mast" alt="" src="${A.mast[0].data}">` : pdfSimpleHead(paper.sets[0], 'book');
+    if (S.coverOn && cover) h += `<div class="pp-cover"><img alt="" src="${safeImg(cover.data)}"></div>`;
+    h += kcc ? `<img class="pp-mast" alt="" src="${safeImg(A.mast[0].data)}">` : pdfSimpleHead(paper.sets[0], 'book');
     h += `<div class="${S.cols === 2 ? 'pp-cols' : ''}${kcc ? ' pp-k' : ''}">${bookPdfHtml(kcc, A)}</div>`;
   } else
   paper.sets.forEach((set, si) => {
     h += '<section class="pp-set">';
-    if (kind === 'paper' && S.coverOn && cover) h += `<div class="pp-cover"><img alt="" src="${cover.data}"></div>`;
+    if (kind === 'paper' && S.coverOn && cover) h += `<div class="pp-cover"><img alt="" src="${safeImg(cover.data)}"></div>`;
     if (kcc){
-      h += `<img class="pp-mast" alt="" src="${A.mast[si].data}">`;
+      h += `<img class="pp-mast" alt="" src="${safeImg(A.mast[si].data)}">`;
       if (kind === 'paper' && S.instrOn) h += pdfKccInstr();
       if (kind === 'omr') h += '<div class="pp-name"><span>Name: ______________________________</span><span>Roll No.: ________</span></div>';
     } else h += pdfSimpleHead(set, kind);
@@ -609,7 +609,7 @@ async function buildPdfPage(kind){
   });
   const root = $('printRoot');
   root.className = S.bw ? 'pp-bw' : '';
-  root.innerHTML = `<style>${pdfCss(kcc)}${paper.booklet ? bookCss() : ''}</style>${kcc ? `<img class="pp-wm" alt="" src="${A.wm.data}">` : ''}${h}`;
+  Safe.set(root, `<style>${pdfCss(kcc)}${paper.booklet ? bookCss() : ''}</style>${kcc ? `<img class="pp-wm" alt="" src="${safeImg(A.wm.data)}">` : ''}${h}`);
   document.body.classList.add('haspdf');
   await Promise.all([...root.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(Err.quiet) : 0));
   return root;
@@ -639,9 +639,9 @@ function dlBlueprint(){
   const orRow = Object.keys(b.orN).length ? `<tr><td></td><td style="text-align:left">Internal choice (OR)</td>${b.keys.map(k => `<td>${b.orN[k] || '–'}</td>`).join('')}<td></td><td></td></tr>` : '';
   const tyRows = ['R','A','E','-'].filter(t => t !== '-' || b.ty['-']).map(t => `<tr><td style="text-align:left">${t === '-' ? 'Not set' : TY_NAME[t]}</td>${b.keys.map(k => `<td>${b.tyK[k][t] || '–'}</td>`).join('')}<td><b>${b.ty[t]}</b></td><td>${pc(b.ty[t])}</td></tr>`).join('');
   const pbName = S.cls === 'X' && S.pb ? (S.pb === 'S' ? ' · Mathematics Standard (041)' : ' · Mathematics Basic (241)') : '';
-  const html = `<div class="rc-head">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
+  const html = `<div class="rc-head">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
   <h1>Blueprint – ${escH(S.title || 'Question paper')}</h1>
-  <table class="rc-info"><tr><td>Class: <b>${S.cls}</b>${pbName}</td><td>Maximum marks: <b>${b.tot}</b></td><td>Questions: <b>${b.nq}</b></td><td>Time: <b>${escH(S.time || '–')}</b></td>${paper.sets.length > 1 ? `<td>${st.label}</td>` : ''}</tr></table>
+  <table class="rc-info"><tr><td>Class: <b>${escH(S.cls)}</b>${escH(pbName)}</td><td>Maximum marks: <b>${b.tot}</b></td><td>Questions: <b>${b.nq}</b></td><td>Time: <b>${escH(S.time || '–')}</b></td>${paper.sets.length > 1 ? `<td>${escH(st.label)}</td>` : ''}</tr></table>
   <h2>Chapter-wise distribution · number of questions (marks)</h2>
   <table class="rc-t"><tr><th>#</th><th style="text-align:left">Chapter</th>${kh}<th>Marks</th><th>%</th></tr>${rowsCh}${totRow}${orRow}</table>
   <h2>Typology of questions (marks)</h2>

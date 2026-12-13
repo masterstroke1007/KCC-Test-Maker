@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “tools” — Images, Excel, AI helper, search, PDF/Word/AI import
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v39. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
 /* ---------- IMAGES: every A4 page as a PNG (for WhatsApp, status, printing a single page) ---------- */
 const MM = 96 / 25.4; // px per mm
 function stripPage(css){ // remove @page { … } blocks (they have nested braces)
@@ -41,17 +41,17 @@ async function buildPages(kind){
   } finally { root.removeAttribute('style'); }
   const n = pages.length;
   return pages.map((p, i) => {
-    if (p.cover) return `<div style="width:210mm;height:297mm;background:#fff;display:flex;align-items:center;justify-content:center"><img src="${p.cover}" style="max-width:210mm;max-height:297mm;object-fit:contain" alt=""/></div>`;
+    if (p.cover) return `<div style="width:210mm;height:297mm;background:#fff;display:flex;align-items:center;justify-content:center"><img src="${safeImg(p.cover)}" style="max-width:210mm;max-height:297mm;object-fit:contain" alt=""/></div>`;
     const C = pdfColours();
     const foot = kcc ? `<div style="position:absolute;left:${side}mm;right:${side}mm;bottom:4.5mm;height:8.5mm;display:flex;font:700 11.5pt Calibri,Carlito,'Segoe UI',sans-serif"><div style="width:33%;background:${C.foot1};color:${C.foot1t};display:flex;align-items:center;padding-left:2mm">&#160;${escH(brandTxt())} &#160;| &#160;${escH(S.subject || 'Mathematics')} – Class ${escH(S.cls)}</div><div style="width:47%;background:${C.foot2};color:${C.navy};display:flex;align-items:center;justify-content:center;font-style:italic">${escH(S.slogan || '')}</div><div style="width:20%;background:${C.foot3};color:${C.navy};display:flex;align-items:center;justify-content:center">Page ${i + 1} of ${n}</div></div>`
       : `<div style="position:absolute;left:0;right:0;bottom:6mm;text-align:center;font:9pt Cambria,Georgia,serif;color:#555">${i + 1} / ${n}</div>`;
     const cols = p.cols.map((c, k) => `<div class="${kcc ? 'pp-k' : ''}" style="width:${colW}mm;${two && k === 0 ? `padding-right:${gap / 2}mm;border-right:0.75pt solid #000;` : ''}${two && k === 1 ? `padding-left:${gap / 2}mm;` : ''}box-sizing:content-box">${c.join('')}</div>`).join('');
-    return `<div id="printRoot" class="${S.bw ? 'pp-bw' : ''}" style="display:block;position:relative;z-index:0;isolation:isolate;width:210mm;height:297mm;overflow:hidden;background:#fff"><style>${css}</style>${kcc && wm ? `<img class="pp-wm" src="${wm.src}" alt=""/>` : ''}<div style="position:absolute;left:${side}mm;top:${top}mm;width:${cw}mm;height:${ch}mm;overflow:hidden">${p.head}<div style="display:flex;${two ? `width:${cw + gap / 2}mm;margin-left:-${gap / 4}mm;` : ''}">${cols}</div></div>${foot}</div>`;
+    return `<div id="printRoot" class="${S.bw ? 'pp-bw' : ''}" style="display:block;position:relative;z-index:0;isolation:isolate;width:210mm;height:297mm;overflow:hidden;background:#fff"><style>${css}</style>${kcc && wm ? `<img class="pp-wm" src="${safeImg(wm.src)}" alt=""/>` : ''}<div style="position:absolute;left:${side}mm;top:${top}mm;width:${cw}mm;height:${ch}mm;overflow:hidden">${p.head}<div style="display:flex;${two ? `width:${cw + gap / 2}mm;margin-left:-${gap / 4}mm;` : ''}">${cols}</div></div>${foot}</div>`;
   });
 }
 function pageToPng(html, scale){
   return new Promise((ok, bad) => {
-    const W = Math.round(210 * MM), H = Math.round(297 * MM), holder = document.createElement('div'); holder.innerHTML = html;
+    const W = Math.round(210 * MM), H = Math.round(297 * MM), holder = document.createElement('div'); Safe.set(holder, html);
     const xhtml = new XMLSerializer().serializeToString(holder.firstElementChild);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${xhtml}</foreignObject></svg>`;
     const img = new Image();

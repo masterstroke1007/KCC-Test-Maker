@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “office” — Office: posters, certificates, ID cards, OCR
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v39. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
 /* ================= OFFICE: toppers poster, certificates, ID cards, birthdays, enquiries, expenses & salary ================= */
 let ofTab = 'top';
 const OF_TABS = [['top','Toppers'],['mist','Mistake sheets'],['doubt','Doubts'],['cert','Certificates'],['id','ID cards'],['bday','Birthdays'],['enq','Enquiries'],['exp','Expenses']];
@@ -26,7 +26,7 @@ async function shareCanvas(cv, name, text){
   saveFile(blob, name + '.png');
 }
 function printCanvases(cvs, title, landscape){
-  printReport(`<style>@page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:8mm}.ofimg{width:100%;display:block;page-break-after:always;break-after:page}.ofimg:last-child{page-break-after:auto}</style>` + cvs.map(c => `<img class="ofimg" src="${c.toDataURL('image/png')}" alt="">`).join(''), title);
+  printReport(`<style>@page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:8mm}.ofimg{width:100%;display:block;page-break-after:always;break-after:page}.ofimg:last-child{page-break-after:auto}</style>` + cvs.map(c => `<img class="ofimg" src="${safeImg(c.toDataURL('image/png'))}" alt="">`).join(''), title);
 }
 function circImg(g, img, x, y, r, s){
   g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.closePath();
@@ -168,10 +168,10 @@ function ofId(box){
   c.append(btn('Print ID cards', async () => {
     S.idValid = valid.value.trim(); S.idQr = qc.checked; saveS(); const L = list(); if (!L.length) return (st.textContent = 'No students in this class / batch.');
     if (qc.checked){ st.textContent = 'Loading QR maker…'; await loadQr(); st.textContent = qrLib ? '' : 'QR codes need internet; printing without them.'; }
-    const card = s => `<div class="idc"><div class="idh">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><span>${escH(S.line2 || '')}</span></div></div>
-      <div class="idb"><div class="idp">${s.photo ? `<img src="${s.photo}" alt="">` : `<span>${escH(s.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</span>`}</div>
-      <div class="idt"><b>${escH(s.name)}</b><div>Class <b>${s.cls}</b>${s.batch ? ' · ' + escH(s.batch) : ''}</div>${s.roll ? `<div>Roll no. <b>${escH(s.roll)}</b></div>` : ''}${s.phone || s.parent ? `<div>Ph: ${escH(s.phone || s.parent)}</div>` : ''}<div>Session ${escH(S.session || '')}</div>${S.idValid ? `<div>Valid till ${escH(S.idValid)}</div>` : ''}</div>
-      ${qc.checked && qrLib ? `<img class="idq" src="${qrData(`${s.name} | Class ${s.cls}${s.batch ? ' ' + s.batch : ''} | Roll ${s.roll || '-'} | ${S.inst || ''} ${S.phone || ''}`)}" alt="">` : ''}</div>
+    const card = s => `<div class="idc"><div class="idh">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><span>${escH(S.line2 || '')}</span></div></div>
+      <div class="idb"><div class="idp">${s.photo ? `<img src="${safeImg(s.photo)}" alt="">` : `<span>${escH(s.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</span>`}</div>
+      <div class="idt"><b>${escH(s.name)}</b><div>Class <b>${escH(s.cls)}</b>${s.batch ? ' · ' + escH(s.batch) : ''}</div>${s.roll ? `<div>Roll no. <b>${escH(s.roll)}</b></div>` : ''}${s.phone || s.parent ? `<div>Ph: ${escH(s.phone || s.parent)}</div>` : ''}<div>Session ${escH(S.session || '')}</div>${S.idValid ? `<div>Valid till ${escH(S.idValid)}</div>` : ''}</div>
+      ${qc.checked && qrLib ? `<img class="idq" src="${safeImg(qrData(`${s.name} | Class ${s.cls}${s.batch ? ' ' + s.batch : ''} | Roll ${s.roll || '-'} | ${S.inst || ''} ${S.phone || ''}`))}" alt="">` : ''}</div>
       <div class="idf">${escH([S.teacher, S.phone].filter(Boolean).join(' · '))}</div></div>`;
     printReport(`<style>@page{size:A4;margin:8mm}.idg{display:grid;grid-template-columns:86mm 86mm;gap:2mm 4mm;justify-content:center}.idc{width:86mm;height:54mm;border:0.6pt solid #1b2a5e;border-radius:3mm;overflow:hidden;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid;font:8.5pt/1.25 Arial,sans-serif;background:#fff}
       .idh{background:#1b2a5e;color:#fff;display:flex;align-items:center;gap:2mm;padding:1.6mm 2.5mm;border-bottom:1.2mm solid #f5c518}.idh img{width:9mm;height:9mm;object-fit:contain;background:#fff;border-radius:50%}.idh b{display:block;font:800 11pt "Barlow Condensed",Arial;letter-spacing:.2px}.idh span{font-size:6.5pt;color:#d6dcf0}
@@ -251,7 +251,7 @@ function ofExp(box){
   if (ex.length) top.append(el('p', Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${rs(v)}`).join(' · '), 'hint'));
   top.append(btn('Print monthly statement', () => {
     const tr = (a, b, c2, d) => `<tr><td>${a}</td><td style="text-align:left">${b}</td><td style="text-align:left">${c2}</td><td style="text-align:right">${d}</td></tr>`;
-    printReport(`<div class="rc-head">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div></div></div><h1>Income &amp; expenses – ${monName(m)}</h1>
+    printReport(`<div class="rc-head">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div></div></div><h1>Income &amp; expenses – ${monName(m)}</h1>
       <h2>Summary</h2><table class="rc-t"><tr><th>Fees received</th><th>Expenses</th><th>${fin - fout >= 0 ? 'Saving' : 'Loss'}</th></tr><tr><td>${rs(fin)}</td><td>${rs(fout)}</td><td><b>${rs(Math.abs(fin - fout))}</b></td></tr></table>
       <h2>Expenses</h2><table class="rc-t"><tr><th>Date</th><th>Head</th><th>Detail</th><th>Amount</th></tr>${ex.sort((a, b) => a.date.localeCompare(b.date)).map(x => tr(fullDate(x.date), escH(x.cat), escH([x.to, x.note].filter(Boolean).join(' – ')), rs(x.amt))).join('')}<tr><td></td><td></td><td style="text-align:right"><b>Total</b></td><td style="text-align:right"><b>${rs(fout)}</b></td></tr></table>
       <h2>Fees received</h2><table class="rc-t"><tr><th>Date</th><th>Student</th><th>Mode</th><th>Amount</th></tr>${fees.sort((a, b) => a.p.at.localeCompare(b.p.at)).map(x => tr(fullDate(x.p.at), escH(x.s.name + ' (' + x.s.cls + ')'), escH(x.p.mode || ''), rs(x.p.amt))).join('')}<tr><td></td><td></td><td style="text-align:right"><b>Total</b></td><td style="text-align:right"><b>${rs(fin)}</b></td></tr></table>`, `Accounts-${m}`);
@@ -286,7 +286,8 @@ let doubts = null, doubtAt = 0, doubtShow = 'open';
 async function fetchDoubts(){
   if (!(fbS.cfg && fbUser && isStaff())) return null;
   const q = await withTO(firebase.firestore().collection('doubts').where('t', '==', fbUser.uid).get(), 20000);
-  doubts = q.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (!!a.ans - !!b.ans) || b.at - a.at); doubtAt = Date.now(); return doubts;
+  // sent by students: treat as outside content — plain text only, real pictures only
+  doubts = q.docs.map(d => { const x = d.data() || {}; return {id:d.id, ...x, text:cleanText(x.text, 2000), name:cleanText(x.name, 100), cls:cleanText(x.cls, 10), batch:cleanText(x.batch, 50), roll:cleanText(x.roll, 30), img:safeImg(x.img), ansImg:safeImg(x.ansImg), at:+x.at || 0}; }).sort((a, b) => (!!a.ans - !!b.ans) || b.at - a.at); doubtAt = Date.now(); return doubts;
 }
 function ofDoubt(box){
   const c = el('div', null, 'card'); box.append(c); c.append(el('h2', 'Doubt box'));
@@ -303,7 +304,7 @@ function ofDoubt(box){
       const it = el('div', null, 'item'), s = students.find(y => y.id === x.sid);
       it.append(el('div', null)); it.firstChild.append(el('span', x.ans ? 'Answered ✓' : 'Waiting', 'badge' + (x.ans ? '' : ' d')), el('b', ` ${x.name || (s && s.name) || 'Student'}`), document.createTextNode(` · Class ${x.cls}${x.batch ? ' ' + x.batch : ''} · Roll ${x.roll || '-'} · ${new Date(x.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}`));
       const q = el('div', x.text); q.style.cssText = 'white-space:pre-wrap;margin:6px 0;font-weight:600'; it.append(q);
-      if (x.img){ const im = new Image(); im.src = x.img; im.alt = 'Photo from student'; im.style.cssText = 'max-width:100%;max-height:320px;border-radius:8px;cursor:zoom-in'; im.onclick = () => window.open().document.write(`<img src="${x.img}" style="max-width:100%">`); it.append(im); }
+      if (safeImg(x.img)){ const im = new Image(); im.src = safeImg(x.img); im.alt = 'Photo from student'; im.style.cssText = 'max-width:100%;max-height:320px;border-radius:8px;cursor:zoom-in'; im.onclick = () => { const w = window.open(); if (!w) return; const big = w.document.createElement('img'); big.src = safeImg(x.img); big.style.maxWidth = '100%'; big.alt = 'Photo from student'; w.document.body.append(big); }; it.append(im); }
       const ta = el('textarea'); ta.value = x.ans || ''; ta.placeholder = 'Write the answer / hint'; ta.style.minHeight = '70px'; ta.style.marginTop = '6px'; it.append(ta);
       let aImg = x.ansImg || null; const prev = new Image(); prev.alt = 'Answer photo'; prev.style.cssText = 'max-width:100%;max-height:220px;margin-top:6px;border-radius:6px'; if (aImg) prev.src = aImg; else prev.classList.add('hide');
       const fl = el('label', '📷 Add photo of solution', 'btnfile'), fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fl.prepend(fi);
@@ -333,9 +334,9 @@ function similarFor(q, sec, avoid){
   return pool.filter(b => b.ch === q.ch).sort((a, b) => sc(a) - sc(b))[0] || null;
 }
 function sheetHtml(title, sub, wrongs, extra, withAns){
-  const qh = (q, n, m) => `<div class="ms-q"><b>${n}.</b> ${mh(qText(q))}${m ? ` <i>[${m}]</i>` : ''}${q.img ? `<div><img src="${q.img.data}" style="max-width:${Math.min(100, (q.img.size || 6) * 9)}%" alt=""></div>` : ''}${q.options ? `<div class="ms-o">${q.options.map((o, i) => `<span>(${'abcd'[i]}) ${mh(o)}</span>`).join('')}</div>` : ''}</div>`;
+  const qh = (q, n, m) => `<div class="ms-q"><b>${n}.</b> ${mh(qText(q))}${m ? ` <i>[${m}]</i>` : ''}${q.img ? `<div><img src="${safeImg(q.img.data)}" style="max-width:${Math.min(100, (q.img.size || 6) * 9)}%" alt=""></div>` : ''}${q.options ? `<div class="ms-o">${q.options.map((o, i) => `<span>(${'abcd'[i]}) ${mh(o)}</span>`).join('')}</div>` : ''}</div>`;
   let n = 0; const all = [...wrongs, ...extra.map(q => ({q, marks:0}))];
-  return `<div class="ms"><div class="rc-head">${S.logo ? `<img src="${S.logo.data}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
+  return `<div class="ms"><div class="rc-head">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>
     <h1>${escH(title)}</h1><p style="text-align:center;margin:0 0 2mm">${escH(sub)}</p>
     ${wrongs.length ? `<h2>A. Questions you got wrong – solve them again</h2>${wrongs.map(x => qh(x.q, ++n, x.marks)).join('')}` : ''}
     ${extra.length ? `<h2>B. Practice – similar questions</h2>${extra.map(q => qh(q, ++n)).join('')}` : ''}
@@ -434,7 +435,7 @@ function showReview(){
     if (r.img){ const im = new Image(); im.src = r.img.data; im.alt = 'Figure from the file'; im.style.cssText = 'max-width:60%;display:block;margin:6px 0'; const rm = el('button', 'Remove picture', 'small'); rm.onclick = () => { delete r.img; showReview(); }; it.append(im, rm); }
     const pv = el('div', null, 'rvpv'), warn = el('div', null, 'rvwarn'); let tmr = null;
     const refresh = () => { const errs = [r.q, ...(r.options || []), r.answer, r.solution].flatMap(mathErrs), iw = importWarns(r); r.mathBad = errs.length > 0 || iw.length > 0; warn.textContent = (errs.length ? '✗ Formula problem: ' + [...new Set(errs)].join('; ') + '. Fix the text above (formulas go between $ signs). ' : '') + (iw.length ? '✗ Check: ' + iw.join('; ') + '.' : ''); warn.classList.toggle('hide', !r.mathBad);
-      pv.innerHTML = mh(r.q) + (r.sec === 'A' && r.options ? '<div>' + r.options.map((o, j) => `(${'abcd'[j]}) ${mh(o || '')}`).join('&nbsp;&nbsp; ') + '</div>' : ''); };
+      Safe.set(pv, mh(r.q) + (r.sec === 'A' && r.options ? '<div>' + r.options.map((o, j) => `(${'abcd'[j]}) ${mh(o || '')}`).join('&nbsp;&nbsp; ') + '</div>' : '')); };
     ta.oninput = () => { r.q = ta.value; clearTimeout(tmr); tmr = setTimeout(refresh, 400); };
     if (r.sec === 'A'){
       if (!r.options) { r.options = ['','','','']; r.correct = -1; }
@@ -476,6 +477,7 @@ function saveReview(ev){
     if (r.mathBad || r.oos) item.st = 'draft';
     if (r.oos) item.tags = [...new Set([...(item.tags || []), 'Syllabus?'])];
     if (item.st === 'draft') drafts++;
+    if (!Valid.question(item)){ skipped++; return; }   // imported text: control characters removed, lengths limited, picture checked
     bank.push(item); n++; savedIds.push(item.id);
   });
   saveBank(); const review0 = review; review = []; if (reviewSrc === 'paste'){ $('bText').value = ''; $('bStatus').textContent = ''; }

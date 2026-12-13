@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “booklet” — Question Bank & Revision booklets, sample questions
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v39. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v40. */
 /* ---------- DESIGN STUDIO: Question Bank booklet and Revision booklet ---------- */
 let notes = {};
 Store.define('notes', {label:'notes', def:() => ({}), get:() => notes, set:v => { notes = v; }, sync:{part:'misc'}});
@@ -137,7 +137,7 @@ function bookPdfHtml(kcc, A){
   const ansBlock = c => { let x = `<div class="pp-sh" style="text-align:left;border-bottom:1pt solid #1b2a5e">Answers – ${escH(c.ch)}</div>`, n = 0; const mcq = [], rest = []; c.groups.forEach(g => g.qs.forEach(q => { n++; (q.options ? mcq : rest).push([n, q]); })); if (mcq.length) x += `<div class="pp-keyrow">${mcq.map(([k, q]) => `<span><b>${k}.</b> (${'abcd'[q.correct]})</span>`).join('')}</div>`; rest.forEach(([k, q]) => { x += `<div class="pp-q" style="margin-bottom:0.8mm"><span class="pp-n">${k}.</span><b class="pp-tx">${mh(bookAns(q))}</b>${S.bkSol && q.solution ? `<div class="pp-sol" style="margin-left:0">${mh(q.solution)}</div>` : ''}</div>`; }); return x; };
   paper.chapters.forEach((c, ci) => {
     const count = c.groups.reduce((t, g) => t + g.qs.length, 0), chNo = (CHAPTERS[S.cls] || []).indexOf(c.ch) + 1 || ci + 1;
-    h += kcc ? `<img class="pp-sech" alt="" src="${A.banners[ci].data}">` : `<div class="pp-bkch">Chapter ${chNo}: ${escH(c.ch)}</div>`;
+    h += kcc ? `<img class="pp-sech" alt="" src="${safeImg(A.banners[ci].data)}">` : `<div class="pp-bkch">Chapter ${escH(chNo)}: ${escH(c.ch)}</div>`;
     if (c.notes) h += `<div class="pp-note"><b>Key points &amp; formulae</b><ul>${c.notes.split('\n').filter(l => l.trim()).map(l => `<li>${mh(l.replace(/^\s*[•\-*]\s*/, ''))}</li>`).join('')}</ul></div>`;
     let n = 0;
     c.groups.forEach(g => {
@@ -146,7 +146,7 @@ function bookPdfHtml(kcc, A){
       g.qs.forEach(q => {
         n++; const tg = srcTag(q);
         let b = `<span class="pp-tx">${q.ar ? mh(qText(q)).replace(/(Assertion\s*\(A\)\s*:|Reason\s*\(R\)\s*:)/g, '<b>$1</b>') : mh(qText(q))}</span>${tg ? ` <span class="pp-src">[${escH(tg)}]</span>` : ''}`;
-        if (q.img) b += `<img class="pp-fig" alt="" src="${q.img.data}" style="width:${q.img.size || 6}cm">`;
+        if (q.img) b += `<img class="pp-fig" alt="" src="${safeImg(q.img.data)}" style="width:${q.img.size || 6}cm">`;
         if (q.options && !(q.ar && S.arCodes !== false)) b += pdfOpts(q, kcc, S.cols === 2, '');
         if (am === 'inline') b += `<div class="pp-ia"><b>Ans:</b> <b>${mh(bookAns(q))}</b>${S.bkSol && q.solution ? `<div>${mh(q.solution)}</div>` : ''}</div>`;
         h += `<div class="pp-q"><span class="pp-n">${n}.</span><div style="display:flow-root">${b}</div></div>`;
