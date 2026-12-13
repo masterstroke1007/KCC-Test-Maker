@@ -96,7 +96,7 @@ body.viewing main>*:not(#viewer){display:none}
       <label for="lgSubj">Subject</label><select id="lgSubj"><option value="">Loading…</option></select>
       <label for="lgCls">Class</label><select id="lgCls"><option value="IX">IX</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select>
       <label for="lgRoll">Roll no.</label><input id="lgRoll" inputmode="numeric" autocomplete="off">
-      <label for="lgPin">PIN</label><input id="lgPin" inputmode="numeric" maxlength="4" autocomplete="off" type="password">
+      <label for="lgPin">PIN</label><input id="lgPin" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" type="password" placeholder="e.g. 7KQ4MX">
       <button class="main full" id="lgGo" style="margin-top:12px">Log in</button>
       <button class="full hide" id="lgBack" style="margin-top:8px">Cancel</button>
       <p class="hint" id="lgMsg" aria-live="polite"></p>
@@ -197,11 +197,13 @@ function subBar(){
 }
 $('lgBack').onclick = () => { if (me){ msg('lgMsg', ''); home(); } };
 $('lgGo').onclick = async () => {
-  const t = $('lgSubj').value, cls = $('lgCls').value, roll = rollId($('lgRoll').value), pin = $('lgPin').value.trim();
+  const t = $('lgSubj').value, cls = $('lgCls').value, roll = rollId($('lgRoll').value), pin = $('lgPin').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!t) return msg('lgMsg', 'Choose your subject.', true);
-  if (!roll || !/^\d{4}$/.test(pin)) return msg('lgMsg', 'Type your roll no. and 4-digit PIN.', true);
+  if (!roll || !/^(\d{4}|[A-Z0-9]{6})$/.test(pin)) return msg('lgMsg', 'Type your roll no. and the PIN sir sent you (6 letters/numbers).', true);
+  if (Date.now() < (LS.get('stuWait') || 0)) return msg('lgMsg', 'Too many wrong tries. Wait a minute and try again.', true);
   $('lgGo').disabled = true; msg('lgMsg', 'Checking…'); LS.set('stuCls', cls);
-  try { const k = `${t}_${cls}_${roll}_${pin}`, d = await withTO(db.collection('keys').doc(k).get(), 20000); if (!d.exists){ msg('lgMsg', 'Subject, class, roll no. or PIN is not right. Check the message from sir.', true); return; } await bind({k}); $('lgPin').value = ''; home(); }
+  try { if (!auth.currentUser) await withTO(auth.signInAnonymously(), 25000);
+    const k = `${t}_${cls}_${roll}_${pin}`, d = await withTO(db.collection('keys').doc(k).get(), 20000); if (!d.exists){ const n = (LS.get('stuBad') || 0) + 1; LS.set('stuBad', n); if (n % 5 === 0) LS.set('stuWait', Date.now() + 60000); msg('lgMsg', 'Subject, class, roll no. or PIN is not right. Check the message from sir.', true); return; } LS.del('stuBad'); await bind({k}); $('lgPin').value = ''; home(); }
   catch(e) { msg('lgMsg', errText(e), true); }
   finally { $('lgGo').disabled = false; }
 };

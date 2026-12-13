@@ -373,7 +373,9 @@ details.mkMore>*:not(summary){margin-left:14px;margin-right:14px}details.mkMore[
     <p id="lkMsg" class="lkmsg" aria-live="assertive"></p>
     <div id="lkPad" class="lkpad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Delete">⌫</button></div>
     <div class="bar" style="justify-content:center;margin-top:10px"><button type="button" id="lkForgot" class="small">Forgot PIN?</button><button type="button" id="lkCancel" class="small hide">Cancel</button></div>
-    <div id="lkRec" class="hide"><label for="lkRecIn" style="color:#fff">Recovery code</label><input type="text" id="lkRecIn" placeholder="e.g. ABCDE-12345" autocomplete="off"><button type="button" id="lkRecGo" class="main full" style="margin-top:8px">Unlock and remove PIN</button></div>
+    <div id="lkRec" class="hide"><label for="lkRecIn" style="color:#fff">Recovery code</label><input type="text" id="lkRecIn" placeholder="e.g. ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" id="lkRecGo" class="main full" style="margin-top:8px">Unlock and set a new PIN</button>
+      <button type="button" id="lkWipeShow" class="small" style="margin-top:12px">Lost the recovery code too?</button>
+      <div id="lkWipe" class="hide" style="color:#d6dcf0;font-size:14px;margin-top:8px"><p style="margin:0 0 8px">Your data on this phone cannot be opened without the PIN or recovery code. You can erase this phone’s copy and get everything back from your cloud backup (log in with Google).</p><button type="button" id="lkWipeGo" class="small" style="border-color:#ff8a80;color:#ffcdd2">Erase this phone’s data</button></div></div>
   </div>
 </div>
 
@@ -931,9 +933,9 @@ Level: Hard</pre>
     </div>
     <div class="card" id="pinCard" style="margin-top:14px">
       <h2>Student login (PINs)</h2>
-      <p class="hint">Every student gets a 4-digit PIN. On the student page they log in with Class, Roll no. and PIN, and see only their own class. Students need a roll number. Cloud backup must be on.</p>
+      <p class="hint">Every student gets a 6-character PIN (letters and numbers, e.g. 7KQ4MX). On the student page they log in with Class, Roll no. and PIN, and see only their own class. Students need a roll number. Cloud backup must be on.</p>
       <p class="total" id="pinInfo"></p>
-      <div class="bar"><button class="main" id="pinMake">Make PINs &amp; upload</button><button class="small" id="pinCopy">Copy PIN list</button></div>
+      <div class="bar"><button class="main" id="pinMake">Make PINs &amp; upload</button><button class="small hide" id="pinUpg">Upgrade old PINs</button><button class="small" id="pinCopy">Copy PIN list</button></div>
       <p class="status" id="spinStatus" aria-live="polite"></p>
     </div>
   </div>
@@ -1220,13 +1222,14 @@ Level: Hard</pre>
   </div>
   <div class="card">
     <h2>App lock (PIN)</h2>
-    <p class="hint">A 4-digit PIN is asked when the app opens, so nobody else using your phone can see your papers, students or marks.</p>
+    <p class="hint">A 6-digit PIN is asked when the app opens. Everything the app keeps on this phone (students, Aadhaar, fees, marks, papers, AI key) is then stored encrypted with it, so nobody can read it without the PIN.</p>
     <p class="total" id="pinState"></p>
-    <div class="bar"><button id="pinSet" class="main">Set a PIN</button><button id="pinOff" class="hide">Remove PIN</button></div>
-    <div id="lockAfterRow" class="hide"><label for="lockAfter">Ask for the PIN again after the app was closed for</label><select id="lockAfter"><option value="0">Every time</option><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option></select></div>
+    <div class="bar"><button id="pinSet" class="main">Set a PIN</button><button id="pinNow" class="hide">Lock now</button><button id="pinOff" class="hide">Remove PIN</button></div>
+    <div id="lockAfterRow" class="hide"><label for="lockAfter">Ask for the PIN again after the app was closed for</label><select id="lockAfter"><option value="0">Every time</option><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option></select>
+      <label for="lockIdle">Lock when the app is open but not used for</label><select id="lockIdle"><option value="0">Never</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="30">30 minutes</option></select></div>
     <div id="recBox" class="hide warnc" style="margin-top:10px;padding:10px;border-radius:10px">
-      <b>Your recovery code:</b> <span id="recCode" style="font:800 20px monospace;letter-spacing:1px"></span>
-      <p style="margin:6px 0">Write this down or take a screenshot and keep it safe. If you forget the PIN, this code is the only way to open the app without losing your data. It is shown only once.</p>
+      <b id="recTitle">Your recovery code:</b> <span id="recCode" style="font:800 20px monospace;letter-spacing:1px"></span>
+      <p style="margin:6px 0">Write this down or take a screenshot and keep it safe. If you forget the PIN, this code is the only way to open your data on this phone. It is shown only once. Do not keep it on this same phone.</p>
       <button type="button" class="small" id="recDone">I have saved it</button>
     </div>
     <p class="status" id="pinStatus"></p>
@@ -1255,7 +1258,7 @@ Level: Hard</pre>
     <div class="bar" style="margin-top:8px"><button class="main" id="dsLink">Save my recovery link</button><button class="small" id="dsPersist">Protect storage</button></div>
     <p class="hint">Keep the recovery link in WhatsApp (“Message yourself”) or Notes. It holds only your cloud address, not your data or password. Your Gemini AI key is not in it — keep that key noted separately.</p>
     <p class="status" id="dsStatus" aria-live="polite"></p>
-    <p class="hint" style="text-align:right;margin:4px 0 0">App version: 13 Dec 2026 · cloud in 22 parts</p>
+    <p class="hint" style="text-align:right;margin:4px 0 0">App version: 13 Dec 2026 (security update) · cloud in 22 parts</p>
   </div>
   <div class="card" id="fbCard">
     <h2>Cloud backup (Firebase)</h2>
@@ -1266,10 +1269,13 @@ Level: Hard</pre>
       <textarea id="fbCfg" style="min-height:120px" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;AIza…&quot;,&#10;  authDomain: &quot;….firebaseapp.com&quot;,&#10;  projectId: &quot;…&quot;,&#10;  appId: &quot;…&quot;&#10;};"></textarea>
       <div class="bar" style="margin-top:6px"><button class="main" id="fbCfgSave">Save config</button><button class="small hide" id="fbCfgCancel">Cancel</button></div>
     </div>
-    <div class="bar"><button class="main hide" id="fbLogin">Log in with Google</button><button class="main hide" id="fbSync">Save to cloud now</button><button class="hide" id="fbRestore">Get data from cloud</button><button class="small hide" id="fbOut">Log out</button><button class="small hide" id="fbCfgEdit">Change config</button></div>
+    <div class="bar"><button class="main hide" id="fbLogin">Log in with Google</button><button class="main hide" id="fbSync">Save to cloud now</button><button class="hide" id="fbRestore">Get data from cloud</button><button class="small hide" id="fbOut">Log out</button><button class="small hide" id="fbOutWipe">Log out &amp; erase this phone</button><button class="small hide" id="fbCfgEdit">Change config</button></div>
     <label class="chk hide" id="fbAutoRow"><input type="checkbox" id="fbAuto"> Save to cloud automatically (about a minute after every change)</label>
     <p class="hint" id="fbCloud"></p>
     <p class="status" id="fbStatus" aria-live="polite"></p>
+    <div id="devBox" class="hide" style="margin-top:10px"><b>Phones logged in to this Google ID</b>
+      <p class="hint">If a phone is lost, sold or shared, log it out here — or log it out and erase its data. Use “Log out &amp; erase this phone” before giving this phone to someone.</p>
+      <div class="list" id="devList"></div></div>
   </div>
   <div class="card">
     <h2>Automatic backup</h2>
@@ -1283,6 +1289,10 @@ Level: Hard</pre>
     <h2>Backup</h2>
     <p class="hint">A backup file is a full copy of your questions, papers, students and marks. It stays safe even if Chrome data is cleared. Keep one in Google Drive or WhatsApp, and use it to move everything to another phone.</p>
     <div class="bar" style="margin-top:10px"><button id="bkShare" class="main">Save backup to Google Drive / WhatsApp</button><button id="bkSave">Download backup</button><label class="grow" style="margin:0"><span class="hint">Restore from backup:</span><input type="file" id="bkLoad" accept=".json,.txt,application/json,text/plain"></label></div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="bkLock"> Lock backup files with a password (recommended — they hold Aadhaar, phone numbers and fees)</label>
+    <div id="bkPassRow" class="hide"><label for="bkPassIn">Backup password (at least 8 letters/numbers)</label><input type="password" id="bkPassIn" autocomplete="new-password" minlength="8">
+      <div class="bar" style="margin-top:6px"><button class="small main" id="bkPassSave" type="button">Save password</button></div>
+      <p class="hint">Write this password down. It is needed to open the backup on a new phone; without it nobody can open the file — not even you. It is kept on this phone (encrypted when App lock is on), so you don’t type it for every backup.</p></div>
     <p class="status" id="bkStatus"></p>
   </div>
 </section>
@@ -1768,15 +1778,84 @@ const SAMPLE = [
   {sec:'E',q:'A rectangular park is to be designed whose breadth is 3 m less than its length. Its area is to be 4 m² more than the area of a triangular park already built, whose base equals the breadth of the new park and whose altitude is 12 m.\n(i) If the length is x m, write the breadth. [1]\n(ii) Write the area of the triangular park in terms of x. [1]\n(iii) Form the quadratic equation and find the length of the park. [2]',answer:'(i) (x − 3) m  (ii) 6(x − 3) m²  (iii) 7 m',solution:'x(x − 3) = 6(x − 3) + 4\nx² − 9x + 14 = 0\n(x − 7)(x − 2) = 0; x = 2 gives negative breadth, so x = 7 m'}
 ];
 // Bank and cover live in IndexedDB (room for figures); small settings stay in localStorage.
-const IDB = (() => {
+const RAWDB = (() => {
   let dbp = null;
   const open = () => dbp || (dbp = new Promise((ok, bad) => { try { const rq = indexedDB.open('kccTestMaker', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('kv'); rq.onsuccess = () => ok(rq.result); rq.onerror = () => bad(rq.error); } catch(e) { bad(e); } }));
   return {
     get: k => open().then(db => new Promise((ok, bad) => { const t = db.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => ok(t.result); t.onerror = () => bad(t.error); })),
     set: (k, v) => open().then(db => new Promise((ok, bad) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => ok(true); tx.onerror = () => bad(tx.error); tx.onabort = () => bad(tx.error); })),
-    del: k => open().then(db => new Promise((ok, bad) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => ok(true); tx.onerror = () => bad(tx.error); tx.onabort = () => bad(tx.error); }))
+    del: k => open().then(db => new Promise((ok, bad) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => ok(true); tx.onerror = () => bad(tx.error); tx.onabort = () => bad(tx.error); })),
+    keys: () => open().then(db => new Promise((ok, bad) => { const t = db.transaction('kv').objectStore('kv').getAllKeys(); t.onsuccess = () => ok(t.result); t.onerror = () => bad(t.error); })),
+    close: async () => { if (!dbp) return; try { (await dbp).close(); } catch(e) {} dbp = null; }
   };
 })();
+/* ---------- VAULT: with App lock on, everything the app keeps inside the phone is encrypted (AES-GCM 256).
+   The data key is random. It is stored only "wrapped" (encrypted) by a key made from your PIN, and once more by a key
+   made from your recovery code (PBKDF2, 310,000 rounds), so neither the PIN nor the data can be read from the phone's storage. ---------- */
+const VAULT = (() => {
+  const LK = 'kccLock', IT = 310000, te = new TextEncoder(), td = new TextDecoder();
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  const b64 = u => { u = new Uint8Array(u); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function kdf(pass, salt, it){ const base = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:it, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt', 'decrypt']); }
+  async function seal(k, bytes){ const iv = rnd(12); return {iv:b64(iv), ct:b64(await crypto.subtle.encrypt({name:'AES-GCM', iv}, k, bytes))}; }
+  async function unseal(k, o){ return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:ub64(o.iv)}, k, ub64(o.ct))); }
+  const normRec = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let cfg = null; try { cfg = JSON.parse(localStorage.getItem(LK)); } catch(e) {}
+  let key = null, raw = null, plain = false, readyOk = null;
+  const ready = new Promise(ok => { readyOk = ok; });
+  const isV2 = () => !!(cfg && cfg.v === 2);
+  if (!isV2()) readyOk();
+  const saveCfg = () => { try { if (cfg) localStorage.setItem(LK, JSON.stringify(cfg)); else localStorage.removeItem(LK); } catch(e) {} };
+  async function useRaw(r){ raw = r; key = await crypto.subtle.importKey('raw', r, 'AES-GCM', false, ['encrypt', 'decrypt']); readyOk(); }
+  const isEnc = v => !!(v && typeof v === 'object' && v.__kv === 1 && v.ct);
+  const prep = v => v instanceof Blob ? v : JSON.stringify(v === undefined ? null : v);
+  async function pack(pre){ const b = pre instanceof Blob, bytes = b ? new Uint8Array(await pre.arrayBuffer()) : te.encode(pre), iv = rnd(12); return {__kv:1, b:b ? 1 : 0, t:b ? pre.type : '', iv, ct:await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, bytes)}; }
+  async function unpack(r){ const bytes = await crypto.subtle.decrypt({name:'AES-GCM', iv:r.iv}, key, r.ct); return r.b ? new Blob([bytes], {type:r.t || ''}) : JSON.parse(td.decode(bytes)); }
+  // every save/read of one key waits for the one before it, so the order never changes
+  const q = {};
+  const chain = (k, f) => { const p = (q[k] || Promise.resolve()).catch(() => {}).then(f); q[k] = p; return p; };
+  const IDB = {
+    get: k => chain(k, async () => { const v = await RAWDB.get(k); if (!isEnc(v)) return v; await ready; return unpack(v); }),
+    set: (k, v) => { if (!isV2() || plain) { if (!Object.keys(q).length) return RAWDB.set(k, v); return chain(k, () => RAWDB.set(k, v)); } const pre = prep(v); return chain(k, async () => { await ready; return RAWDB.set(k, await pack(pre)); }); },
+    del: k => chain(k, () => RAWDB.del(k))
+  };
+  async function convertAll(toEnc, prog){
+    const ks = await RAWDB.keys(); let i = 0;
+    for (const k of ks){
+      await chain(k, async () => { const v = await RAWDB.get(k); if (toEnc && !isEnc(v)) await RAWDB.set(k, await pack(prep(v))); else if (!toEnc && isEnc(v)) await RAWDB.set(k, await unpack(v)); });
+      if (prog) prog(++i, ks.length);
+    }
+  }
+  return {
+    IDB, normRec,
+    get cfg(){ return cfg; },
+    setLegacy(c){ cfg = c; saveCfg(); },          // old 4-digit lock (no encryption); kept only until the PIN is changed
+    get enc(){ return isV2(); },
+    get open(){ return !!key; },
+    wait: () => ready,
+    saveCfg,
+    async tryPin(pin){ if (!isV2()) return false; try { await useRaw(await unseal(await kdf(pin, ub64(cfg.salt), cfg.it || IT), cfg.wp)); return true; } catch(e) { return false; } },
+    async tryRec(code){ if (!isV2() || !cfg.wr) return false; try { await useRaw(await unseal(await kdf(normRec(code), ub64(cfg.rsalt), cfg.it || IT), cfg.wr)); return true; } catch(e) { return false; } },
+    // set a new PIN (and a new recovery code). The first time, the data key is made and everything inside the app is encrypted.
+    async setPin(pin, prog){
+      const first = !isV2() || !raw; if (first && isV2() && !raw) throw new Error('locked');
+      if (!raw) await useRaw(rnd(32));
+      const salt = rnd(16), rsalt = rnd(16), rc = recoveryCodeV(), old = cfg || {};
+      const n = {v:2, len:pin.length, it:IT, salt:b64(salt), wp:await seal(await kdf(pin, salt, IT), raw), rsalt:b64(rsalt), wr:await seal(await kdf(normRec(rc), rsalt, IT), raw), after:old.after ?? 1, idle:old.idle ?? 5};
+      cfg = n; saveCfg();                         // saved first: the wrapped key is safe even if the phone stops half-way
+      await convertAll(true, prog);
+      return rc;
+    },
+    // App lock off: decrypt everything and forget the key
+    async off(prog){ if (!isV2()) { cfg = null; saveCfg(); return; } await ready; plain = true; try { await convertAll(false, prog); cfg = null; saveCfg(); key = null; raw = null; } finally { plain = false; } },
+    // backup files: locked with a password of their own (so they open on any phone)
+    async sealFile(pass, str){ const salt = rnd(16), box = await seal(await kdf(pass, salt, IT), te.encode(str)); return JSON.stringify({app:'kcc-test-maker', enc:2, it:IT, salt:b64(salt), ...box}); },
+    async openFile(pass, j){ return td.decode(await unseal(await kdf(pass, ub64(j.salt), j.it || IT), j)); }
+  };
+})();
+function recoveryCodeV(){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', v = crypto.getRandomValues(new Uint8Array(12)); return [...v].map(x => A[x % A.length]).join('').replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3'); }
+const IDB = VAULT.IDB;
 let bank = [], useLS = false, cover = null;
 const sampleBank = () => SAMPLE.map(q => ({id:uid(),cls:'X',ch:QE,diff:'Medium',marks:SEC_MARKS[q.sec],...q}));
 const S_HAD = load('kccSettings', null) != null;
@@ -1803,6 +1882,7 @@ function saveBank(){
   IDB.set('bank', bank).catch(alertBank);
 }
 async function loadData(){
+  await VAULT.wait();   // with App lock on, nothing is read until the PIN opens the data key
   try {
     let b = await IDB.get('bank');
     if (!Array.isArray(b)){ b = load('kccBank', null) || sampleBank(); await IDB.set('bank', b); try { localStorage.removeItem('kccBank'); } catch(e) {} }
@@ -1935,12 +2015,12 @@ function renderHome(){
   const t = $('hTiles'); t.textContent = '';
   tiles.forEach(([n, l, p, ic, c]) => { const b = el('button', null, 'tile'), v = el('div', null, 'tv'); v.append(el('b', String(n)), el('span', l)); b.append(el('span', ic, 'ic ' + c), v); b.onclick = () => go(p); t.append(b); });
   const q = $('hQuick'); q.textContent = ''; q.classList.add('icons');
-  const IC = {'New test':['📝','c1'], 'New worksheet':['📄','c3'], 'Add question':['➕','c2'], 'Import PDF':['📥','c6'], 'Attendance':['✅','c3'], 'Enter marks':['✏️','c7'], 'Results':['📊','c5'], 'Planner':['🗓️','c6'], 'Fees':['💰','c2'], 'Toppers':['🏆','c7'], 'Doubts':['❓','c4'], 'Enquiries':['📞','c1'], 'Save backup':['💾','c8'], 'Restore backup':['♻️','c8']};
+  const IC = {'New test':['📝','c1'], 'New worksheet':['📄','c3'], 'Add question':['➕','c2'], 'Import PDF':['📥','c6'], 'Attendance':['✅','c3'], 'Enter marks':['✏️','c7'], 'Results':['📊','c5'], 'Planner':['🗓️','c6'], 'Fees':['💰','c2'], 'Toppers':['🏆','c7'], 'Doubts':['❓','c4'], 'Enquiries':['📞','c1'], 'Save backup':['💾','c8'], 'Restore backup':['♻️','c8'], 'Lock app':['🔒','c1']};
   [['New test', () => mkNew('test')], ['New worksheet', () => mkNew('worksheet')],
    ['Add question', () => { go('bank'); setTimeout(() => $('formTitle').scrollIntoView({behavior:'smooth'}), 60); }], ['Import PDF', () => { go('bank'); setTimeout(() => $('pdfCard').scrollIntoView({behavior:'smooth'}), 60); }],
    ['Attendance', () => { stTab = 'att'; go('stud'); }], ['Enter marks', () => { stTab = 'marks'; go('stud'); }], ['Results', () => { stTab = 'res'; go('stud'); }], ['Planner', () => { stTab = 'plan'; go('stud'); }],
    ['Fees', () => { stTab = 'fees'; go('stud'); }], ['Toppers', () => { ofTab = 'top'; go('office'); }], ['Doubts', () => { ofTab = 'doubt'; go('office'); }], ['Enquiries', () => { ofTab = 'enq'; go('office'); }],
-   ['Save backup', () => $('bkShare').click()], ['Restore backup', () => { go('setup'); setTimeout(() => $('bkLoad').scrollIntoView({behavior:'smooth', block:'center'}), 60); }]]
+   ['Save backup', () => $('bkShare').click()], ['Restore backup', () => { go('setup'); setTimeout(() => $('bkLoad').scrollIntoView({behavior:'smooth', block:'center'}), 60); }]].concat(lockCfg ? [['Lock app', () => showLock('unlock')]] : [])
     .forEach(([l, f]) => { const b = el('button'); b.type = 'button'; const [ic, c] = IC[l] || ['•', 'c8']; b.append(el('span', ic, 'ic ' + c), el('span', l)); b.onclick = f; q.append(b); });
   const days = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 864e5) : null, bk = $('hBackup');
   bk.classList.toggle('hide', cloudFresh() || !(bank.length && (days === null || days >= 7)));
@@ -3038,10 +3118,32 @@ function markUsed(){
   bank.forEach(q => { if (ids.has(q.id)){ q.used = (q.used || 0) + 1; q.last = now; } }); saveBank();
 }
 function saveFile(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
-function backupBlob(){ const d = allData(); if (fbS && fbS.cfg) d.fbCfg = fbS.cfg; return new Blob([JSON.stringify(d)], {type:'application/json'}); }
+// backup files: locked with the backup password when one is set (AES-GCM, key from the password)
+let bkPassMem = '';
+async function lockedFile(str){ return bkPassMem ? VAULT.sealFile(bkPassMem, str) : str; }
+async function backupBlob(){ const d = allData(); if (fbS && fbS.cfg) d.fbCfg = fbS.cfg; return new Blob([await lockedFile(JSON.stringify(d))], {type:'application/json'}); }
+async function bkPassLoad(){ try { bkPassMem = (await IDB.get('bkPass')) || ''; } catch(e) { bkPassMem = ''; } $('bkLock').checked = !!bkPassMem; $('bkPassRow').classList.add('hide'); }
+$('bkLock').onchange = async () => {
+  if ($('bkLock').checked){ $('bkPassRow').classList.remove('hide'); $('bkPassIn').focus(); return; }
+  bkPassMem = ''; await IDB.del('bkPass').catch(() => {}); $('bkPassRow').classList.add('hide'); $('bkStatus').textContent = 'Backup files will no longer be locked.'; try { dsRender(); } catch(e) {}
+};
+$('bkPassSave').onclick = async () => {
+  const v = $('bkPassIn').value; if (v.length < 8) return ($('bkStatus').textContent = 'Use at least 8 letters/numbers for the backup password.');
+  bkPassMem = v; await IDB.set('bkPass', v).catch(() => {}); $('bkPassIn').value = ''; $('bkPassRow').classList.add('hide');
+  $('bkStatus').textContent = 'Backup password saved ✓ New backup files will be locked. Save a new backup now (old files are still unlocked — delete them from Drive/WhatsApp).'; try { dsRender(); } catch(e) {}
+};
+// opens a backup file's text: asks for the password if the file is locked
+async function openBackupText(txt){
+  const j = JSON.parse(txt); if (!(j && j.enc === 2)) return j;
+  for (let t = 0; t < 3; t++){
+    const p = t === 0 && bkPassMem ? bkPassMem : prompt(t ? 'Wrong password. Type the backup password again:' : 'This backup is locked. Type the backup password:'); if (p == null) throw {code:'cancel'};
+    try { return JSON.parse(await VAULT.openFile(p, j)); } catch(e) {}
+  }
+  throw {code:'badpass'};
+}
 $('bkShare').onclick = async () => {
   // Android Chrome shares only some file types (text, PDF, pictures…), not .json — so the backup goes out as a .txt file. Restore accepts both.
-  const d = ymd(), blob = backupBlob(), done = msg => { S.lastBackup = Date.now(); delete S.bkSnooze; saveS(); try { dsRender(); } catch(e) {} $('bkToast').classList.add('hide'); $('bkStatus').textContent = msg; if (!$('p-home').classList.contains('hide')) renderHome(); };
+  const d = ymd(), blob = await backupBlob(), done = msg => { S.lastBackup = Date.now(); delete S.bkSnooze; saveS(); try { dsRender(); } catch(e) {} $('bkToast').classList.add('hide'); $('bkStatus').textContent = msg; if (!$('p-home').classList.contains('hide')) renderHome(); };
   const fallback = why => { saveFile(blob, `kcc-backup-${d}.json`); done((why ? why + ' ' : '') + 'So the backup was saved in your phone’s Downloads instead. Open Google Drive → + → Upload and pick it, or send it in WhatsApp as a Document.'); };
   const tries = [new File([blob], `kcc-backup-${d}.txt`, {type:'text/plain'}), new File([blob], `kcc-backup-${d}.json`, {type:'application/json'})].filter(f => navigator.canShare && navigator.canShare({files:[f]}));
   if (!navigator.share || !tries.length) return fallback('This phone cannot share files from here.');
@@ -3051,7 +3153,7 @@ $('bkShare').onclick = async () => {
   }
   fallback('Sharing did not work on this phone.');
 };
-$('bkSave').onclick = () => { const d = new Date().toISOString().slice(0,10); saveFile(backupBlob(), `kcc-backup-${d}.json`); $('bkStatus').textContent = 'Backup downloaded.'; S.lastBackup = Date.now(); delete S.bkSnooze; saveS(); $('bkToast').classList.add('hide'); if (!$('p-home').classList.contains('hide')) renderHome(); };
+$('bkSave').onclick = async () => { const d = new Date().toISOString().slice(0,10); saveFile(await backupBlob(), `kcc-backup-${d}.json`); $('bkStatus').textContent = 'Backup downloaded.'; S.lastBackup = Date.now(); delete S.bkSnooze; saveS(); $('bkToast').classList.add('hide'); if (!$('p-home').classList.contains('hide')) renderHome(); };
 // add everything from a backup (file or cloud) that this phone does not have yet; nothing here is deleted
 async function mergeBackup(j){
     if (!j || !Array.isArray(j.bank)) throw 0;
@@ -3071,8 +3173,8 @@ async function mergeBackup(j){
 }
 $('bkLoad').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  try { const j = JSON.parse(await f.text()); let extra = ''; if (j.fbCfg && j.fbCfg.apiKey && j.fbCfg.projectId && !fbS.cfg){ fbS.cfg = j.fbCfg; saveFb(); try { fillFbUI(); } catch(e2) {} extra = ' Cloud settings also restored: tap “Log in with Google” in Cloud backup.'; } $('bkStatus').textContent = `Restored. ${await mergeBackup(j)} added (duplicates skipped).` + extra; try { dsRender(); } catch(e2) {} }
-  catch(err) { $('bkStatus').textContent = 'That file is not a backup from this tool.'; }
+  try { const j = await openBackupText(await f.text()); let extra = ''; if (j.fbCfg && j.fbCfg.apiKey && j.fbCfg.projectId && !fbS.cfg){ fbS.cfg = j.fbCfg; saveFb(); try { fillFbUI(); } catch(e2) {} extra = ' Cloud settings also restored: tap “Log in with Google” in Cloud backup.'; } $('bkStatus').textContent = `Restored. ${await mergeBackup(j)} added (duplicates skipped).` + extra; try { dsRender(); } catch(e2) {} }
+  catch(err) { $('bkStatus').textContent = err && err.code === 'cancel' ? 'Restore cancelled.' : err && err.code === 'badpass' ? 'Wrong backup password. Nothing was changed.' : 'That file is not a backup from this tool.'; }
   e.target.value = '';
 };
 
@@ -4953,62 +5055,125 @@ function homeToday(){
   hw.forEach(h => box.append(el('div', `Homework to check: Class ${h.cls}${h.batch ? ' ' + h.batch : ''} – ${h.text}`, 'today hw')));
 }
 
-/* ---------- APP LOCK (PIN) ---------- */
-const LOCK_KEY = 'kccLock';
-let lockCfg = load(LOCK_KEY, null), hiddenAt = 0, pinBuf = '', pinMode = 'unlock', pinFirst = '', wrong = 0, waitUntil = 0;
+/* ---------- APP LOCK (PIN): 6-digit PIN, data encrypted with it (see VAULT), wrong tries remembered even after closing the app ---------- */
+const LOCK_KEY = 'kccLock', FAIL_KEY = 'kccLockFails', PIN_LEN = 6;
+let lockCfg = VAULT.cfg, hiddenAt = 0, pinBuf = '', pinMode = 'unlock', pinFirst = '', pinNext = null, pinForced = false, pinBusy = false, lastAct = Date.now();
+let fails = Object.assign({n:0, until:0}, load(FAIL_KEY, {}));
 async function sha(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-const randHex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, '0')).join('');
-function recoveryCode(){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', v = crypto.getRandomValues(new Uint8Array(10)); return [...v].map(x => A[x % A.length]).join('').replace(/(.{5})/, '$1-'); }
-function showLock(mode){
-  pinMode = mode; pinBuf = ''; pinFirst = mode === 'set' ? '' : pinFirst;
+const pinLen = () => pinMode === 'set' || pinMode === 'confirm' ? PIN_LEN : (lockCfg && lockCfg.len) || 4;
+const lockShown = () => !$('lockScr').classList.contains('hide');
+function weakPin(p){
+  return /^(\d)\1+$/.test(p) || '0123456789012'.includes(p) || '9876543210987'.includes(p) || /^(\d\d)\1+$/.test(p) || /^(\d{3})\1$/.test(p) || /^(\d)\1(\d)\2(\d)\3$/.test(p)
+    || ['123123','112233','121212','696969','147258','159753','789456','456123','102030','111222','999000'].includes(p)
+    || (S.phone && String(S.phone).replace(/\D/g, '').slice(-6) === p);
+}
+function showLock(mode, note){
+  pinMode = mode; pinBuf = ''; if (mode === 'set') pinFirst = '';
   $('lockScr').classList.remove('hide'); document.body.classList.add('locked');
   const lg = document.querySelector('.lklogo'); if (S.logo && !lg.querySelector('img')){ lg.textContent = ''; const i = new Image(); i.src = S.logo.data; i.alt = ''; lg.append(i); lg.style.background = '#fff'; }
-  $('lkTitle').textContent = mode === 'set' ? 'Choose a 4-digit PIN' : mode === 'confirm' ? 'Type the PIN again' : 'Enter PIN';
-  $('lkCancel').classList.toggle('hide', mode === 'unlock'); $('lkForgot').classList.toggle('hide', mode !== 'unlock');
-  $('lkRec').classList.add('hide'); $('lkMsg').textContent = ''; drawDots();
+  $('lkTitle').textContent = mode === 'set' ? 'Choose a new 6-digit PIN' : mode === 'confirm' ? 'Type the new PIN again' : mode === 'verify' ? 'Enter your current PIN' : 'Enter PIN';
+  $('lkCancel').classList.toggle('hide', mode === 'unlock' || pinForced); $('lkForgot').classList.toggle('hide', mode !== 'unlock');
+  $('lkRec').classList.add('hide'); $('lkWipe').classList.add('hide'); $('lkMsg').textContent = note || ''; drawDots();
 }
-function hideLock(){ $('lockScr').classList.add('hide'); document.body.classList.remove('locked'); document.documentElement.classList.remove('lk'); }
-function drawDots(){ $('lkDots').textContent = ''; for (let i = 0; i < 4; i++) $('lkDots').append(el('i', null, i < pinBuf.length ? 'on' : '')); }
+function hideLock(){ $('lockScr').classList.add('hide'); document.body.classList.remove('locked'); document.documentElement.classList.remove('lk'); pinForced = false; lastAct = Date.now(); }
+function drawDots(){ $('lkDots').textContent = ''; for (let i = 0; i < pinLen(); i++) $('lkDots').append(el('i', null, i < pinBuf.length ? 'on' : '')); }
+const lkMsg = t => { $('lkMsg').textContent = t; };
+function shake(){ $('lkDots').classList.add('shake'); setTimeout(() => $('lkDots').classList.remove('shake'), 400); }
+function badTry(){
+  fails.n++; if (fails.n >= 5) fails.until = Date.now() + 30000 * Math.pow(2, Math.min(fails.n - 5, 6));   // 30 s, 1 min, 2 min … up to 32 min
+  store(FAIL_KEY, fails); shake();
+  lkMsg(fails.n >= 5 ? `Wrong PIN ${fails.n} times. Wait ${Math.ceil((fails.until - Date.now()) / 1000)} seconds.` : `Wrong PIN. Try again.${fails.n >= 3 ? ` (${5 - fails.n} tries left before a wait)` : ''}`);
+}
+const goodTry = () => { fails = {n:0, until:0}; store(FAIL_KEY, fails); };
+function showRec(rc, title){ $('recBox').classList.remove('hide'); $('recCode').textContent = rc; $('recTitle').textContent = title || 'Your recovery code:'; go('setup'); setTimeout(() => $('recBox').scrollIntoView({behavior:'smooth', block:'center'}), 80); }
 async function pinDone(){
-  const p = pinBuf; pinBuf = ''; drawDots();
-  if (pinMode === 'set'){ pinFirst = p; showLock('confirm'); return; }
+  if (pinBusy) return; const p = pinBuf; pinBuf = ''; drawDots();
+  if (pinMode === 'set'){
+    if (weakPin(p)) { shake(); return lkMsg('That PIN is too easy to guess (like 123456, 111111 or your phone number). Choose another.'); }
+    pinFirst = p; return showLock('confirm');
+  }
   if (pinMode === 'confirm'){
-    if (p !== pinFirst){ $('lkMsg').textContent = 'The two PINs are different. Start again.'; pinFirst = ''; setTimeout(() => showLock('set'), 900); return; }
-    const salt = randHex(8), rc = recoveryCode();
-    lockCfg = {salt, hash:await sha(salt + p), rec:await sha(salt + rc.replace('-', '')), after:(lockCfg && lockCfg.after) ?? 1};
-    store(LOCK_KEY, lockCfg); hideLock(); fillLockUI();
-    $('pinStatus').textContent = ''; $('recBox').classList.remove('hide'); $('recCode').textContent = rc;
+    if (p !== pinFirst){ lkMsg('The two PINs are different. Start again.'); pinFirst = ''; return setTimeout(() => showLock('set', ''), 900); }
+    pinBusy = true; const first = !VAULT.enc;
+    lkMsg(first ? 'Locking your data… keep the app open.' : 'Saving the new PIN…');
+    try {
+      const rc = await VAULT.setPin(p, (i, n) => { if (first) lkMsg(`Locking your data… ${Math.round(i * 100 / n)}%`); });
+      lockCfg = VAULT.cfg; await aiKeyMove(); goodTry(); hideLock(); fillLockUI();
+      $('pinStatus').textContent = first ? 'App lock is ON. Everything saved in the app on this phone is now encrypted with your PIN.' : 'PIN changed ✓';
+      showRec(rc, first ? 'Your recovery code:' : 'Your NEW recovery code (the old one no longer works):');
+    } catch(e) { lkMsg('Could not save the PIN: ' + (e && e.message || e)); }
+    finally { pinBusy = false; }
     return;
   }
-  if (Date.now() < waitUntil){ $('lkMsg').textContent = `Too many wrong tries. Wait ${Math.ceil((waitUntil - Date.now()) / 1000)} seconds.`; return; }
-  if (await sha(lockCfg.salt + p) === lockCfg.hash){ wrong = 0; hideLock(); return; }
-  wrong++; $('lkMsg').textContent = wrong >= 5 ? 'Wrong PIN 5 times. Wait 30 seconds.' : 'Wrong PIN. Try again.';
-  if (wrong >= 5){ waitUntil = Date.now() + 30000; wrong = 0; }
-  $('lkDots').classList.add('shake'); setTimeout(() => $('lkDots').classList.remove('shake'), 400);
+  if (Date.now() < fails.until){ return lkMsg(`Too many wrong tries. Wait ${Math.ceil((fails.until - Date.now()) / 1000)} seconds.`); }
+  pinBusy = true; lkMsg('Checking…');
+  let ok = false;
+  try { ok = lockCfg && lockCfg.v === 2 ? await VAULT.tryPin(p) : !!(lockCfg && await sha(lockCfg.salt + p) === lockCfg.hash); } catch(e) { ok = false; }
+  pinBusy = false;
+  if (!ok) return badTry();
+  goodTry(); lkMsg('');
+  if (pinMode === 'verify'){ const f = pinNext; pinNext = null; return f && f(p); }
+  if (lockCfg.v !== 2){ pinForced = true; return showLock('set', 'Security update: choose a new 6-digit PIN. After this, your data on this phone is kept encrypted.'); }
+  hideLock();
 }
-$('lkPad').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; if (k === 'del') pinBuf = pinBuf.slice(0, -1); else if (k && pinBuf.length < 4) pinBuf += k; drawDots(); if (pinBuf.length === 4) setTimeout(pinDone, 120); };
-document.addEventListener('keydown', e => { if ($('lockScr').classList.contains('hide') || $('lkRec').contains(e.target)) return; if (/^\d$/.test(e.key) && pinBuf.length < 4){ pinBuf += e.key; drawDots(); if (pinBuf.length === 4) setTimeout(pinDone, 120); } if (e.key === 'Backspace'){ pinBuf = pinBuf.slice(0, -1); drawDots(); } });
-$('lkCancel').onclick = () => { hideLock(); fillLockUI(); };
+function pinKey(k){ if (pinBusy) return; if (k === 'del') pinBuf = pinBuf.slice(0, -1); else if (k && pinBuf.length < pinLen()) pinBuf += k; drawDots(); if (pinBuf.length === pinLen()) setTimeout(pinDone, 120); }
+$('lkPad').onclick = e => { const b = e.target.closest('button'); if (b) pinKey(b.dataset.k); };
+document.addEventListener('keydown', e => { if (!lockShown() || $('lkRec').contains(e.target)) return; if (/^\d$/.test(e.key)) pinKey(e.key); else if (e.key === 'Backspace') pinKey('del'); });
+$('lkCancel').onclick = () => { pinNext = null; if (pinForced) return; hideLock(); fillLockUI(); };
 $('lkForgot').onclick = () => { $('lkRec').classList.remove('hide'); $('lkRecIn').focus(); };
 $('lkRecGo').onclick = async () => {
-  const v = $('lkRecIn').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (lockCfg && await sha(lockCfg.salt + v) === lockCfg.rec){ lockCfg = null; localStorage.removeItem(LOCK_KEY); hideLock(); fillLockUI(); $('pinStatus').textContent = 'PIN removed with the recovery code. Set a new PIN in Settings.'; go('setup'); }
-  else $('lkMsg').textContent = 'That recovery code is not right.';
+  const v = $('lkRecIn').value;
+  if (Date.now() < fails.until) return lkMsg(`Too many wrong tries. Wait ${Math.ceil((fails.until - Date.now()) / 1000)} seconds.`);
+  if (!lockCfg) return;
+  lkMsg('Checking…');
+  if (lockCfg.v === 2){
+    if (!(await VAULT.tryRec(v))) return badTry();
+    goodTry(); $('lkRecIn').value = ''; pinForced = true; return showLock('set', 'Recovery code accepted ✓ Now choose a new 6-digit PIN.');
+  }
+  if (await sha(lockCfg.salt + VAULT.normRec(v)) === lockCfg.rec){ goodTry(); $('lkRecIn').value = ''; pinForced = true; return showLock('set', 'Recovery code accepted ✓ Now choose a new 6-digit PIN.'); }
+  badTry();
 };
+$('lkWipeShow').onclick = () => $('lkWipe').classList.toggle('hide');
+$('lkWipeGo').onclick = () => { const b = $('lkWipeGo'); if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again: erase everything on this phone'; return; } eraseThisPhone(true, 'Erased. Log in with Google in Settings → Cloud backup to bring your data back.'); };
 function fillLockUI(){
-  const on = !!lockCfg; $('pinSet').textContent = on ? 'Change PIN' : 'Set a PIN'; $('pinOff').classList.toggle('hide', !on); $('lockAfterRow').classList.toggle('hide', !on);
-  $('pinState').textContent = on ? 'App lock is ON.' : 'App lock is off.'; if (on) $('lockAfter').value = String(lockCfg.after ?? 1);
+  const on = !!lockCfg, v2 = on && lockCfg.v === 2;
+  $('pinSet').textContent = on ? 'Change PIN' : 'Set a PIN'; $('pinOff').classList.toggle('hide', !on); $('lockAfterRow').classList.toggle('hide', !on); $('pinNow').classList.toggle('hide', !on);
+  $('pinState').textContent = !on ? 'App lock is off. Your data on this phone is not encrypted.' : v2 ? 'App lock is ON · data on this phone is encrypted 🔒' : 'App lock is ON, but with an old 4-digit PIN and no encryption. Tap “Change PIN” to upgrade.';
+  if (on){ $('lockAfter').value = String(lockCfg.after ?? 1); $('lockIdle').value = String(lockCfg.idle ?? 5); }
 }
-$('pinSet').onclick = () => { $('recBox').classList.add('hide'); showLock('set'); };
-$('pinOff').onclick = () => { const b = $('pinOff'); if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again to remove the PIN'; return; } delete b.dataset.sure; b.textContent = 'Remove PIN'; lockCfg = null; localStorage.removeItem(LOCK_KEY); fillLockUI(); $('pinStatus').textContent = 'PIN removed.'; };
-$('lockAfter').onchange = () => { if (!lockCfg) return; lockCfg.after = +$('lockAfter').value; store(LOCK_KEY, lockCfg); };
+// changing or removing the PIN always asks for the current PIN first
+function needPin(then){ if (!lockCfg) return then(); pinNext = then; showLock('verify'); }
+$('pinSet').onclick = () => { $('recBox').classList.add('hide'); needPin(() => showLock('set')); };
+$('pinOff').onclick = () => needPin(async () => {
+  pinForced = true; showLock('verify', ''); pinBusy = true; lkMsg('Removing the lock… keep the app open.');
+  try { await VAULT.off((i, n) => lkMsg(`Removing the lock… ${Math.round(i * 100 / n)}%`)); lockCfg = null; await aiKeyMove(); hideLock(); fillLockUI(); $('pinStatus').textContent = 'PIN removed. Data on this phone is no longer encrypted.'; }
+  catch(e) { lkMsg('Could not remove the lock: ' + (e && e.message || e)); }
+  finally { pinBusy = false; }
+});
+$('pinNow').onclick = () => { if (lockCfg) showLock('unlock'); };
+$('lockAfter').onchange = () => { if (!lockCfg) return; lockCfg.after = +$('lockAfter').value; VAULT.saveCfg(); };
+$('lockIdle').onchange = () => { if (!lockCfg) return; lockCfg.idle = +$('lockIdle').value; VAULT.saveCfg(); };
 $('recDone').onclick = () => $('recBox').classList.add('hide');
 document.addEventListener('visibilitychange', () => {
   if (document.hidden){ hiddenAt = Date.now(); return; }
-  if (lockCfg && hiddenAt && Date.now() - hiddenAt >= (lockCfg.after ?? 1) * 60000 && $('lockScr').classList.contains('hide')) showLock('unlock');
+  if (lockCfg && hiddenAt && Date.now() - hiddenAt >= (lockCfg.after ?? 1) * 60000 && !lockShown()) showLock('unlock');
   hiddenAt = 0; autoSnap(); backupDueCheck();
 });
+// lock when the app is left open but not used
+for (const t of ['pointerdown', 'keydown', 'wheel', 'touchmove']) document.addEventListener(t, () => { lastAct = Date.now(); }, {passive:true, capture:true});
+setInterval(() => { if (lockCfg && lockCfg.idle && !document.hidden && !lockShown() && Date.now() - lastAct >= lockCfg.idle * 60000) showLock('unlock'); }, 15000);
 if (lockCfg) showLock('unlock');
+// erase everything this app keeps on this phone (questions, students, marks, settings, AI key, login) and start fresh
+async function eraseThisPhone(keepCloudCfg, note){
+  const cfg = keepCloudCfg ? load(FB_KEY, {}).cfg : null;
+  try { if (window.firebase && firebase.apps.length) await firebase.auth().signOut(); } catch(e) {}
+  await RAWDB.close();
+  await new Promise(ok => { try { const r = indexedDB.deleteDatabase('kccTestMaker'); r.onsuccess = r.onerror = r.onblocked = () => ok(); } catch(e) { ok(); } });
+  await new Promise(ok => { try { const r = indexedDB.deleteDatabase('firebaseLocalStorageDb'); r.onsuccess = r.onerror = r.onblocked = () => ok(); } catch(e) { ok(); } });
+  try { localStorage.clear(); sessionStorage.clear(); } catch(e) {}
+  try { if (cfg) localStorage.setItem(FB_KEY, JSON.stringify({cfg, auto:true})); if (note) sessionStorage.setItem('kccNote', note); localStorage.setItem('kccSettings', JSON.stringify({setupDone:!!cfg})); } catch(e) {}
+  location.replace(location.href.split('#')[0]);
+}
 
 /* ---------- AUTOMATIC BACKUP: daily copies inside the app + reminder to save outside ---------- */
 let snaps = [];
@@ -5067,7 +5232,7 @@ function renderSnaps(){
         $('snapStatus').textContent = `Done. The app is back to ${new Date(x.at).toLocaleString('en-IN')}. (A copy of what you had just now was kept, in case you change your mind.)`;
       } catch(e) { $('snapStatus').textContent = 'That copy could not be read.'; }
     };
-    dl.onclick = async () => { try { saveFile(new Blob([await snapRead(x)], {type:'application/json'}), `kcc-backup-${x.day}.json`); } catch(e) { $('snapStatus').textContent = 'That copy could not be read.'; } };
+    dl.onclick = async () => { try { saveFile(new Blob([await lockedFile(await snapRead(x))], {type:'application/json'}), `kcc-backup-${x.day}.json`); } catch(e) { $('snapStatus').textContent = 'That copy could not be read.'; } };
     b.append(rs, dl); it.append(b); box.append(it);
   });
 }
@@ -5127,7 +5292,7 @@ function fbInit(){
     if (!firebase.apps.length) firebase.initializeApp(fbS.cfg);
     try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch(e) {}
     try { await firebase.auth().getRedirectResult(); } catch(e) { fbMsg(fbErr(e), true); }
-    await new Promise(ok => firebase.auth().onAuthStateChanged(u => { const was = fbUser && fbUser.uid; fbUser = u; fillFbUI(); if (u && u.uid !== was){ fbAfterLogin(); fbRole(); } if (!u){ fbS.role = null; fillTeachersUI(); } if (!$('p-papers').classList.contains('hide')) renderPortal(); ok(); }));
+    await new Promise(ok => firebase.auth().onAuthStateChanged(u => { const was = fbUser && fbUser.uid; fbUser = u; fillFbUI(); if (u && u.uid !== was){ fbAfterLogin(); fbRole(); devCheck(true).then(renderDevs); } if (!u){ fbS.role = null; fillTeachersUI(); } if (!$('p-papers').classList.contains('hide')) renderPortal(); ok(); }));
   })();
   fbReady.catch(() => { fbReady = null; });
   return fbReady;
@@ -5159,6 +5324,7 @@ async function fbMeta(){
 async function fbUpload(){
   if (!fbUser || fbBusy) return false;
   fbBusy = true; clearTimeout(fbTimer); fillFbUI();
+  devCheck();
   try {
     fbMsg('Saving to cloud…');
     let meta = await fbMeta();
@@ -5233,12 +5399,12 @@ function fillFbUI(){
   const has = !!fbS.cfg, on = !!fbUser;
   $('fbSetup').classList.toggle('hide', has && !fbCfgOpen); $('fbCfgCancel').classList.toggle('hide', !has);
   $('fbLogin').classList.toggle('hide', !has || on); $('fbCfgEdit').classList.toggle('hide', !has || on || fbCfgOpen);
-  for (const id of ['fbSync','fbRestore','fbOut','fbAutoRow']) $(id).classList.toggle('hide', !on);
+  for (const id of ['fbSync','fbRestore','fbOut','fbOutWipe','fbAutoRow']) $(id).classList.toggle('hide', !on);
   $('fbSync').disabled = fbBusy; $('fbRestore').disabled = fbBusy; $('fbAuto').checked = fbS.auto !== false;
   const st = $('fbState'); st.textContent = '';
   if (!has) st.textContent = 'Step 1: paste the Firebase config and tap Save config.';
   else if (!on) st.textContent = 'Step 2: log in with your Google ID.';
-  else { st.append(el('span', '☁ Cloud backup is ON', 'cloudok'), document.createTextNode(` · ${fbUser.email || fbUser.displayName || ''}`)); if (fbS.last) st.append(el('div', `Last saved from this phone: ${new Date(fbS.last).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}${fbDirty ? ' · new changes waiting' : ''}`, 'hint')); }
+  else { st.append(el('span', '☁ Cloud backup is ON', 'cloudok'), document.createTextNode(` · ${fbUser.email || fbUser.displayName || ''}`)); try { const t = fbUser.metadata && fbUser.metadata.lastSignInTime; if (t) st.append(el('div', 'Logged in on this phone since ' + new Date(t).toLocaleString('en-IN', {day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit'}), 'hint')); } catch(e) {} if (fbS.last) st.append(el('div', `Last saved from this phone: ${new Date(fbS.last).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}${fbDirty ? ' · new changes waiting' : ''}`, 'hint')); }
   fbCloudInfo(); try { dsRender(); } catch(e) {}
 }
 $('fbCfgSave').onclick = () => {
@@ -5274,8 +5440,9 @@ $('fbOut').onclick = async () => {
   const b = $('fbOut'); if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again to log out'; return; }
   delete b.dataset.sure; b.textContent = 'Log out';
   if (fbDirty) await fbUpload();
+  await devForget();
   try { await firebase.auth().signOut(); } catch(e) {}
-  fbUser = null; fbMeta0 = null; fillFbUI(); fbMsg('Logged out. Data stays on this phone; cloud saving is stopped.');
+  fbUser = null; fbMeta0 = null; fillFbUI(); renderDevs(); fbMsg('Logged out. Data stays on this phone' + (lockCfg ? ' (encrypted with your PIN)' : '') + '; cloud saving is stopped. To remove it too, log in again and use “Log out & erase this phone”.');
 };
 $('fbAuto').onchange = () => { fbS.auto = $('fbAuto').checked; saveFb(); if (fbS.auto && fbDirty) fbMark(); };
 $('fbToastGo').onclick = async () => {
@@ -5289,6 +5456,58 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && fbU
 window.addEventListener('online', () => { if (fbUser && fbDirty && fbS.auto !== false) fbUpload(); });
 window.__kcc.fb = {parseFbCfg, gz, gunz, mergeBackup, get state(){ return fbS; }};
 
+/* ---------- SESSIONS: every phone logged in to this Google ID is listed under Cloud backup.
+   From any of them you can log another phone out, or log it out and erase its data (e.g. a lost or sold phone).
+   The other phone obeys the next time the app opens there with internet. ---------- */
+const devCol = () => firebase.firestore().collection('users').doc(fbUser.uid).collection('dev');
+function devName(){ const u = navigator.userAgent, os = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iPhone/iPad' : /Windows/.test(u) ? 'Windows PC' : /Mac/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Device', br = /Edg\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /Chrome\//.test(u) ? 'Chrome' : /Firefox/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : 'Browser'; return `${os} · ${br}`; }
+let devSeen = 0;
+async function devCheck(force){
+  if (!fbUser || (!force && Date.now() - devSeen < 10 * 60000)) return; devSeen = Date.now();
+  try {
+    const ref = devCol().doc(fbS.dev), d = await withTO(ref.get(), 20000), x = d.exists ? d.data() : null;
+    if (x && x.out){
+      await ref.delete().catch(() => {});
+      if (x.out === 'erase') return eraseThisPhone(false, 'This phone was logged out and erased from another phone.');
+      try { await firebase.auth().signOut(); } catch(e) {}
+      fbUser = null; fbMeta0 = null; fillFbUI(); fbMsg('This phone was logged out from another phone. Data stays here; log in again to save to the cloud.', true); return;
+    }
+    await withTO(ref.set({name:devName(), first:(x && x.first) || Date.now(), at:Date.now(), lock:!!lockCfg, enc:VAULT.enc}, {merge:true}), 20000);
+  } catch(e) {}
+}
+async function renderDevs(){
+  const box = $('devList'); if (!box) return; $('devBox').classList.toggle('hide', !fbUser); if (!fbUser) return;
+  box.textContent = '';
+  try {
+    const list = (await withTO(devCol().get(), 20000)).docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.at || 0) - (a.at || 0));
+    if (!list.length) box.append(el('p', 'No phones listed yet.', 'hint'));
+    list.forEach(x => {
+      const mine = x.id === fbS.dev, it = el('div', null, 'item');
+      it.append(el('b', (mine ? 'This phone · ' : '') + (x.name || 'Phone')), el('div', `Last used ${dsWhen(x.at)}${x.first ? ' · first used ' + new Date(x.first).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) : ''} · ${x.enc ? 'PIN + encrypted' : x.lock ? 'old PIN' : 'no PIN'}${x.out ? ` · will be ${x.out === 'erase' ? 'erased' : 'logged out'} when it next opens the app online` : ''}`, 'tag'));
+      if (!mine && !x.out){
+        const b = el('div', null, 'b'), lo = el('button', 'Log it out', 'small'), er = el('button', 'Log out & erase it', 'small');
+        lo.onclick = () => devOut(x, 'logout', lo); er.onclick = () => devOut(x, 'erase', er); b.append(lo, er); it.append(b);
+      }
+      box.append(it);
+    });
+  } catch(e) { box.append(el('p', fbErr(e), 'status err')); }
+}
+async function devOut(x, how, btn){
+  if (!btn.dataset.sure){ btn.dataset.sure = 1; btn.textContent = how === 'erase' ? 'Tap again: erase that phone' : 'Tap again to log it out'; return; }
+  try { await withTO(devCol().doc(x.id).set({out:how, outAt:Date.now()}, {merge:true}), 20000); fbMsg(how === 'erase' ? 'Done. That phone will be logged out and its data erased when it next opens the app with internet.' : 'Done. That phone will be logged out when it next opens the app with internet.'); renderDevs(); }
+  catch(e) { fbMsg(fbErr(e), true); }
+}
+async function devForget(){ try { if (fbUser) await withTO(devCol().doc(fbS.dev).delete(), 15000); } catch(e) {} }
+$('fbOutWipe').onclick = async () => {
+  const b = $('fbOutWipe');
+  if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again: log out and erase this phone'; return; }
+  b.disabled = true;
+  try {
+    if (fbDirty || !fbS.last){ fbMsg('Saving everything to the cloud first…'); const ok = await fbUpload(); if (!ok && !b.dataset.force){ b.dataset.force = 1; b.textContent = 'Cloud save failed — tap again to erase anyway (unsaved changes will be lost)'; fbMsg('Could not save to the cloud. Check the internet and try again.', true); return; } }
+    await devForget(); fbMsg('Erasing this phone…'); await eraseThisPhone(false, 'Logged out. Everything was erased from this phone.');
+  } finally { b.disabled = false; }
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) devCheck(); });
 /* ---------- DATA SAFETY: protected storage, recovery link, one place to see where data is kept ---------- */
 const dsWhen = t => t ? new Date(t).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}) : '';
 async function dsPersisted(){ try { return !!(navigator.storage && navigator.storage.persisted && await navigator.storage.persisted()); } catch(e) { return false; } }
@@ -5302,6 +5521,8 @@ async function dsRender(){
   box.append(row(!!(fbUser && fbS.last), fbUser ? 'Cloud backup on' : fbS.cfg ? 'Cloud: not logged in' : 'Cloud backup not set up', fbUser ? (fbS.last ? 'Last saved: ' + dsWhen(fbS.last) + (fbDirty ? ' · new changes waiting' : '') : 'Not saved yet') : 'Log in with Google in Cloud backup below.'));
   const fresh = S.lastBackup && Date.now() - S.lastBackup < 15 * 864e5;
   box.append(row(!!fresh, S.lastBackup ? 'Backup file saved ' + dsWhen(S.lastBackup) : 'No backup file saved yet', 'Use “Save backup to Google Drive / WhatsApp” below.'));
+  box.append(row(VAULT.enc, VAULT.enc ? 'Data on this phone is encrypted' : 'Data on this phone is not encrypted', VAULT.enc ? 'App lock (6-digit PIN) is on.' : 'Turn on App lock (PIN) in Settings to encrypt it.'));
+  box.append(row(!!bkPassMem, bkPassMem ? 'Backup files are locked with a password' : 'Backup files are not locked', bkPassMem ? '' : 'Tick “Lock backup files with a password” in Backup below.'));
   box.append(row(!!S.recLink, S.recLink ? 'Recovery link saved' : 'Recovery link not saved', S.recLink ? 'Open it if the app ever opens empty.' : 'Tap “Save my recovery link” and keep it in WhatsApp.'));
   $('dsPersist').classList.toggle('hide', per); $('dsLink').disabled = !fbS.cfg;
 }
@@ -5422,11 +5643,14 @@ function stuLink(id){
   const c = fbS.cfg, h = btoa(JSON.stringify({k:c.apiKey, p:c.projectId, a:c.appId})).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
   return new URL('student.html', location.href.split('#')[0].split('?')[0]).href + '#c=' + h + (fbUser ? '&t=' + fbUser.uid : '') + (id ? '&id=' + id : '');
 }
-function pubRules(email){ return `rules_version = '2';
+function pubRules(email){ email = String(email || '').toLowerCase().replace(/[^a-z0-9@._+-]/g, ''); return `rules_version = '2';
+// KCC Teacher Pro security rules (updated Dec 2026). Anything not allowed below is refused.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function myEmail() { return request.auth.token.get('email', ''); }
+    // only a Google-checked (verified) email counts
+    function myEmail() { return signedIn() && request.auth.token.get('email_verified', false) == true
+      ? request.auth.token.get('email', '').lower() : ''; }
     function isAdmin() { return signedIn() && myEmail() == '${email}'; }
     function tPath() { return /databases/$(database)/documents/teachers/$(myEmail()); }
     function isTeacher() {
@@ -5443,8 +5667,10 @@ service cloud.firestore {
     function pubOf(id) { return get(/databases/$(database)/documents/pub/$(id)).data; }
     function keyOf(k) { return get(/databases/$(database)/documents/keys/$(k)).data; }
 
+    // each teacher's private backup and phone list: only that teacher; only active teachers can save
     match /users/{uid}/{document=**} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read, delete: if signedIn() && request.auth.uid == uid && myEmail() != '';
+      allow create, update: if isTeacher() && request.auth.uid == uid;
     }
     match /teachers/{em} {
       allow read: if isAdmin() || (signedIn() && myEmail() == em);
@@ -5459,7 +5685,7 @@ service cloud.firestore {
       allow write: if isAdmin() || (isTeacher() && d == 'notices_' + request.auth.uid);
     }
     match /keys/{k} {
-      allow get: if true;
+      allow get: if signedIn();
       allow list: if isAdmin() || owns(resource.data.t);
       allow create: if isAdmin() || owns(request.resource.data.t);
       allow update, delete: if isAdmin() || owns(resource.data.t);
@@ -5499,6 +5725,8 @@ service cloud.firestore {
         && request.resource.data.t == pubOf(request.resource.data.pub).t
         && request.resource.data.sid == meT(request.resource.data.t).sid
         && sub == request.resource.data.pub + '_' + request.resource.data.sid
+        && request.resource.data.keys().hasOnly(['pub','t','sid','name','roll','cls','batch','ans','at','started','auto'])
+        && request.resource.data.ans is list && request.resource.data.ans.size() <= 300
         && pubOf(request.resource.data.pub).online == true
         && pubOf(request.resource.data.pub).open == true
         && meT(request.resource.data.t).cls == pubOf(request.resource.data.pub).cls;
@@ -5614,7 +5842,11 @@ $('spUpGo').onclick = async () => {
 const rollId = r => String(r || '').trim().toUpperCase().replace(/[\/\s]+/g, '-');
 const keyId = s => `${fbUser ? fbUser.uid : 'x'}_${s.cls}_${rollId(s.roll)}_${s.pin}`;
 let keyTimer = null;
-function randPin(s){ for (let t = 0; t < 50; t++){ const p = String(1000 + crypto.getRandomValues(new Uint16Array(1))[0] % 9000); if (!students.some(o => o !== s && o.cls === s.cls && rollId(o.roll) === rollId(s.roll) && o.pin === p)) return p; } return String(1000 + Math.floor(Math.random() * 9000)); }
+// 6 characters from 31 letters/numbers (no 0/O, 1/I/L) = 887 million choices, so a PIN cannot be found by trying them all.
+// (The old 4-digit PINs had only 9,000 choices: a program could try them all in minutes.)
+const PIN_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const oldPin = p => /^\d{4}$/.test(String(p || ''));
+function randPin(){ const v = crypto.getRandomValues(new Uint32Array(6)); return [...v].map(x => PIN_ABC[x % PIN_ABC.length]).join(''); }
 function keysWanted(){ const m = {}; students.filter(s => !s.left && s.pin && rollId(s.roll)).forEach(s => m[keyId(s)] = {t:fbUser.uid, sid:s.id, name:s.name, roll:rollId(s.roll), cls:s.cls, batch:s.batch || ''}); return m; }
 async function syncKeys(){
   if (!fbUser) throw {code:'nologin'};
@@ -5630,7 +5862,9 @@ function pinMark(){ if (!fbUser || !students.some(s => s.pin)) return; clearTime
 function pinInfo(){
   const box = $('pinInfo'); if (!box) return;
   const act = students.filter(s => !s.left), withPin = act.filter(s => s.pin), noRoll = act.filter(s => !rollId(s.roll)).length;
-  box.textContent = act.length ? `${withPin.length} of ${act.length} students have a PIN.` + (noRoll ? ` ${noRoll} have no roll number (add one to give a PIN).` : '') : 'Add students first.';
+  const old = withPin.filter(s => oldPin(s.pin)).length;
+  box.textContent = act.length ? `${withPin.length} of ${act.length} students have a PIN.` + (noRoll ? ` ${noRoll} have no roll number (add one to give a PIN).` : '') + (old ? ` ⚠️ ${old} still have an old 4-digit PIN, which is easy to guess — tap “Upgrade old PINs”.` : '') : 'Add students first.';
+  $('pinUpg').classList.toggle('hide', !old); $('pinUpg').textContent = `Upgrade ${old} old PIN${old === 1 ? '' : 's'}`;
   $('pinMake').textContent = withPin.length && withPin.length >= act.length - noRoll ? 'Upload PINs again' : 'Make PINs & upload';
 }
 const pinMsg = s => `*${S.inst || 'Our institute'} – Student login*\nName: ${s.name}\nClass: ${s.cls}   Roll no.: ${rollId(s.roll)}\nPIN: ${s.pin}\nOpen: ${fbS.cfg ? stuLink() : ''}\nKeep your PIN secret.`;
@@ -5645,6 +5879,16 @@ $('pinMake').onclick = async () => {
   try { await syncKeys(); ps(`Done ✓ ${made ? made + ' new PINs made. ' : ''}Students can log in now. Use “Send PIN” on each student to send it on WhatsApp.`); }
   catch(e) { ps(e.code === 'nologin' ? 'Log in to cloud backup first.' : spErr(e), true); }
   finally { $('pinMake').disabled = false; }
+};
+$('pinUpg').onclick = async () => {
+  const b = $('pinUpg'), ps = (t, e) => { $('spinStatus').textContent = t; $('spinStatus').classList.toggle('err', !!e); };
+  if (!fbS.cfg || !fbUser) return ps('First turn on cloud backup and log in: Settings → Cloud backup (Firebase).', true);
+  if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again: old PINs stop working'; return; } delete b.dataset.sure;
+  let n = 0; students.forEach(s => { if (!s.left && s.pin && oldPin(s.pin)){ s.pin = randPin(); n++; } });
+  saveStudents(); renderStuList(); clearTimeout(keyTimer); ps('Uploading…'); b.disabled = true;
+  try { await syncKeys(); ps(`Done ✓ ${n} students got a new 6-character PIN; their old PINs no longer work. Send each one with “Send PIN”, or use “Copy PIN list”.`); }
+  catch(e) { ps(spErr(e), true); }
+  finally { b.disabled = false; pinInfo(); }
 };
 $('pinCopy').onclick = async () => {
   const rows = students.filter(s => !s.left && s.pin).sort((a, b) => CLS.indexOf(a.cls) - CLS.indexOf(b.cls) || byRoll(a, b)).map(s => `Class ${s.cls}${s.batch ? ' ' + s.batch : ''} · Roll ${rollId(s.roll)} · ${s.name} · PIN ${s.pin}`);
@@ -6231,7 +6475,21 @@ $('pFile').onchange = async e => {
 function symFontPdf(lines){ const t = lines.join(' '); return ((t.match(/[éêëùúû]/g) || []).length > 15) || ((t.match(/ ´ ?\d| Þ |[^\s] ¹ [^\s]/g) || []).length > 5); }
 function symFontFix(l){ return l.replace(/´/g, '×').replace(/Þ/g, '⇒').replace(/Û/g, '⇔').replace(/(\S) ¹ (\S)/g, '$1 ≠ $2').replace(/¢/g, '′').replace(/Î/g, '∈').replace(/³/g, '≥').replace(/£/g, '≤').replace(/¼/g, '…').replace(/\s*[éêëùúû]+\s*/g, ' ').replace(/\s+/g, ' ').trim(); }
 const AI_KEY = 'kccAiKey', AI_MODEL = 'kccAiModel';
-const aiKey = () => { try { return localStorage.getItem(AI_KEY) || ''; } catch(e) { return ''; } };
+// With App lock on, the key is kept inside the encrypted storage (never in plain localStorage).
+let aiKeyMem = null;
+const aiKey = () => { if (aiKeyMem != null) return aiKeyMem; try { return localStorage.getItem(AI_KEY) || ''; } catch(e) { return ''; } };
+function aiKeyPut(k){
+  if (VAULT.enc){ aiKeyMem = k || ''; try { localStorage.removeItem(AI_KEY); } catch(e) {} return k ? IDB.set('aiKey', k) : IDB.del('aiKey'); }
+  aiKeyMem = null; try { k ? localStorage.setItem(AI_KEY, k) : localStorage.removeItem(AI_KEY); } catch(e) { return Promise.reject(e); } return IDB.del('aiKey').catch(() => {});
+}
+// called at start and whenever App lock is switched on or off: moves the key to the right place
+async function aiKeyMove(){
+  let k = ''; try { k = localStorage.getItem(AI_KEY) || ''; } catch(e) {}
+  if (!k){ try { k = (await IDB.get('aiKey')) || ''; } catch(e) {} }
+  if (!k && aiKeyMem) k = aiKeyMem;
+  await aiKeyPut(k).catch(() => {});
+  try { $('aiKeyIn').value = k; aiNote(); } catch(e) {}
+}
 function aiOn(){ return !!aiKey() && $('pAi').checked; }
 function aiNote(){
   const k = !!aiKey(); $('pAi').disabled = !k; if (!k) $('pAi').checked = false; $('pAiOpts').classList.toggle('hide', !k || !$('pAi').checked);
@@ -6458,7 +6716,7 @@ $('aiKeyIn').value = aiKey(); try { $('aiModelIn').value = localStorage.getItem(
 $('aiKeySave').onclick = async () => {
   const k = $('aiKeyIn').value.trim(), m = $('aiModelIn').value.trim(), msg = t => $('aiKeyMsg').textContent = t;
   if (!k) return msg('Paste the key first.');
-  try { localStorage.setItem(AI_KEY, k); m ? localStorage.setItem(AI_MODEL, m) : localStorage.removeItem(AI_MODEL); } catch(e) { return msg('This browser blocked saving the key.'); }
+  try { await aiKeyPut(k); m ? localStorage.setItem(AI_MODEL, m) : localStorage.removeItem(AI_MODEL); } catch(e) { return msg('This browser blocked saving the key.'); }
   msg('Testing the key…');
   try {
     const list = await aiModels(k, true); let ok = '', last = null;
@@ -6469,7 +6727,7 @@ $('aiKeySave').onclick = async () => {
   catch(e) { msg('✗ ' + (e.status === 400 || e.status === 403 ? 'This key does not work. Copy it again from aistudio.google.com/apikey.' : e.status === 429 ? 'Key saved; the free limit is busy right now – it will work a little later.' : 'Could not reach Google: ' + e.message)); }
   aiNote();
 };
-$('aiKeyDel').onclick = () => { try { localStorage.removeItem(AI_KEY); localStorage.removeItem(AI_MODEL); } catch(e) {} $('aiKeyIn').value = ''; $('aiModelIn').value = ''; $('aiKeyMsg').textContent = 'Key removed from this phone.'; aiNote(); };
+$('aiKeyDel').onclick = () => { aiKeyPut('').catch(() => {}); try { localStorage.removeItem(AI_MODEL); } catch(e) {} $('aiKeyIn').value = ''; $('aiModelIn').value = ''; $('aiKeyMsg').textContent = 'Key removed from this phone.'; aiNote(); };
 aiNote();
 /* ================= OFFICE: toppers poster, certificates, ID cards, birthdays, enquiries, expenses & salary ================= */
 let ofTab = 'top';
@@ -6967,7 +7225,7 @@ $('rCancel').onclick = () => { review = []; $('reviewCard').classList.add('hide'
 $('pCls').onchange = () => { $('fCls').value = $('pCls').value; fillChapList(); };
 window.__kcc.parsePdfLines = parsePdfLines; window.__kcc.pageLines = pageLines; window.__kcc.dropRepeats = dropRepeats;
 
-loadData().then(async () => { try { snaps = await loadSnaps(); } catch(e) { snaps = []; } setTimeout(() => { autoSnap(); backupDueCheck(); }, 1500); if (fbS.cfg) fbInit().catch(e => fbMsg(fbErr(e), true)); $('ntBar').append(makeMathBar()); fillFolderSelects(); fillChapList(); renderFormTags(); mcqShow(); fillMake(); renderHome(); });
+loadData().then(async () => { await aiKeyMove(); await bkPassLoad(); try { snaps = await loadSnaps(); } catch(e) { snaps = []; } setTimeout(() => { autoSnap(); backupDueCheck(); }, 1500); if (fbS.cfg) fbInit().catch(e => fbMsg(fbErr(e), true)); $('ntBar').append(makeMathBar()); fillFolderSelects(); fillChapList(); renderFormTags(); mcqShow(); fillMake(); renderHome(); });
 /* ---------- FIRST-RUN SETUP: shown once on a new phone ---------- */
 let wzAt = 1;
 function wzShow(n){ wzAt = n; [1, 2, 3].forEach(i => $('wz' + i).classList.toggle('hide', i !== n)); $('wzStep').textContent = `Step ${n} of 3`; $('wzBack').style.visibility = n > 1 ? '' : 'hidden'; $('wzNext').textContent = n === 3 ? 'Start using the app' : 'Next'; $('wzStatus').textContent = ''; $('wz').scrollTop = 0; }
@@ -6989,6 +7247,7 @@ $('wzNext').onclick = () => {
 };
 $('wzLogin').onclick = () => { S.setupDone = true; saveS(); $('wz').classList.add('hide'); go('setup'); setTimeout(() => { const b = $('fbLogin') || [...document.querySelectorAll('#p-setup button')].find(x => /log in with google/i.test(x.textContent)); if (b){ b.scrollIntoView({behavior:'smooth', block:'center'}); } }, 250); };
 if (!S.setupDone) setTimeout(openWizard, 300);
+try { const n = sessionStorage.getItem('kccNote'); if (n){ sessionStorage.removeItem('kccNote'); setTimeout(() => { go('setup'); fbMsg(n); $('fbCard').scrollIntoView({block:'start'}); }, 900); } } catch(e) {}
 // Cloud: changes are saved a minute after editing; also save at once when the app goes to the background, and on opening if anything is still pending
 document.addEventListener('visibilitychange', () => { try { if (document.hidden && fbUser && fbDirty && fbS.auto !== false && !fbBusy && !viewArch){ clearTimeout(fbTimer); fbUpload(); } } catch(e){} });
 setTimeout(() => { try { if (fbUser && fbDirty && fbS.auto !== false && !fbBusy) fbUpload(); } catch(e){} }, 15000);
