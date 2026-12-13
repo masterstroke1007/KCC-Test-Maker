@@ -1,0 +1,130 @@
+/* KCC Teacher Pro · module “setup” — Settings screen, backup files
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v39. */
+/* ---------- SETUP ---------- */
+function fillSetup(){ try { renderErrLog(); } catch(e) {} showCover(); fillHdrs(); fillDrop(); $('inst').value = S.inst; $('line2').value = S.line2; $('teacher').value = S.teacher; for (const id of ['subject','phone','brand','slogan']) $(id).value = S[id] || ''; $('logoInfo').textContent = S.logo ? 'Logo added.' : 'No logo.'; }
+for (const id of ['inst','line2','teacher','subject','phone','brand','slogan']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); brand(); });
+$('wzAgain').onclick = () => openWizard();
+function fillDrop(){ $('dropTxt').value = dropList($('dropCls').value).join('\n'); $('dropMsg').textContent = ''; }
+$('dropCls').onchange = fillDrop;
+$('dropSave').onclick = () => { S.drop = S.drop || {}; S.drop[$('dropCls').value] = $('dropTxt').value; saveS(); $('dropMsg').textContent = 'Saved ✓'; };
+$('dropReset').onclick = () => { if (S.drop) delete S.drop[$('dropCls').value]; saveS(); fillDrop(); $('dropMsg').textContent = 'Starting list back.'; };
+function fillHdrs(){ const box = $('hdrList'); box.textContent = '';
+  (S.headers || []).forEach((h, i) => { const b = el('button', h[0] || '(no name)'); b.type = 'button'; if (h[0] === S.inst && (h[1] || '') === (S.line2 || '') && (h[2] || '') === (S.teacher || '')) b.classList.add('on');
+    b.onclick = () => { [S.inst, S.line2, S.teacher] = [h[0] || '', h[1] || '', h[2] || '']; saveS(); fillSetup(); brand(); }; box.append(b); });
+  const sv = el('button', '+ Save this header'); sv.type = 'button'; sv.onclick = () => { if (!S.inst.trim()) return status('Type the institute name first.', true); const h = [S.inst.trim(), (S.line2 || '').trim(), (S.teacher || '').trim()];
+    S.headers = (S.headers || []).filter(x => x[0] !== h[0]).concat([h]); saveS(); fillHdrs(); status('Header saved.'); }; box.append(sv);
+  if ((S.headers || []).length){ const rm = el('button', 'Remove current'); rm.type = 'button'; rm.onclick = () => { S.headers = S.headers.filter(x => x[0] !== S.inst); saveS(); fillHdrs(); }; box.append(rm); } }
+$('logo').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.onload = () => {
+    const s = Math.min(1, 320 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    S.logo = {data:c.toDataURL('image/png'), w:c.width, h:c.height}; saveS(); fillSetup(); brand(); URL.revokeObjectURL(img.src);
+  }; img.src = URL.createObjectURL(f); e.target.value = '';
+};
+$('logoDel').onclick = () => { S.logo = null; saveS(); fillSetup(); brand(); };
+function showCover(){ $('coverBox').classList.toggle('hide', !cover); if (cover) $('coverPrev').src = cover.data; }
+$('cover').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { cover = await readImage(f, 1800, 0.85); await IDB.set('cover', cover); S.coverOn = true; saveS(); showCover(); }
+  catch(err) { showCover(); }
+};
+$('coverDel').onclick = () => { cover = null; IDB.set('cover', null).catch(Err.quiet); S.coverOn = false; saveS(); showCover(); };
+$('usedReset').onclick = () => {
+  const b = $('usedReset'); if (!UI.sure(b, 'Tap again to clear')) return;
+  bank.forEach(q => { delete q.used; delete q.last; }); saveBank(); $('usedStatus').textContent = 'History cleared. All questions count as fresh again.';
+};
+function markUsed(){
+  const ids = new Set(paper.sets.flatMap(st => st.sections.flatMap(x => x.qs.flatMap(q => [q.id, q.alt && q.alt.id].filter(Boolean))))), now = Date.now();
+  bank.forEach(q => { if (ids.has(q.id)){ q.used = (q.used || 0) + 1; q.last = now; } }); saveBank();
+}
+function saveFile(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+// backup files: locked with the backup password when one is set (AES-GCM, key from the password)
+let bkPassMem = '';
+async function lockedFile(str){ return bkPassMem ? VAULT.sealFile(bkPassMem, str) : str; }
+async function backupBlob(){ const d = allData(); if (fbS && fbS.cfg) d.fbCfg = fbS.cfg; d.saved = Date.now(); d.sum = sumOf(d); const b = new Blob([await lockedFile(JSON.stringify(d))], {type:'application/json'}); b._d = d; return b; }
+// make a backup file and check it before it leaves the app
+async function checkedBackup(){
+  $('bkStatus').textContent = 'Making the backup and checking it…';
+  const blob = await backupBlob(), v = await verifyBlob(blob, blob._d);
+  if (!v.ok){ $('bkStatus').textContent = '❌ Backup check failed: ' + v.text + ' Nothing was saved. Try again.'; failRec('file', v.text); return null; }
+  failClear('file'); blob._check = v.text; return blob;
+}
+async function bkPassLoad(){ try { bkPassMem = (await IDB.get('bkPass')) || ''; } catch(e) { bkPassMem = ''; } $('bkLock').checked = !!bkPassMem; $('bkPassRow').classList.add('hide'); }
+$('bkLock').onchange = async () => {
+  if ($('bkLock').checked){ $('bkPassRow').classList.remove('hide'); $('bkPassIn').focus(); return; }
+  bkPassMem = ''; await IDB.del('bkPass').catch(Err.quiet); $('bkPassRow').classList.add('hide'); $('bkStatus').textContent = 'Backup files will no longer be locked.'; try { dsRender(); } catch(e) {}
+};
+$('bkPassSave').onclick = async () => {
+  const v = $('bkPassIn').value; if (v.length < 8) return ($('bkStatus').textContent = 'Use at least 8 letters/numbers for the backup password.');
+  bkPassMem = v; await IDB.set('bkPass', v).catch(Err.quiet); $('bkPassIn').value = ''; $('bkPassRow').classList.add('hide');
+  $('bkStatus').textContent = 'Backup password saved ✓ New backup files will be locked. Save a new backup now (old files are still unlocked — delete them from Drive/WhatsApp).'; try { dsRender(); } catch(e) {}
+};
+// opens a backup file's text: asks for the password if the file is locked
+async function openBackupText(txt){
+  const j = JSON.parse(txt); if (!(j && j.enc === 2)) return j;
+  for (let t = 0; t < 3; t++){
+    const p = t === 0 && bkPassMem ? bkPassMem : prompt(t ? 'Wrong password. Type the backup password again:' : 'This backup is locked. Type the backup password:'); if (p == null) throw {code:'cancel'};
+    try { return JSON.parse(await VAULT.openFile(p, j)); } catch(e) {}
+  }
+  throw {code:'badpass'};
+}
+$('bkShare').onclick = async () => {
+  // Android Chrome shares only some file types (text, PDF, pictures…), not .json — so the backup goes out as a .txt file. Restore accepts both.
+  const d = ymd(), blob = await checkedBackup(); if (!blob) return; const done = msg => { msg = blob._check + ' ' + msg; S.lastBackup = Date.now(); delete S.bkSnooze; saveS(); try { dsRender(); } catch(e) {} $('bkToast').classList.add('hide'); $('bkStatus').textContent = msg; if (!$('p-home').classList.contains('hide')) renderHome(); };
+  const fallback = why => { saveFile(blob, `kcc-backup-${d}.json`); done((why ? why + ' ' : '') + 'So the backup was saved in your phone’s Downloads instead. Open Google Drive → + → Upload and pick it, or send it in WhatsApp as a Document.'); };
+  const tries = [new File([blob], `kcc-backup-${d}.txt`, {type:'text/plain'}), new File([blob], `kcc-backup-${d}.json`, {type:'application/json'})].filter(f => navigator.canShare && navigator.canShare({files:[f]}));
+  if (!navigator.share || !tries.length) return fallback('This phone cannot share files from here.');
+  for (const f of tries){
+    try { await navigator.share({files:[f], title:brandTxt() + ' backup ' + d}); return done('Backup shared. Choose Google Drive or WhatsApp (“Message yourself”) to keep it safe.'); }
+    catch(e) { if (e && e.name === 'AbortError') return ($('bkStatus').textContent = 'Sharing cancelled.'); }
+  }
+  fallback('Sharing did not work on this phone.');
+};
+$('bkSave').onclick = async () => { const d = new Date().toISOString().slice(0,10), blob = await checkedBackup(); if (!blob) return; saveFile(blob, `kcc-backup-${d}.json`); $('bkStatus').textContent = blob._check + ' Backup downloaded.'; S.lastBackup = Date.now(); delete S.bkSnooze; saveS(); $('bkToast').classList.add('hide'); if (!$('p-home').classList.contains('hide')) renderHome(); };
+// add everything from a backup (file or cloud) that this phone does not have yet; nothing here is deleted
+async function mergeBackup(j){
+    if (!j || !Array.isArray(j.bank)) throw 0;
+    await makeSnap('before').catch(Err.quiet);
+    const have = new Set(bank.map(q => q.id)), haveT = new Set(bank.map(q => norm(q.q))); const add = j.bank.filter(q => q && q.id && q.q && !have.has(q.id) && !haveT.has(norm(q.q)));
+    migrateFolders(add); bank = add.concat(bank); saveBank();
+    let ns = 0, nr = 0, np = 0;
+    if (Array.isArray(j.students)){ const h = new Set(students.map(x => x.id)); const a = j.students.filter(x => x && x.id && !h.has(x.id)); students = students.concat(a); ns = a.length; saveStudents(); }
+    if (Array.isArray(j.results)){ const h = new Set(results.map(x => x.id)); const a = j.results.filter(x => x && x.id && !h.has(x.id)); results = results.concat(a); nr = a.length; saveResults(); }
+    if (Array.isArray(j.libs)){ const h = new Set(libs.map(a => a.id)); const add = j.libs.filter(a => a && a.id && !h.has(a.id)); if (add.length){ libs = libs.concat(add); saveLibs(); } }
+    if (Array.isArray(j.arch)){ const h = new Set(arch.map(a => a.ses)); const add = j.arch.filter(a => a && a.ses && !h.has(a.ses)); if (add.length){ arch = arch.concat(add); saveArch(); } }
+    if (j.plan && typeof j.plan === 'object'){ for (const k of ['tt','hw','rem','enq','exp','staff']) if (Array.isArray(j.plan[k])){ if (!Array.isArray(plan[k])) plan[k] = []; const h = new Set(plan[k].map(x => x.id)); plan[k] = plan[k].concat(j.plan[k].filter(x => x && !h.has(x.id))); } plan.att = Object.assign({}, j.plan.att || {}, plan.att); plan.syl = Object.assign({}, j.plan.syl || {}, plan.syl); savePlan(); }
+    if (j.notes && typeof j.notes === 'object'){ notes = Object.assign({}, j.notes, notes); saveNotes(); }
+    if (Array.isArray(j.papers)){ const h = new Set(papers.map(x => x.id)); const a = j.papers.filter(x => x && x.id && !h.has(x.id)); papers = papers.concat(a); np = a.length; savePapers(); }
+    if (j.settings && j.settings.inst){ S = Object.assign(S, j.settings); saveS(); fillSetup(); }
+    return `${add.length} new questions` + (ns ? `, ${ns} students` : '') + (nr ? `, ${nr} results` : '') + (np ? `, ${np} papers` : '');
+}
+$('bkLoad').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  $('bkStatus').textContent = 'Checking the file…';
+  const r = await checkBackupText(await f.text());
+  if (!r.j){ $('bkStatus').textContent = r.cancel ? 'Restore cancelled.' : r.text; return; }
+  $('bkStatus').textContent = r.text;
+  const j = r.j;
+  restorePreview(j, 'file', {when:j.saved || f.lastModified, check:r, locked:r.locked}, async () => {
+    let extra = ''; if (j.fbCfg && j.fbCfg.apiKey && j.fbCfg.projectId && !fbS.cfg){ fbS.cfg = j.fbCfg; saveFb(); try { fillFbUI(); } catch(e2) {} extra = ' Cloud settings also restored: tap “Log in with Google” in Cloud backup.'; }
+    const m = await mergeBackup(j); $('bkStatus').textContent = `Restored. ${m} added (duplicates skipped).` + extra; try { dsRender(); } catch(e2) {} return m;
+  });
+};
+
+/* ---------- PROBLEMS LOG (Settings): the last problems recorded by Err ---------- */
+function renderErrLog(){
+  const box = $('errList'); if (!box) return; box.textContent = '';
+  const l = Err.list();
+  if (!l.length){ box.append(el('p', 'No problems recorded. 👍', 'hint')); return; }
+  l.slice(0, 15).forEach(x => box.append(UI.item({title:x.msg, tag:`${new Date(x.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}${x.where ? ' · ' + x.where : ''}${x.n > 1 ? ` · ${x.n} times` : ''}`})));
+  if (l.length > 15) box.append(el('p', `…and ${l.length - 15} older (included when you copy).`, 'hint'));
+}
+$('errCopy').onclick = Err.guard(async () => {
+  const txt = `KCC Teacher Pro ${KCCAPP.v} · ${navigator.userAgent}\n` + Err.list().map(x => `${new Date(x.at).toISOString()} | ${x.where} | ${x.msg}${x.n > 1 ? ' (x' + x.n + ')' : ''}\n   ${String(x.raw || '').split('\n').slice(0, 3).join(' / ')}`).join('\n');
+  await navigator.clipboard.writeText(txt); UI.msg('errStatus', 'Copied. Paste it in WhatsApp or in your message.');
+}, 'copy problems log', 'errStatus');
+$('errClear').onclick = function(){ if (!UI.sure(this, 'Tap again to clear')) return; Err.clear(); renderErrLog(); UI.msg('errStatus', 'Cleared.'); };
+document.querySelector('#nav [data-p=setup]') && document.querySelector('#nav [data-p=setup]').addEventListener('click', () => setTimeout(renderErrLog, 50));
+setTimeout(renderErrLog, 2000);
+KCCAPP.mods.push("setup");
