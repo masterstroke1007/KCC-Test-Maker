@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “dash” — Dashboard (Home): profile, 6 key numbers, recent activities, upcoming tests, fee summary, performance graph
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
 /* ---------- DASHBOARD (Home): only what matters today ----------
    Profile · 6 key numbers (students, today's attendance, pending fees, upcoming tests, tests conducted, average performance)
    · Recent activities · Upcoming tests · Fee collection · Student performance graph.

@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “office” — Office: posters, certificates, ID cards, OCR
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
 /* ================= OFFICE: toppers poster, certificates, ID cards, birthdays, enquiries, expenses & salary ================= */
 let ofTab = 'top';
 const OF_TABS = [['top','Toppers'],['mist','Mistake sheets'],['doubt','Doubts'],['cert','Certificates'],['id','ID cards'],['bday','Birthdays'],['enq','Enquiries'],['exp','Expenses']];

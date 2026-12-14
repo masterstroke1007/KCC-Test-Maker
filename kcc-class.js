@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “class” — Students, sessions, fees, marks, attendance, planner
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
 /* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */

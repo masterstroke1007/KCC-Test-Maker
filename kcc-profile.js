@@ -1,6 +1,6 @@
 /* KCC Teacher Pro · module “profile” — One-screen student profile with 7 tabs
    Overview · Academic performance · Test history · Attendance · Fees · Homework · Parent communication
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50.
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51.
    New data: s.comm = [{id, at:'YYYY-MM-DD', k:'wa'|'sms'|'call'|'meet'|'in'|'note', t:'title', x:'text'}] (parent communication log, saved with the student) */
 let pfId = null, pfTab = 'ov', pfTestF = 'all', pfMon = null, pfMsgKind = null, pfPay = null, pfPaid = null;
 const PF_TABS = [['ov', 'Overview'], ['ac', 'Academic'], ['th', 'Tests'], ['at', 'Attendance'], ['fe', 'Fees'], ['hw', 'Homework'], ['pc', 'Parents']];

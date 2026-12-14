@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “booklet” — Question Bank & Revision booklets, sample questions
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
 /* ---------- DESIGN STUDIO: Question Bank booklet and Revision booklet ---------- */
 let notes = {};
 Store.define('notes', {label:'notes', def:() => ({}), get:() => notes, set:v => { notes = v; }, sync:{part:'misc'}});

@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “portal” — Subjects, teachers, student portal, student PINs, online tests
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
 /* ---------- SUBJECTS: chapter lists per subject (CBSE / NCERT rationalised), editable per class ---------- */
 const MATHS = JSON.parse(JSON.stringify(CHAPTERS));
 const SUBJ = {

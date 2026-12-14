@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “backup” — Automatic copies, cloud sync, restore preview, Valid (backup/cloud validation), backup checks, failure alerts, phones
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
 /* ---------- AUTOMATIC BACKUP: daily copies inside the app + reminder to save outside ---------- */
 let snaps = [];
 // everything the app keeps, as one object (backups, automatic copies, cloud) — built from the data register (Store)
@@ -16,7 +16,9 @@ async function snapRead(x){ const v = await IDB.get('snap_' + x.id); if (v == nu
 async function saveSnaps(){ if (!useLS) await IDB.set('snapIdx', snaps); }
 async function trimSnaps(){
   const daily = snaps.filter(x => x.why === 'daily').slice(0, SNAP_KEEP.daily), other = snaps.filter(x => x.why !== 'daily').slice(0, SNAP_KEEP.other);
-  const keep = new Set(daily.concat(other).map(x => x.id)), drop = snaps.filter(x => !keep.has(x.id));
+  // the biggest copy (most questions + students) is never thrown away, so a sudden loss of data can always be undone
+  const big = snaps.reduce((m, x) => !m || (x.nq || 0) + (x.ns || 0) * 20 > (m.nq || 0) + (m.ns || 0) * 20 ? x : m, null);
+  const keep = new Set(daily.concat(other).concat(big ? [big] : []).map(x => x.id)), drop = snaps.filter(x => !keep.has(x.id));
   snaps = snaps.filter(x => keep.has(x.id)).sort((a, b) => b.at - a.at);
   await saveSnaps(); for (const x of drop) await IDB.del('snap_' + x.id).catch(Err.quiet);
 }

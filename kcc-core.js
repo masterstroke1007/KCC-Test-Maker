@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “core” — Shared helpers · Err (errors + Problems log) · UI (reusable pieces) · Store (all data) · Safe/esc (escaping, cleaning) · Net (online/offline) · retry · Dep (internet libraries) · status pill
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
 const $ = id => document.getElementById(id);
 // destructive buttons (delete / remove / erase / clear…) are always shown in red, wherever they are made
 const DANGER_RE = /^\s*(🗑|✕ |Delete|Remove|Erase|Clear|Reset|Discard|Log out &(amp;)? erase|Start new session|Forget|Cancel subscription|Withdraw|Mark left)/i;

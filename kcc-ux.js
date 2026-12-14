@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “ux” — Easy-to-use layer: app text size, Settings in Basic / Advanced
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50.
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51.
    S.ts = 0 Normal · 1 Large · 2 Extra large (whole app bigger)      S.setAdv = true → Settings shows every card */
 const TS = [['Normal', 'Aa', 18], ['Large', 'Aa', 22], ['Extra large', 'Aa', 26]];
 function applyTs(){ document.body.classList.remove('ts1', 'ts2'); if (S.ts) document.body.classList.add('ts' + S.ts); }

@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “menu” — Main menu in 6 groups: sidebar (big screens), bottom bar + drawer (phones), quick actions, reports
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
 /* ---------- MAIN MENU: every feature in 6 groups, so a teacher always knows where to look ----------
    Dashboard · Academics · Students · Finance · Management · Tools
    Large screens: a sidebar with all groups. Phones: a bottom bar with the 6 groups (a tap opens that group's few items)
