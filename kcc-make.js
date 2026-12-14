@@ -1,7 +1,7 @@
 /* KCC Teacher Pro · module “make” — Make paper wizard, My papers
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
 /* ---------- MAKE ---------- */
-const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } };
+const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } if (t) UI.toast(t, {err}); };   // also shown at the bottom, on every screen
 function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && usable(q) && (!S.chapters.length || S.chapters.includes(q.ch))); }
 function chaptersInUse(){ const all = [...new Set(bank.filter(q => q.cls === S.cls && usable(q)).map(q => q.ch))].sort(); return S.chapters.length ? S.chapters.filter(c => all.includes(c)) : all; }
 function fillPresetSelect(){
@@ -14,8 +14,8 @@ function fillMake(){
   $('cls').value = S.cls; $('pbSel').value = S.pb || ''; $('pbBox').classList.toggle('hide', S.cls !== 'X' || isBook()); $('time').value = S.time; $('title').value = S.style === 'kcc' ? (S.testName || S.title) : S.title; $('date').value = S.date;
   fillPresetSelect(); $('showMarks').checked = S.showMarks; $('setMode').value = S.setMode;
   for (const b of $('modeSeg').children) b.classList.toggle('on', b.dataset.v === S.mode);
-  { const bk = isBook(); $('bookCard').classList.toggle('hide', !bk); for (const id of ['pickBox','timeBox','patCard','setsCard']) $(id).classList.toggle('hide', bk);
-    $('notesBox').classList.toggle('hide', S.mode !== 'rev'); $('build').textContent = bk ? `Make ${BOOK_NAME[S.mode].toLowerCase()}` : 'Make paper';
+  { const bk = isBook(); $('bookCard').classList.toggle('hide', !bk); for (const id of ['selCard','timeBox','mmBox','patCard','setsCard','numCard']) $(id).classList.toggle('hide', bk);
+    $('notesBox').classList.toggle('hide', S.mode !== 'rev'); $('build').textContent = bk ? `Preview ${BOOK_NAME[S.mode].toLowerCase()} →` : 'Preview paper →';
     $('bkGroup').value = S.bkGroup || 'type'; $('bkMax').value = String(S.bkMax || 0); $('bkAns').value = bookAnsMode(); $('bkSol').checked = !!S.bkSol; $('bkTags').checked = !!S.bkTags;
     $('font').value = S.font || 'Cambria'; $('fsz').value = String(S.fsz || 11); $('margin').value = S.margin || 'normal';
     for (const id of ['dlKey','dlOmr','dlSol','dlMs','dlBp','shKey','shOmr','shSol','shMs']) $(id).classList.toggle('hide', bk);
@@ -54,10 +54,9 @@ function fillMake(){
     const gc = $('tagChips'); gc.textContent = ''; $('tagBox').classList.toggle('hide', !tgs.length);
     tgs.forEach(t => { const l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = S.tagSel.includes(t); i.onchange = () => { S.tagSel = i.checked ? [...S.tagSel, t] : S.tagSel.filter(x => x !== t); saveS(); fillMake(); }; l.append(i, document.createTextNode(`${t} (${base.filter(q => (q.tags || []).includes(t)).length})`)); gc.append(l); });
     const nd = bank.filter(q => q.cls === S.cls && !okSt(q)).length; $('draftNote').textContent = nd ? `${nd} draft / rejected question(s) of Class ${S.cls} are not used in papers. Approve them in the Question bank.` : ''; }
-  renderSecBody();
+  renderSecBody(); fillStepExtras();
   for (const b of $('pickSeg').children) b.classList.toggle('on', b.dataset.v === S.pick);
-  $('pickHint').textContent = {random:'The app picks questions at random using the pattern below. In step 2 you choose the chapters.', choose:'In step 2 you tick the exact questions, book by book. Marks per question come from the pattern below.', blueprint:'In step 2 you type how many questions you want from each chapter in each section.'}[S.pick] || '';
-  $('chapCard').classList.toggle('hide', !isBook() && S.pick === 'choose');
+  $('pickHint').textContent = {random:'The app picks questions at random from the chapters and filters you chose. Section counts and marks are set in step 3.', choose:'Tick the exact questions below, book by book. Marks per question come from the pattern (step 3).', blueprint:'Type below how many questions you want from each chapter in each section.'}[S.pick] || '';
   $('chooseCard').classList.toggle('hide', isBook() || S.pick !== 'choose'); $('bpCard').classList.toggle('hide', isBook() || S.pick !== 'blueprint');
   $('smartCard').classList.toggle('hide', isBook() || S.pick === 'choose'); $('wOn').parentElement.classList.toggle('hide', S.pick !== 'random');
   if (S.pick === 'choose') renderChoose(); if (S.pick === 'blueprint') renderBp();
@@ -102,35 +101,58 @@ $('fdAll').onclick = () => { S.fdSel = [...folderList(), ...(bank.some(q => !q.f
 $('fdNone').onclick = () => { S.fdSel = []; saveS(); fillMake(); };
 $('chAll').onclick = () => { S.chapters = [...new Set(bank.filter(q => q.cls === S.cls && okSt(q) && inFd(q)).map(q => q.ch))]; saveS(); fillMake(); };
 $('chNone').onclick = () => { S.chapters = []; saveS(); fillMake(); };
+/* ---------- 4-step extras: subject, max marks, difficulty / competency filters, numbering ---------- */
+const DIFFS = ['Easy','Medium','Hard'];
+function fillStepExtras(){
+  const sj = $('mkSubj'); if (!sj.options.length && typeof SUBJ_NAMES !== 'undefined') SUBJ_NAMES.forEach(n => { const o = el('option', n); o.value = n; sj.append(o); });
+  if (typeof subjNow === 'function') sj.value = subjNow();
+  const pn = $('preset').selectedOptions[0]; $('patName2').textContent = pn ? pn.textContent : '';
+  const base = bank.filter(q => q.cls === S.cls && okSt(q) && inFd(q) && inTp(q) && inTag(q) && inPb(q) && inChk(q) && (!S.chapters.length || S.chapters.includes(q.ch)));
+  S.dfSel = (S.dfSel || []).filter(d => DIFFS.includes(d));
+  const dc = $('dfChips'); dc.textContent = '';
+  DIFFS.forEach(d => { const l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = S.dfSel.includes(d); i.onchange = () => { S.dfSel = i.checked ? [...S.dfSel, d] : S.dfSel.filter(x => x !== d); saveS(); fillMake(); if (mkStep === 2 && S.pick === 'choose') renderChoose(); };
+    l.append(i, document.createTextNode(`${d} (${base.filter(q => (q.diff || 'Medium') === d).length})`)); dc.append(l); });
+  for (const b of $('cpSeg').children) b.classList.toggle('on', b.dataset.v === (S.cpSel || ''));
+  for (const b of $('qnSeg').children) b.classList.toggle('on', b.dataset.v === (S.qnFmt || 'n'));
+  const left = base.filter(q => inDf(q) && inCp(q)).length; $('fltNote').textContent = `${left} question${left === 1 ? '' : 's'} match the chapters and filters.`;
+  mmUpd();
+}
+function mmUpd(){ if (!$('mmNote')) return; const t = patTarget(), n = Object.keys(TYPES).reduce((a, k) => a + (S.secs[k].on ? S.secs[k].count : 0), 0); $('mmNote').textContent = t ? `${t} marks · ${n} questions (change sections in step 3)` : ''; }
+$('cpSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.cpSel = b.dataset.v; saveS(); fillMake(); if (mkStep === 2 && S.pick === 'choose') renderChoose(); };
+$('qnSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.qnFmt = b.dataset.v; saveS(); fillStepExtras(); renderPaper(); };
+$('mkSubj').onchange = () => { if (typeof setSubject === 'function') setSubject($('mkSubj').value); fillMake(); };
+$('brandSet').onclick = () => go('setup');
 /* type-wise count of a list of questions: MCQ 12 · A-R 3 · VSA 5 … */
 function typeMix(qs, set){ const TY_LBL = {A:'MCQ', B:'2m', C:'3m', D:'5m', E:'Case'}, n = {}, t = {}; qs.forEach(q => { const k = q.ar ? 'AR' : q.sec; n[k] = (n[k] || 0) + 1; if (set && set.has(q.id)) t[k] = (t[k] || 0) + 1; }); return ['A','AR','B','C','D','E'].filter(k => n[k]).map(k => `${k === 'AR' ? 'A-R' : TY_LBL[k] || k} ${t[k] ? t[k] + '/' : ''}${n[k]}`).join(' · '); }
 /* live marks bar at the bottom of Make paper */
 function patTarget(){ let t = 0; for (const k in S.secs) if (S.secs[k].on) t += S.secs[k].count * S.secs[k].marks; return t; }
 function mkBarUpd(){
-  const show = !$('p-make').classList.contains('hide') && !isBook() && (mkStep === 1 || mkStep === 2);
+  const show = !$('p-make').classList.contains('hide') && !isBook() && (mkStep >= 1 && mkStep <= 3);
   $('mkBar').classList.toggle('hide', !show); document.body.classList.toggle('mkOn', show); if (!show) return;
   let t = 0, n = 0; for (const k in S.secs){ const c = effCount(k); t += c * S.secs[k].marks; n += c; }
   const tg = patTarget(), m = $('mkMarks'), fixed = S.pick !== 'random';
   m.textContent = fixed && tg ? `${t} / ${tg} marks` : `${t} marks`; m.className = !fixed || !tg ? '' : t === tg ? 'ok' : t > tg ? 'over' : '';
-  $('mkGo').textContent = mkStep === 1 ? 'Next →' : 'Make paper';
+  $('mkGo').textContent = mkStep === 3 ? 'Preview →' : 'Next →'; mmUpd();
   $('mkSel').classList.toggle('hide', S.pick !== 'choose'); $('mkSel').textContent = `Selected ${n} ▲`;
   $('mkSub').textContent = `${n} question${n === 1 ? '' : 's'} · ${({random:'Random', choose:'Chosen by you', blueprint:'Blueprint'})[S.pick] || ''}` + (fixed && tg && t !== tg ? (t > tg ? ` · ${t - tg} marks over` : ` · ${tg - t} marks to go`) : '');
 }
-$('mkGo').onclick = () => { if (mkStep === 1) return mkGoStep(2); $('build').click(); };
-/* ---------- MAKE PAPER in 4 steps: Start · 1 Setup · 2 Questions · 3 Paper ---------- */
+$('mkGo').onclick = () => { if (mkStep < 3) return mkGoStep(mkStep + 1); $('build').click(); };
+/* ---------- MAKE PAPER in 4 steps: Start · 1 Test details · 2 Question selection · 3 Customisation · 4 Preview & export ---------- */
 function mkGoStep(n){
-  if (n === 3 && !paper){ n = 2; status('Make the paper first – tap “Make paper”.', true); }
+  if (n === 4 && !paper){ n = 3; status('Tap “Preview paper” to make the paper first.', true); }
   mkStep = n; $('p-make').dataset.mk = n;
-  [...$('mkSteps').children].forEach(b => { const s = +b.dataset.s; b.classList.toggle('on', s === n); b.classList.toggle('done', s > 0 && s < n); b.disabled = s === 3 && !paper; });
+  [...$('mkSteps').children].forEach(b => { const s = +b.dataset.s; b.classList.toggle('on', s === n); b.classList.toggle('done', s > 0 && s < n); b.disabled = s === 4 && !paper; });
   const hd = document.querySelector('header.top'); document.documentElement.style.setProperty('--topH', hd && getComputedStyle(hd).position === 'sticky' ? hd.offsetHeight + 'px' : '0px');
   if (n === 0) renderHub();
   if (n === 2 && S.pick === 'choose' && !isBook()) renderChoose();
-  if (n === 3) renderPaper();
+  if (n === 3) fillStepExtras();
+  if (n === 4) renderPaper();
   window.scrollTo(0, 0); mkBarUpd();
 }
 $('mkSteps').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) mkGoStep(+b.dataset.s); };
 $('p-make').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) mkGoStep(+b.dataset.go); });
 $('mkNext1').onclick = () => mkGoStep(2);
+$('mkNext2').onclick = () => mkGoStep(3);
 /* a new paper always starts clean: no old ticks, no old paper */
 function mkNew(mode){
   if (paperUnsaved()) return askExit(() => { paper = null; mkNew(mode); });
@@ -151,7 +173,7 @@ function renderHub(){
   if (paper){
     const rec = paper.pid && papers.find(x => x.id === paper.pid), n = paper.booklet ? paper.n : paper.sets[0].sections.reduce((t, x) => t + x.qs.length, 0);
     c.className = 'mkCont'; c.append(el('div', paperUnsaved() ? '⏳ Paper not saved yet' : '📄 Open paper', 'tag'), el('b', rec ? rec.name : paperName()), el('div', `Class ${S.cls} · ${n} questions${paper.booklet ? '' : ' · ' + paperMarks() + ' marks'}`, 'hint'));
-    const bar = el('div', null, 'bar'); bar.append(btnS('Continue →', () => mkGoStep(3), 'main'), ...(paper.booklet ? [] : [btnS('Change questions', () => mkGoStep(2))])); c.append(bar);
+    const bar = el('div', null, 'bar'); bar.append(btnS('Continue →', () => mkGoStep(4), 'main'), ...(paper.booklet ? [] : [btnS('Change questions', () => mkGoStep(2))])); c.append(bar);
   } else if (S.pick === 'choose' && chosenQs().length){
     c.className = 'mkCont'; c.append(el('div', '⏳ Not finished', 'tag'), el('b', `${chosenQs().length} questions ticked`), el('div', `Class ${S.cls}${S.title ? ' · ' + S.title : ''}`, 'hint'));
     const bar = el('div', null, 'bar'); bar.append(btnS('Continue →', () => mkGoStep(2), 'main'), btnS('Discard', () => { S.chosen = []; saveS(); renderHub(); mkBarUpd(); })); c.append(bar);
@@ -172,7 +194,7 @@ function renderSel(){
   Object.keys(TYPES).forEach(k => { const qs = cq.filter(q => q.sec === k); if (!qs.length) return; const m = S.secs[k].marks;
     body.append(el('h3', `Section ${k} · ${TYPES[k][1]} — ${qs.length} × ${m} = ${qs.length * m} marks`));
     qs.forEach(q => { const r = el('div', null, 'sq'), w = el('div', null, 'tx'); w.append(el('div', `📁 ${q.fd || 'No folder'} · ${q.ch}${q.yr ? ' · ' + q.yr : ''}`, 'src'), elM('div', q.q));
-      const x = el('button', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Remove this question');
+      const x = el('button', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Remove this question'); x.title = 'Remove this question'; x.classList.add('danger');
       x.onclick = () => { setChosen(q, false); saveS(); selDirty = true; renderSel(); chooseCount(); renderSecBody(); };
       r.append(el('span', ++n + '.', 'n'), w, x); body.append(r); }); });
   $('selClear').classList.toggle('hide', !cq.length);
@@ -196,7 +218,7 @@ function chooseRows(){
   const f = {fd:$('cFd').value, ch:$('cCh').value, sec:$('cSec').value, find:$('cFind').value.trim().toLowerCase()}, set = new Set(S.chosen);
   const fl = folderList(), fo = new Map(fl.map((x, i) => [x, i])), co = new Map((CHAPTERS[S.cls] || []).map((x, i) => [x, i]));
   const F = x => fo.has(x) ? fo.get(x) : 98, Cc = x => co.has(x) ? co.get(x) : 99;
-  return bank.filter(q => q.cls === S.cls && usable(q) && (!f.fd || (q.fd || '—') === f.fd) && (!f.ch || q.ch === f.ch) && (!f.sec || q.sec === f.sec) && (!f.find || q.q.toLowerCase().includes(f.find)) && (!chooseOnly || set.has(q.id)))
+  return bank.filter(q => q.cls === S.cls && usable(q) && (!S.chapters.length || S.chapters.includes(q.ch)) && (!f.fd || (q.fd || '—') === f.fd) && (!f.ch || q.ch === f.ch) && (!f.sec || q.sec === f.sec) && (!f.find || q.q.toLowerCase().includes(f.find)) && (!chooseOnly || set.has(q.id)))
     .sort((x, y) => F(x.fd || '—') - F(y.fd || '—') || Cc(x.ch) - Cc(y.ch) || x.ch.localeCompare(y.ch) || x.sec.localeCompare(y.sec));
 }
 function setChosen(q, on){ const has = (S.chosen || []).includes(q.id); if (on && !has) S.chosen = (S.chosen || []).concat(q.id); if (!on && has) S.chosen = S.chosen.filter(x => x !== q.id); }
@@ -275,7 +297,7 @@ function swUndo(){ const h = swHist.pop(); if (!h) return; const q = bank.find(x
 $('cView').onclick = e => { const v = e.target.dataset.v; if (!v) return; S.cView = v; swIdx = 0; swHist = []; saveS(); renderChoose(); };
 $('cFd').onchange = () => { swIdx = 0; renderChoose(); };
 function renderChoose(){
-  const chs = [...new Set(bank.filter(q => q.cls === S.cls).map(q => q.ch))].sort(), cc = $('cCh'), keep = cc.value;
+  const chs = [...new Set(bank.filter(q => q.cls === S.cls && (!S.chapters.length || S.chapters.includes(q.ch))).map(q => q.ch))].sort(), cc = $('cCh'), keep = cc.value;
   cc.textContent = ''; const a0 = el('option', 'All chapters'); a0.value = ''; cc.append(a0); chs.forEach(c => { const o = el('option', c); o.value = c; cc.append(o); }); cc.value = chs.includes(keep) ? keep : '';
   { const fds = [...new Set(bank.filter(q => q.cls === S.cls && usable(q)).map(q => q.fd || '—'))].sort((a, b) => fdOrder(a) - fdOrder(b)), fc = $('cFd'), kf = fc.value; fc.textContent = ''; const o0 = el('option', 'All folders / books'); o0.value = ''; fc.append(o0); fds.forEach(f => { const o = el('option', f === '—' ? 'No folder' : f); o.value = f; fc.append(o); }); fc.value = fds.includes(kf) ? kf : ''; }
   for (const b of $('cView').children) b.classList.toggle('on', b.dataset.v === (S.cView || 'list'));
@@ -349,7 +371,7 @@ $('wsSize').onclick = e => {
   const tw = keys.reduce((t, k) => t + W8[k], 0); let left = n;
   keys.forEach((k, i) => { const c = i === keys.length - 1 ? left : Math.max(1, Math.round(n * W8[k] / tw)); S.secs[k] = {...S.secs[k], on:true, count:Math.max(1, Math.min(c, left - (keys.length - 1 - i)))}; left -= S.secs[k].count; });
   if (S.space === 'none' || !S.space) S.space = 'medium';
-  saveS(); fillMake(); status(`Worksheet set to ${n} questions: ` + keys.map(k => `${k} ${S.secs[k].count}`).join(', ') + '. Tap “Next” and then “Make paper”.');
+  saveS(); fillMake(); status(`Worksheet set to ${n} questions: ` + keys.map(k => `${k} ${S.secs[k].count}`).join(', ') + '. Tap “Next” to go on.');
 };
 $('bwSeg').onclick = e => { if (!e.target.dataset.v) return; S.bw = e.target.dataset.v === '1'; saveS(); fillMake(); };
 $('fmtSeg').onclick = e => { if (!e.target.dataset.v) return; S.fmt = e.target.dataset.v; saveS(); fillMake(); status(S.fmt === 'pdf' ? 'PDF: the Download buttons open the print screen. Choose “Save as PDF” there.' : S.fmt === 'png' ? 'Image: every A4 page becomes a PNG picture. Download one page, or share all on WhatsApp.' : 'Word: the Download buttons save a .docx file.'); };
@@ -536,8 +558,18 @@ $('build').onclick = () => {
     const got = {}; paper.sets[0].sections.forEach(sec => sec.qs.forEach(q => got[q.ch] = (got[q.ch] || 0) + sec.marks));
     info = ' Chapter marks (Set A): ' + chaptersInUse().filter(c => (+S.weights.map[c] || 0) || got[c]).map(c => `${c} ${got[c] || 0}/${+S.weights.map[c] || 0}`).join(', ') + '.';
   }
-  mkGoStep(3);
+  builtSig = buildSig(); mkGoStep(4);
   status((warn.length ? [...new Set(warn)].join(' · ') + '. Add more questions to the bank for a full paper.' : 'Paper ready. Swap any question you don’t like, then download.') + info, warn.length > 0);
+};
+/* what the questions depend on; layout / numbering / branding changes do not re-pick questions */
+let builtSig = null;
+const SIG = ['mode','cls','pb','chapters','fdSel','tpSel','tagSel','dfSel','cpSel','onlyChk','pick','chosen','bp','secs','sets','setMode','mix','weights','avoid','bkGroup','bkMax','bkAns','bkSol','bkTags','subj'];
+const buildSig = () => JSON.stringify(SIG.map(k => S[k] === undefined ? null : S[k]));
+const buildPaper = $('build').onclick;
+$('build').onclick = () => {
+  if (paper && builtSig && builtSig === buildSig()) return mkGoStep(4);
+  if (paper && paper.sets && builtSig && !isBook()) status('Questions or sections changed, so the paper was made again.');
+  buildPaper();
 };
 function editable(){ return S.setMode === 'different' || cur === 0; }
 function afterEdit(){ $('savedNote').textContent = ''; if (paper) paper.auditAck = false; if (S.setMode === 'shuffle' && cur === 0) for (let i = 1; i < paper.sets.length; i++) paper.sets[i] = shuffledCopy(paper.sets[0], SETS[i]); renderPaper(); }
@@ -616,25 +648,25 @@ function renderPaper(){
   const tabs = $('tabs'); tabs.textContent = '';
   if (paper && paper.sets.length > 1) paper.sets.forEach((st, i) => { const b = el('button', st.label); if (i === cur) b.className = 'on'; b.onclick = () => { cur = i; renderPaper(); }; tabs.append(b); });
   if (S.instrOn){ const d = el('div', null, 'instr'); d.append(el('b', 'General Instructions:')); d.append(document.createTextNode('\n' + instrText())); p.append(d); }
-  if (!set){ p.append(el('p', 'Paper not made yet. Go to step 2 and tap “Make paper”.', 'empty')); return; }
+  if (!set){ p.append(el('p', 'Paper not made yet. Go to step 3 and tap “Preview paper”.', 'empty')); return; }
   const showAns = $('showAns').checked; let n = 0;
   const body = el('div', null, 'pbody'); p.append(body);
   set.sections.forEach((sec, si) => {
     if (S.style === 'kcc'){ const hi = new Image(); hi.className = 'sech'; hi.alt = `Section ${sec.key}`; hi.src = drawSecHead(sec.key, sec.qs.length, sec.marks).data; body.append(hi); }
     else body.append(el('div', `SECTION ${sec.key}`, 'sh'), el('div', secNote(sec.key, sec.qs.length, sec.marks), 'sn'));
-    let arDone = false;
+    let arDone = false; qnSec(sec.key, n);
     sec.qs.forEach((q, qi) => {
       if (arOnce(q) && !arDone){ arDone = true; const d = el('div', null, 'arc'); d.append(el('b', 'Assertion – Reason  '), el('i', 'Codes: ' + arCodes(S.style === 'kcc'))); body.append(d); }
       const row = el('div', null, 'q');
-      row.append(el('span', `${++n}.`, 'n'), elM('span', qText(q), 'tx'), el('span', S.showMarks && S.mode === 'test' ? (S.style === 'kcc' ? `[${sec.marks} Mark${sec.marks > 1 ? 's' : ''}]` : `[${sec.marks}]`) : '', 'm'));
+      row.append(el('span', QN(++n), 'n'), elM('span', qText(q), 'tx'), el('span', S.showMarks && S.mode === 'test' ? (S.style === 'kcc' ? `[${sec.marks} Mark${sec.marks > 1 ? 's' : ''}]` : `[${sec.marks}]`) : '', 'm'));
       if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; im.className = 'fig'; im.style.width = Math.min(100, q.img.size * 9) + '%'; row.append(im); }
       if (q.options && !arOnce(q)){ const o = el('div', null, 'opts'); q.options.forEach((x, i) => { const sp = el('span', null, 'op'); sp.append(el('span', `(${(S.style === 'kcc' ? 'ABCD' : 'abcd')[i]})`), elM('span', x)); o.append(sp); }); row.append(o); }
       if (showAns) row.append(elM('div', 'Ans: ' + keyAns(q) + (keySol(q) ? '\n' + keySol(q) : ''), 'ans'));
       if (editable()){
         const a = el('div', null, 'acts');
         const ed = el('button', 'Edit'); ed.onclick = () => openEditor(row, sec, qi);
-        const up = el('button', '↑'); up.setAttribute('aria-label', 'Move up'); up.disabled = qi === 0; up.onclick = () => { [sec.qs[qi - 1], sec.qs[qi]] = [sec.qs[qi], sec.qs[qi - 1]]; afterEdit(); };
-        const dn = el('button', '↓'); dn.setAttribute('aria-label', 'Move down'); dn.disabled = qi === sec.qs.length - 1; dn.onclick = () => { [sec.qs[qi + 1], sec.qs[qi]] = [sec.qs[qi], sec.qs[qi + 1]]; afterEdit(); };
+        const up = el('button', '↑'); up.setAttribute('aria-label', 'Move up'); up.title = 'Move up'; up.disabled = qi === 0; up.onclick = () => { [sec.qs[qi - 1], sec.qs[qi]] = [sec.qs[qi], sec.qs[qi - 1]]; afterEdit(); };
+        const dn = el('button', '↓'); dn.setAttribute('aria-label', 'Move down'); dn.title = 'Move down'; dn.disabled = qi === sec.qs.length - 1; dn.onclick = () => { [sec.qs[qi + 1], sec.qs[qi]] = [sec.qs[qi], sec.qs[qi + 1]]; afterEdit(); };
         const sw = el('button', 'Swap'); sw.onclick = () => swap(si, qi);
         const pk = el('button', 'Pick'); pk.onclick = () => swapChoices(row, si, qi);
         const rm = el('button', 'Remove'); rm.onclick = () => { sec.qs.splice(qi, 1); afterEdit(); };
@@ -676,7 +708,7 @@ function openEditor(row, sec, qi){
 let papers = [], pFilter = 'all';
 Store.define('papers', {label:'My papers', get:() => papers, set:v => { papers = v; }, sync:{part:'pap', arr:true, id:'id'}});
 function savePapers(){ return Store.save('papers'); }
-const SNAP = ['bkGroup','bkMax','bkAns','bkSol','bkTags','font','fsz','margin','space','spStyle','wsType','tpSel','tagSel','keepQ','fdSel','arCodes','bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid','pb'];
+const SNAP = ['bkGroup','bkMax','bkAns','bkSol','bkTags','font','fsz','margin','space','spStyle','wsType','tpSel','tagSel','keepQ','fdSel','arCodes','bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid','pb','qnFmt','dfSel','cpSel'];
 const snapshot = () => { const o = {}; SNAP.forEach(k => o[k] = S[k] === undefined ? null : clone(S[k])); return o; };
 const allQs = pp => [...pp.sets.flatMap(st => st.sections.flatMap(x => x.qs)), ...(pp.chapters || []).flatMap(c => c.groups.flatMap(g => g.qs))];
 function stripPaper(pp){ const c = clone(pp); delete c.pid; allQs(c).forEach(q => { if (q.img) q.img = {ref:true, size:q.img.size}; }); return c; }
@@ -723,9 +755,9 @@ function openPaper(x, copy, step){
   if (step === 2 && !paper.booklet){ // bring the paper's questions back as ticks, so questions can be added or removed
     const ids = new Set(bank.map(q => q.id)), all = paper.sets[0].sections.flatMap(sc => sc.qs.map(q => q.id)), got = [...new Set(all.filter(id => ids.has(id)))];
     S.pick = 'choose'; S.chosen = got; chooseOnly = false; swIdx = 0; swHist = []; saveS();
-    note = ` ${got.length} of its questions are ticked – tick or untick, then tap “Make paper”. Saving keeps the old version too.` + (all.length > got.length ? ` ${all.length - got.length} question(s) are no longer in your bank and will drop out.` : '');
+    note = ` ${got.length} of its questions are ticked – tick or untick, then tap Next and “Preview paper”. Saving keeps the old version too.` + (all.length > got.length ? ` ${all.length - got.length} question(s) are no longer in your bank and will drop out.` : '');
   }
-  mkNextStep = step || 3; document.querySelector('#nav [data-p=make]').click();
+  mkNextStep = step || 4; document.querySelector('#nav [data-p=make]').click(); builtSig = step === 2 ? null : buildSig();
   $('savedNote').textContent = copy ? 'This is a copy. Save it to keep it.' : 'Saved in My papers ✓';
   status(`Opened “${x.name}”.` + note + (r.lost ? ` ${r.lost} figure(s) are missing because those questions were deleted from the bank.` : ''), r.lost > 0);
 }

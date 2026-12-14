@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “output” — Paper design, Word, PDF, paper check, blueprint, sharing
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
 /* ---------- KCC designed style: drawn header, banner, section headings, watermark ---------- */
 const NAVY = '#1b2a5e', YEL = '#f5c518', CREAM = '#fff4cc', FC = '"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TYPE_LONG = {A:'MCQs', B:'Very Short Answer Type', C:'Short Answer Type', D:'Long Answer Type', E:'Case Study / Competency Based'};
@@ -180,25 +180,25 @@ function headerXml(set, kind){
 function bodyXml(set, kind, CW){
   let body = '', n = 0;
   set.sections.forEach(sec => {
-    body += para(r(`SECTION ${sec.key}`, {b:true, sz:22}), {align:'center', before:100, after:0, head:true});
+    qnSec(sec.key, n); body += para(r(`SECTION ${sec.key}`, {b:true, sz:22}), {align:'center', before:100, after:0, head:true});
     if (kind === 'paper') body += para(r(secNote(sec.key, sec.qs.length, sec.marks), {i:true, sz:19}), {align:'center', after:40, head:true});
-    if ((kind === 'key' || kind === 'ms') && sec.qs.every(q => q.options)){ body += para(r(sec.qs.map((q, i) => `${n + i + 1}. (${'abcd'[q.correct]})`).join('     '), {sz:21}) + (kind === 'ms' ? r(`\t[${fmtM(sec.marks)} each]`, {b:true, sz:19}) : ''), {after:60, tabs:[['right', CW - 30]]}); n += sec.qs.length; return; }
+    if ((kind === 'key' || kind === 'ms') && sec.qs.every(q => q.options)){ body += para(r(sec.qs.map((q, i) => `${QN(n + i + 1)} (${'abcd'[q.correct]})`).join('     '), {sz:21}) + (kind === 'ms' ? r(`\t[${fmtM(sec.marks)} each]`, {b:true, sz:19}) : ''), {after:60, tabs:[['right', CW - 30]]}); n += sec.qs.length; return; }
     let arDone = false;
     sec.qs.forEach(q => {
       n++;
       if (kind === 'paper' && arOnce(q)){ if (!arDone){ arDone = true; body += arPara(false); } q = {...q, options:null}; }
       if (kind === 'key'){
-        body += para(r(`${n}.\t`, {b:true}) + rm(keyAns(q), {b:true}), {ind:[425,425], tabs:[['left',425]], after:40});
+        body += para(r(`${QN(n)}\t`, {b:true}) + rm(keyAns(q), {b:true}), {ind:[425,425], tabs:[['left',425]], after:40});
         return;
       }
       if (kind === 'ms'){
         const st = steps(q, sec.marks), tot = st.reduce((t, x) => t + (x.m || 0), 0);
-        st.forEach((x, i) => body += para((i ? r('\t') : r(`${n}.\t`, {b:true})) + rm(x.t, {sz:20}) + (x.m != null ? r('\t' + fmtM(x.m), {b:true, sz:20}) : ''), {ind:[425,425], tabs:[['left',425], ['right', CW - 30]], after:0}));
+        st.forEach((x, i) => body += para((i ? r('\t') : r(`${QN(n)}\t`, {b:true})) + rm(x.t, {sz:20}) + (x.m != null ? r('\t' + fmtM(x.m), {b:true, sz:20}) : ''), {ind:[425,425], tabs:[['left',425], ['right', CW - 30]], after:0}));
         body += para(r(`Total: ${fmtM(tot)}` + (Math.abs(tot - sec.marks) > 0.01 ? `  (question carries ${sec.marks})` : ''), {i:true, sz:17, color:Math.abs(tot - sec.marks) > 0.01 ? 'C00000' : '595959'}), {align:'right', after:60});
         return;
       }
       if (kind === 'sol'){
-        body += para(r(`${n}.\t`, {b:true}) + (q.ar ? arRm(qText(q), {sz:20}) : rm(qText(q), {sz:20})), {ind:[425,425], tabs:[['left',425]], after:0, keep:true});
+        body += para(r(`${QN(n)}\t`, {b:true}) + (q.ar ? arRm(qText(q), {sz:20}) : rm(qText(q), {sz:20})), {ind:[425,425], tabs:[['left',425]], after:0, keep:true});
         if (q.options && !q.ar) body += para(rm(q.options.map((o, i) => `(${'abcd'[i]}) ${o}`).join('    '), {sz:19}), {ind:[425,0], after:0});
         body += para(r('Ans: ', {b:true, sz:20, color:'1B2A5E'}) + rm(keyAns(q), {b:true, sz:20}), {ind:[425,0], before:20, after:keySol(q) ? 0 : 80});
         if (keySol(q)) body += para(rm(keySol(q).split('\n').map(l => l.replace(STEP_RE, m => '  ' + m.trim())).join('\n'), {sz:20}), {ind:[425,0], after:80});
@@ -210,7 +210,7 @@ function bodyXml(set, kind, CW){
       chunks.forEach((ck, ci) => {
         const lastC = ci === chunks.length - 1;
         if (ci) body += para(r('OR', {b:true}), {align:'center', before:20, after:20});
-        body += para((ci ? r('\t') : r(`${n}.\t`, {b:true})) + (q.ar ? arRm(ck) : rm(ck)) + (lastC ? r(marks, {b:true}) : ''), {ind:[425,425], tabs:[['left',425], ['right',CW - 30]], after:lastC && !more ? 60 : 0, keep:more || !lastC});
+        body += para((ci ? r('\t') : r(`${QN(n)}\t`, {b:true})) + (q.ar ? arRm(ck) : rm(ck)) + (lastC ? r(marks, {b:true}) : ''), {ind:[425,425], tabs:[['left',425], ['right',CW - 30]], after:lastC && !more ? 60 : 0, keep:more || !lastC});
       });
       if (q.img){
         const maxW = Math.min((CW - 425) * 635, Math.round((q.img.size || 6) * 360000));
@@ -263,13 +263,13 @@ function instrTable(){
 function kccBody(set, CW){
   let body = '', n = 0; const IND = 560, showM = S.showMarks && S.mode === 'test';
   set.sections.forEach(sec => {
-    const hi = DX.assets.sec[`${sec.key}:${sec.qs.length}:${sec.marks}`], cx = CW * 635;
+    qnSec(sec.key, n); const hi = DX.assets.sec[`${sec.key}:${sec.qs.length}:${sec.marks}`], cx = CW * 635;
     body += para(drawing(hi, cx, Math.round(cx * hi.h / hi.w)), {before:100, after:60, head:true});
     let arDone = false;
     sec.qs.forEach(q => {
       n++;
       if (arOnce(q)){ if (!arDone){ arDone = true; body += arPara(true); } q = {...q, options:null}; }
-      let num = r(` ${n}. `, {b:true, sz:21, bdr:'D7263D', shd:'FCE4E6'}) + r('\t');
+      let num = r(` ${QN(n)} `, {b:true, sz:21, bdr:'D7263D', shd:'FCE4E6'}) + r('\t');
       const full = qText(q), lines = full.split('\n'), pi = lines.findIndex(l => /^\s*\((i|ii|iii|iv|v|vi)\)/i.test(l));
       let main = pi > 0 ? lines.slice(0, pi).join('\n') : full; const parts = pi > 0 ? lines.slice(pi) : [];
       let lab = sec.key === 'E' ? r('Case Study :', {b:true, shd:'F5C518'}) + r(' ') : '';
@@ -517,7 +517,7 @@ function pdfBody(set, kcc, A, two){
   const fits = (text, ind) => { const lc = lineC - (ind || 0), len = TeX.width(String(text).split('\n').pop()) * 1.05; return len <= lc ? len + mkC + 1.5 <= lc : (len % lc) + mkC + 4 <= lc; };
   const place = (m, text, ind) => fits(text, ind) ? m : `<div class="pp-mline">${m}</div>`;
   set.sections.forEach(sec => {
-    h += kcc ? `<img class="pp-sech" alt="" src="${safeImg(A.sec[`${sec.key}:${sec.qs.length}:${sec.marks}`].data)}">`
+    qnSec(sec.key, n); h += kcc ? `<img class="pp-sech" alt="" src="${safeImg(A.sec[`${sec.key}:${sec.qs.length}:${sec.marks}`].data)}">`
              : `<div class="pp-sh">SECTION ${sec.key}</div><div class="pp-sn">${escH(pdfSecNote(sec.key, sec.qs.length, sec.marks))}</div>`;
     let arDone = false;
     sec.qs.forEach(q => {
@@ -538,7 +538,7 @@ function pdfBody(set, kcc, A, two){
       if (q.options) b += pdfOpts(q, kcc, two, qm);
       else if (qm) b += q.img ? `<div class="pp-mline">${qm}</div>` : place(qm, (kcc && sec.key === 'E' ? 'Case Study : ' : '') + main.split(/\n\s*OR\s*(?:\n|$)/).pop());
       const sl = spaceLines(sec, q);
-      h += `<div class="pp-q"><span class="pp-n">${n}.</span><div style="display:flow-root">${b}</div></div>` + (sl ? `<div class="pp-space${S.spStyle === 'blank' ? ' blank' : ''}" style="height:${(sl * 7.1).toFixed(1)}mm"></div>` : '');
+      h += `<div class="pp-q"><span class="pp-n">${QN(n)}</span><div style="display:flow-root">${b}</div></div>` + (sl ? `<div class="pp-space${S.spStyle === 'blank' ? ' blank' : ''}" style="height:${(sl * 7.1).toFixed(1)}mm"></div>` : '');
     });
   });
   return h;
@@ -546,18 +546,18 @@ function pdfBody(set, kcc, A, two){
 function pdfKey(set, kcc, A, kind){
   kind = kind || 'key'; let h = '', n = 0;
   set.sections.forEach(sec => {
-    h += `<div class="pp-sh">SECTION ${sec.key}</div>`;
-    if (kind !== 'sol' && sec.qs.every(q => q.options)){ h += `<div class="pp-keyrow">${sec.qs.map((q, i) => `<span><b>${n + i + 1}.</b> (${'abcd'[q.correct]})</span>`).join('')}${kind === 'ms' ? `<b style="margin-left:auto">[${fmtM(sec.marks)} each]</b>` : ''}</div>`; n += sec.qs.length; return; }
+    qnSec(sec.key, n); h += `<div class="pp-sh">SECTION ${sec.key}</div>`;
+    if (kind !== 'sol' && sec.qs.every(q => q.options)){ h += `<div class="pp-keyrow">${sec.qs.map((q, i) => `<span><b>${QN(n + i + 1)}</b> (${'abcd'[q.correct]})</span>`).join('')}${kind === 'ms' ? `<b style="margin-left:auto">[${fmtM(sec.marks)} each]</b>` : ''}</div>`; n += sec.qs.length; return; }
     sec.qs.forEach(q => {
       n++;
-      if (kind === 'key'){ h += `<div class="pp-q" style="margin-bottom:0.8mm"><span class="pp-n">${n}.</span><b class="pp-tx">${mh(keyAns(q))}</b></div>`; return; }
+      if (kind === 'key'){ h += `<div class="pp-q" style="margin-bottom:0.8mm"><span class="pp-n">${QN(n)}</span><b class="pp-tx">${mh(keyAns(q))}</b></div>`; return; }
       if (kind === 'ms'){
         const st = steps(q, sec.marks), tot = st.reduce((t, x) => t + (x.m || 0), 0), bad = Math.abs(tot - sec.marks) > 0.01;
-        h += `<div class="pp-q pp-ms"><span class="pp-n">${n}.</span>${st.map(x => `<div class="pp-step"><span class="pp-tx">${mh(x.t)}</span><b>${x.m != null ? fmtM(x.m) : ''}</b></div>`).join('')}<div class="pp-tot${bad ? ' bad' : ''}">Total: ${fmtM(tot)}${bad ? ` (question carries ${sec.marks})` : ''}</div></div>`;
+        h += `<div class="pp-q pp-ms"><span class="pp-n">${QN(n)}</span>${st.map(x => `<div class="pp-step"><span class="pp-tx">${mh(x.t)}</span><b>${x.m != null ? fmtM(x.m) : ''}</b></div>`).join('')}<div class="pp-tot${bad ? ' bad' : ''}">Total: ${fmtM(tot)}${bad ? ` (question carries ${sec.marks})` : ''}</div></div>`;
         return;
       }
       const qq = q.ar ? mh(qText(q)).replace(/(Assertion\s*\(A\)\s*:|Reason\s*\(R\)\s*:)/g, '<b>$1</b>') : mh(qText(q));
-      h += `<div class="pp-q pp-solq"><span class="pp-n">${n}.</span><span class="pp-tx">${qq}</span>${q.options && !q.ar ? `<div class="pp-solo">${q.options.map((o, i) => `<span>(${'abcd'[i]}) ${mh(o)}</span>`).join('')}</div>` : ''}<div class="pp-ans"><b>Ans:</b> <b>${mh(keyAns(q))}</b></div>${keySol(q) ? `<div class="pp-sol">${mh(keySol(q))}</div>` : ''}</div>`;
+      h += `<div class="pp-q pp-solq"><span class="pp-n">${QN(n)}</span><span class="pp-tx">${qq}</span>${q.options && !q.ar ? `<div class="pp-solo">${q.options.map((o, i) => `<span>(${'abcd'[i]}) ${mh(o)}</span>`).join('')}</div>` : ''}<div class="pp-ans"><b>Ans:</b> <b>${mh(keyAns(q))}</b></div>${keySol(q) ? `<div class="pp-sol">${mh(keySol(q))}</div>` : ''}</div>`;
     });
   });
   return h;

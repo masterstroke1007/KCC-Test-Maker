@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “tools” — Images, Excel, AI helper, search, PDF/Word/AI import
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
 /* ---------- IMAGES: every A4 page as a PNG (for WhatsApp, status, printing a single page) ---------- */
 const MM = 96 / 25.4; // px per mm
 function stripPage(css){ // remove @page { … } blocks (they have nested braces)
@@ -252,7 +252,7 @@ function gSearch(){
   const sec = (title, rows, make) => { if (!rows.length) return; box.append(el('div', `${title} (${rows.length})`, 'grp')); rows.slice(0, 6).forEach(x => box.append(make(x))); if (rows.length > 6) box.append(el('p', `…and ${rows.length - 6} more`, 'hint')); };
   const row = (main, sub, fn) => { const b = el('button', null, 'gres'); b.type = 'button'; b.append(el('b', main), el('span', sub)); b.onclick = fn; return b; };
   sec('Questions', bank.filter(x => (x.q + ' ' + (x.tp || '') + ' ' + x.ch).toLowerCase().includes(q)), x => row(x.q.replace(/\$/g, '').slice(0, 90), `Class ${x.cls} · ${x.ch} · Section ${x.sec}`, () => { go('bank'); $('lFind').value = $('gSearch').value.trim(); for (const id of ['lCls','lSec','lCh','lDiff','lTp','lTag','lSt','lTy','lPb']) $(id).value = ''; $('lFd').value = '*'; renderList(); $('list').scrollIntoView({behavior:'smooth'}); }));
-  sec('Students', students.filter(x => [x.name, x.roll, x.broll, x.phone, x.batch].join(' ').toLowerCase().includes(q)), x => row(x.name, `Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.roll ? ' · Roll ' + x.roll : ''}${x.broll ? ' · Board ' + x.broll : ''}`, () => { stTab = 'ana'; anTab = 'stu'; go('stud'); $('anCls').value = x.cls; renderStud(); $('anStuSel').value = x.id; renderStuAna(); }));
+  sec('Students', students.filter(x => [x.name, x.roll, x.broll, x.phone, x.batch].join(' ').toLowerCase().includes(q)), x => row(x.name, `Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}${x.roll ? ' · Roll ' + x.roll : ''}${x.broll ? ' · Board ' + x.broll : ''}`, () => { go('stud'); openProfile(x); }));
   sec('Papers', papers.filter(x => x.name.toLowerCase().includes(q)), x => row(x.name, `${new Date(x.date).toLocaleDateString('en-IN')} · Class ${x.cls}`, () => openPaper(x, false)));
   sec('Results', results.filter(x => x.name.toLowerCase().includes(q)), x => row(x.name, `Class ${x.cls}${x.batch ? ' · ' + x.batch : ''}`, () => { stTab = 'res'; go('stud'); $('rsTest').value = x.id; renderResult(); }));
   sec('Homework & reminders', [...plan.hw.map(h => ({t:h.text, s:`Homework · Class ${h.cls}`})), ...plan.rem.map(r => ({t:r.text, s:`${r.type} · ${r.date}`}))].filter(x => x.t.toLowerCase().includes(q)), x => row(x.t, x.s, () => { stTab = 'plan'; go('stud'); }));

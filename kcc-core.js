@@ -1,7 +1,9 @@
 /* KCC Teacher Pro · module “core” — Shared helpers · Err (errors + Problems log) · UI (reusable pieces) · Store (all data) · Safe/esc (escaping, cleaning) · Net (online/offline) · retry · Dep (internet libraries) · status pill
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. */
 const $ = id => document.getElementById(id);
-const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
+// destructive buttons (delete / remove / erase / clear…) are always shown in red, wherever they are made
+const DANGER_RE = /^\s*(🗑|✕ |Delete|Remove|Erase|Clear|Reset|Discard|Log out &(amp;)? erase|Start new session|Forget|Cancel subscription|Withdraw|Mark left)/i;
+const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; if (t === 'button' && x && DANGER_RE.test(x) && !/\bmain\b/.test(c || '')) e.classList.add('danger'); return e; };
 const TYPES = {A:['Multiple Choice Questions','MCQ'],B:['Very Short Answer Questions','VSA'],C:['Short Answer Questions','SA'],D:['Long Answer Questions','LA'],E:['Case Study Based Questions','Case']};
 const PRESETS = {
   board:{mode:'test',time:'3 Hours',secs:{A:[1,20,1],B:[1,5,2,2],C:[1,6,3,2],D:[1,4,5,2],E:[1,3,4]}},
@@ -84,10 +86,24 @@ const Err = (() => {
 const UI = {
   msg(target, t, err){ const n = typeof target === 'string' ? $(target) : target; if (!n) return; n.textContent = t == null ? '' : String(t); n.classList.toggle('err', !!err); },
   sure(btn, ask){
-    if (btn.dataset.sure){ delete btn.dataset.sure; clearTimeout(btn._sureT); if (btn._sureTxt != null) btn.textContent = btn._sureTxt; return true; }
-    btn.dataset.sure = 1; btn._sureTxt = btn.textContent; btn.textContent = ask;
-    btn._sureT = setTimeout(() => { if (btn.dataset.sure){ delete btn.dataset.sure; btn.textContent = btn._sureTxt; } }, 6000);
+    if (btn.dataset.sure){ delete btn.dataset.sure; clearTimeout(btn._sureT); btn.classList.remove('confirm'); if (btn._sureTxt != null) btn.textContent = btn._sureTxt; try { if (UNDO_RE.test(btn._sureTxt || '')) Undo.arm(btn._sureTxt); } catch(e) {} return true; }
+    btn.dataset.sure = 1; btn._sureTxt = btn.textContent; btn.textContent = ask; btn.classList.add('confirm');   // red if it deletes, amber otherwise
+    btn._sureT = setTimeout(() => { if (btn.dataset.sure){ delete btn.dataset.sure; btn.classList.remove('confirm'); btn.textContent = btn._sureTxt; } }, 6000);
     return false;
+  },
+  // progressive disclosure: a card shows only its title and one line until it is tapped (state kept while the app is open)
+  fold(card, openByDefault){
+    if (!card || card.classList.contains('fold')) return;
+    const h = card.querySelector(':scope > h2'); if (!h) return;
+    card.classList.add('fold'); const key = 'fold_' + (card.id || h.textContent.trim().slice(0, 30));
+    const first = card.querySelector(':scope > p.hint');
+    if (first){ const sum = el('p', (first.textContent.match(/^[^.!?।]*[.!?।]?/) || [''])[0].trim(), 'foldsum'); h.after(sum); }
+    const set = on => { card.classList.toggle('open', on); h.setAttribute('aria-expanded', on); try { sessionStorage.setItem(key, on ? '1' : '0'); } catch(e) {} };
+    h.tabIndex = 0; h.setAttribute('role', 'button');
+    h.onclick = () => set(!card.classList.contains('open'));
+    h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); h.onclick(); } };
+    let saved = null; try { saved = sessionStorage.getItem(key); } catch(e) {}
+    set(saved == null ? !!openByDefault : saved === '1');
   },
   btn(text, cls, onClick, where){ const b = el('button', text, cls || 'small'); b.type = 'button'; if (onClick) b.onclick = Err.guard(onClick, where || text); return b; },
   item({title, tag, hint, buttons} = {}){
@@ -97,6 +113,19 @@ const UI = {
     return it;
   },
   async busy(btn, fn){ if (btn) btn.disabled = true; try { return await fn(); } finally { if (btn) btn.disabled = false; } },
+  // short message at the bottom after every action; opt = {err, undo:fn, act:[label, fn], ms}
+  toast(text, opt = {}){
+    if (!text) return; let d = $('kccToast');
+    if (!d){ d = el('div'); d.id = 'kccToast'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite'); document.body.append(d); }
+    clearTimeout(d._t); d.textContent = ''; d.className = opt.err ? 'err' : '';
+    const msg = String(text).trim(), ok = !opt.err && !/^[✓✔⚠️❌🗑]/u.test(msg);
+    d.append(el('span', (opt.err ? '⚠️ ' : ok ? '✓ ' : '') + msg));
+    const btn = (lab, fn) => { const b = el('button', lab); b.type = 'button'; b.onclick = () => { d.classList.remove('show'); try { fn(); } catch(e) { Err.log(e, 'toast'); } }; d.append(b); };
+    if (opt.undo) btn('Undo', opt.undo); if (opt.act) btn(opt.act[0], opt.act[1]);
+    const x = el('button', '✕', 'tx'); x.type = 'button'; x.setAttribute('aria-label', 'Close message'); x.onclick = () => d.classList.remove('show'); d.append(x);
+    requestAnimationFrame(() => d.classList.add('show'));
+    d._t = setTimeout(() => d.classList.remove('show'), opt.ms || (opt.undo || opt.act ? 7000 : opt.err ? 6000 : 2600));
+  },
   dialog(nodes){ const box = $('rpBox'), body = $('rpBody'); body.textContent = ''; [].concat(nodes).filter(Boolean).forEach(n => body.append(n)); box.classList.remove('hide'); box.scrollTop = 0; return body; },
   closeDialog(){ $('rpBox').classList.add('hide'); $('rpBody').textContent = ''; }
 };
@@ -157,6 +186,43 @@ function safeImg(v){
 }
 function safeUrl(v, more){ v = String(v || '').trim(); if (/^https:\/\/[^\s"'<>]+$/i.test(v)) return v; if (more && /^(tel|sms):[+\d][\d\s?=&%.\w-]*$/i.test(v)) return v; return ''; }
 const cleanText = (s, max = 200000) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩]/g, '').slice(0, max);
+/* ---------- UNDO: after any confirmed Delete / Remove / Clear, the app keeps a copy of the data for a few seconds; “Undo” puts it back ---------- */
+const UNDO_RE = /^\s*(🗑|✕|Delete|Remove|Clear|Mark (as )?left|Discard)/i;
+const Undo = (() => {
+  let snap = null;
+  const cp = (n, v) => n === 'bank' ? {ref:v, arr:v.slice(), len:v.length} : {json:JSON.stringify(v)};
+  function arm(label){
+    const at = Date.now(), data = {}; try { for (const n of Store.names()) data[n] = cp(n, Store.get(n)); data.$S = JSON.stringify(S); } catch(e) { return; }
+    snap = {at, data, label};
+    setTimeout(() => {
+      if (!snap || snap.at !== at) return;
+      const ch = changed(); if (!ch.length) return;
+      UI.toast(/clear/i.test(label) ? 'Cleared' : /left/i.test(label) ? 'Marked as left' : 'Deleted', {undo:() => restore(at)});
+    }, 350);
+  }
+  function changed(){
+    const out = [];
+    for (const n of Object.keys(snap.data)){
+      if (n === '$S'){ if (JSON.stringify(S) !== snap.data.$S) out.push(n); continue; }
+      const v = Store.get(n), o = snap.data[n];
+      if (n === 'bank' ? (v !== o.ref || v.length !== o.len || v.some((q, i) => q !== o.arr[i])) : JSON.stringify(v) !== o.json) out.push(n);
+    }
+    return out;
+  }
+  function restore(at){
+    if (!snap || snap.at !== at) return UI.toast('Too late to undo.', {err:true});
+    const ch = changed();
+    ch.forEach(n => { if (n === '$S'){ Object.assign(S, JSON.parse(snap.data.$S)); saveS(); return; } const o = snap.data[n]; Store.set(n, n === 'bank' ? o.arr : JSON.parse(o.json)); Store.save(n); });
+    snap = null; UI.refresh(); UI.toast('Brought back');
+  }
+  return {arm, restore};
+})();
+UI.refresh = () => {   // draw the screen that is open again, at the same place
+  try {
+    if (typeof renderProfile === 'function' && !$('pfBox').classList.contains('hide')){ renderProfile(); return; }
+    const y = window.scrollY, p = navCur().p; navBusy = true; try { go(p); } finally { navBusy = false; } setTimeout(() => window.scrollTo(0, y), 30);
+  } catch(e) { Err.log(e, 'refresh'); }
+};
 const Safe = (() => {
   const DROP = new Set(['script', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'link', 'meta', 'base', 'form', 'noscript', 'template', 'portal', 'foreignobject', 'annotation-xml', 'animate', 'set', 'animatemotion', 'animatetransform', 'handler', 'listener', 'xml']);
   const URLA = /^(src|href|xlink:href|action|formaction|poster|background|data|srcset|lowsrc|dynsrc|ping|cite|longdesc)$/i;

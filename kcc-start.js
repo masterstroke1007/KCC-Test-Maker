@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “start” — First-run wizard and app start
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
 /* ---------- FIRST-RUN SETUP: shown once on a new phone ---------- */
 let wzAt = 1;
 function wzShow(n){ wzAt = n; [1, 2, 3].forEach(i => $('wz' + i).classList.toggle('hide', i !== n)); $('wzStep').textContent = `Step ${n} of 3`; $('wzBack').style.visibility = n > 1 ? '' : 'hidden'; $('wzNext').textContent = n === 3 ? 'Start using the app' : 'Next'; $('wzStatus').textContent = ''; $('wz').scrollTop = 0; }

@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “booklet” — Question Bank & Revision booklets, sample questions
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
 /* ---------- DESIGN STUDIO: Question Bank booklet and Revision booklet ---------- */
 let notes = {};
 Store.define('notes', {label:'notes', def:() => ({}), get:() => notes, set:v => { notes = v; }, sync:{part:'misc'}});
@@ -27,7 +27,7 @@ function buildBooklet(){
   });
   const n = chapters.reduce((t, c) => t + c.groups.reduce((u, g) => u + g.qs.length, 0), 0);
   const pid = paper && paper.pid; paper = {booklet:S.mode, chapters, sets:[{label:'', sections:[]}], n}; if (pid) paper.pid = pid;
-  cur = 0; mkGoStep(3);
+  cur = 0; if (typeof builtSig !== 'undefined') builtSig = buildSig(); mkGoStep(4);
   status(`${BOOK_NAME[S.mode]} ready: ${n} questions in ${chapters.length} chapter${chapters.length > 1 ? 's' : ''}.`);
 }
 const bookAnsMode = () => S.bkAns || (S.mode === 'rev' ? 'inline' : 'chapter');

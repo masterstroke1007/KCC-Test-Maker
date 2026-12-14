@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “dash” — Dashboard (Home): profile, 6 key numbers, recent activities, upcoming tests, fee summary, performance graph
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
 /* ---------- DASHBOARD (Home): only what matters today ----------
    Profile · 6 key numbers (students, today's attendance, pending fees, upcoming tests, tests conducted, average performance)
    · Recent activities · Upcoming tests · Fee collection · Student performance graph.
@@ -59,11 +59,11 @@ function dashProfile(){
   [role, (S.myCls || []).length ? 'Classes ' + S.myCls.join(', ') : '', S.session ? 'Session ' + S.session : '', new Date().toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'})].filter(Boolean).forEach(t => tags.append(el('span', t)));
   info.append(tags);
   const acts = el('div', null, 'pacts');
-  const ib = (ic, label, f) => { const b = UI.btn(ic, 'picon', f, label); b.setAttribute('aria-label', label); b.title = label; acts.append(b); };
-  ib('⚡', 'Quick actions', () => openQuick());
+  const ib = (ic, label, f, short) => { const b = UI.btn(ic, 'picon', f, label); b.append(el('small', short || label)); b.setAttribute('aria-label', label); b.title = label; acts.append(b); };
+  ib('⚡', 'Quick actions', () => openQuick(), 'Quick');
   ib('🔍', 'Search', () => { const s = $('dSearchBox'); s.classList.toggle('hide'); if (!s.classList.contains('hide')) $('gSearch').focus(); });
-  if (typeof lockCfg !== 'undefined' && lockCfg) ib('🔒', 'Lock app', () => showLock('unlock'));
-  ib('✏️', 'Edit profile', () => go('setup'));
+  if (typeof lockCfg !== 'undefined' && lockCfg) ib('🔒', 'Lock app', () => showLock('unlock'), 'Lock');
+  ib('✏️', 'Edit profile', () => go('setup'), 'Profile');
   box.append(pic, info, acts);
 }
 function dashKpis(st){
@@ -149,4 +149,5 @@ function renderDash(){
   let st; try { st = dashStats(); } catch(e) { Err.log(e, 'dashboard'); return; }
   for (const [f, n] of [[dashProfile], [() => dashKpis(st)], [() => dashActivity(st)], [() => dashTests(st)], [() => dashFees(st)], [() => dashPerf(st)]]) { try { f(); } catch(e) { Err.log(e, 'dashboard part'); } }
 }
+try { if (typeof bank !== 'undefined' && bank.length && !$('p-home').classList.contains('hide')) renderDash(); } catch(e) {}
 KCCAPP.mods.push("dash");

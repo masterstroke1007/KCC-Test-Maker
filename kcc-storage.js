@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “storage” — Phone storage (IndexedDB), encryption vault, settings, loading all data via Store
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
 // Bank and cover live in IndexedDB (room for figures); small settings stay in localStorage.
 const RAWDB = (() => {
   let dbp = null;
@@ -83,7 +83,7 @@ let bank = [], useLS = false, cover = null;
 Store.define('bank', {label:'the question bank', custom:true, get:() => bank, set:v => { bank = v; }, sync:{part:'bank', arr:true, id:'id'}});
 const sampleBank = () => SAMPLE.map(q => ({id:uid(),cls:'X',ch:QE,diff:'Medium',marks:SEC_MARKS[q.sec],...q}));
 const S_HAD = load('kccSettings', null) != null;
-let S = Object.assign({mode:'test',cls:'X',title:'Class Test – Quadratic Equations',time:'',date:'',showMarks:true,sets:1,setMode:'shuffle',preset:'class20',secs:null,chapters:[],picks:[],inst:'',line2:'',teacher:'',logo:null,
+let S = Object.assign({qnFmt:'n',dfSel:[],cpSel:'',mode:'test',cls:'X',title:'Class Test – Quadratic Equations',time:'',date:'',showMarks:true,sets:1,setMode:'shuffle',preset:'class20',secs:null,chapters:[],picks:[],inst:'',line2:'',teacher:'',logo:null,
   avoid:true,mix:{on:false,e:30,m:50,h:20},weights:{on:false,map:{}},cols:1,instrOn:false,instr:'',coverOn:false,myPats:[],
   pick:'random',chosen:[],bp:{},style:'simple',testName:'Practice Test',testNo:'01',chNo:'',chName:'',topics:'',subject:'Mathematics',phone:'',brand:'',slogan:'',bw:false,fmt:'docx',arCodes:true,keepQ:false,bkGroup:'type',bkMax:0,bkAns:'',bkSol:false,bkTags:false,font:'Cambria',fsz:11,margin:'normal',space:'none',spStyle:'lines',wsType:'Practice',tags:[],tpSel:[],tagSel:[],folders:[],fdSel:[]}, load('kccSettings', {}));
 function applyPreset(p){
@@ -128,7 +128,13 @@ const tyOf = v => { const d = String(v || '').trim().toLowerCase(); return /^(r|
 const isComp = (q, key) => key === 'A' || key === 'E' || !!q.ar || (q.tags || []).some(t => t === 'Competency-based' || t === 'Case-based');
 const inPb = q => !S.pb || S.cls !== 'X' || !q.pb || q.pb === S.pb;
 const inChk = q => !S.onlyChk || !!q.chk;
-const usable = q => okSt(q) && inFd(q) && inTp(q) && inTag(q) && inPb(q) && inChk(q);
+const inDf = q => !(S.dfSel || []).length || S.dfSel.includes(q.diff || 'Medium');
+const inCp = q => !S.cpSel || (S.cpSel === 'comp') === isComp(q, q.sec);
+const usable = q => okSt(q) && inFd(q) && inTp(q) && inTag(q) && inPb(q) && inChk(q) && inDf(q) && inCp(q);
+/* question number as printed: 1.  Q1.  Q.1  (1)  or A1. (restarts in each section) */
+let QNB = {key:'', base:0};
+const qnSec = (key, n) => { QNB = {key, base:n}; };
+const QN = n => { const f = S.qnFmt || 'n', k = f === 'sec' ? n - QNB.base : n; return f === 'Q' ? `Q${k}.` : f === 'Qd' ? `Q.${k}` : f === 'par' ? `(${k})` : f === 'sec' ? `${QNB.key}${k}.` : `${k}.`; };
 function fillTopicLists(cls, ch){
   const src = bank.filter(q => (!cls || q.cls === cls) && (!ch || q.ch === ch));
   const fill = (id, vals) => { const d = $(id); d.textContent = ''; [...new Set(vals.filter(Boolean))].sort().forEach(v => { const o = el('option'); o.value = v; d.append(o); }); };

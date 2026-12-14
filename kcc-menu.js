@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “menu” — Main menu in 6 groups: sidebar (big screens), bottom bar + drawer (phones), quick actions, reports
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
 /* ---------- MAIN MENU: every feature in 6 groups, so a teacher always knows where to look ----------
    Dashboard · Academics · Students · Finance · Management · Tools
    Large screens: a sidebar with all groups. Phones: a bottom bar with the 6 groups (a tap opens that group's few items)
@@ -12,7 +12,8 @@ function jumpTo(id){
   setTimeout(() => {
     let n = $(id); if (!n) return;
     if (n.tagName === 'DETAILS') n.open = true;
-    const card = n.closest('.card') || n; card.scrollIntoView({behavior:'smooth', block:'start'});
+    const card = n.closest('.card') || n; if (card.classList.contains('fold') && !card.classList.contains('open')) card.querySelector(':scope > h2').click();
+    card.scrollIntoView({behavior:'smooth', block:'start'});
     card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 1400);
     const f = card.querySelector('input:not([type=hidden]),textarea'); if (f && /hwText|rmText/.test(f.id)) setTimeout(() => f.focus({preventScroll:true}), 500);
   }, 160);

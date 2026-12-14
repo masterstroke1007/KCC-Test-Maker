@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “class” — Students, sessions, fees, marks, attendance, planner
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. */
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
 /* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */
@@ -83,13 +83,21 @@ function fillBatchUI(){
 }
 function renderStud(){
   renderSes();
-  for (const b of $('stTabs').children) b.classList.toggle('on', b.dataset.v === stTab);
+  const grp = stGroup(stTab);
+  for (const b of $('stTabs').children) b.classList.toggle('on', b.dataset.v === grp.k);
+  const sub = $('stSub'); sub.textContent = ''; sub.classList.toggle('hide', grp.tabs.length < 2);
+  grp.tabs.forEach(([v, l]) => { const b = el('button', l, v === stTab ? 'on' : ''); b.type = 'button'; b.dataset.v = v; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v === stTab); sub.append(b); });
   for (const t of ['list','att','marks','res','ana','plan','fees']) $('st-' + t).classList.toggle('hide', t !== stTab);
   fillBatchUI();
   if (stTab === 'list'){ renderStuList(); pinInfo(); } if (stTab === 'marks') fillTestSelect(); if (stTab === 'res'){ renderResult(); renderMR(); } if (stTab === 'ana') renderAnalysis(); if (stTab === 'att') renderAtt(); if (stTab === 'plan') renderPlan(); if (stTab === 'fees') renderFees();
   if (!$('p-stud').classList.contains('hide')){ $('navAtt').classList.toggle('on', stTab === 'att'); document.querySelector('#nav [data-p=stud]').classList.toggle('on', stTab !== 'att'); }
 }
-$('stTabs').onclick = e => { const v = e.target.dataset.v; if (!v) return; navSaveScroll(); stTab = v; renderStud(); navPush(); };
+// 4 main tabs; Attendance and Marks have small sub-tabs (the last one used opens again)
+const ST_GROUPS = [{k:'list', tabs:[['list', 'Students']]}, {k:'att', tabs:[['att', 'Mark attendance'], ['plan', 'Planner & homework']]}, {k:'marks', tabs:[['marks', 'Enter marks'], ['res', 'Results'], ['ana', 'Analysis']]}, {k:'fees', tabs:[['fees', 'Fees']]}];
+const stGroup = v => ST_GROUPS.find(g => g.tabs.some(x => x[0] === v)) || ST_GROUPS[0];
+const stLast = {};
+$('stTabs').onclick = e => { const v = e.target.closest('button') && e.target.closest('button').dataset.v; if (!v) return; navSaveScroll(); const g = stGroup(v); stTab = stLast[g.k] || g.tabs[0][0]; renderStud(); navPush(); };
+$('stSub').onclick = e => { const b = e.target.closest('button'); if (!b || !b.dataset.v) return; navSaveScroll(); stTab = b.dataset.v; stLast[stGroup(stTab).k] = stTab; renderStud(); navPush(); };
 /* --- student list --- */
 function clearStuForm(){ editStu = null; stuPhoto = null; ['sName','sRoll','sBRoll','sPhone','sParent','sNote','sAadhaar','sDob'].forEach(id => $(id).value = ''); showStuPhoto(); $('sfTitle').textContent = 'Add a student'; $('sSave').textContent = 'Save student'; }
 $('sClear').onclick = () => { clearStuForm(); $('sStatus').textContent = ''; };
@@ -104,7 +112,7 @@ $('sSave').onclick = () => {
   const old = students.find(s => s.id === rec.id); if (old){ for (const k of Object.keys(old)) if (!(k in rec) && !['photo','aadhaar','dob'].includes(k)) rec[k] = old[k]; } else rec.added = Date.now();
   if (!old && rec.roll && students.some(s => s.cls === rec.cls && (s.batch || '') === rec.batch && s.roll === rec.roll && !s.left)){ $('sStatus').textContent = `Roll ${rec.roll} is already used in this class/batch. Change the roll no.`; return; }
   students = old ? students.map(s => s.id === rec.id ? rec : s) : students.concat(rec); saveStudents();
-  $('sStatus').textContent = old ? 'Student updated.' : `${name} added.`; const keep = [$('sCls').value, $('sBatch').value]; clearStuForm(); [$('sCls').value, $('sBatch').value] = keep;
+  $('sStatus').textContent = old ? 'Student updated.' : `${name} added.`; UI.toast(old ? `${name} updated` : `${name} added`, {act:['Open profile', () => openProfile(students.find(x => x.id === rec.id))]}); const keep = [$('sCls').value, $('sBatch').value]; clearStuForm(); [$('sCls').value, $('sBatch').value] = keep;
   const r = parseInt(rec.roll); if (!old && r) $('sRoll').value = r + 1;
   renderStuList(); fillBatchUI(); $('sName').focus();
 };
@@ -120,7 +128,7 @@ $('smAdd').onclick = () => {
     if (students.some(s => s.cls === cls && (s.batch || '') === batch && s.name.toLowerCase() === name.toLowerCase() && !s.left)){ skip++; return; }
     students.push({id:uid(), name, roll, broll:broll.replace(/[^\w-]/g, ''), cls, batch, phone:phone.replace(/[^\d+ ]/g, ''), parent:'', note:'', added:Date.now()}); n++;
   });
-  saveStudents(); $('smText').value = ''; $('smStatus').textContent = `${n} students added.` + (skip ? ` ${skip} line(s) skipped (already added or no name).` : '');
+  saveStudents(); $('smText').value = ''; UI.toast(`${n} students added` + (skip ? ` · ${skip} skipped` : ''), {err:!n}); $('smStatus').textContent = `${n} students added.` + (skip ? ` ${skip} line(s) skipped (already added or no name).` : '');
   $('slCls').value = cls; fillBatchUI(); $('slBatch').value = batch; renderStuList();
 };
 for (const id of ['slCls','slBatch','slArch']) $(id).onchange = () => { if (id === 'slCls') fillBatchUI(); renderStuList(); };
@@ -134,22 +142,27 @@ function renderStuList(){
   pinInfo();
   rows.forEach(s => {
     const it = el('div', null, 'item stu' + (s.left ? ' left' : '')), top = el('div');
-    it.append(avatar(s));
-    top.append(el('b', `${s.roll ? s.roll + '. ' : ''}${s.name}`)); if (s.left) top.append(el('span', 'Left', 'badge d'));
+    { const av = avatar(s); av.classList.add('tap'); av.onclick = () => openProfile(s); it.append(av); }
+    { const nb = el('b', `${s.roll ? s.roll + '. ' : ''}${s.name}`); nb.className = 'tap'; nb.onclick = () => openProfile(s); top.append(nb); } if (s.left) top.append(el('span', 'Left', 'badge d'));
     const tests = results.filter(r => r.marks[s.id] && !r.marks[s.id].ab && r.marks[s.id].total != null);
     const avg = tests.length ? Math.round(tests.reduce((t, r) => t + pct(r.marks[s.id].total, r.max), 0) / tests.length) : null;
     it.append(top, el('div', `Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}${s.broll ? ' · Board roll ' + s.broll : ''}${s.phone ? ' · ' + s.phone : ''}${tests.length ? ` · ${tests.length} test${tests.length > 1 ? 's' : ''}, average ${avg}%` : ''}${s.pin ? ' · PIN ' + s.pin : ''}${s.aadhaar ? ' · Aadhaar XXXX-XXXX-' + s.aadhaar.slice(-4) : ''}`, 'tag'));
     const b = el('div', null, 'b');
     const ed = el('button', 'Edit', 'small'); ed.onclick = () => { editStu = s.id; stuPhoto = s.photo || null; $('sName').value = s.name; $('sRoll').value = s.roll || ''; $('sBRoll').value = s.broll || ''; showStuPhoto(); $('sCls').value = s.cls; $('sBatch').value = s.batch || ''; $('sPhone').value = s.phone || ''; $('sParent').value = s.parent || ''; $('sNote').value = s.note || ''; $('sDob').value = s.dob || ''; $('sAadhaar').value = s.aadhaar ? s.aadhaar.replace(/(\d{4})(?=\d)/g, '$1 ') : ''; $('sfTitle').textContent = 'Edit student'; $('sSave').textContent = 'Update student'; $('sName').scrollIntoView({behavior:'smooth', block:'center'}); };
     const rp = el('button', 'Report', 'small'); rp.onclick = () => { stTab = 'ana'; anTab = 'stu'; $('anCls').value = s.cls; renderStud(); $('anStuSel').value = s.id; renderStuAna(); };
-    const lv = el('button', s.left ? 'Back in class' : 'Mark as left', 'small'); lv.onclick = () => { s.left = !s.left; saveStudents(); renderStuList(); };
+    const lv = el('button', s.left ? 'Back in class' : 'Mark as left', 'small'); lv.onclick = () => { s.left = !s.left; saveStudents(); renderStuList(); UI.toast(s.left ? `${s.name} marked as left` : `${s.name} is back in class`, {undo:() => { s.left = !s.left; saveStudents(); renderStuList(); UI.toast('Changed back'); }}); };
     const del = el('button', 'Delete', 'small'); del.onclick = () => { if (!UI.sure(del, 'Tap again (marks also go)')) return; makeSnap('before').catch(Err.quiet); students = students.filter(x => x.id !== s.id); results.forEach(r => delete r.marks[s.id]); saveStudents(); saveResults(); renderStuList(); };
     const abB = el('button', 'Absent & tests', 'small'); abB.onclick = () => openAbsence(s);
-    b.append(abB, ed, rp, lv, del);
-    if (viewArch){ b.textContent = ''; b.append(abB, rp); }
-    else if (s.pin && !s.left){ const sp = el('button', 'Send PIN', 'small'); sp.onclick = () => sendPin(s); const np = el('button', 'New PIN', 'small'); np.onclick = () => { if (!UI.sure(np, 'Tap again: old PIN stops')) return; newPin(s); }; b.append(sp, np); }
-    if (s.phone){ const w = el('a', 'WhatsApp', 'small btnlink'); w.href = 'https://wa.me/' + (s.phone.replace(/\D/g, '').length === 10 ? '91' : '') + s.phone.replace(/\D/g, ''); w.target = '_blank'; w.rel = 'noopener'; b.append(w); }
-    it.append(b); list.append(it);
+    const pf = el('button', 'Profile', 'small main'); pf.onclick = () => openProfile(s);
+    const more = el('div', null, 'more hide'), mb = el('button', '⋯ More', 'small'); mb.setAttribute('aria-expanded', 'false');
+    mb.onclick = () => { const open = more.classList.toggle('hide') === false; mb.setAttribute('aria-expanded', open); mb.textContent = open ? '✕ Less' : '⋯ More'; };
+    b.append(pf);
+    const ph = phoneOf(s); if (ph){ const w = el('a', 'WhatsApp', 'small btnlink'); w.href = waUrl(ph, ''); w.target = '_blank'; w.rel = 'noopener'; b.append(w); }
+    b.append(mb);
+    if (viewArch) more.append(abB, rp);
+    else { more.append(abB, ed, rp); if (s.pin && !s.left){ const sp = el('button', 'Send PIN', 'small'); sp.onclick = () => sendPin(s); const np = el('button', 'New PIN', 'small'); np.onclick = () => { if (!UI.sure(np, 'Tap again: old PIN stops')) return; newPin(s); }; more.append(sp, np); } more.append(lv, del); }
+    ed.addEventListener('click', () => UI.toast(`Editing ${s.name} – change the details above and tap “Update student”.`));
+    it.append(b, more); list.append(it);
   });
 }
 /* --- marks entry --- */
@@ -503,7 +516,7 @@ $('fpDel').onclick = () => { if (!fpFor) return; delete fpFor.fee; saveStudents(
 $('fpSave').onclick = () => {
   const f = fpRead(); if (!(f.t === 'y' ? f.total : f.amt)) return ($('fpPrev').textContent = 'Type the amount first.');
   let n = 0; if (fpFor){ fpFor.fee = f; n = 1; } else fcRows().forEach(s => { if (!s.fee || $('fpOver').checked){ s.fee = {...f}; n++; } });
-  saveStudents(); $('fpBox').classList.add('hide'); $('fcStatus').textContent = `Fee plan saved for ${n} student${n === 1 ? '' : 's'}.`; renderFees();
+  saveStudents(); $('fpBox').classList.add('hide'); $('fcStatus').textContent = `Fee plan saved for ${n} student${n === 1 ? '' : 's'}.`; UI.toast(`Fee plan saved for ${n} student${n === 1 ? '' : 's'}`); renderFees();
 };
 /* payment */
 let pyEdit = null;
@@ -527,12 +540,13 @@ $('pySave').onclick = () => {
   const s = pyFor, amt = Math.round(+$('pyAmt').value || 0); if (!s) return; if (amt <= 0) return ($('pyInfo').textContent = 'Type the amount received.');
   const fr = $('pyFor').value, inst = fr === '' ? null : +fr;
   if (pyEdit){ const p = pyEdit; Object.assign(p, {amt, at:$('pyDate').value || p.at, mode:$('pyMode').value, note:$('pyNote').value.trim()}); if (inst == null) delete p.inst; else p.inst = inst; pyEdit = null;
-    saveStudents(); $('pyBox').classList.add('hide'); fcOpen = null; renderFees(); $('fcStatus').textContent = `Payment ${p.no} updated for ${s.name}.`; return; }
+    saveStudents(); $('pyBox').classList.add('hide'); fcOpen = null; renderFees(); $('fcStatus').textContent = `Payment ${p.no} updated for ${s.name}.`; UI.toast(`Payment ${p.no} updated`); return; }
   S.rcpt = (S.rcpt || 0) + 1; saveS();
   const p = {id:uid(), amt, at:$('pyDate').value || ymd(), mode:$('pyMode').value, note:$('pyNote').value.trim(), no:`${brandTxt().replace(/\W/g, '')}/${S.session}/${String(S.rcpt).padStart(4, '0')}`};
   if (inst != null) p.inst = inst;
   s.pays = (s.pays || []).concat(p); delete s.remind; saveStudents(); $('pyBox').classList.add('hide');
   const st = feeState(s); fcOpen = null; renderFees();
+  UI.toast(`${rs(amt)} received from ${s.name} · receipt ${p.no}`, {act:['Send receipt', () => window.open(waUrl(phoneOf(s), receiptText(s, p, st)), '_blank')]});
   const box = $('fcStatus'); box.textContent = `${rs(amt)} saved for ${s.name}${instLabel(s, p) ? ' (' + instLabel(s, p) + ')' : ''}. Receipt ${p.no}. `;
   const wa = el('button', 'Send receipt on WhatsApp', 'small main'); wa.onclick = () => window.open(waUrl(phoneOf(s), receiptText(s, p, st)), '_blank');
   const pr = el('button', 'Print / PDF receipt', 'small'); pr.onclick = () => printReceipt(s, p); box.append(wa, document.createTextNode(' '), pr);
@@ -858,9 +872,9 @@ function renderAtt(){
   const pres = list.length - [...ab].filter(id => list.some(s => s.id === id)).length;
   const changed = !!dr && (!rec || dr.length !== rec.ab.length || dr.some(id => !rec.ab.includes(id)));
   $('atSum').textContent = list.length ? `${changed ? (rec ? 'Changed, not saved yet · ' : 'Not saved yet · ') : rec ? 'Recorded ✓ · ' : 'Not marked yet · '}Present ${pres} of ${list.length}${ab.size ? ` · Absent ${list.length - pres}` : ''}` : '';
-  $('atSum').style.color = changed || !rec ? '#a06800' : '';
+  $('atSum').classList.toggle('warnTx', changed || !rec);
   const mk = $('atMark'); mk.disabled = !list.length || (rec && !changed);
-  mk.textContent = rec ? (changed ? '✓ Save changes' : '✓ Attendance recorded') : '✓ Mark attendance';
+  const nAb = list.length - pres; mk.textContent = rec ? (changed ? '✓ Save changes' : '✓ Attendance recorded') : nAb ? `✓ Save attendance (${nAb} absent)` : '✓ Everyone present – save';
   $('atUndo').classList.toggle('hide', !changed); $('atShare').classList.toggle('hide', !rec || changed);
   renderAbsent(list, rec);
   renderAttMonth();
@@ -868,7 +882,8 @@ function renderAtt(){
 $('atMark').onclick = () => { const key = attKey(), list = attList(); if (!list.length) return; const rec = plan.att[key];
   const ab = (attDraft[key] || (rec ? rec.ab : [])).filter(id => list.some(s => s.id === id));
   plan.att[key] = {...(rec || {}), ab, n:list.length}; delete attDraft[key]; savePlan(); renderAtt();
-  $('atSum').textContent = `Attendance recorded ✓ · Present ${list.length - ab.length} of ${list.length}`; };
+  $('atSum').textContent = `Attendance recorded ✓ · Present ${list.length - ab.length} of ${list.length}`;
+  UI.toast(`Attendance saved · ${list.length - ab.length} present${ab.length ? `, ${ab.length} absent` : ''}`, ab.length ? {act:['Message parents', () => $('atAbBar').scrollIntoView({behavior:'smooth', block:'center'})]} : {}); };
 $('atShare').onclick = () => { const key = attKey(), rec = plan.att[key], list = attList(); if (!rec) return; const ab = list.filter(x => rec.ab.includes(x.id)), d = $('atDate').value;
   shareText([`*Attendance – Class ${$('atCls').value}${$('atBatch').value ? ' · ' + $('atBatch').value : ''}*`, fullDate(d) + ` (${new Date(d + 'T00:00').toLocaleDateString('en-IN', {weekday:'long'})})`, `Present: ${list.length - ab.length} of ${list.length}`, ab.length ? `Absent (${ab.length}): ` + ab.map(x => (x.roll ? x.roll + '. ' : '') + x.name).join(', ') : 'Everyone present ✓', `– ${[S.inst, S.teacher].filter(Boolean).join(', ')}`].join('\n')); };
 $('atUndo').onclick = () => { delete attDraft[attKey()]; renderAtt(); };
@@ -974,7 +989,7 @@ function renderTT(){
 $('ttClear').onclick = () => { ttEdit = null; $('ttTitle').textContent = 'Add a class to the timetable'; $('ttSave').textContent = 'Add to timetable'; $('ttPlace').value = ''; };
 $('ttSave').onclick = () => {
   const dv = $('ttDay').value, rec = {id:ttEdit || uid(), day:dv === 'd' ? 'd' : +dv, from:$('ttFrom').value, to:$('ttTo').value, cls:$('ttCls').value, batch:$('ttBatch').value.trim(), place:$('ttPlace').value.trim()};
-  plan.tt = ttEdit ? plan.tt.map(x => x.id === ttEdit ? rec : x) : plan.tt.concat(rec); savePlan(); $('ttClear').click(); renderTT();
+  plan.tt = ttEdit ? plan.tt.map(x => x.id === ttEdit ? rec : x) : plan.tt.concat(rec); savePlan(); UI.toast(ttEdit ? 'Class updated' : 'Class added to timetable'); $('ttClear').click(); renderTT();
 };
 const SYL = ['Not started', 'Teaching', 'Done', 'Revised'];
 const sylKey = () => `${$('syCls').value}|${$('syBatch').value.trim()}`;
@@ -998,12 +1013,12 @@ function renderHW(){
     const list = students.filter(s => s.cls === h.cls && (!h.batch || s.batch === h.batch) && !s.left).sort(byRoll);
     if (list.length){ const nd = new Set(h.nd || []); const d = el('details'), sm = el('summary', `Not submitted: ${nd.size} of ${list.length} — tap to mark`, 'hint'); d.append(sm); const g = el('div', null, 'attgrid'); list.forEach(s => { const b = el('button', null, 'att' + (nd.has(s.id) ? ' ab' : '')); b.type = 'button'; b.append(el('b', s.roll || '•'), el('span', s.name), el('i', nd.has(s.id) ? '✗' : '✓')); b.onclick = () => { h.nd = nd.has(s.id) ? (h.nd || []).filter(x => x !== s.id) : (h.nd || []).concat(s.id); savePlan(); renderHW(); }; g.append(b); }); d.append(g); it.append(d); }
     const b = el('div', null, 'b'), dn = el('button', h.done ? 'Open again' : 'Mark checked', 'small'), del = el('button', 'Delete', 'small');
-    dn.onclick = () => { h.done = !h.done; savePlan(); renderHW(); }; del.onclick = () => { if (!UI.sure(del, 'Tap again')) return; plan.hw = plan.hw.filter(x => x.id !== h.id); savePlan(); renderHW(); };
+    dn.onclick = () => { h.done = !h.done; savePlan(); renderHW(); UI.toast(h.done ? 'Homework marked checked' : 'Homework opened again'); }; del.onclick = () => { if (!UI.sure(del, 'Tap again')) return; plan.hw = plan.hw.filter(x => x.id !== h.id); savePlan(); renderHW(); };
     b.append(dn, del); it.append(b); box.append(it);
   });
 }
 const hwMsg = () => `*Homework – Class ${$('hwCls').value}${$('hwBatch').value.trim() ? ' (' + $('hwBatch').value.trim() + ')' : ''}*${$('hwCh').value.trim() ? '\n' + $('hwCh').value.trim() : ''}\n${$('hwText').value.trim()}${$('hwDue').value ? '\nSubmit by: ' + showDate($('hwDue').value) : ''}\n– ${S.teacher || ''}, ${S.inst || ''}`;
-$('hwSave').onclick = () => { const t = $('hwText').value.trim(); if (!t) return $('hwText').focus(); plan.hw.push({id:uid(), cls:$('hwCls').value, batch:$('hwBatch').value.trim(), ch:$('hwCh').value.trim(), text:t, given:ymd(), due:$('hwDue').value, done:false, nd:[]}); savePlan(); $('hwText').value = ''; renderHW(); };
+$('hwSave').onclick = () => { const t = $('hwText').value.trim(); if (!t) return $('hwText').focus(); plan.hw.push({id:uid(), cls:$('hwCls').value, batch:$('hwBatch').value.trim(), ch:$('hwCh').value.trim(), text:t, given:ymd(), due:$('hwDue').value, done:false, nd:[]}); savePlan(); $('hwText').value = ''; renderHW(); UI.toast('Homework saved', {act:['Send on WhatsApp', () => shareText(`*Homework – Class ${plan.hw[plan.hw.length - 1].cls}*\n${t}`)]}); };
 $('hwShare').onclick = async () => { if (!$('hwText').value.trim()) return $('hwText').focus(); const txt = hwMsg(); try { if (navigator.share) await navigator.share({text:txt}); else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch(e) {} };
 function renderRem(){
   if (!$('rmDate').value) $('rmDate').value = ymd(Date.now() + 7 * 864e5);
@@ -1013,7 +1028,7 @@ function renderRem(){
       b.append(del); it.append(b); box.append(it); }); };
   draw($('rmList'), up); draw($('rmPast'), past.slice(0, 30));
 }
-$('rmSave').onclick = () => { const t = $('rmText').value.trim(); if (!t || !$('rmDate').value) return $('rmText').focus(); const r = {id:uid(), date:$('rmDate').value, type:$('rmType').value, cls:$('rmCls').value, batch:$('rmBatch').value.trim(), text:t}; plan.rem.push(r); savePlan(); $('rmText').value = ''; renderRem(); if ($('rmNb').checked && fbUser) remToNotice(r).then(() => renderRem()); else if ($('rmNb').checked) $('rmStatus').textContent = 'Saved. To show it on the notice board, turn on cloud backup (Settings) and tap “Notice board” on it.'; };
+$('rmSave').onclick = () => { const t = $('rmText').value.trim(); if (!t || !$('rmDate').value) return $('rmText').focus(); const r = {id:uid(), date:$('rmDate').value, type:$('rmType').value, cls:$('rmCls').value, batch:$('rmBatch').value.trim(), text:t}; plan.rem.push(r); savePlan(); $('rmText').value = ''; renderRem(); UI.toast(`${r.type} saved for ${showDate(r.date)}`); if ($('rmNb').checked && fbUser) remToNotice(r).then(() => renderRem()); else if ($('rmNb').checked) $('rmStatus').textContent = 'Saved. To show it on the notice board, turn on cloud backup (Settings) and tap “Notice board” on it.'; };
 /* --- home: today --- */
 function monthText(s, mo, withFee){
   const d = stuData(s), tests = d.tests.filter(x => ymd(x.r.date).slice(0, 7) === mo), am = (attMonths(s) || []).find(x => x.m === mo);
@@ -1036,7 +1051,7 @@ function renderMR(){
   list.forEach(x => { const it = el('div', null, 'item'); if (sent.has(x.id)) it.style.opacity = .6; it.append(el('b', `${x.roll ? x.roll + '. ' : ''}${x.name}${sent.has(x.id) ? ' · sent ✓' : ''}`));
     const b = el('div', null, 'b'), wa = el('button', 'WhatsApp', 'small main'), pv = el('button', 'See message', 'small');
     wa.onclick = () => { window.open(waUrl(phoneOf(x), monthText(x, mo, $('mrFee').checked)), '_blank'); S.mrSent[mo] = [...new Set((S.mrSent[mo] || []).concat(x.id))]; saveS(); renderMR(); };
-    pv.onclick = () => { const o = it.querySelector('pre'); if (o){ o.remove(); return; } const pre = el('pre', monthText(x, mo, $('mrFee').checked)); pre.style.cssText = 'white-space:pre-wrap;font:13px/1.4 inherit;background:#fff;padding:8px;border-radius:8px;margin:6px 0 0'; it.append(pre); };
+    pv.onclick = () => { const o = it.querySelector('pre'); if (o){ o.remove(); return; } const pre = el('pre', monthText(x, mo, $('mrFee').checked), 'mrPre'); it.append(pre); };
     if (!phoneOf(x)) wa.title = 'No parent phone saved'; b.append(wa, pv); it.append(b); box.append(it); });
 }
 for (const id of ['mrMonth','mrCls','mrBatch','mrFee']) $(id).onchange = renderMR;

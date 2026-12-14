@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “office” — Office: posters, certificates, ID cards, OCR
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
 /* ================= OFFICE: toppers poster, certificates, ID cards, birthdays, enquiries, expenses & salary ================= */
 let ofTab = 'top';
 const OF_TABS = [['top','Toppers'],['mist','Mistake sheets'],['doubt','Doubts'],['cert','Certificates'],['id','ID cards'],['bday','Birthdays'],['enq','Enquiries'],['exp','Expenses']];
@@ -427,7 +427,7 @@ function showReview(){
     Object.keys(TYPES).forEach(k => { const o = el('option', `${k} · ${TYPES[k][1]}`); o.value = k; sel.append(o); }); sel.value = r.sec;
     sel.onchange = () => { r.sec = sel.value; if (r.sec === 'A' && !r.options){ r.options = ['','','','']; r.correct = -1; } showReview(); };
     top.append(keep, el('b', `Q${i+1}`), sel); if (r.ch) top.append(el('span', r.ch, 'tag')); if (r.tp) top.append(el('span', r.tp, 'tag')); if (r.page) top.append(el('span', 'page ' + r.page, 'tag')); if (r.dup) top.append(el('span', 'Already in bank', 'dup')); it.append(top);
-    if (r.oos){ const od = el('div', '⚠ May be out of syllabus: ' + r.oos + ' – untick it if it is, or keep it (it is saved as Draft).', 'rvwarn'); od.style.color = '#a06800'; it.append(od); }
+    if (r.oos){ const od = el('div', '⚠ May be out of syllabus: ' + r.oos + ' – untick it if it is, or keep it (it is saved as Draft).', 'rvwarn'); od.classList.add('warnTx'); it.append(od); }
     if (r.src){ const d = el('details'); d.open = true; d.append(el('summary', '📄 Original from the PDF / photo', 'hint')); const im = new Image(); im.src = r.src; im.alt = 'Original'; im.style.cssText = 'max-width:100%;display:block;margin:4px 0;border:1px solid var(--on-navy-soft);border-radius:6px'; d.append(im); it.append(d); } if (r.sim){ const sd = el('div', 'Similar to: ' + r.sim, 'tag'); sd.style.color = '#a06800'; it.append(sd); }
     const ta = el('textarea'); ta.value = r.q; ta.style.minHeight = '70px'; ta.setAttribute('aria-label', 'Question text'); it.append(ta);
     if (r.img){ const im = new Image(); im.src = r.img.data; im.alt = 'Figure from the file'; im.style.cssText = 'max-width:60%;display:block;margin:6px 0'; const rm = el('button', 'Remove picture', 'small'); rm.onclick = () => { delete r.img; showReview(); }; it.append(im, rm); }
@@ -486,7 +486,7 @@ function saveReview(ev){
     const ok = savedIds.filter(id => { const q = bank.find(x => x.id === id); return q && okSt(q); });
     if (!ok.length) return ($('doneText').textContent += ' None of these are approved yet (Drafts are never used). Fix them in the Question bank first.');
     S.cls = cls; S.chapters = chList; S.pick = 'choose'; S.chosen = ok; paper = null; saveS(); mkNextStep = 2; document.querySelector('#nav [data-p=make]').click();
-    status(`${ok.length} questions from the file are ticked. Tap “Make paper”.`); setTimeout(() => $('build').scrollIntoView({behavior:'smooth', block:'center'}), 80);
+    status(`${ok.length} questions from the file are ticked. Tap Next, then “Preview paper”.`);
   };
   $('makeFromPdf').onclick = () => { S.cls = cls; S.chapters = chList; saveS(); document.querySelector('#nav [data-p=make]').click(); setTimeout(() => $('preset').scrollIntoView({behavior:'smooth', block:'center'}), 50); };
   $('pStatus').textContent = ''; renderList(); $('doneCard').scrollIntoView({behavior:'smooth'});

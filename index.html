@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="kcc.css?v=v44">
+<link rel="stylesheet" href="kcc.css?v=v50">
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
 <body>
@@ -25,17 +25,17 @@
     <div id="lkDots" class="lkdots" aria-live="polite"></div>
     <p id="lkMsg" class="lkmsg" aria-live="assertive"></p>
     <div id="lkPad" class="lkpad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Delete">⌫</button></div>
-    <div class="bar" style="justify-content:center;margin-top:10px"><button type="button" id="lkForgot" class="small">Forgot PIN?</button><button type="button" id="lkCancel" class="small hide">Cancel</button></div>
-    <div id="lkRec" class="hide"><label for="lkRecIn" style="color:#fff">Recovery code</label><input type="text" id="lkRecIn" placeholder="e.g. ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" id="lkRecGo" class="main full" style="margin-top:8px">Unlock and set a new PIN</button>
-      <button type="button" id="lkWipeShow" class="small" style="margin-top:12px">Lost the recovery code too?</button>
-      <div id="lkWipe" class="hide" style="color:var(--on-navy-soft);font-size:14px;margin-top:8px"><p style="margin:0 0 8px">Your data on this phone cannot be opened without the PIN or recovery code. You can erase this phone’s copy and get everything back from your cloud backup (log in with Google).</p><button type="button" id="lkWipeGo" class="small" style="border-color:var(--bad);color:var(--bad-soft)">Erase this phone’s data</button></div></div>
+    <div class="bar ix1"><button type="button" id="lkForgot" class="small">Forgot PIN?</button><button type="button" id="lkCancel" class="small hide">Cancel</button></div>
+    <div id="lkRec" class="hide"><label class="ix2" for="lkRecIn">Recovery code</label><input type="text" id="lkRecIn" placeholder="e.g. ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" id="lkRecGo" class="main full mt8">Unlock and set a new PIN</button>
+      <button type="button" id="lkWipeShow" class="small mt12">Lost the recovery code too?</button>
+      <div id="lkWipe" class="hide ix3"><p class="ix4">Your data on this phone cannot be opened without the PIN or recovery code. You can erase this phone’s copy and get everything back from your cloud backup (log in with Google).</p><button type="button" id="lkWipeGo" class="danger small ix5">Erase this phone’s data</button></div></div>
   </div>
 </div>
 
 <nav id="sideNav" class="sidenav" aria-label="Main menu"></nav>
 <nav id="botNav" class="botnav" aria-label="Main menu"></nav>
 <div id="grpSheet" class="hide" role="dialog" aria-modal="true" aria-label="Menu group"><div id="grpBody"></div></div>
-<div id="drawer" class="hide" role="dialog" aria-modal="true" aria-label="All features"><div class="dwin"><div class="dwhead"><b>All features</b><button type="button" id="drawerClose" class="small" aria-label="Close menu">✕</button></div><div id="drawerList"></div></div></div>
+<div id="drawer" class="hide" role="dialog" aria-modal="true" aria-label="All features"><div class="dwin"><div class="dwhead"><b>All features</b><button type="button" id="drawerClose" class="small" aria-label="Close menu">✕ Close</button></div><div id="drawerList"></div></div></div>
 <header class="top">
   <div class="brand"><button type="button" id="navMenuBtn" class="menubtn" aria-label="Open the menu with all features" aria-controls="drawer">☰</button><div class="logo" id="brandLogo"></div><div class="bt"><h1>KCC Teacher Pro</h1><div class="sub" id="brandSub">Test &amp; Worksheet Maker</div></div><button class="install hide" id="install">Install app</button><button type="button" id="netPill" class="netpill ok" aria-live="polite">Online</button></div>
   <div class="nav" id="nav"><button data-p="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button data-p="make"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Make paper</span></button><button data-p="bank"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Question bank</span></button><button data-p="papers" class="nh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>My papers</span></button><button data-p="stud"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>Class</span></button><button type="button" id="navAtt" data-a="att"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="m8.5 12.5 2.3 2.3 4.7-4.7"/></svg><span>Attendance</span></button><button data-p="office" class="nh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/><path d="M9 10h6"/></svg><span>Office</span></button><button data-p="setup" class="nh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Settings</span></button><button type="button" id="navMore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></button></div>
@@ -43,17 +43,17 @@
 <div id="bkToast" class="hide" role="status"><span><b>Backup due.</b> Your data is only on this phone. Save a copy to Google Drive or WhatsApp.</span><button type="button" id="bkToastGo" class="main small">Save now</button><button type="button" id="bkToastLater" class="small">Later</button></div>
 <div id="updBar" class="hide" role="status"><span>A new version of the app is ready.</span><button type="button" id="updGo" class="main small">Reload now</button></div>
 <div id="failBar" class="hide" role="alert"><span id="failText"></span><button type="button" id="failRetry" class="main small">Try again</button><button type="button" id="failSee" class="small">Details</button><button type="button" id="failHide" class="small">Hide</button></div>
-<div id="rpBox" class="hide" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:280;background:#0008;overflow:auto;padding:14px 10px 40px"><div class="card" id="rpBody" style="max-width:560px;margin:0 auto"></div></div>
+<div id="rpBox" class="hide ix6" role="dialog" aria-modal="true"><div class="card ix7" id="rpBody"></div></div>
 <div id="fbToast" class="hide" role="status"><span id="fbToastText"></span><button type="button" id="fbToastGo" class="main small">Bring it to this phone</button><button type="button" id="fbToastLater" class="small">Later</button></div>
 
 <!-- ============ HOME ============ -->
-<button type="button" id="helpBtn" aria-label="Help" style="position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;width:38px;height:38px;border-radius:50%;padding:0;font-weight:800;font-size:18px;background:#fff;color:var(--navy);border:2px solid var(--navy);box-shadow:0 2px 8px #0003"><span class="q">?</span><span class="t">How to use</span></button>
+<button class="ix8" type="button" id="helpBtn" aria-label="Help"><span class="q">?</span><span class="t">How to use</span></button>
 <div id="mkBar" class="hide" role="status" aria-live="polite"><div class="mkt"><b id="mkMarks">0 marks</b><span id="mkSub"></span></div><button type="button" class="small hide" id="mkSel">Selected ▲</button><button type="button" class="main" id="mkGo">Make paper</button></div>
-<div id="selSheet" class="hide" style="position:fixed;inset:0;z-index:255;background:#0006" role="dialog" aria-modal="true" aria-labelledby="selTitle"><div style="position:absolute;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--bg,var(--bg));border-radius:16px 16px 0 0;padding:16px 16px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto"><div class="bar" style="margin:0"><h2 id="selTitle" class="grow" style="margin:0"></h2><button type="button" class="small" id="selClose">Close</button></div><div id="selBody"></div><div class="bar" style="margin-top:14px"><button type="button" class="small" id="selClear">Remove all</button><span class="grow"></span><button type="button" class="main" id="selDone">Done</button></div></div></div>
-<div id="exitSheet" class="hide" style="position:fixed;inset:0;z-index:270;background:#0007;display:grid;place-items:center;padding:20px" role="dialog" aria-modal="true" aria-labelledby="exTitle"><div class="card" style="max-width:380px;width:100%;margin:0"><h2 id="exTitle" style="margin-top:0">Paper not saved</h2><p id="exText" class="hint" style="font-size:15px"></p><div style="display:grid;gap:8px;margin-top:12px"><button type="button" class="main" id="exSave">Save as draft</button><button type="button" id="exLeave">Leave without saving</button><button type="button" id="exStay">Stay in the app</button></div></div></div>
-<div id="helpSheet" class="hide" style="position:fixed;inset:0;z-index:260;background:#0006" role="dialog" aria-label="Help"><div style="position:absolute;left:0;right:0;bottom:0;max-height:75vh;overflow:auto;background:var(--bg,var(--bg));border-radius:16px 16px 0 0;padding:16px 16px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto"><h2 id="helpTitle" style="margin-top:0"></h2><div id="helpBody"></div><button type="button" class="small" id="helpClose" style="margin-top:10px">Close</button></div></div>
-<div id="moreSheet" class="hide" style="position:fixed;inset:0;z-index:250;background:#0006" role="dialog" aria-label="More">
-  <div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg,var(--bg));border-radius:16px 16px 0 0;padding:14px 14px calc(80px + env(safe-area-inset-bottom));max-width:640px;margin:auto">
+<div id="selSheet" class="hide ix9" role="dialog" aria-modal="true" aria-labelledby="selTitle"><div class="ix10"><div class="bar m0"><h2 id="selTitle" class="grow m0"></h2><button type="button" class="small" id="selClose">Close</button></div><div id="selBody"></div><div class="bar mt14"><button type="button" class="danger small" id="selClear">Remove all</button><span class="grow"></span><button type="button" class="main" id="selDone">Done</button></div></div></div>
+<div id="exitSheet" class="hide ix11" role="dialog" aria-modal="true" aria-labelledby="exTitle"><div class="card ix12"><h2 class="mt0" id="exTitle">Paper not saved</h2><p id="exText" class="hint ix13"></p><div class="ix14"><button type="button" class="main" id="exSave">Save as draft</button><button type="button" id="exLeave">Leave without saving</button><button type="button" id="exStay">Stay in the app</button></div></div></div>
+<div id="helpSheet" class="hide ix15" role="dialog" aria-label="Help"><div class="ix16"><h2 class="mt0" id="helpTitle"></h2><div id="helpBody"></div><button type="button" class="small mt10" id="helpClose">Close</button></div></div>
+<div id="moreSheet" class="hide ix17" role="dialog" aria-label="More">
+  <div class="ix18">
     <div class="qa" id="moreList"></div>
   </div>
 </div>
@@ -75,30 +75,23 @@
 <!-- ============ MAKE PAPER ============ -->
 <main class="wrap one hide" id="p-make">
 <section class="mk">
-  <nav class="mkSteps" id="mkSteps" aria-label="Steps"><button type="button" data-s="0" aria-label="Start">🏠</button><button type="button" data-s="1"><b>1</b>Setup</button><button type="button" data-s="2"><b>2</b>Questions</button><button type="button" data-s="3"><b>3</b>Paper</button></nav>
+  <nav class="mkSteps" id="mkSteps" aria-label="Steps"><button type="button" data-s="0" aria-label="Start">🏠</button><button type="button" data-s="1"><b>1</b><span>Details</span></button><button type="button" data-s="2"><b>2</b><span>Questions</span></button><button type="button" data-s="3"><b>3</b><span>Customise</span></button><button type="button" data-s="4"><b>4</b><span>Export</span></button></nav>
 
   <!-- STEP 0 · start -->
   <div data-step="0">
     <div class="card">
-      <h2 style="margin-top:0">Make a paper</h2>
+      <h2 class="mt0">Make a paper</h2>
       <div class="hubNew"><button type="button" class="main" id="mkNewTest"><span>📝</span>New test</button><button type="button" id="mkNewWs"><span>📄</span>New worksheet</button><button type="button" id="mkNewBook"><span>📚</span>Booklet</button></div>
       <div id="mkCont"></div>
-      <button type="button" class="full" id="mkLib" style="margin-top:10px">⭐ Ready-made papers (PYQ, sample, mock, pre-board)</button>
+      <button type="button" class="full mt10" id="mkLib">⭐ Ready-made papers (PYQ, sample, mock, pre-board)</button>
     </div>
-    <div class="card"><div class="bar" style="margin:0 0 6px"><h2 class="grow" style="margin:0">My recent papers</h2><button type="button" class="small" id="mkAllP">See all</button></div><p class="hint" style="margin-top:0">Edit questions = add / remove questions of a saved paper.</p><div class="list" id="mkRecent"></div></div>
+    <div class="card"><div class="bar ix19"><h2 class="grow m0">My recent papers</h2><button type="button" class="small" id="mkAllP">See all</button></div><p class="hint mt0">Edit questions = add / remove questions of a saved paper.</p><div class="list" id="mkRecent"></div></div>
   </div>
 
-  <!-- STEP 1 · setup -->
+  <!-- STEP 1 · test details -->
   <div data-step="1">
     <div class="card">
-      <h2>1. Setup</h2>
-      <div id="pickBox"><label>How to make the paper</label>
-    <div class="pick4" id="pickSeg">
-      <button type="button" data-v="random"><span class="ic c1">🎲</span><b>Random</b><small>Set how many questions – the app picks them</small></button>
-      <button type="button" data-v="choose"><span class="ic c3">✅</span><b>Choose myself</b><small>Tick each question, book by book</small></button>
-      <button type="button" data-v="blueprint"><span class="ic c2">📐</span><b>Blueprint</b><small>How many from each chapter &amp; section</small></button>
-    </div>
-    <p class="hint" id="pickHint"></p></div>
+      <h2>1. Test details</h2>
       <label>What to make</label><div class="seg" id="modeSeg"><button data-v="test">Test</button><button data-v="worksheet">Worksheet</button><button data-v="qb">Question bank booklet</button><button data-v="rev">Revision booklet</button></div>
       <div id="wsBox" class="hide">
       <div class="row"><div><label for="wsType">Worksheet type</label><select id="wsType"><option>Practice</option><option>Homework</option><option>Revision</option><option>Classwork</option><option>Remedial</option></select></div>
@@ -106,15 +99,16 @@
       <p class="hint">Quick size spreads the questions over the sections that are ticked in the pattern below.</p>
     </div>
       <div class="row">
-      <div><label for="cls">Class</label><select id="cls"><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select></div>
-      <div id="timeBox"><label for="time">Time</label><input type="text" id="time"></div>
-    </div>
-      <div id="pbBox"><label for="pbSel">Class X paper</label><select id="pbSel"><option value="">Standard + Basic (all questions)</option><option value="S">Mathematics Standard (041)</option><option value="B">Mathematics Basic (241)</option></select><p class="hint" style="margin-top:4px">Standard leaves out questions marked “Basic only”; Basic leaves out questions marked “Standard only”.</p></div>
-      <label for="title">Title on paper</label><input type="text" id="title">
-    <label for="date">Date (optional)</label><input type="text" id="date" placeholder="e.g. 05-12-2026">
-    </div>
-    <div class="card" id="patCard">
-    <h2>Pattern</h2>
+        <div><label for="cls">Class</label><select id="cls"><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select></div>
+        <div><label for="mkSubj">Subject</label><select id="mkSubj"></select></div>
+      </div>
+      <div id="pbBox"><label for="pbSel">Class X paper</label><select id="pbSel"><option value="">Standard + Basic (all questions)</option><option value="S">Mathematics Standard (041)</option><option value="B">Mathematics Basic (241)</option></select><p class="hint mt4">Standard leaves out questions marked “Basic only”; Basic leaves out questions marked “Standard only”.</p></div>
+      <div class="row">
+        <div class="grow2"><label for="title">Test name</label><input type="text" id="title"></div>
+        <div><label for="testNo">Test no.</label><input type="text" id="testNo" placeholder="e.g. 01"></div>
+      </div>
+      <div class="row">
+        <div id="mmBox"><label for="preset">Maximum marks</label>
     <select id="preset" aria-label="Pattern">
       <option value="board">Board pattern – 80 marks</option>
       <option value="unit40">Unit test – 40 marks</option>
@@ -122,32 +116,45 @@
       <option value="ws">Worksheet – practice</option>
       <optgroup label="My patterns" id="myPats"></optgroup>
     </select>
-    <div class="bar" style="margin-top:6px"><button class="small" id="patSave">Save as my pattern</button><button class="small hide" id="patDel">Delete this pattern</button></div>
-    <div class="bar hide" id="patNameRow"><input type="text" id="patName" class="grow" placeholder="Name, e.g. Weekly Test 25" aria-label="Pattern name"><button class="small" id="patOk">Save</button></div>
-    <table class="sec" style="margin-top:10px"><thead><tr><th></th><th>Section</th><th>Qns</th><th>Marks</th><th title="Questions with internal choice">OR</th><th>In bank</th></tr></thead><tbody id="secBody"></tbody></table>
-    <div class="total" id="total"></div>
-    <label class="chk"><input type="checkbox" id="showMarks"> Print marks against questions</label>
-  </div>
-    <div class="card" id="setsCard">
-    <h2>Sets</h2>
-    <div class="seg" id="setsSeg"><button data-v="1">1 set</button><button data-v="2">2 sets</button><button data-v="3">3 sets</button></div>
-    <label for="setMode">How sets differ</label>
-    <select id="setMode"><option value="shuffle">Same questions, shuffled order &amp; options</option><option value="different">Different questions in each set</option></select>
-  </div>
-    <div class="mkNav"><button type="button" class="small" data-go="0">← Start</button><button type="button" class="main grow" id="mkNext1">Next: questions →</button></div>
-  </div>
-
-  <!-- STEP 2 · questions -->
-  <div data-step="2">
+    <p class="hint mt4" id="mmNote"></p></div>
+        <div id="timeBox"><label for="time">Duration</label><input type="text" id="time" placeholder="e.g. 1 hour, 3 hours"></div>
+      </div>
+      <label for="date">Date (optional)</label><input type="text" id="date" placeholder="e.g. 05-12-2026">
+    </div>
     <div class="card" id="chapCard">
-      <h2>Chapters</h2>
+      <h2>Chapters</h2><p class="hint mt0">Pick the chapter(s) this test is on. None ticked = all chapters.</p>
       <div class="bar lblbar"><label class="grow">Folders / books (none ticked = all)</label><button type="button" class="small" id="fdAll">Tick all</button><button type="button" class="small" id="fdNone">Untick all</button></div>
     <div class="chips" id="fdPick"></div>
     <div class="bar lblbar"><label class="grow">Chapters (none ticked = all)</label><button type="button" class="small" id="chAll">Tick all</button><button type="button" class="small" id="chNone">Untick all</button></div>
     <div class="chips" id="chapChips"></div>
     <div id="tpBox"><label>Topics (none ticked = all)</label><div class="chips" id="tpChips"></div></div>
-    <div id="tagBox"><label>Only questions with these tags (none ticked = any)</label><div class="chips" id="tagChips"></div></div>
+    
     <p class="hint" id="draftNote"></p>
+    </div>
+    <div class="mkNav"><button type="button" class="small" data-go="0">← Start</button><button type="button" class="main grow" id="mkNext1">Next: questions →</button></div>
+  </div>
+
+  <!-- STEP 2 · question selection -->
+  <div data-step="2">
+    <div class="card" id="selCard">
+      <h2>2. Question selection</h2>
+      <div id="pickBox"><label>How to make the paper</label>
+    <div class="pick4" id="pickSeg">
+      <button type="button" data-v="random"><span class="ic c1">🎲</span><b>Random</b><small>The app picks questions for the marks set in step 3</small></button>
+      <button type="button" data-v="choose"><span class="ic c3">✅</span><b>Choose myself</b><small>Tick each question, book by book</small></button>
+      <button type="button" data-v="blueprint"><span class="ic c2">📐</span><b>Blueprint</b><small>How many from each chapter &amp; section</small></button>
+    </div>
+    <p class="hint" id="pickHint"></p></div>
+    </div>
+    <div class="card" id="fltCard">
+      <h2>Filters</h2>
+      <label>Difficulty (none ticked = all)</label>
+      <div class="chips" id="dfChips"></div>
+      <label>Competency</label>
+      <div class="seg" id="cpSeg"><button type="button" data-v="">All questions</button><button type="button" data-v="comp">Competency-based only</button><button type="button" data-v="std">Non-competency only</button></div>
+      <p class="hint mt4">Competency-based = MCQs, Assertion–Reason, case studies, and questions tagged Competency-based or Case-based (as CBSE counts them).</p>
+      <div id="tagBox"><label>Only questions with these tags (none ticked = any)</label><div class="chips" id="tagChips"></div></div>
+      <p class="hint" id="fltNote"></p>
     </div>
     <div class="card hide" id="bookCard">
     <h2>Booklet</h2>
@@ -160,11 +167,11 @@
     <label class="chk"><input type="checkbox" id="bkSol"> Include solutions with the answers</label>
     <label class="chk"><input type="checkbox" id="bkTags"> Show tags (HOTS, Most Expected…) next to the source year</label>
     <p class="hint">With a question limit, questions tagged Most Expected, Important or Must Do are picked first.</p>
-    <div id="notesBox" class="qedit hide" style="margin-top:10px">
-      <h2 style="font-size:20px">Key points &amp; formulae for each chapter</h2>
+    <div id="notesBox" class="qedit hide mt10">
+      <h2 class="ix20">Key points &amp; formulae for each chapter</h2>
       <p class="hint">Printed in a box at the start of the chapter. One point per line; maths between $ signs.</p>
       <select id="ntCh" aria-label="Chapter"></select>
-      <textarea id="ntText" style="min-height:120px;margin-top:6px" placeholder="$\sin^2\theta + \cos^2\theta = 1$&#10;Discriminant $D = b^2 - 4ac$"></textarea>
+      <textarea class="ix21" id="ntText" placeholder="$\sin^2\theta + \cos^2\theta = 1$&#10;Discriminant $D = b^2 - 4ac$"></textarea>
       <div id="ntBar"></div>
       <p class="status" id="ntStatus"></p>
     </div>
@@ -173,21 +180,21 @@
     <h2>Choose questions</h2>
     <p class="hint">Tick the questions you want. The paper will have exactly these, in this order within each section.</p>
     <div class="ftabs" id="cTabs" role="tablist" aria-label="Books"></div>
-    <div class="row" style="margin-top:8px">
+    <div class="row mt8">
       <select id="cFd" aria-label="Folder" class="hide"><option value="">All folders / books</option></select>
       <select id="cCh" aria-label="Chapter"><option value="">All chapters</option></select>
       <select id="cSec" aria-label="Section"><option value="">All sections</option><option value="A">A · MCQ</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select>
     </div>
-    <input type="text" id="cFind" placeholder="Search" aria-label="Search questions" style="margin-top:8px">
-    <div class="seg" id="cView" style="margin-top:8px"><button data-v="list">📋 Folder-wise list</button><button data-v="swipe">👆 Swipe cards</button></div>
-    <div class="bar" style="margin-top:8px"><span class="total grow" id="cCount" style="margin:0"></span><button class="small" id="cOnly">Show ticked only</button><button class="small" id="cClear">Untick all</button></div>
-    <div class="list" id="cList" style="max-height:520px;overflow:auto;margin-top:6px"></div>
+    <input class="mt8" type="text" id="cFind" placeholder="Search" aria-label="Search questions">
+    <div class="seg mt8" id="cView"><button data-v="list">📋 Folder-wise list</button><button data-v="swipe">👆 Swipe cards</button></div>
+    <div class="bar mt8"><span class="total grow m0" id="cCount"></span><button class="small" id="cOnly">Show ticked only</button><button class="small" id="cClear">Untick all</button></div>
+    <div class="list ix22" id="cList"></div>
   </div>
     <div class="card hide" id="bpCard">
     <h2>Blueprint</h2>
     <p class="hint">Type how many questions you want from each chapter in each section. Marks per question come from the pattern above. The number in brackets shows how many the bank has.</p>
-    <div class="scroll" style="margin-top:8px"><table class="ov bp" id="bpTable"></table></div>
-    <div class="bar" style="margin-top:8px"><span class="total grow" id="bpTotal" style="margin:0"></span><button class="small" id="bpClear">Clear</button></div>
+    <div class="scroll mt8"><table class="ov bp" id="bpTable"></table></div>
+    <div class="bar mt8"><span class="total grow m0" id="bpTotal"></span><button class="danger small" id="bpClear">Clear</button></div>
   </div>
     <div class="card" id="smartCard">
     <h2>Smart choice</h2>
@@ -196,27 +203,91 @@
     <label class="chk"><input type="checkbox" id="mixOn"> Difficulty mix</label>
     <div class="row3 hide" id="mixRow"><div><label for="mixE">Easy %</label><input type="number" id="mixE" min="0" max="100"></div><div><label for="mixM">Medium %</label><input type="number" id="mixM" min="0" max="100"></div><div><label for="mixH">Hard %</label><input type="number" id="mixH" min="0" max="100"></div></div>
     <label class="chk"><input type="checkbox" id="wOn"> Chapter weightage (marks per chapter)</label>
-    <div class="hide" id="wBox"><table class="sec" id="wTable"></table><div class="bar" style="margin-top:6px"><span class="hint grow" id="wTotal"></span><button class="small" id="wCbse">CBSE weightage</button><button class="small" id="wEqual">Split equally</button></div></div>
+    <div class="hide" id="wBox"><table class="sec" id="wTable"></table><div class="bar mt6"><span class="hint grow" id="wTotal"></span><button class="small" id="wCbse">CBSE weightage</button><button class="small" id="wEqual">Split equally</button></div></div>
   </div>
     <p class="status" id="status" aria-live="polite"></p>
-    <div class="mkNav"><button type="button" class="small" data-go="1">← Setup</button><button class="main grow" id="build">Make paper</button></div>
+    <div class="mkNav"><button type="button" class="small" data-go="1">← Details</button><button type="button" class="main grow" id="mkNext2">Next: customise →</button></div>
   </div>
 
-  <!-- STEP 3 · paper -->
+  <!-- STEP 3 · paper customisation -->
   <div data-step="3">
-    <div class="bar"><button type="button" class="small" data-go="2">← Change questions</button><button id="saveDraft" class="main">💾 Save</button><span class="hint grow" id="savedNote"></span></div>
-    <div class="bar"><div class="seg grow" id="tabs"></div><label class="chk" style="margin:0"><input type="checkbox" id="showAns"> Show answers</label></div>
-    <div class="bar"><span class="hint" style="margin:0">File type</span><div class="seg grow" id="fmtSeg"><button data-v="docx">Word (.docx)</button><button data-v="pdf">PDF</button><button data-v="png">Image (PNG)</button></div></div>
-    <button id="dlPaper" class="main full" style="margin-bottom:8px">Download paper</button>
+    <div class="card" id="patCard">
+      <h2>3. Paper customisation</h2>
+      <h3 class="sub">Sections &amp; marks</h3>
+      <p class="hint mt0">Pattern: <b id="patName2"></b>. Change questions, marks each, or OR-choices per section.</p>
+    <div class="bar mt6"><button class="small" id="patSave">Save as my pattern</button><button class="danger small hide" id="patDel">Delete this pattern</button></div>
+    <div class="bar hide" id="patNameRow"><input type="text" id="patName" class="grow" placeholder="Name, e.g. Weekly Test 25" aria-label="Pattern name"><button class="small" id="patOk">Save</button></div>
+    <table class="sec mt10"><thead><tr><th></th><th>Section</th><th>Qns</th><th>Marks</th><th title="Questions with internal choice">OR</th><th>In bank</th></tr></thead><tbody id="secBody"></tbody></table>
+    <div class="total" id="total"></div>
+    <label class="chk"><input type="checkbox" id="showMarks"> Print marks against questions</label>
+  </div>
+    <div class="card" id="numCard">
+      <h3 class="sub mt0">Question numbering</h3>
+      <div class="seg" id="qnSeg"><button type="button" data-v="n">1. 2. 3.</button><button type="button" data-v="Q">Q1. Q2.</button><button type="button" data-v="Qd">Q.1 Q.2</button><button type="button" data-v="par">(1) (2)</button><button type="button" data-v="sec">A1. B1.</button></div>
+      <p class="hint mt4">A1. B1. starts again in each section. Used in the paper, answer key, solutions and marking scheme.</p>
+    </div>
+    <div class="card" id="setsCard">
+    <h3 class="sub mt0">Sets</h3>
+    <div class="seg" id="setsSeg"><button data-v="1">1 set</button><button data-v="2">2 sets</button><button data-v="3">3 sets</button></div>
+    <label for="setMode">How sets differ</label>
+    <select id="setMode"><option value="shuffle">Same questions, shuffled order &amp; options</option><option value="different">Different questions in each set</option></select>
+  </div>
+    <div class="card" id="layCard">
+      <h3 class="sub mt0">Branding</h3>
+      <label for="style">Paper style</label>
+    <select id="style"><option value="simple">Simple</option><option value="kcc">Designed (coloured header &amp; footer)</option></select>
+      <div id="kccBox" class="hide">
+      <div class="row">
+        <div class="hide"><label for="testName">Test name</label><input type="text" id="testName"></div>
+        
+        <div><label for="chNo">Chapter no.</label><input type="text" id="chNo" placeholder="e.g. 11"></div>
+        <div><label for="chName">Chapter name</label><input type="text" id="chName" placeholder="Auto from ticked chapter"></div>
+      </div>
+      <label for="topics">Topic(s)</label><input type="text" id="topics" placeholder="e.g. Direction Cosines, Shortest Distance">
+    </div>
+      <p class="hint mt6">School / coaching name, logo, teacher name and cover page come from Settings. <button type="button" class="small" id="brandSet">Edit branding</button></p>
+      <h3 class="sub">Layout</h3>
+
+    <label class="mt12">Columns</label>
+    <div class="seg" id="colsSeg"><button data-v="1">One column</button><button data-v="2">Two columns</button></div>
+    <label class="chk"><input type="checkbox" id="instrOn"> Print general instructions</label>
+    <textarea id="instr" class="hide" placeholder="Leave empty for automatic CBSE-style instructions, or type your own, one per line."></textarea>
+    <div class="row mt12">
+      <div><label for="font">Font</label><select id="font"><option>Cambria</option><option>Times New Roman</option><option>Georgia</option><option>Calibri</option><option>Arial</option></select></div>
+      <div><label for="fsz">Text size</label><select id="fsz"><option value="10">10 pt (compact)</option><option value="10.5">10.5 pt</option><option value="11">11 pt (normal)</option><option value="12">12 pt (large)</option></select></div>
+      <div><label for="margin">Margins</label><select id="margin"><option value="narrow">Narrow (more on a page)</option><option value="normal">Normal</option><option value="wide">Wide</option></select></div>
+    </div>
+    <label class="mt12">Colours</label>
+    <div class="seg" id="bwSeg"><button data-v="0">Colour</button><button data-v="1">Black &amp; white</button></div>
+    <label class="mt12">Answer space under each question</label>
+    <div class="seg" id="spSeg"><button data-v="none">None</button><button data-v="small">Small</button><button data-v="medium">Medium</button><button data-v="large">Large</button></div>
+    <div class="seg mt6" id="spStyle"><button data-v="lines">Ruled lines</button><button data-v="blank">Blank space</button></div>
+    <p class="hint">More space for long-answer questions, none for MCQs. Not printed in the answer key.</p>
+    <label class="chk"><input type="checkbox" id="keepQ"> Keep each question together (leave a gap instead of splitting a question across columns or pages)</label>
+    <label class="chk"><input type="checkbox" id="arOnce"> Assertion–Reason: print the 4 codes once, not under every question</label>
+    <label class="chk"><input type="checkbox" id="coverOn"> Add cover page (one before each set)</label>
+    <p class="hint" id="coverHint"></p>
+    
+    </div>
+    <div class="mkNav"><button type="button" class="small" data-go="2">← Questions</button><button class="main grow" id="build">Preview paper →</button></div>
+  </div>
+
+  <!-- STEP 4 · preview & export -->
+  <div data-step="4">
+    <div class="card stepHead"><h2 class="m0">4. Preview &amp; Export</h2><p class="hint ix23">Live preview below. Swap or edit any question, then download the paper, answer key and solutions.</p></div>
+    <div class="bar"><button type="button" class="small" data-go="3">← Customise</button><button type="button" class="small" data-go="2">Change questions</button><button id="saveDraft" >💾 Save</button><span class="hint grow" id="savedNote"></span></div>
+    <div class="bar"><div class="seg grow" id="tabs"></div><label class="chk m0"><input type="checkbox" id="showAns"> Show answers</label></div>
+    <div class="bar"><span class="hint m0">File type</span><div class="seg grow" id="fmtSeg"><button data-v="docx">Word (.docx)</button><button data-v="pdf">PDF</button><button data-v="png">Image (PNG)</button></div></div>
+    <button id="dlPaper" class="main full ix24">Download paper</button>
     <details class="card mkMore"><summary>More downloads – answer key, solutions, MCQ sheet…</summary>
-      <div class="bar dl" style="margin-top:10px"><button id="dlKey">Download answer key</button><button id="dlOmr">Download MCQ answer sheet</button><button id="dlSol">Download solutions</button><button id="dlMs">Download marking scheme</button><button id="dlBp">Download blueprint</button></div>
+      <div class="bar dl mt10"><button id="dlKey">Download answer key</button><button id="dlOmr">Download MCQ answer sheet</button><button id="dlSol">Download solutions</button><button id="dlMs">Download marking scheme</button><button id="dlBp">Download blueprint</button></div>
       <div class="bar dl hide" id="shBar"><button id="shPaper">Share paper</button><button id="shKey">Share answer key</button><button id="shOmr">Share MCQ sheet</button><button id="shSol">Share solutions</button><button id="shMs">Share marking scheme</button></div>
     </details>
     <div class="bar"><button id="auOpen" class="small">✔ Paper check</button><button id="pubOpen" class="small">📤 Publish for students</button><button id="aiPaper" class="small">Copy for AI solutions</button></div>
     <div class="card hide" id="auBox" aria-live="polite">
     <h2>Paper check <span id="auHead" class="hint"></span></h2>
     <div id="auList"></div>
-    <div class="bar hide" id="auAckBar" style="margin-top:8px"><button class="small" id="auAck">I have checked – allow download anyway</button></div>
+    <div class="bar hide mt8" id="auAckBar"><button class="small" id="auAck">I have checked – allow download anyway</button></div>
   </div>
     <div class="card hide" id="pubBox">
     <h2>Publish for students</h2>
@@ -228,48 +299,17 @@
     <div id="pbOnBox" class="hide">
       <div class="row" id="pbTimeRow"><div><label for="pbMins">Time (minutes)</label><input type="number" id="pbMins" min="1" max="300" value="20"></div><div><label for="pbRes">Score to students</label><select id="pbRes"><option value="instant">Right after they submit</option><option value="later">After I release answers</option></select></div></div>
       <p class="hint hide" id="pbPracHint">Practice: no timer. Students see right and wrong answers after each try and can try again as many times as they like. Their first try comes to you in “Get results”.</p>
-      <p class="hint">MCQs are checked automatically. Other questions show on the phone for students to write in their copy; add those marks later in Class → Enter marks. Each student can submit only once, after logging in with their PIN.</p>
+      <p class="hint">MCQs are checked automatically.</p><details class="more"><summary>More</summary><p class="hint">Other questions show on the phone for students to write in their copy; add those marks later in Class → Enter marks. Each student can submit only once, after logging in with their PIN.</p></details>
     </div></div>
     <div id="pbAnsBox"><label for="pbAns">Answer key &amp; solutions</label>
     <select id="pbAns"><option value="later">Upload now, show after the test (I will switch it on)</option><option value="now">Show to students now</option><option value="no">Don't share answers</option></select>
     <label class="chk"><input type="checkbox" id="pbSol" checked> Include detailed solutions</label></div>
-    <div class="bar" style="margin-top:10px"><button class="main grow" id="pbGo">Publish</button><button id="pbCancel">Cancel</button></div>
+    <div class="bar mt10"><button class="main grow" id="pbGo">Publish</button><button id="pbCancel">Cancel</button></div>
     <p class="status" id="pbStatus" aria-live="polite"></p><div class="bar hide" id="pbDone"></div>
   </div>
     <div class="card hide" id="pngBox" aria-live="polite"></div>
     <p class="status" id="status2" aria-live="polite"></p>
-    <details class="card mkMore" id="layDet"><summary>⚙️ Layout &amp; print – columns, font, size, cover…</summary>
-      <label for="style">Paper style</label>
-    <select id="style"><option value="simple">Simple</option><option value="kcc">Designed (coloured header &amp; footer)</option></select>
-    <div id="kccBox" class="hide">
-      <div class="row">
-        <div><label for="testName">Test name</label><input type="text" id="testName"></div>
-        <div><label for="testNo">Test no.</label><input type="text" id="testNo" placeholder="e.g. 01"></div>
-        <div><label for="chNo">Chapter no.</label><input type="text" id="chNo" placeholder="e.g. 11"></div>
-        <div><label for="chName">Chapter name</label><input type="text" id="chName" placeholder="Auto from ticked chapter"></div>
-      </div>
-      <label for="topics">Topic(s)</label><input type="text" id="topics" placeholder="e.g. Direction Cosines, Shortest Distance">
-    </div>
-    <label style="margin-top:12px">Columns</label>
-    <div class="seg" id="colsSeg"><button data-v="1">One column</button><button data-v="2">Two columns</button></div>
-    <label class="chk"><input type="checkbox" id="instrOn"> Print general instructions</label>
-    <textarea id="instr" class="hide" placeholder="Leave empty for automatic CBSE-style instructions, or type your own, one per line."></textarea>
-    <div class="row" style="margin-top:12px">
-      <div><label for="font">Font</label><select id="font"><option>Cambria</option><option>Times New Roman</option><option>Georgia</option><option>Calibri</option><option>Arial</option></select></div>
-      <div><label for="fsz">Text size</label><select id="fsz"><option value="10">10 pt (compact)</option><option value="10.5">10.5 pt</option><option value="11">11 pt (normal)</option><option value="12">12 pt (large)</option></select></div>
-      <div><label for="margin">Margins</label><select id="margin"><option value="narrow">Narrow (more on a page)</option><option value="normal">Normal</option><option value="wide">Wide</option></select></div>
-    </div>
-    <label style="margin-top:12px">Colours</label>
-    <div class="seg" id="bwSeg"><button data-v="0">Colour</button><button data-v="1">Black &amp; white</button></div>
-    <label style="margin-top:12px">Answer space under each question</label>
-    <div class="seg" id="spSeg"><button data-v="none">None</button><button data-v="small">Small</button><button data-v="medium">Medium</button><button data-v="large">Large</button></div>
-    <div class="seg" id="spStyle" style="margin-top:6px"><button data-v="lines">Ruled lines</button><button data-v="blank">Blank space</button></div>
-    <p class="hint">More space for long-answer questions, none for MCQs. Not printed in the answer key.</p>
-    <label class="chk"><input type="checkbox" id="keepQ"> Keep each question together (leave a gap instead of splitting a question across columns or pages)</label>
-    <label class="chk"><input type="checkbox" id="arOnce"> Assertion–Reason: print the 4 codes once, not under every question</label>
-    <label class="chk"><input type="checkbox" id="coverOn"> Add cover page (one before each set)</label>
-    <p class="hint" id="coverHint"></p>
-    </details>
+    
     <div class="paper" id="paper"></div>
   </div>
 </section>
@@ -277,7 +317,65 @@
 
 <!-- ============ BANK ============ -->
 <main class="wrap hide" id="p-bank">
-<nav class="jump" aria-label="Jump to"><button data-j="bankCount">My questions</button><button data-j="pdfCard">Import PDF / Word</button><button data-j="formTitle">Add one</button><button data-j="bText">Paste many</button></nav>
+<nav class="jump" aria-label="Jump to"><button data-j="qbxTitle">Browse</button><button data-j="bankCount">Count table</button><button data-j="pdfCard">Import PDF / Word</button><button data-j="formTitle">Add one</button><button data-j="bText">Paste many</button></nav>
+<section class="qbx-sec">
+<div class="card qbx" id="qbx">
+  <div class="qbx-head"><h2 id="qbxTitle">Browse questions</h2><span class="qbx-count" id="qbxCount"></span></div>
+  <div class="qbx-top">
+    <button type="button" class="small qbx-treebtn" id="qbxTreeBtn" aria-controls="qbxTree" aria-expanded="false">☰ Chapters</button>
+    <div class="qbx-search"><input type="search" id="lFind" placeholder="Search question, answer, topic…" aria-label="Search questions" autocomplete="off"><button type="button" id="qbxFindX" class="qbx-x hide" aria-label="Clear search">×</button></div>
+    <button type="button" class="small" id="qbxMoreBtn" aria-expanded="false" aria-controls="qbxMore">Filters</button>
+  </div>
+  <div class="qbx-chips" id="qbxChips" role="toolbar" aria-label="Quick filters"></div>
+  <div class="qbx-more hide" id="qbxMore">
+    <div class="row">
+      <select id="lCls" aria-label="Filter class"><option value="">All classes</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select>
+      <select id="lCh" aria-label="Filter chapter"><option value="">All chapters</option></select>
+      <select id="lSec" aria-label="Filter section"><option value="">All sections</option><option value="A">A · MCQ</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select>
+      <select id="lDiff" aria-label="Filter level"><option value="">All levels</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+      <select id="lFd" class="fdsel" data-all="All folders" aria-label="Filter folder"></select>
+      <select id="lTp" aria-label="Filter topic"><option value="">All topics</option></select>
+      <select id="lTag" aria-label="Filter tag"><option value="">All tags</option></select>
+      <select id="lTy" aria-label="Filter typology"><option value="">Any typology</option><option value="R">Remembering &amp; Understanding</option><option value="A">Applying</option><option value="E">Analysing, Evaluating &amp; Creating</option><option value="-">Typology not set</option></select>
+      <select id="lPb" aria-label="Filter Standard / Basic"><option value="">Standard + Basic</option><option value="S">Standard only</option><option value="B">Basic only</option><option value="-">For both</option></select>
+      <select id="lSt" aria-label="Filter status"><option value="">Any status</option><option value="approved">Approved</option><option value="draft">Draft</option><option value="rejected">Rejected</option><option value="archived">Archived</option></select>
+      <select id="lChk" aria-label="Filter checked"><option value="">Checked or not</option><option value="y">Checked ✓</option><option value="n">Not checked yet</option></select>
+    </div>
+    <div class="row qbx-sortrow"><div><label for="qbxSort">Sort by</label><select id="qbxSort"><option value="">Chapter order</option><option value="lv">Level: easy → hard</option><option value="unused">Not used first</option><option value="used">Most used first</option></select></div></div>
+    <div class="bar mt10">
+      <button class="small" id="clearF">Show all</button>
+      <button class="small" id="testShown">Make test from these</button>
+      <button class="small" id="simFind">Find similar pairs</button>
+      <button class="small" id="chkShown">Mark shown as checked ✓</button>
+      <button class="danger small" id="delShown">Delete shown</button>
+    </div>
+    <details class="mt6" id="mvDet"><summary class="hint pointer" id="mvSum">Change shown questions: chapter, class, section, level, folder, topic, tag, status</summary>
+      <div class="row mt6">
+        <input type="text" id="mvCh" list="chapList" placeholder="New chapter name" aria-label="New chapter name">
+        <select id="mvCls" aria-label="New class"><option value="">Same class</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select>
+        <select id="mvSec" aria-label="New section"><option value="">Same section</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select>
+        <select id="mvDiff" aria-label="New level"><option value="">Same level</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+        <select id="mvFd" class="fdsel" data-all="Same folder" aria-label="New folder"></select>
+        <input type="text" id="mvTp" list="tpList" placeholder="New topic" aria-label="New topic">
+        <select id="mvTag" aria-label="Add tag"><option value="">Add no tag</option></select>
+        <select id="mvTy" aria-label="New typology"><option value="">Same typology</option><option value="R">Remembering &amp; Understanding</option><option value="A">Applying</option><option value="E">Analysing, Evaluating &amp; Creating</option></select>
+        <select id="mvPb" aria-label="New Standard / Basic"><option value="">Same Standard / Basic</option><option value="SB">For both</option><option value="S">Standard only (041)</option><option value="B">Basic only (241)</option></select>
+        <select id="mvSt" aria-label="New status"><option value="">Same status</option><option value="approved">Approved</option><option value="draft">Draft</option><option value="rejected">Rejected</option><option value="archived">Archived</option></select>
+      </div>
+      <button class="small mt8" id="mvGo">Apply to shown questions</button>
+    </details>
+  </div>
+  <p class="status" id="lStatus" aria-live="polite"></p>
+  <div id="simBox" class="hide mt8"></div>
+  <div class="qbx-grid">
+    <aside class="qbx-tree" id="qbxTree" aria-label="Books, chapters and topics"></aside>
+    <div class="qbx-main"><div class="qbx-lhead" id="qbxLHead"></div><div class="list qbx-list" id="list"></div></div>
+    <aside class="qbx-prev" id="qbxPrev" aria-label="Question preview"></aside>
+  </div>
+  <div class="qbx-bulk hide" id="qbxBulk" role="region" aria-label="Selected questions"></div>
+</div>
+<div class="qbx-scrim hide" id="qbxScrim"></div>
+</section>
 <section>
   <div class="card" id="pdfCard">
     <h2>Import from PDF or Word</h2>
@@ -289,35 +387,35 @@
     </div>
     <label for="pFile">Choose a PDF or Word (.docx) file</label>
     <input type="file" id="pFile" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-    <p class="hint">Set the Class first. Chapter names are read from the PDF when it has chapter headings; otherwise the name above is used. Works with typed PDFs, one or two columns. Needs internet the first time. Scanned PDFs are read with text recognition (slower; check the text carefully).</p>
-    <div class="aibox" id="pAiBox" style="border:1px solid var(--on-navy-soft);border-radius:10px;padding:8px 10px;margin-top:6px">
-      <label class="chk" style="margin:0"><input type="checkbox" id="pAi" checked> 🤖 Smart read with AI (exact maths, matrices, fractions; sorts questions from theory &amp; answers)</label>
-      <p class="hint" id="pAiNote" style="margin:4px 0 0"></p>
-      <div class="row" id="pAiOpts"><div><label for="pPg">Pages (optional)</label><input type="text" id="pPg" placeholder="all, or e.g. 3-12"></div><div><label>&nbsp;</label><label class="chk" style="margin:0"><input type="checkbox" id="pEx"> Also take solved examples (with solutions)</label></div></div>
-      <button class="small hide" id="pAiStop" type="button" style="margin-top:6px">Stop reading</button>
-      <p class="status" id="pAiMsg" aria-live="polite" style="font-weight:600"></p>
+    <p class="hint">Set the Class first.</p><details class="more"><summary>More</summary><p class="hint">Chapter names are read from the PDF when it has chapter headings; otherwise the name above is used. Works with typed PDFs, one or two columns. Needs internet the first time. Scanned PDFs are read with text recognition (slower; check the text carefully).</p></details>
+    <div class="aibox ix25" id="pAiBox">
+      <label class="chk m0"><input type="checkbox" id="pAi" checked> 🤖 Smart read with AI (exact maths, matrices, fractions; sorts questions from theory &amp; answers)</label>
+      <p class="hint ix26" id="pAiNote"></p>
+      <div class="row" id="pAiOpts"><div><label for="pPg">Pages (optional)</label><input type="text" id="pPg" placeholder="all, or e.g. 3-12"></div><div><label>&nbsp;</label><label class="chk m0"><input type="checkbox" id="pEx"> Also take solved examples (with solutions)</label></div></div>
+      <button class="small hide mt6" id="pAiStop" type="button">Stop reading</button>
+      <p class="status ix27" id="pAiMsg" aria-live="polite"></p>
     </div>
-    <label class="btnfile" style="margin-top:6px"><input type="file" id="pPhoto" accept="image/*" multiple>📷 Photos of a book page or paper</label>
-    <label class="btnfile" style="margin-top:6px"><input type="file" id="pCam" accept="image/*" capture="environment">📷 Take a photo now</label>
+    <label class="btnfile mt6"><input type="file" id="pPhoto" accept="image/*" multiple>📷 Photos of a book page or paper</label>
+    <label class="btnfile mt6"><input type="file" id="pCam" accept="image/*" capture="environment">📷 Take a photo now</label>
     <p class="hint">The app reads the questions from the photos and shows them below to check. Works best with a clear, straight, well-lit photo. Formulas may need fixing.</p>
     <p class="status" id="pStatus" aria-live="polite"></p>
   </div>
   <div class="card hide" id="reviewCard">
     <h2 id="reviewTitle">Check the questions</h2>
-    <p class="hint">Fix the section, options or text if needed, untick anything that isn't a question, then save. Check the preview under each question: that is how the formulas will print. Questions with a formula problem, an unknown MCQ answer or a possible out-of-syllabus topic are saved as Draft, so they never go into a paper until you fix and approve them. With Smart read, the original picture is shown above each question – compare the two.</p>
-    <div class="bar" style="margin-top:8px"><button class="main grow" id="rSave">Save to bank</button><button id="rCancel">Cancel</button></div>
-    <div class="list" id="rList" style="margin-top:8px"></div>
-    <div class="bar" style="margin-top:10px"><button class="main grow" id="rSave2">Save to bank</button></div>
+    <p class="hint">Fix the section, options or text if needed, untick anything that isn't a question, then save.</p><details class="more"><summary>More</summary><p class="hint">Check the preview under each question: that is how the formulas will print. Questions with a formula problem, an unknown MCQ answer or a possible out-of-syllabus topic are saved as Draft, so they never go into a paper until you fix and approve them. With Smart read, the original picture is shown above each question – compare the two.</p></details>
+    <div class="bar mt8"><button class="main grow" id="rSave">Save to bank</button><button id="rCancel">Cancel</button></div>
+    <div class="list mt8" id="rList"></div>
+    <div class="bar mt10"><button class="main grow" id="rSave2">Save to bank</button></div>
   </div>
   <div class="card hide" id="doneCard">
     <h2>Saved</h2>
     <p id="doneText"></p>
     <button class="main full" id="makeOnlyThese">Make a test from only these questions</button>
-    <button class="full" id="makeFromPdf" style="margin-top:6px">Make a test from these chapters (whole bank)</button>
+    <button class="full mt6" id="makeFromPdf">Make a test from these chapters (whole bank)</button>
   </div>
   <div class="card" id="aiCard">
     <h2>AI helper</h2>
-    <p class="hint">Opens ChatGPT, Gemini or Claude on your phone with a ready-made request. Their answer comes back in the app’s format, so you can paste it into “Paste many questions”. Uses your own free account in those apps.</p>
+    <p class="hint">Opens ChatGPT, Gemini or Claude on your phone with a ready-made request.</p><details class="more"><summary>More</summary><p class="hint">Their answer comes back in the app’s format, so you can paste it into “Paste many questions”. Uses your own free account in those apps.</p></details>
     <label for="aiTask">What should the AI do?</label>
     <select id="aiTask"><option value="new">Write new questions</option><option value="pyq">List past CBSE board questions (PYQ)</option><option value="similar">Make questions similar to the one in the form below</option><option value="solve">Solve the question in the form below (with step marks)</option><option value="check">Check the question in the form below</option><option value="photo">Type out a photo / scanned PDF of questions</option></select>
     <div class="row">
@@ -330,9 +428,9 @@
       <div><label for="aiN">How many</label><select id="aiN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
       <div><label for="aiLv">Level</label><select id="aiLv"><option>Mixed</option><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
     </div>
-    <div class="bar" style="margin-top:10px"><button class="main" id="aiGpt">ChatGPT</button><button class="main" id="aiGem">Gemini</button><button class="main" id="aiCla">Claude</button><button id="aiCopy">Copy only</button></div>
+    <div class="bar mt10"><button  id="aiGpt">ChatGPT</button><button  id="aiGem">Gemini</button><button  id="aiCla">Claude</button><button id="aiCopy">Copy only</button></div>
     <p class="status" id="aiStatus"></p>
-    <details id="aiPromptBox"><summary class="hint" style="cursor:pointer" id="aiShow">See the request</summary><textarea id="aiPrompt" readonly style="min-height:120px;margin-top:6px"></textarea></details>
+    <details id="aiPromptBox"><summary class="hint pointer" id="aiShow">See the request</summary><textarea class="ix21" id="aiPrompt" readonly></textarea></details>
   </div>
   <div class="card mform">
     <h2 id="formTitle">Add a question</h2>
@@ -346,15 +444,15 @@
     <div class="row"><div><label for="fTp">Topic</label><input type="text" id="fTp" list="tpList" placeholder="e.g. Types of relations"></div><div><label for="fStp">Subtopic</label><input type="text" id="fStp" list="stpList" placeholder="optional"></div></div>
     <div class="row"><div><label for="fTy">Typology</label><select id="fTy"><option value="">Not set</option><option value="R">Remembering &amp; Understanding</option><option value="A">Applying</option><option value="E">Analysing, Evaluating &amp; Creating</option></select></div><div><label for="fPb">Class X paper</label><select id="fPb"><option value="">Standard + Basic</option><option value="S">Standard only (041)</option><option value="B">Basic only (241)</option></select></div></div>
     <label>Tags</label><div class="chips tagpick" id="fTags"></div>
-    <div class="bar" style="margin-top:6px"><input type="text" id="tagNew" class="grow" placeholder="New tag" aria-label="New tag"><button class="small" id="tagAdd" type="button">Add tag</button></div>
+    <div class="bar mt6"><input type="text" id="tagNew" class="grow" placeholder="New tag" aria-label="New tag"><button class="small" id="tagAdd" type="button">Add tag</button></div>
     <label for="fSt">Status</label><select id="fSt"><option value="approved">Approved (used in papers)</option><option value="draft">Draft (check later, not used in papers)</option><option value="rejected">Rejected (kept, never used)</option><option value="archived">Archived (put away, never used)</option></select>
     <label class="chk"><input type="checkbox" id="fChk"> Checked ✓ (I have proofread this question and its answer)</label>
     <label for="fQ">Question (use Enter for new lines)</label><textarea id="fQ"></textarea>
-    <div class="bar" style="margin:4px 0"><label class="btnfile"><input type="file" id="fOcr" accept="image/*">📷 Type it from a photo</label><span class="hint grow" id="fOcrSt"></span></div>
+    <div class="bar ix28"><label class="btnfile"><input type="file" id="fOcr" accept="image/*">📷 Type it from a photo</label><span class="hint grow" id="fOcrSt"></span></div>
     <div id="fTools"><div id="fBar"></div><div class="mprev hide" id="fPrev" aria-live="polite"></div></div>
-    <p class="hint" style="margin-top:2px">Maths: tap a key above, or type LaTeX between $ signs, e.g. <code>$x^2$</code>, <code>$\frac{1}{2}$</code>. The keys work in every box of this form.</p>
+    <p class="hint mt2">Maths: tap a key above, or type LaTeX between $ signs, e.g. <code>$x^2$</code>, <code>$\frac{1}{2}$</code>. The keys work in every box of this form.</p>
     <label for="fImg">Figure / diagram (optional)</label><input type="file" id="fImg" accept="image/*">
-    <div class="figbox hide" id="fImgBox"><img id="fImgPrev" alt="Figure preview"><div class="bar"><select id="fImgSize" aria-label="Figure size" style="width:auto"><option value="4">Small figure</option><option value="6">Medium figure</option><option value="8">Large figure</option></select><button class="small" id="fImgDel">Remove figure</button></div></div>
+    <div class="figbox hide" id="fImgBox"><img id="fImgPrev" alt="Figure preview"><div class="bar"><select class="wauto" id="fImgSize" aria-label="Figure size"><option value="4">Small figure</option><option value="6">Medium figure</option><option value="8">Large figure</option></select><button class="danger small" id="fImgDel">Remove figure</button></div></div>
     <div id="mcqBox">
       <label class="chk"><input type="checkbox" id="fAr"> Assertion–Reason (standard 4 options)</label>
       <div class="row"><input type="text" id="fO0" placeholder="Option (a)" aria-label="Option a"><input type="text" id="fO1" placeholder="Option (b)" aria-label="Option b"><input type="text" id="fO2" placeholder="Option (c)" aria-label="Option c"><input type="text" id="fO3" placeholder="Option (d)" aria-label="Option d"></div>
@@ -362,16 +460,16 @@
     </div>
     <label for="fAns">Answer</label><input type="text" id="fAns">
     <label for="fSol">Solution / working (optional)</label><textarea id="fSol"></textarea>
-    <div class="bar" style="margin:6px 0 0"><span class="hint" style="margin:0">Step marks at the end of a line:</span><button class="small" type="button" data-sm="[½]">+ [½]</button><button class="small" type="button" data-sm="[1]">+ [1]</button><button class="small" type="button" data-sm="[2]">+ [2]</button><span class="hint grow" id="smTot" style="margin:0"></span></div>
+    <div class="bar ix29"><span class="hint m0">Step marks at the end of a line:</span><button class="small" type="button" data-sm="[½]">+ [½]</button><button class="small" type="button" data-sm="[1]">+ [1]</button><button class="small" type="button" data-sm="[2]">+ [2]</button><span class="hint grow m0" id="smTot"></span></div>
     <div id="orBox">
-      <button class="small" type="button" id="caseTpl" style="margin-top:10px">Insert case study parts (i) (ii) (iii)</button>
-      <details id="orDet" style="margin-top:10px"><summary style="font-weight:600;cursor:pointer">OR question (internal choice, optional)</summary>
-        <label for="fOrQ">OR question</label><textarea id="fOrQ" style="min-height:70px"></textarea>
+      <button class="small mt10" type="button" id="caseTpl">Insert case study parts (i) (ii) (iii)</button>
+      <details class="mt10" id="orDet"><summary class="pointer fw6">OR question (internal choice, optional)</summary>
+        <label for="fOrQ">OR question</label><textarea class="ix30" id="fOrQ"></textarea>
         <label for="fOrAns">OR answer</label><input type="text" id="fOrAns">
-        <label for="fOrSol">OR solution (optional)</label><textarea id="fOrSol" style="min-height:60px"></textarea>
+        <label for="fOrSol">OR solution (optional)</label><textarea class="ix31" id="fOrSol"></textarea>
       </details>
     </div>
-    <div class="bar" style="margin-top:12px"><button class="main grow" id="fSave">Save to bank</button><button id="fClear">Clear</button></div>
+    <div class="bar mt12"><button class="main grow" id="fSave">Save to bank</button><button id="fClear" class="danger">Clear</button></div>
     <p class="status" id="fStatus"></p>
   </div>
   <div class="card">
@@ -395,8 +493,8 @@ Topic: Nature of roots
 Tags: HOTS, Most Expected
 Level: Hard</pre>
     <p class="hint">Topic, Tags and Level lines are optional, one set under each question.</p>
-    <textarea id="bText" style="min-height:160px"></textarea>
-    <button class="main full" id="bAdd" style="margin-top:10px">Check &amp; add to bank</button>
+    <textarea class="ix32" id="bText"></textarea>
+    <button class="main full mt10" id="bAdd">Check &amp; add to bank</button>
     <p class="status" id="bStatus"></p>
     <p class="hint">Tip: ask Claude or any AI to “write 10 questions in the Q: / (a) (b) (c) (d) / Ans: / Sol: format, with maths in LaTeX between $ signs”, then paste the reply here.</p>
   </div>
@@ -406,104 +504,61 @@ Level: Hard</pre>
     <h2>Folders</h2>
     <p class="hint">Keep NCERT, Exemplar, PYQ and other material separate. Tap a folder to see its questions.</p>
     <div class="chips" id="fdChips"></div>
-    <div class="bar" style="margin-top:8px"><input type="text" id="fdNew" class="grow" placeholder="New folder name, e.g. RD Sharma" aria-label="New folder name"><button class="small" id="fdAdd">Add folder</button></div>
+    <div class="bar mt8"><input type="text" id="fdNew" class="grow" placeholder="New folder name, e.g. RD Sharma" aria-label="New folder name"><button class="small" id="fdAdd">Add folder</button></div>
   </div>
   <div class="card">
     <h2 id="bankCount">Your bank</h2>
     <p class="hint">Chapter-wise and section-wise count. Tap a number to see those questions.</p>
     <div class="scroll"><table class="ov" id="overview"></table></div>
   </div>
-  <div class="card">
-    <h2>Find &amp; manage</h2>
-    <div class="row">
-      <select id="lCls" aria-label="Filter class"><option value="">All classes</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select>
-      <select id="lCh" aria-label="Filter chapter"><option value="">All chapters</option></select>
-      <select id="lSec" aria-label="Filter section"><option value="">All sections</option><option value="A">A · MCQ</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select>
-      <select id="lDiff" aria-label="Filter level"><option value="">All levels</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
-      <select id="lFd" class="fdsel" data-all="All folders" aria-label="Filter folder"></select>
-      <select id="lTp" aria-label="Filter topic"><option value="">All topics</option></select>
-      <select id="lTag" aria-label="Filter tag"><option value="">All tags</option></select>
-      <select id="lTy" aria-label="Filter typology"><option value="">Any typology</option><option value="R">Remembering &amp; Understanding</option><option value="A">Applying</option><option value="E">Analysing, Evaluating &amp; Creating</option><option value="-">Typology not set</option></select>
-      <select id="lPb" aria-label="Filter Standard / Basic"><option value="">Standard + Basic</option><option value="S">Standard only</option><option value="B">Basic only</option><option value="-">For both</option></select>
-      <select id="lSt" aria-label="Filter status"><option value="">Any status</option><option value="approved">Approved</option><option value="draft">Draft</option><option value="rejected">Rejected</option><option value="archived">Archived</option></select>
-      <select id="lChk" aria-label="Filter checked"><option value="">Checked or not</option><option value="y">Checked ✓</option><option value="n">Not checked yet</option></select>
-    </div>
-    <input type="text" id="lFind" placeholder="Search questions" aria-label="Search questions" style="margin-top:8px">
-    <div class="bar" style="margin-top:10px">
-      <button class="small" id="clearF">Show all</button>
-      <button class="small" id="testShown">Make test from these</button>
-      <button class="small" id="simFind">Find similar questions</button>
-      <button class="small" id="chkShown">Mark shown as checked ✓</button>
-      <button class="small" id="delShown">Delete shown</button>
-    </div>
-    <details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Change shown questions: chapter, class, section, level, folder, topic, tag, status</summary>
-      <div class="row" style="margin-top:6px">
-        <input type="text" id="mvCh" list="chapList" placeholder="New chapter name" aria-label="New chapter name">
-        <select id="mvCls" aria-label="New class"><option value="">Same class</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select>
-        <select id="mvSec" aria-label="New section"><option value="">Same section</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select>
-        <select id="mvDiff" aria-label="New level"><option value="">Same level</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
-        <select id="mvFd" class="fdsel" data-all="Same folder" aria-label="New folder"></select>
-        <input type="text" id="mvTp" list="tpList" placeholder="New topic" aria-label="New topic">
-        <select id="mvTag" aria-label="Add tag"><option value="">Add no tag</option></select>
-        <select id="mvTy" aria-label="New typology"><option value="">Same typology</option><option value="R">Remembering &amp; Understanding</option><option value="A">Applying</option><option value="E">Analysing, Evaluating &amp; Creating</option></select>
-        <select id="mvPb" aria-label="New Standard / Basic"><option value="">Same Standard / Basic</option><option value="SB">For both</option><option value="S">Standard only (041)</option><option value="B">Basic only (241)</option></select>
-        <select id="mvSt" aria-label="New status"><option value="">Same status</option><option value="approved">Approved</option><option value="draft">Draft</option><option value="rejected">Rejected</option><option value="archived">Archived</option></select>
-      </div>
-      <button class="small" id="mvGo" style="margin-top:8px">Apply to shown questions</button>
-    </details>
-    <p class="status" id="lStatus" aria-live="polite"></p>
-    <div id="simBox" class="hide" style="margin-top:8px"></div>
-    <p class="hint">“Must use” questions always go into the next paper (Set A).</p>
-  </div>
-  <div class="list" id="list"></div>
 </section>
 </main>
 
 <!-- ============ SETUP ============ -->
 <main class="wrap one hide" id="p-papers">
-<section style="max-width:760px">
+<section class="ix33">
   <div class="card" id="spCard">
     <h2>Student portal</h2>
     <p class="hint">What you publish here, students see on their phones with the student link. Answers show only when you switch them on.</p>
-    <div id="spNeed" class="warnc" style="padding:10px;border-radius:10px;margin-top:8px">First turn on cloud backup and log in: Settings → Cloud backup (Firebase).</div>
+    <div id="spNeed" class="warnc ix34">First turn on cloud backup and log in: Settings → Cloud backup (Firebase).</div>
     <div id="spBody" class="hide">
-      <div class="bar" style="margin-top:8px"><button class="main" id="spShare">Share student link on WhatsApp</button><button class="small" id="spCopy">Copy link</button></div>
-      <details style="margin-top:8px" id="nbDet"><summary style="font-weight:600;cursor:pointer">Notice board <span id="nbCount"></span></summary>
+      <div class="bar mt8"><button class="main" id="spShare">Share student link on WhatsApp</button><button class="small" id="spCopy">Copy link</button></div>
+      <details class="mt8" id="nbDet"><summary class="pointer fw6">Notice board <span id="nbCount"></span></summary>
         <p class="hint">Students see these at the top of their page after logging in. A notice goes away by itself after its last date.</p>
-        <label for="nbText">Notice</label><textarea id="nbText" style="min-height:70px" placeholder="e.g. Sunday 7 Dec: extra class 9 am to 11 am"></textarea>
+        <label for="nbText">Notice</label><textarea class="ix30" id="nbText" placeholder="e.g. Sunday 7 Dec: extra class 9 am to 11 am"></textarea>
         <div class="row"><div><label for="nbCls">For</label><select id="nbCls"><option value="">All classes</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select></div><div><label for="nbBatch">Batch (optional)</label><input type="text" id="nbBatch" list="batchList" placeholder="All batches"></div><div><label for="nbUntil">Show until</label><input type="date" id="nbUntil"></div></div>
-        <div class="bar" style="margin-top:8px"><button class="main grow" id="nbPost">Post notice</button></div>
+        <div class="bar mt8"><button class="main grow" id="nbPost">Post notice</button></div>
         <p class="status" id="nbStatus" aria-live="polite"></p>
         <div class="list" id="nbList"></div>
       </details>
-      <details style="margin-top:8px" id="rpDet"><summary style="font-weight:600;cursor:pointer">Report cards for students</summary>
+      <details class="mt8" id="rpDet"><summary class="pointer fw6">Report cards for students</summary>
         <p class="hint">Each student sees only their own report card after logging in: test marks, rank, class average, attendance (month by month), chapter-wise strength and topics to practise. It can be saved as PDF.</p>
         <label class="chk"><input type="checkbox" id="rpAuto"> Update report cards by themselves after marks or attendance change</label>
         <label class="chk"><input type="checkbox" id="rpFee"> Also show fees paid / pending on the report card</label>
-        <button class="main full" id="rpGo" style="margin-top:6px">Update all report cards now</button>
+        <button class="main full mt6" id="rpGo">Update all report cards now</button>
         <p class="status" id="rpStatus" aria-live="polite"></p>
       </details>
-      <details style="margin-top:8px" id="vdDet"><summary style="font-weight:600;cursor:pointer">YouTube videos</summary>
+      <details class="mt8" id="vdDet"><summary class="pointer fw6">YouTube videos</summary>
         <p class="hint">Paste the link of a video or a playlist from YouTube (Share → Copy link). Students of that class see it with its chapter and can watch it inside their page.</p>
         <label for="vdUrl">YouTube link</label><input type="text" id="vdUrl" inputmode="url" placeholder="https://youtu.be/…">
         <label for="vdTitle">Title</label><input type="text" id="vdTitle" placeholder="e.g. Quadratic Equations – Part 1">
         <div class="row"><div><label for="vdCls">Class</label><select id="vdCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="vdCh">Chapter</label><select id="vdCh"></select></div></div>
-        <button class="main full" id="vdGo" style="margin-top:8px">Add video</button>
+        <button class="main full mt8" id="vdGo">Add video</button>
       </details>
-      <details style="margin-top:8px"><summary style="font-weight:600;cursor:pointer">Upload a PDF or photo for students</summary>
+      <details class="mt8"><summary class="pointer fw6">Upload a PDF or photo for students</summary>
         <label for="spTitle">Title</label><input type="text" id="spTitle" placeholder="e.g. Chapter 4 notes">
         <div class="row"><div><label for="spCls">Class</label><select id="spCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="spBatch">Batch (optional)</label><input type="text" id="spBatch" list="batchList" placeholder="All batches"></div></div>
         <label for="spNote">Note for students (optional)</label><input type="text" id="spNote" placeholder="e.g. Solve by Monday">
         <label for="spFile">File (PDF up to 8 MB, or a photo)</label><input type="file" id="spFile" accept="application/pdf,.pdf,image/*">
-        <button class="main full" id="spUpGo" style="margin-top:8px">Publish this file</button>
+        <button class="main full mt8" id="spUpGo">Publish this file</button>
       </details>
       <p class="status" id="spStatus" aria-live="polite"></p><div class="bar hide" id="spDone"></div>
-      <div class="bar" style="margin:10px 0 4px"><b class="grow">Published</b><button class="small" id="spReload">Refresh</button></div>
+      <div class="bar ix35"><b class="grow">Published</b><button class="small" id="spReload">Refresh</button></div>
       <div class="list" id="spList"></div>
-      <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Rules for the student portal (paste once in Firebase)</summary>
+      <details class="mt10"><summary class="hint pointer">Rules for the student portal (paste once in Firebase)</summary>
         <p class="hint">Firebase → Firestore Database → Rules: remove everything, paste these, tap Publish. Only your Google ID can publish; students can only read.</p>
-        <textarea id="spRules" readonly style="min-height:200px;font:12px monospace"></textarea>
-        <button class="small" id="spRulesCopy" style="margin-top:6px">Copy rules</button>
+        <textarea class="ix36" id="spRules" readonly></textarea>
+        <button class="small mt6" id="spRulesCopy">Copy rules</button>
       </details>
     </div>
   </div>
@@ -512,12 +567,12 @@ Level: Hard</pre>
     <p class="hint">Ready-made papers kept as they are: CBSE previous years, sample papers, mock tests, pre-boards. Keep the answers / marking scheme with each one.</p>
     <div class="ftabs" id="lbTabs" role="tablist" aria-label="Paper folders"></div>
     <div class="row"><select id="lbCls" aria-label="Class"><option value="">All classes</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select><select id="lbFolder" aria-label="Folder" class="hide"></select></div>
-    <details style="margin-top:8px" id="lbAddDet"><summary style="font-weight:600;cursor:pointer">Add a paper</summary>
+    <details class="mt8" id="lbAddDet"><summary class="pointer fw6">Add a paper</summary>
       <label for="lbTitle">Title</label><input type="text" id="lbTitle" placeholder="e.g. CBSE 2025 Standard – 30/1/1">
       <div class="row"><div><label for="lbFold">Folder</label><select id="lbFold"></select></div><div><label for="lbC">Class</label><select id="lbC"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="lbYear">Year</label><input type="text" id="lbYear" inputmode="numeric" placeholder="2025"></div></div>
       <label for="lbQ">Question paper (PDF)</label><input type="file" id="lbQ" accept="application/pdf,.pdf">
       <label for="lbA">Answers / marking scheme (PDF, optional)</label><input type="file" id="lbA" accept="application/pdf,.pdf">
-      <button class="main full" id="lbSave" style="margin-top:8px">Save in library</button>
+      <button class="main full mt8" id="lbSave">Save in library</button>
     </details>
     <p class="status" id="lbStatus" aria-live="polite"></p><div class="bar hide" id="lbDone"></div>
     <div class="list" id="lbList"></div>
@@ -525,8 +580,8 @@ Level: Hard</pre>
   <div class="card">
     <h2>My papers</h2>
     <p class="hint">Papers are saved here automatically when you download or share them. Use “Save as draft” to keep an unfinished paper.</p>
-    <div class="seg" id="pFilter" style="margin-top:10px"><button data-v="all">All</button><button data-v="draft">Drafts</button><button data-v="done">Generated</button><button data-v="arch">Archived</button></div>
-    <input type="text" id="pFind" placeholder="Search by name" aria-label="Search papers" style="margin-top:8px">
+    <div class="seg mt10" id="pFilter"><button data-v="all">All</button><button data-v="draft">Drafts</button><button data-v="done">Generated</button><button data-v="arch">Archived</button></div>
+    <input class="mt8" type="text" id="pFind" placeholder="Search by name" aria-label="Search papers">
   </div>
   <div class="list" id="pList"></div>
 </section>
@@ -535,17 +590,18 @@ Level: Hard</pre>
 <!-- ============ STUDENTS, MARKS, RESULTS, ANALYSIS ============ -->
 <main class="wrap one hide" id="p-stud">
 <section class="home">
-  <div class="card" id="sesCard" style="padding:10px 14px;margin-bottom:12px">
-    <div class="bar"><span class="grow">Session <b id="sesNow"></b></span><select id="sesView" aria-label="Session to view" style="width:auto"></select><button class="small" id="sesNew">Start new session</button></div>
-    <p class="status hide" id="sesRo" style="margin:6px 0 0"></p>
-    <div id="sesBox" class="hide" style="margin-top:8px">
+  <div class="card ix37" id="sesCard">
+    <div class="bar"><span class="grow">Session <b id="sesNow"></b></span><select class="wauto" id="sesView" aria-label="Session to view"></select><button class="danger small" id="sesNew">Start new session</button></div>
+    <p class="status hide ix29" id="sesRo"></p>
+    <div id="sesBox" class="hide mt8">
       <label for="sesName">New session</label><input type="text" id="sesName" placeholder="e.g. 2027-28">
       <label class="chk"><input type="checkbox" id="sesPromote" checked> Move students up one class (IX→X, X→XI, XI→XII). Class XII students are marked as left (passed out).</label>
-      <p class="hint">All marks, attendance, fees received, homework and syllabus progress of this session are kept safely: pick the old session in the box above any time to see them (read only). The new session starts with empty marks and attendance. Students, question bank, papers and timetable stay.</p>
+      <p class="hint">All marks, attendance, fees received, homework and syllabus progress of this session are kept safely: pick the old session in the box above any time to see them (read only).</p><details class="more"><summary>More</summary><p class="hint">The new session starts with empty marks and attendance. Students, question bank, papers and timetable stay.</p></details>
       <div class="bar"><button class="main grow" id="sesGo">Start new session</button><button id="sesCancel">Cancel</button></div>
     </div>
   </div>
-  <div class="seg" id="stTabs" style="margin-bottom:12px"><button data-v="list" class="on">Students</button><button data-v="att">Attendance</button><button data-v="marks">Enter marks</button><button data-v="res">Results</button><button data-v="ana">Analysis</button><button data-v="plan">Planner</button><button data-v="fees">Fees</button></div>
+  <div class="seg mb12" id="stTabs"><button data-v="list" class="on">Students</button><button data-v="att">Attendance</button><button data-v="marks">Marks</button><button data-v="fees">Fees</button></div>
+  <div class="seg hide" id="stSub" role="tablist"></div>
 
   <div id="st-list">
     <div class="twocol">
@@ -562,38 +618,38 @@ Level: Hard</pre>
           <div><label for="sDob">Date of birth</label><input type="date" id="sDob"></div>
           <div><label for="sAadhaar">Aadhaar no.</label><input type="text" id="sAadhaar" inputmode="numeric" maxlength="14" placeholder="12 digits, optional" autocomplete="off"></div>
         </div>
-        <p class="hint" style="margin-top:2px">Aadhaar stays only on your phone and your private cloud backup; it is never sent to the student page. Lists show only the last 4 digits.</p>
+        <p class="hint mt2">Aadhaar stays only on your phone and your private cloud backup; it is never sent to the student page. Lists show only the last 4 digits.</p>
         <label for="sNote">Note (optional)</label><input type="text" id="sNote" placeholder="e.g. school name, admission date">
         <label>Photo (optional)</label>
-        <div class="photorow"><div class="avatar big" id="sPhotoPrev" aria-hidden="true"></div><div class="bar" style="margin:0"><label class="btnfile"><input type="file" id="sCam" accept="image/*" capture="user">📷 Camera</label><label class="btnfile"><input type="file" id="sPhoto" accept="image/*">Gallery</label><button type="button" class="small hide" id="sPhotoDel">Remove photo</button></div></div>
-        <div class="bar" style="margin-top:10px"><button class="main grow" id="sSave">Save student</button><button id="sClear">Clear</button></div>
+        <div class="photorow"><div class="avatar big" id="sPhotoPrev" aria-hidden="true"></div><div class="bar m0"><label class="btnfile"><input type="file" id="sCam" accept="image/*" capture="user">📷 Camera</label><label class="btnfile"><input type="file" id="sPhoto" accept="image/*">Gallery</label><button type="button" class="danger small hide" id="sPhotoDel">Remove photo</button></div></div>
+        <div class="bar mt10"><button class="main grow" id="sSave">Save student</button><button id="sClear" class="danger">Clear</button></div>
         <p class="status" id="sStatus"></p>
       </div>
       <div class="card">
         <h2>Add many at once</h2>
         <p class="hint">One student per line: <b>Roll, Name, Phone, Board roll no.</b> (phone and board roll optional). You can copy the columns from Excel or WhatsApp.</p>
-        <div class="row" style="margin-top:6px">
+        <div class="row mt6">
           <div><label for="smCls">Class</label><select id="smCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div>
           <div><label for="smBatch">Batch</label><input type="text" id="smBatch" list="batchList"></div>
         </div>
-        <label class="btnfile" style="margin-top:8px"><input type="file" id="smFile" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">Import list from Excel / CSV file</label>
-        <textarea id="smText" style="margin-top:8px" placeholder="1, Aman Kumar, 9876543210&#10;2, Priya Sharma"></textarea>
-        <button class="main full" id="smAdd" style="margin-top:8px">Add all</button>
+        <label class="btnfile mt8"><input type="file" id="smFile" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">Import list from Excel / CSV file</label>
+        <textarea class="mt8" id="smText" placeholder="1, Aman Kumar, 9876543210&#10;2, Priya Sharma"></textarea>
+        <button class="main full mt8" id="smAdd">Add all</button>
         <p class="status" id="smStatus"></p>
       </div>
     </div>
-    <div class="card" style="margin-top:14px">
+    <div class="card mt14">
       <h2 id="stCount">Students</h2>
       <div class="row">
         <select id="slCls" aria-label="Filter class"><option value="">All classes</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select>
         <select id="slBatch" aria-label="Filter batch"><option value="">All batches</option></select>
       </div>
-      <div class="bar" style="margin-top:8px"><input type="text" id="slFind" class="grow" placeholder="Search name, roll or phone" aria-label="Search students"><label class="chk" style="margin:0"><input type="checkbox" id="slArch"> Show left students</label></div>
+      <div class="bar mt8"><input type="text" id="slFind" class="grow" placeholder="Search name, roll or phone" aria-label="Search students"><label class="chk m0"><input type="checkbox" id="slArch"> Show left students</label></div>
       <div class="list" id="slList"></div>
     </div>
-    <div class="card" id="pinCard" style="margin-top:14px">
+    <div class="card mt14" id="pinCard">
       <h2>Student login (PINs)</h2>
-      <p class="hint">Every student gets a 6-character PIN (letters and numbers, e.g. 7KQ4MX). On the student page they log in with Class, Roll no. and PIN, and see only their own class. Students need a roll number. Cloud backup must be on.</p>
+      <p class="hint">Every student gets a 6-character PIN (letters and numbers, e.g.</p><details class="more"><summary>More</summary><p class="hint">7KQ4MX). On the student page they log in with Class, Roll no. and PIN, and see only their own class. Students need a roll number. Cloud backup must be on.</p></details>
       <p class="total" id="pinInfo"></p>
       <div class="bar"><button class="main" id="pinMake">Make PINs &amp; upload</button><button class="small hide" id="pinUpg">Upgrade old PINs</button><button class="small" id="pinCopy">Copy PIN list</button></div>
       <p class="status" id="spinStatus" aria-live="polite"></p>
@@ -614,23 +670,23 @@ Level: Hard</pre>
         <div><label for="mtBatch">Batch</label><select id="mtBatch"><option value="">All batches</option></select></div>
         <div><label for="mtDate">Date</label><input type="text" id="mtDate" placeholder="e.g. 05-12-2026"></div>
       </div>
-      <button class="main full" id="mtOpen" style="margin-top:10px">Open marks sheet</button>
+      <button class="main full mt10" id="mtOpen">Open marks sheet</button>
       <p class="status" id="mtStatus"></p>
     </div>
     <div class="card hide" id="qbBox">
       <h2>Question list <span id="qbFor" class="hint"></span></h2>
-      <p class="hint">Tell the app each question's marks and chapter. Then type marks question-wise to get chapter-wise, section-wise and question-wise analysis, and the list of students to re-teach.</p>
+      <p class="hint">Tell the app each question's marks and chapter.</p><details class="more"><summary>More</summary><p class="hint">Then type marks question-wise to get chapter-wise, section-wise and question-wise analysis, and the list of students to re-teach.</p></details>
       <label for="qbPat">Paper pattern</label>
       <select id="qbPat"><option value="cbse80">CBSE board pattern – 80 marks, 38 questions</option><option value="custom">Make my own</option></select>
-      <div id="qbCustom" class="hide" style="margin-top:6px"><p class="hint">One line per section: how many questions and marks for each.</p><div id="qbRows"></div><button class="small" id="qbAddRow">+ Add a section</button></div>
-      <button class="small main" id="qbMake" style="margin-top:8px">Make the question list</button>
-      <div id="qbRange" class="hide" style="margin-top:10px;background:var(--cream);border-radius:10px;padding:8px">
+      <div id="qbCustom" class="hide mt6"><p class="hint">One line per section: how many questions and marks for each.</p><div id="qbRows"></div><button class="small" id="qbAddRow">+ Add a section</button></div>
+      <button class="small main mt8" id="qbMake">Make the question list</button>
+      <div id="qbRange" class="hide ix38">
         <b>Quick fill:</b> set one chapter for many questions at once
         <div class="row"><div><label for="qbFrom">From Q</label><input type="number" id="qbFrom" min="1"></div><div><label for="qbTo">To Q</label><input type="number" id="qbTo" min="1"></div><div><label for="qbRCh">Chapter</label><select id="qbRCh"></select></div></div>
-        <button class="small" id="qbRGo" style="margin-top:6px">Set chapter</button>
+        <button class="small mt6" id="qbRGo">Set chapter</button>
       </div>
-      <div id="qbList" style="margin-top:8px"></div>
-      <div class="bar" style="margin-top:8px"><button class="main grow" id="qbSave">Save question list</button><button id="qbCancel">Cancel</button></div>
+      <div class="mt8" id="qbList"></div>
+      <div class="bar mt8"><button class="grow" id="qbSave">Save question list</button><button id="qbCancel">Cancel</button></div>
       <p class="status" id="qbStatus" aria-live="polite"></p>
     </div>
     <div class="card hide" id="mtSheet">
@@ -638,13 +694,13 @@ Level: Hard</pre>
       <div class="seg" id="mtMode"><button data-v="total">Total marks only</button><button data-v="qw">Question-wise</button></div>
       <p class="hint" id="mtHint"></p>
       <div class="bar"><button class="small" id="qbOpen"></button><button class="small hide" id="mtLibOpen">Open question paper</button></div>
-      <div id="mtBody" style="margin-top:8px"></div>
-      <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Paste marks from Excel / WhatsApp</summary>
+      <div class="mt8" id="mtBody"></div>
+      <details class="mt10"><summary class="hint pointer">Paste marks from Excel / WhatsApp</summary>
         <p class="hint">One student per line: <b>Roll, Marks</b> — or for question-wise: <b>Roll, Q1, Q2, Q3 …</b>. Write <b>AB</b> for absent.</p>
         <textarea id="mtPaste" placeholder="1, 18&#10;2, 15&#10;3, AB"></textarea>
-        <button class="small" id="mtPasteGo" style="margin-top:6px">Fill marks</button>
+        <button class="small mt6" id="mtPasteGo">Fill marks</button>
       </details>
-      <div class="bar" style="margin-top:10px"><label class="btnfile"><input type="file" id="mtFile" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">Import from Excel / CSV file</label><button type="button" class="small" id="mtTpl">Download blank sheet (Excel)</button></div>
+      <div class="bar mt10"><label class="btnfile"><input type="file" id="mtFile" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">Import from Excel / CSV file</label><button type="button" class="small" id="mtTpl">Download blank sheet (Excel)</button></div>
       <p class="hint">Tip: download the blank sheet, fill it in Excel or Google Sheets, then import it here. Files from Google Sheets: File → Download → .xlsx or .csv.</p>
       <div id="mtMap" class="mtmap"></div>
       <p class="status" id="mtSaved"></p>
@@ -657,28 +713,28 @@ Level: Hard</pre>
       <p class="hint">One WhatsApp message per student: attendance of the month, tests of the month and fees. Tap WhatsApp – the message is ready, you only press Send.</p>
       <div class="row"><div><label for="mrMonth">Month</label><input type="month" id="mrMonth"></div><div><label for="mrCls">Class</label><select id="mrCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="mrBatch">Batch</label><select id="mrBatch"><option value="">All batches</option></select></div></div>
       <label class="chk"><input type="checkbox" id="mrFee" checked> Include fees</label>
-      <div class="list" id="mrList" style="margin-top:8px"></div>
+      <div class="list mt8" id="mrList"></div>
     </div>
     <div class="card">
       <h2>Result sheet</h2>
       <select id="rsTest" aria-label="Test"></select>
-      <div class="tiles" id="rsTiles" style="margin-top:10px"></div>
+      <div class="tiles mt10" id="rsTiles"></div>
       <div class="scroll"><table class="ov rs" id="rsTable"></table></div>
-      <div class="bar" style="margin-top:10px"><button id="rsPdf">PDF / print</button><button id="rsCsv">Excel (CSV)</button><button id="rsShare">Share on WhatsApp</button><button id="rsDel" class="small">Delete this result</button></div>
+      <div class="bar mt10"><button id="rsPdf">PDF / print</button><button id="rsCsv">Excel (CSV)</button><button id="rsShare">Share on WhatsApp</button><button id="rsDel" class="danger small">Delete this result</button></div>
       <p class="status" id="rsStatus"></p>
     </div>
   </div>
 
   <div id="st-ana" class="hide">
-    <div class="seg" id="anTabs" style="margin-bottom:10px"><button data-v="test" class="on">One test</button><button data-v="stu">One student</button></div>
+    <div class="seg mb10" id="anTabs"><button data-v="test" class="on">One test</button><button data-v="stu">One student</button></div>
     <div class="card" id="anTest">
       <select id="anTestSel" aria-label="Test"></select>
-      <div id="anTestBody" style="margin-top:10px"></div>
+      <div class="mt10" id="anTestBody"></div>
     </div>
     <div class="card hide" id="anStu">
       <div class="row"><select id="anCls" aria-label="Class"><option value="IX">Class IX</option><option value="X" selected>Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select><select id="anStuSel" aria-label="Student"></select></div>
-      <div id="anStuBody" style="margin-top:10px"></div>
-      <button class="main full" id="anReport" style="margin-top:10px">Report card (PDF / print)</button>
+      <div class="mt10" id="anStuBody"></div>
+      <button class="main full mt10" id="anReport">Report card (PDF / print)</button>
     </div>
   </div>
   <div id="st-att" class="hide">
@@ -690,16 +746,16 @@ Level: Hard</pre>
         <div><label for="atDate">Date</label><input type="date" id="atDate"></div>
         <div><label>&nbsp;</label><div class="seg"><button id="atAllP" type="button">All present</button></div></div>
       </div>
-      <p class="hint">Tap a name to mark absent; tap again for present. Nothing is recorded until you tap “Mark attendance”.</p>
+      <p class="hint">Everyone is present unless you tap a name (tap again to undo). Then tap the green save button below – if nobody is absent, it is just one tap.</p>
       <div class="attgrid" id="atList"></div>
       <p class="total" id="atSum"></p>
-      <div class="bar" style="margin-top:8px"><button id="atMark" type="button" style="flex:1;min-height:48px;font-size:16px;font-weight:700">✓ Mark attendance</button><button id="atUndo" type="button" class="small hide">Cancel changes</button><button id="atShare" type="button" class="small hide">Share summary</button></div>
+      <div class="bar mt8"><button class="ix39" id="atMark" type="button">✓ Mark attendance</button><button id="atUndo" type="button" class="small hide">Cancel changes</button><button id="atShare" type="button" class="small hide">Share summary</button></div>
       <div class="bar" id="atAbBar"></div>
-      <div class="list hide" id="atAbList" style="margin-top:8px"></div>
+      <div class="list hide mt8" id="atAbList"></div>
     </div>
     <div class="card">
       <h2>Monthly attendance</h2>
-      <div class="row"><div><label for="atMonth">Month</label><input type="month" id="atMonth"></div><div><label>&nbsp;</label><div class="bar" style="margin:0"><button class="small" id="atCsv">Excel (CSV)</button><button class="small" id="atPdf">PDF / print</button></div></div></div>
+      <div class="row"><div><label for="atMonth">Month</label><input type="month" id="atMonth"></div><div><label>&nbsp;</label><div class="bar m0"><button class="small" id="atCsv">Excel (CSV)</button><button class="small" id="atPdf">PDF / print</button></div></div></div>
       <div class="scroll"><table class="ov rs" id="atTable"></table></div>
     </div>
   </div>
@@ -728,7 +784,7 @@ Level: Hard</pre>
       </div>
       <p class="hint" id="fpPrev"></p>
       <label class="chk hide" id="fpOverRow"><input type="checkbox" id="fpOver"> Also change students who already have a plan</label>
-      <div class="bar" style="margin-top:8px"><button class="main grow" id="fpSave">Save plan</button><button class="small hide" id="fpDel">Remove plan</button><button id="fpCancel">Cancel</button></div>
+      <div class="bar mt8"><button class="main grow" id="fpSave">Save plan</button><button class="danger small hide" id="fpDel">Remove plan</button><button id="fpCancel">Cancel</button></div>
     </div>
     <div class="card hide" id="pyBox">
       <h2 id="pyTitle">Fees received</h2>
@@ -736,13 +792,13 @@ Level: Hard</pre>
       <label for="pyFor">For</label><select id="pyFor"></select>
       <div class="row"><div><label for="pyAmt">Amount (₹)</label><input type="number" id="pyAmt" inputmode="numeric" min="1"></div><div><label for="pyDate">Date</label><input type="date" id="pyDate"></div><div><label for="pyMode">Mode</label><select id="pyMode"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Cheque</option><option>Other</option></select></div></div>
       <label for="pyNote">Note / UPI ref. no. (optional)</label><input type="text" id="pyNote">
-      <div class="bar" style="margin-top:8px"><button class="main grow" id="pySave">Save &amp; make receipt</button><button id="pyCancel">Cancel</button></div>
+      <div class="bar mt8"><button class="main grow" id="pySave">Save &amp; make receipt</button><button id="pyCancel">Cancel</button></div>
     </div>
-    <div class="card hide" id="frBox"><h2>Fee reminders</h2><p class="hint">Tap WhatsApp or SMS for each student; the message is ready, you only press Send. Ticked ones are done today.</p><div class="list" id="frList"></div><button id="frClose" class="small" style="margin-top:8px">Close</button></div>
+    <div class="card hide" id="frBox"><h2>Fee reminders</h2><p class="hint">Tap WhatsApp or SMS for each student; the message is ready, you only press Send. Ticked ones are done today.</p><div class="list" id="frList"></div><button id="frClose" class="small mt8">Close</button></div>
     <div class="list" id="fcList"></div>
   </div>
   <div id="st-plan" class="hide">
-    <div class="seg" id="plTabs" style="margin-bottom:10px"><button data-v="tt" class="on">Timetable</button><button data-v="syl">Syllabus</button><button data-v="hw">Homework</button><button data-v="rem">Tests &amp; reminders</button></div>
+    <div class="seg mb10" id="plTabs"><button data-v="tt" class="on">Timetable</button><button data-v="syl">Syllabus</button><button data-v="hw">Homework</button><button data-v="rem">Tests &amp; reminders</button></div>
     <div id="pl-tt">
       <div class="card">
         <h2 id="ttTitle">Add a class to the timetable</h2>
@@ -754,7 +810,7 @@ Level: Hard</pre>
           <div><label for="ttBatch">Batch</label><input type="text" id="ttBatch" list="batchList"></div>
           <div><label for="ttPlace">Place / note</label><input type="text" id="ttPlace" placeholder="e.g. KCC, Dev Public School"></div>
         </div>
-        <div class="bar" style="margin-top:10px"><button class="main grow" id="ttSave">Add to timetable</button><button id="ttClear">Clear</button></div>
+        <div class="bar mt10"><button class="main grow" id="ttSave">Add to timetable</button><button id="ttClear" class="danger">Clear</button></div>
       </div>
       <div class="card"><h2>Weekly timetable</h2><div id="ttList"></div></div>
     </div>
@@ -764,7 +820,7 @@ Level: Hard</pre>
         <div class="row"><div><label for="syCls">Class</label><select id="syCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="syBatch">Batch</label><input type="text" id="syBatch" list="batchList" placeholder="All batches"></div></div>
         <div class="total" id="syTotal"></div>
         <p class="hint">Tap a chapter to move it: Not started → Teaching → Done → Revised.</p>
-        <div class="list" id="syList" style="margin-top:6px"></div>
+        <div class="list mt6" id="syList"></div>
       </div>
     </div>
     <div id="pl-hw" class="hide">
@@ -776,8 +832,8 @@ Level: Hard</pre>
           <div><label for="hwDue">Due date</label><input type="date" id="hwDue"></div>
           <div><label for="hwCh">Chapter</label><input type="text" id="hwCh" list="chapList"></div>
         </div>
-        <label for="hwText">Homework</label><textarea id="hwText" style="min-height:60px" placeholder="e.g. Exercise 4.2, Q1–Q5"></textarea>
-        <div class="bar" style="margin-top:8px"><button class="main grow" id="hwSave">Save homework</button><button id="hwShare">Share on WhatsApp</button></div>
+        <label for="hwText">Homework</label><textarea class="ix31" id="hwText" placeholder="e.g. Exercise 4.2, Q1–Q5"></textarea>
+        <div class="bar mt8"><button class="main grow" id="hwSave">Save homework</button><button id="hwShare">Share on WhatsApp</button></div>
       </div>
       <div class="card"><h2>Homework list</h2><div class="list" id="hwList"></div></div>
     </div>
@@ -792,19 +848,19 @@ Level: Hard</pre>
         </div>
         <label for="rmText">What</label><input type="text" id="rmText" placeholder="e.g. Unit Test 2 – Chapters 3, 4">
         <label class="chk"><input type="checkbox" id="rmNb" checked> Also show on the students' notice board (needs cloud backup on)</label>
-        <button class="main full" id="rmSave" style="margin-top:8px">Save</button>
+        <button class="main full mt8" id="rmSave">Save</button>
         <p class="status" id="rmStatus" aria-live="polite"></p>
       </div>
-      <div class="card"><h2>Coming up</h2><div class="list" id="rmList"></div><details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Past</summary><div class="list" id="rmPast"></div></details></div>
+      <div class="card"><h2>Coming up</h2><div class="list" id="rmList"></div><details class="mt8"><summary class="hint pointer">Past</summary><div class="list" id="rmPast"></div></details></div>
     </div>
   </div>
 </section>
 </main>
 <datalist id="batchList"></datalist>
 
-<div id="wz" class="hide" style="position:fixed;inset:0;z-index:300;background:var(--bg,var(--bg));overflow:auto;padding:16px 14px 40px">
-  <div class="card" style="max-width:560px;margin:0 auto">
-    <p class="hint" id="wzStep" style="margin:0"></p>
+<div id="wz" class="hide ix40">
+  <div class="card ix7">
+    <p class="hint m0" id="wzStep"></p>
     <div id="wz1">
       <h2>Welcome! Let’s set up your app</h2>
       <p class="hint">This goes on top of every paper, receipt and report card. You can change it any time in Settings.</p>
@@ -823,38 +879,39 @@ Level: Hard</pre>
     <div id="wz3" class="hide">
       <h2>Keep your work safe</h2>
       <p class="hint">Everything is saved on this phone. Log in with Google once so your question bank, students and fees are backed up and come back on a new phone.</p>
-      <button class="main full" id="wzLogin" type="button">Log in with Google for backup</button>
-      <p class="hint" style="margin-top:10px">Or skip for now – you can do it later in Settings → Cloud backup.</p>
+      <button class="full" id="wzLogin" type="button">Log in with Google for backup</button>
+      <p class="hint mt10">Or skip for now – you can do it later in Settings → Cloud backup.</p>
     </div>
     <p class="status" id="wzStatus" aria-live="polite"></p>
-    <div class="bar" style="margin-top:10px"><button id="wzBack" type="button">Back</button><button class="main grow" id="wzNext" type="button">Next</button></div>
+    <div class="bar mt10"><button id="wzBack" type="button">Back</button><button class="main grow" id="wzNext" type="button">Next</button></div>
   </div>
 </div>
+<div id="pfBox" class="hide" role="dialog" aria-modal="true" aria-label="Student profile"><div class="pfIn" id="pfIn"></div></div>
 <div id="abBox" class="hide" role="dialog" aria-modal="true" aria-label="Absent dates and missed tests"><div class="abIn" id="abIn"></div></div>
 <main class="wrap one hide" id="p-office">
 <section class="home">
-  <div class="seg" id="ofTabs" style="margin-bottom:12px"></div>
+  <div class="seg mb12" id="ofTabs"></div>
   <div id="ofBody"></div>
 </section>
 </main>
 
 <main class="wrap one hide" id="p-setup">
-<section style="max-width:640px">
+<section class="ix41">
   <div class="card" id="aiKeyCard"><h2>Smart PDF import (AI key)</h2>
-    <p class="hint">With this key, “Import PDF” and book photos are read by Google’s Gemini AI <b>like a person reads the page</b>: matrices, fractions, roots, powers and symbols come out exact, theory / solved examples / answers are kept apart from questions, and chapter, type, marks and syllabus are checked. The key is free and stays only on this phone (not in backups or the cloud).</p>
+    <p class="hint">With this key, “Import PDF” and book photos are read by Google’s Gemini AI <b>like a person reads the page</b>: matrices, fractions, roots, powers and symbols come out exact, theory / solved examples / answers are kept apart from questions, and chapter, type, marks and syllabus are checked.</p><details class="more"><summary>More</summary><p class="hint">The key is free and stays only on this phone (not in backups or the cloud).</p></details>
     <p class="hint"><b>Get the key (2 minutes, once):</b> open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → log in with Gmail → “Create API key” → copy it → paste below → Save.</p>
     <label for="aiKeyIn">Gemini API key</label><input type="password" id="aiKeyIn" autocomplete="off" placeholder="AIza…">
-    <details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Advanced: AI model</summary><label for="aiModelIn">Model name (leave empty – the app picks the best one by itself)</label><input type="text" id="aiModelIn" placeholder="automatic"></details>
-    <div class="bar" style="margin-top:8px"><button class="small main" id="aiKeySave" type="button">Save &amp; test</button><button class="small" id="aiKeyDel" type="button">Remove key</button></div>
+    <details class="mt6"><summary class="hint pointer">Advanced: AI model</summary><label for="aiModelIn">Model name (leave empty – the app picks the best one by itself)</label><input type="text" id="aiModelIn" placeholder="automatic"></details>
+    <div class="bar mt8"><button class="small main" id="aiKeySave" type="button">Save &amp; test</button><button class="danger small" id="aiKeyDel" type="button">Remove key</button></div>
     <p class="status" id="aiKeyMsg" aria-live="polite"></p></div>
-  <div class="card" id="dropCard"><h2>Removed topics (syllabus)</h2><p class="hint">Paper check warns when a question has one of these words. One per line. For Mathematics a starting list is filled in – check it against the current CBSE syllabus and change it as needed.</p>
+  <div class="card" id="dropCard"><h2>Removed topics (syllabus)</h2><p class="hint">Paper check warns when a question has one of these words.</p><details class="more"><summary>More</summary><p class="hint">One per line. For Mathematics a starting list is filled in – check it against the current CBSE syllabus and change it as needed.</p></details>
     <div class="row"><div><label for="dropCls">Class</label><select id="dropCls"><option>IX</option><option selected>X</option><option>XI</option><option>XII</option></select></div></div>
-    <textarea id="dropTxt" rows="6" style="margin-top:6px"></textarea><div class="bar" style="margin-top:6px"><button class="small" id="dropSave" type="button">Save list</button><button class="small" id="dropReset" type="button">Use starting list</button><span class="hint" id="dropMsg"></span></div></div>
+    <textarea class="mt6" id="dropTxt" rows="6"></textarea><div class="bar mt6"><button class="small" id="dropSave" type="button">Save list</button><button class="small" id="dropReset" type="button">Use starting list</button><span class="hint" id="dropMsg"></span></div></div>
   <div class="card">
     <h2>Paper header</h2>
     <div class="seg" id="hdrList"></div>
-    <button class="small" id="wzAgain" type="button" style="margin-top:6px">Run first-time setup again</button>
-    <p class="hint" id="hdrHint" style="margin-top:4px">Save a header to switch between schools / coaching in one tap.</p>
+    <button class="small mt6" id="wzAgain" type="button">Run first-time setup again</button>
+    <p class="hint mt4" id="hdrHint">Save a header to switch between schools / coaching in one tap.</p>
     <label for="inst">Institute name</label><input type="text" id="inst">
     <label for="line2">Second line</label><input type="text" id="line2">
     <label for="teacher">Teacher line</label><input type="text" id="teacher">
@@ -866,30 +923,30 @@ Level: Hard</pre>
     </div>
     <p class="hint">Subject, phone, short name and footer line are used by the “Designed” paper style and on receipts.</p>
     <label for="logo">Logo (optional)</label><input type="file" id="logo" accept="image/*">
-    <div class="bar" style="margin-top:8px"><span id="logoInfo" class="hint grow"></span><button class="small" id="logoDel">Remove logo</button></div>
+    <div class="bar mt8"><span id="logoInfo" class="hint grow"></span><button class="danger small" id="logoDel">Remove logo</button></div>
   </div>
   <div class="card">
     <h2>Cover page</h2>
     <p class="hint">Take a photo or screenshot of your cover page and add it here. Tick “Add cover page” in Make paper to use it.</p>
-    <input type="file" id="cover" accept="image/*" aria-label="Cover page image" style="margin-top:8px">
-    <div class="figbox hide" id="coverBox"><img id="coverPrev" alt="Cover page preview"><button class="small" id="coverDel">Remove cover page</button></div>
+    <input class="mt8" type="file" id="cover" accept="image/*" aria-label="Cover page image">
+    <div class="figbox hide" id="coverBox"><img id="coverPrev" alt="Cover page preview"><button class="danger small" id="coverDel">Remove cover page</button></div>
   </div>
   <div class="card">
     <h2>Question history</h2>
     <p class="hint">The app remembers which questions went into papers you downloaded or shared, so it can pick fresh ones next time.</p>
-    <button class="small" id="usedReset" style="margin-top:8px">Clear history</button>
+    <button class="danger small mt8" id="usedReset">Clear history</button>
     <p class="status" id="usedStatus"></p>
   </div>
   <div class="card">
     <h2>App lock (PIN)</h2>
-    <p class="hint">A 6-digit PIN is asked when the app opens. Everything the app keeps on this phone (students, Aadhaar, fees, marks, papers, AI key) is then stored encrypted with it, so nobody can read it without the PIN.</p>
+    <p class="hint">A 6-digit PIN is asked when the app opens.</p><details class="more"><summary>More</summary><p class="hint">Everything the app keeps on this phone (students, Aadhaar, fees, marks, papers, AI key) is then stored encrypted with it, so nobody can read it without the PIN.</p></details>
     <p class="total" id="pinState"></p>
-    <div class="bar"><button id="pinSet" class="main">Set a PIN</button><button id="pinNow" class="hide">Lock now</button><button id="pinOff" class="hide">Remove PIN</button></div>
+    <div class="bar"><button id="pinSet" class="main">Set a PIN</button><button id="pinNow" class="hide">Lock now</button><button id="pinOff" class="danger hide">Remove PIN</button></div>
     <div id="lockAfterRow" class="hide"><label for="lockAfter">Ask for the PIN again after the app was closed for</label><select id="lockAfter"><option value="0">Every time</option><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option></select>
       <label for="lockIdle">Lock when the app is open but not used for</label><select id="lockIdle"><option value="0">Never</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="30">30 minutes</option></select></div>
-    <div id="recBox" class="hide warnc" style="margin-top:10px;padding:10px;border-radius:10px">
-      <b id="recTitle">Your recovery code:</b> <span id="recCode" style="font:800 20px monospace;letter-spacing:1px"></span>
-      <p style="margin:6px 0">Write this down or take a screenshot and keep it safe. If you forget the PIN, this code is the only way to open your data on this phone. It is shown only once. Do not keep it on this same phone.</p>
+    <div id="recBox" class="hide warnc ix42">
+      <b id="recTitle">Your recovery code:</b> <span class="ix43" id="recCode"></span>
+      <p class="ix44">Write this down or take a screenshot and keep it safe. If you forget the PIN, this code is the only way to open your data on this phone. It is shown only once. Do not keep it on this same phone.</p>
       <button type="button" class="small" id="recDone">I have saved it</button>
     </div>
     <p class="status" id="pinStatus"></p>
@@ -898,72 +955,72 @@ Level: Hard</pre>
     <h2>Subject &amp; chapters</h2>
     <p class="hint">The chapter lists used in the question bank, papers, marks and analysis. Lists are the CBSE / NCERT chapters; change them if your syllabus is different.</p>
     <div class="row"><div><label for="sbSubj">Subject</label><select id="sbSubj"></select></div><div><label for="sbCls">Class</label><select id="sbCls"><option value="IX">IX</option><option value="X">X</option><option value="XI" selected>XI</option><option value="XII">XII</option></select></div></div>
-    <label for="sbList">Chapters (one per line)</label><textarea id="sbList" style="min-height:200px"></textarea>
-    <div class="bar" style="margin-top:6px"><button class="main" id="sbSave">Save</button><button class="small" id="sbReset">Reset to the CBSE list</button></div>
+    <label for="sbList">Chapters (one per line)</label><textarea class="ix45" id="sbList"></textarea>
+    <div class="bar mt6"><button class="main" id="sbSave">Save</button><button class="danger small" id="sbReset">Reset to the CBSE list</button></div>
     <p class="status" id="sbStatus" aria-live="polite"></p>
   </div>
   <div class="card hide" id="tcCard">
     <h2>Teachers of your institute</h2>
-    <p class="hint">Add a teacher's Gmail and subject, then send the invite. They open it on their own phone and log in with that Gmail. Each teacher's students, papers, marks, fees and backup stay separate. Students use one link and choose the subject.</p>
+    <p class="hint">Add a teacher's Gmail and subject, then send the invite.</p><details class="more"><summary>More</summary><p class="hint">They open it on their own phone and log in with that Gmail. Each teacher's students, papers, marks, fees and backup stay separate. Students use one link and choose the subject.</p></details>
     <div class="row"><div><label for="tcName">Name students will see</label><input type="text" id="tcName" placeholder="e.g. Rahul Sir"></div><div><label for="tcMail">Gmail</label><input type="email" id="tcMail" placeholder="name@gmail.com" autocomplete="off"></div></div>
     <label for="tcSubj">Subject</label><select id="tcSubj"></select>
-    <button class="main full" id="tcAdd" style="margin-top:8px">Add teacher</button>
+    <button class="main full mt8" id="tcAdd">Add teacher</button>
     <p class="status" id="tcStatus" aria-live="polite"></p><div class="bar hide" id="tcDone"></div>
-    <div class="list" id="tcList" style="margin-top:8px"></div>
+    <div class="list mt8" id="tcList"></div>
   </div>
   <div class="card" id="dsCard">
     <h2>Data safety</h2>
-    <p class="hint">Your data is kept in three places: inside this app, in your Firebase cloud, and in backup files on your phone or Drive. If Chrome data is ever cleared, open your recovery link and log in with Google to bring everything back.</p>
+    <p class="hint">Your data is kept in three places: inside this app, in your Firebase cloud, and in backup files on your phone or Drive.</p><details class="more"><summary>More</summary><p class="hint">If Chrome data is ever cleared, open your recovery link and log in with Google to bring everything back.</p></details>
     <div class="list" id="dsList"></div>
-    <div class="bar" style="margin-top:8px"><button class="main" id="dsLink">Save my recovery link</button><button class="small" id="dsPersist">Protect storage</button></div>
-    <p class="hint">Keep the recovery link in WhatsApp (“Message yourself”) or Notes. It holds only your cloud address, not your data or password. Your Gemini AI key is not in it — keep that key noted separately.</p>
+    <div class="bar mt8"><button class="main" id="dsLink">Save my recovery link</button><button class="small" id="dsPersist">Protect storage</button></div>
+    <p class="hint">Keep the recovery link in WhatsApp (“Message yourself”) or Notes.</p><details class="more"><summary>More</summary><p class="hint">It holds only your cloud address, not your data or password. Your Gemini AI key is not in it — keep that key noted separately.</p></details>
     <p class="status" id="dsStatus" aria-live="polite"></p>
-    <p class="hint" style="text-align:right;margin:4px 0 0">App version: 13 Dec 2026 (security + restore update) · cloud in 22 parts</p>
+    <p class="hint ix46">App version: 13 Dec 2026 (security + restore update) · cloud in 22 parts</p>
   </div>
   <div class="card" id="errCard">
     <h2>Problems log</h2>
-    <p class="hint">Every problem the app meets (a save that failed, no internet, a file that could not be read…) is noted here with the time and the place in the app. If something goes wrong, tap “Copy” and send it for help.</p>
+    <p class="hint">Every problem the app meets (a save that failed, no internet, a file that could not be read…) is noted here with the time and the place in the app.</p><details class="more"><summary>More</summary><p class="hint">If something goes wrong, tap “Copy” and send it for help.</p></details>
     <div class="list" id="errList"></div>
-    <div class="bar" style="margin-top:8px"><button class="small" id="errCopy" type="button">Copy</button><button class="small" id="errClear" type="button">Clear</button></div>
+    <div class="bar mt8"><button class="small" id="errCopy" type="button">Copy</button><button class="danger small" id="errClear" type="button">Clear</button></div>
     <p class="status" id="errStatus" aria-live="polite"></p>
   </div>
   <div class="card" id="fbCard">
     <h2>Cloud backup (Firebase)</h2>
-    <p class="hint">Log in with your Google ID and everything (questions, papers, students, marks, attendance, planner) is saved in your own Firebase cloud automatically. On a new phone, open the app, paste the same config and log in with the same ID to get it all back.</p>
+    <p class="hint">Log in with your Google ID and everything (questions, papers, students, marks, attendance, planner) is saved in your own Firebase cloud automatically.</p><details class="more"><summary>More</summary><p class="hint">On a new phone, open the app, paste the same config and log in with the same ID to get it all back.</p></details>
     <p class="total" id="fbState"></p>
     <div id="fbSetup">
       <label for="fbCfg">Firebase config (Firebase → Project settings → Your apps → Config)</label>
-      <textarea id="fbCfg" style="min-height:120px" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;AIza…&quot;,&#10;  authDomain: &quot;….firebaseapp.com&quot;,&#10;  projectId: &quot;…&quot;,&#10;  appId: &quot;…&quot;&#10;};"></textarea>
-      <div class="bar" style="margin-top:6px"><button class="main" id="fbCfgSave">Save config</button><button class="small hide" id="fbCfgCancel">Cancel</button></div>
+      <textarea class="ix47" id="fbCfg" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;AIza…&quot;,&#10;  authDomain: &quot;….firebaseapp.com&quot;,&#10;  projectId: &quot;…&quot;,&#10;  appId: &quot;…&quot;&#10;};"></textarea>
+      <div class="bar mt6"><button class="main" id="fbCfgSave">Save config</button><button class="small hide" id="fbCfgCancel">Cancel</button></div>
     </div>
-    <div class="bar"><button class="main hide" id="fbLogin">Log in with Google</button><button class="main hide" id="fbSync">Save to cloud now</button><button class="hide" id="fbRestore">Get data from cloud…</button><button class="small hide" id="fbCheck">Check cloud copy</button><button class="small hide" id="fbOut">Log out</button><button class="small hide" id="fbOutWipe">Log out &amp; erase this phone</button><button class="small hide" id="fbCfgEdit">Change config</button></div>
+    <div class="bar"><button class="main hide" id="fbLogin">Log in with Google</button><button class="main hide" id="fbSync">Save to cloud now</button><button class="hide" id="fbRestore">Get data from cloud…</button><button class="small hide" id="fbCheck">Check cloud copy</button><button class="small hide" id="fbOut">Log out</button><button class="danger small hide" id="fbOutWipe">Log out &amp; erase this phone</button><button class="small hide" id="fbCfgEdit">Change config</button></div>
     <label class="chk hide" id="fbAutoRow"><input type="checkbox" id="fbAuto"> Save to cloud automatically (about a minute after every change)</label>
     <p class="hint" id="fbCloud"></p>
     <p class="status" id="fbStatus" aria-live="polite"></p>
-    <div id="cfBox" class="hide warnc" style="margin-top:10px;padding:10px;border-radius:10px"><b>Sync conflicts</b>
+    <div id="cfBox" class="hide warnc ix42"><b>Sync conflicts</b>
       <p class="hint">These items were changed on two phones before they could sync. The later change was kept. Tap “Use the other version” to switch.</p>
       <div class="list" id="cfList"></div></div>
-    <div id="devBox" class="hide" style="margin-top:10px"><b>Phones logged in to this Google ID</b>
+    <div id="devBox" class="hide mt10"><b>Phones logged in to this Google ID</b>
       <p class="hint">If a phone is lost, sold or shared, log it out here — or log it out and erase its data. Use “Log out &amp; erase this phone” before giving this phone to someone.</p>
       <div class="list" id="devList"></div></div>
   </div>
   <div class="card">
     <h2>Automatic backup</h2>
-    <p class="hint">Every day the app keeps a copy of everything inside itself (last 3 days), and one more before big changes such as restoring a backup or deleting many questions. Use these if something goes wrong. They are lost if the phone is lost, so also save a copy outside.</p>
+    <p class="hint">Every day the app keeps a copy of everything inside itself (last 3 days), and one more before big changes such as restoring a backup or deleting many questions.</p><details class="more"><summary>More</summary><p class="hint">Use these if something goes wrong. They are lost if the phone is lost, so also save a copy outside.</p></details>
     <label for="bkEvery">Remind me to save a copy to Google Drive / WhatsApp every</label>
     <select id="bkEvery"><option value="1">day</option><option value="3">3 days</option><option value="7">week</option><option value="15">15 days</option><option value="0">never remind</option></select>
-    <label class="chk" style="margin-top:8px"><input type="checkbox" id="bkNotify"> Show a phone notification if a backup fails (cloud, automatic copy or backup file)</label>
-    <div class="list" id="snapList" style="margin-top:10px"></div>
+    <label class="chk mt8"><input type="checkbox" id="bkNotify"> Show a phone notification if a backup fails (cloud, automatic copy or backup file)</label>
+    <div class="list mt10" id="snapList"></div>
     <p class="status" id="snapStatus"></p>
   </div>
   <div class="card">
     <h2>Backup</h2>
-    <p class="hint">A backup file is a full copy of your questions, papers, students and marks. It stays safe even if Chrome data is cleared. Keep one in Google Drive or WhatsApp, and use it to move everything to another phone.</p>
-    <div class="bar" style="margin-top:10px"><button id="bkShare" class="main">Save backup to Google Drive / WhatsApp</button><button id="bkSave">Download backup</button><label class="grow" style="margin:0"><span class="hint">Restore or check a backup file:</span><input type="file" id="bkLoad" accept=".json,.txt,application/json,text/plain"></label></div>
-    <label class="chk" style="margin-top:10px"><input type="checkbox" id="bkLock"> Lock backup files with a password (recommended — they hold Aadhaar, phone numbers and fees)</label>
+    <p class="hint">A backup file is a full copy of your questions, papers, students and marks.</p><details class="more"><summary>More</summary><p class="hint">It stays safe even if Chrome data is cleared. Keep one in Google Drive or WhatsApp, and use it to move everything to another phone.</p></details>
+    <div class="bar mt10"><button id="bkShare" class="main">Save backup to Google Drive / WhatsApp</button><button id="bkSave">Download backup</button><label class="grow m0"><span class="hint">Restore or check a backup file:</span><input type="file" id="bkLoad" accept=".json,.txt,application/json,text/plain"></label></div>
+    <label class="chk mt10"><input type="checkbox" id="bkLock"> Lock backup files with a password (recommended — they hold Aadhaar, phone numbers and fees)</label>
     <div id="bkPassRow" class="hide"><label for="bkPassIn">Backup password (at least 8 letters/numbers)</label><input type="password" id="bkPassIn" autocomplete="new-password" minlength="8">
-      <div class="bar" style="margin-top:6px"><button class="small main" id="bkPassSave" type="button">Save password</button></div>
-      <p class="hint">Write this password down. It is needed to open the backup on a new phone; without it nobody can open the file — not even you. It is kept on this phone (encrypted when App lock is on), so you don’t type it for every backup.</p></div>
+      <div class="bar mt6"><button class="small " id="bkPassSave" type="button">Save password</button></div>
+      <p class="hint">Write this password down.</p><details class="more"><summary>More</summary><p class="hint">It is needed to open the backup on a new phone; without it nobody can open the file — not even you. It is kept on this phone (encrypted when App lock is on), so you don’t type it for every backup.</p></details></div>
     <p class="status" id="bkStatus"></p>
   </div>
 </section>
@@ -972,25 +1029,27 @@ Level: Hard</pre>
 <datalist id="chapList"></datalist><datalist id="tpList"></datalist><datalist id="stpList"></datalist>
 <div id="printRoot"></div>
 
-<script>window.KCCAPP = {v:"v44", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "portal", "tools", "office", "dash", "menu", "start"]};</script>
-<script src="kcc-core.js?v=v44"></script>
-<script src="kcc-math.js?v=v44"></script>
-<script src="kcc-booklet.js?v=v44"></script>
-<script src="kcc-storage.js?v=v44"></script>
-<script src="kcc-nav.js?v=v44"></script>
-<script src="kcc-make.js?v=v44"></script>
-<script src="kcc-bank.js?v=v44"></script>
-<script src="kcc-setup.js?v=v44"></script>
-<script src="kcc-output.js?v=v44"></script>
-<script src="kcc-class.js?v=v44"></script>
-<script src="kcc-lock.js?v=v44"></script>
-<script src="kcc-backup.js?v=v44"></script>
-<script src="kcc-portal.js?v=v44"></script>
-<script src="kcc-tools.js?v=v44"></script>
-<script src="kcc-office.js?v=v44"></script>
-<script src="kcc-dash.js?v=v44"></script>
-<script src="kcc-menu.js?v=v44"></script>
-<script src="kcc-start.js?v=v44"></script>
+<script>window.KCCAPP = {v:"v50", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "portal", "tools", "office", "dash", "profile", "ux", "menu", "start"]};</script>
+<script src="kcc-core.js?v=v50"></script>
+<script src="kcc-math.js?v=v50"></script>
+<script src="kcc-booklet.js?v=v50"></script>
+<script src="kcc-storage.js?v=v50"></script>
+<script src="kcc-nav.js?v=v50"></script>
+<script src="kcc-make.js?v=v50"></script>
+<script src="kcc-bank.js?v=v50"></script>
+<script src="kcc-setup.js?v=v50"></script>
+<script src="kcc-output.js?v=v50"></script>
+<script src="kcc-class.js?v=v50"></script>
+<script src="kcc-lock.js?v=v50"></script>
+<script src="kcc-backup.js?v=v50"></script>
+<script src="kcc-portal.js?v=v50"></script>
+<script src="kcc-tools.js?v=v50"></script>
+<script src="kcc-office.js?v=v50"></script>
+<script src="kcc-dash.js?v=v50"></script>
+<script src="kcc-profile.js?v=v50"></script>
+<script src="kcc-ux.js?v=v50"></script>
+<script src="kcc-menu.js?v=v50"></script>
+<script src="kcc-start.js?v=v50"></script>
 <script>
 // Start-up check: every module file must have loaded, from the same update. If one is missing, old or broken, say so plainly.
 (function(){
@@ -999,7 +1058,7 @@ Level: Hard</pre>
   var d = document.createElement('div');
   d.setAttribute('role', 'alert');
   d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;color:#142B49;padding:24px;font:16px/1.5 system-ui,sans-serif;overflow:auto';
-  d.innerHTML = '<h2 style="margin-top:0">The app could not start</h2><p>These app files are missing, old or damaged:</p><p style="font:600 15px monospace"></p><p>Upload <b>all</b> files of the latest update to GitHub (index.html, kcc.css, sw.js and every kcc-….js file), wait 2 minutes, then close the app fully and open it again.</p><p>Your data is safe on this phone.</p><button type="button" style="font-size:17px;padding:10px 18px">Try again</button>';
+  d.innerHTML = '<h2 class="mt0">The app could not start</h2><p>These app files are missing, old or damaged:</p><p class="ix48"></p><p>Upload <b>all</b> files of the latest update to GitHub (index.html, kcc.css, sw.js and every kcc-….js file), wait 2 minutes, then close the app fully and open it again.</p><p>Your data is safe on this phone.</p><button class="ix49" type="button">Try again</button>';
   d.querySelector('p[style]').textContent = bad.map(function(n){ return 'kcc-' + n + '.js'; }).join(', ');
   d.querySelector('button').onclick = function(){ location.reload(); };
   document.body.appendChild(d);

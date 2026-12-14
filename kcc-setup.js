@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “setup” — Settings screen, backup files
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v44. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v50. *
 /* ---------- SETUP ---------- */
 function fillSetup(){ try { renderErrLog(); } catch(e) {} showCover(); fillHdrs(); fillDrop(); $('inst').value = S.inst; $('line2').value = S.line2; $('teacher').value = S.teacher; for (const id of ['subject','phone','brand','slogan']) $(id).value = S[id] || ''; $('logoInfo').textContent = S.logo ? 'Logo added.' : 'No logo.'; }
 for (const id of ['inst','line2','teacher','subject','phone','brand','slogan']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); brand(); });
@@ -127,4 +127,17 @@ $('errCopy').onclick = Err.guard(async () => {
 $('errClear').onclick = function(){ if (!UI.sure(this, 'Tap again to clear')) return; Err.clear(); renderErrLog(); UI.msg('errStatus', 'Cleared.'); };
 document.querySelector('#nav [data-p=setup]') && document.querySelector('#nav [data-p=setup]').addEventListener('click', () => setTimeout(renderErrLog, 50));
 setTimeout(renderErrLog, 2000);
+
+/* ---------- Settings: progressive disclosure ----------
+   Everyday cards stay open (Paper header, App lock, Data safety, Cloud backup, Backup).
+   Occasional ones show only their title and one line until tapped. */
+(() => {
+  const byTitle = t => [...document.querySelectorAll('#p-setup .card > h2')].find(h => h.textContent.trim().startsWith(t));
+  const ids = ['aiKeyCard', 'dropCard', 'sbCard', 'tcCard', 'errCard'];
+  const titles = ['Cover page', 'Question history', 'Automatic backup'];
+  ids.forEach(id => UI.fold($(id), false));
+  titles.forEach(t => { const h = byTitle(t); if (h) UI.fold(h.parentElement, false); });
+  // a problem in the log opens that card by itself
+  if (Err.list().length && Date.now() - Err.list()[0].at < 864e5){ const c = $('errCard'); if (c && !c.classList.contains('open')) c.querySelector(':scope > h2').click(); }
+})();
 KCCAPP.mods.push("setup");
