@@ -121,6 +121,7 @@ async function makeAssets(kind){
 /* ---------- Word (.docx), built without any library ---------- */
 let W = 10318; const GAP = 360, PAGE_H = 15398;
 const KCC = () => S.style === 'kcc';
+const BOARD = () => S.style === 'board'; // single-column board-exam look (Roll No. boxes, SET box, roman instructions)
 let DX = null; // per-file context: images and drawing ids
 const xe = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function r(text, o = {}){
@@ -449,6 +450,9 @@ function pdfCss(kcc){
         @bottom-left{content:${cssStr(`  ${brandTxt()}  |  ${S.subject || 'Mathematics'} – Class ${S.cls}`)};background:${C.foot1};color:${C.foot1t};font:700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:33%;margin:3mm 0 4.5mm;padding-left:2mm;vertical-align:middle;text-align:left}
         @bottom-center{content:${cssStr(S.slogan || '')};background:${C.foot2};color:${C.navy};font:italic 700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:47%;margin:3mm 0 4.5mm;vertical-align:middle}
         @bottom-right{content:"Page " counter(page) " of " counter(pages);background:${C.foot3};color:${C.navy};font:700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:20%;margin:3mm 0 4.5mm;vertical-align:middle;text-align:center}}`
+    : BOARD() ? `@page{size:A4;margin:${(marginTw().top / 56.7).toFixed(1)}mm ${(marginTw().side / 56.7).toFixed(1)}mm 14mm;
+        @bottom-left{content:${cssStr(boardFootL())};font:9pt "${S.font || 'Cambria'}",Cambria,Georgia,serif;color:#000;vertical-align:top;padding-top:2mm}
+        @bottom-center{content:"Page " counter(page) " of " counter(pages);font:9pt "${S.font || 'Cambria'}",Cambria,Georgia,serif;color:#000;vertical-align:top;padding-top:2mm}}`
     : `@page{size:A4;margin:${(marginTw().top / 56.7).toFixed(1)}mm ${(marginTw().side / 56.7).toFixed(1)}mm 14mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt Cambria,Georgia,serif;color:#555}}`;
   return `${page}
   @page cover{margin:0;@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}
@@ -500,39 +504,56 @@ function pdfCss(kcc){
   .pp-sol{font-size:10pt;white-space:pre-wrap;margin:0.5mm 0 1.5mm 7.5mm}
   .pp-keyrow{display:flex;flex-wrap:wrap;gap:1mm 6mm;margin-bottom:2mm}
   .pp-omr{border-collapse:collapse;width:100%;margin-top:2mm}.pp-omr td{border-bottom:0.5pt solid #bbb;text-align:center;height:8mm;font-size:15pt}.pp-omr td.q{font:700 11pt Cambria,serif;text-align:right;padding-right:2mm}
-  .pp-omr{border:0.75pt solid #999}`;
+  .pp-omr{border:0.75pt solid #999}
+  .pp-opts.c1>span{min-width:100%}
+  .pb-top{display:flex;justify-content:space-between;align-items:center;min-height:7mm}
+  .pb-roll{display:flex;align-items:center;font-weight:700}.pb-roll>span{margin-right:2mm}
+  .pb-roll i{display:inline-block;width:4.6mm;height:5.6mm;border:0.75pt solid #000;margin-left:-0.75pt}
+  .pb-set{border:1.2pt solid #000;padding:0.4mm 2.5mm;font-weight:700;white-space:nowrap}
+  .pb-inst{text-align:center;font-weight:700;font-size:17pt;text-transform:uppercase;line-height:1.15;margin-top:1.5mm}
+  .pb-l{text-align:center;font-weight:700;font-size:10.5pt;line-height:1.3}.pb-up{text-transform:uppercase}
+  .pb-meta{display:flex;justify-content:space-between;font-weight:700;border-bottom:0.75pt solid #000;padding-bottom:0.4mm;margin-top:2.5mm}
+  .pb-gi{font-size:9.3pt;line-height:1.28;border-bottom:0.75pt solid #000;padding:1mm 0 1.5mm;margin-bottom:1mm}
+  .pb-gi>i{display:block}.pb-li{display:grid;grid-template-columns:8mm minmax(0,1fr);column-gap:1.2mm;margin-top:0.5mm}.pb-li>span:first-child{text-align:right}
+  .pb .pp-sh{font-size:11.5pt;margin-top:2mm}.pb .pp-q{margin-bottom:1.1mm}
+  .pb-dir{font-size:9.6pt;line-height:1.3;margin:1mm 0 1.4mm;break-after:avoid}
+  .pb-codes{display:flex;flex-wrap:wrap}.pb-codes>span{min-width:100%}.pb-codes>span.h{min-width:50%}
+  .pb-pm{float:right;margin-left:2mm;font-weight:400}
+  .pb-end{text-align:center;font-weight:700;letter-spacing:0.6pt;margin-top:3mm;break-before:avoid}`;
 }
 function pdfSecNote(key, n, m){ return secNote(key, n, m); }
 function pdfOpts(q, kcc, two, qm){
-  const L = q.options.map((o, i) => `(${(kcc ? 'ABCD' : 'abcd')[i]}) ${o}`), long = Math.max(...L.map(x => TeX.width(x)));
-  const cls = long <= (two ? 10 : 26) ? 'c4' : 'c2';
+  const up = kcc || BOARD(), L = q.options.map((o, i) => `(${(up ? 'ABCD' : 'abcd')[i]}) ${o}`), long = Math.max(...L.map(x => TeX.width(x)));
+  const cls = long <= (two ? 10 : 26) ? 'c4' : (!BOARD() || long <= (two ? 24 : 52)) ? 'c2' : 'c1';
   const last = false;
-  return `<div class="pp-opts ${escH(cls)}">${q.options.map((o, i) => `<span><span>(${(kcc ? 'ABCD' : 'abcd')[i]})</span><span>${mh(o)}${last && i === 3 ? qm : ''}</span></span>`).join('')}${last ? '' : qm || ''}</div>`;
+  return `<div class="pp-opts ${escH(cls)}">${q.options.map((o, i) => `<span><span>(${(up ? 'ABCD' : 'abcd')[i]})</span><span>${mh(o)}${last && i === 3 ? qm : ''}</span></span>`).join('')}${last ? '' : qm || ''}</div>`;
 }
 function pdfBody(set, kcc, A, two){
-  let h = '', n = 0; const showM = S.showMarks && S.mode === 'test';
-  const mk = m => kcc ? `[${m} Mark${m > 1 ? 's' : ''}]` : `[${m}]`;
+  let h = '', n = 0; const bd = BOARD(), showM = S.showMarks && S.mode === 'test' && !bd; // board style: marks are in the section line; only sub-part marks are printed
+  const mk = m => kcc ? `[${m} Mark${m > 1 ? 's' : ''}]` : `[${m}]`; let caseNo = 0;
   // will the marks box fit at the end of the last line? (otherwise it goes on its own line, never lost at a column break)
   const colW = (210 - 2 * marginTw().side / 56.7) / (two ? 2 : 1) - (two ? 3.2 : 0), lineC = Math.floor((colW - 9) / (1.95 * (S.fsz || 11) / 11)), mkC = kcc ? 10 : 4;
   const fits = (text, ind) => { const lc = lineC - (ind || 0), len = TeX.width(String(text).split('\n').pop()) * 1.05; return len <= lc ? len + mkC + 1.5 <= lc : (len % lc) + mkC + 4 <= lc; };
   const place = (m, text, ind) => fits(text, ind) ? m : `<div class="pp-mline">${m}</div>`;
   set.sections.forEach(sec => {
     qnSec(sec.key, n); h += kcc ? `<img class="pp-sech" alt="" src="${safeImg(A.sec[`${sec.key}:${sec.qs.length}:${sec.marks}`].data)}">`
-             : `<div class="pp-sh">SECTION ${sec.key}</div><div class="pp-sn">${escH(pdfSecNote(sec.key, sec.qs.length, sec.marks))}</div>`;
+             : `<div class="pp-sh">SECTION ${sec.key}</div><div class="pp-sn">${escH(bd ? boardSecNote(sec) : pdfSecNote(sec.key, sec.qs.length, sec.marks))}</div>`;
     let arDone = false;
     sec.qs.forEach(q => {
       n++;
+      if (arOnce(q) && bd){ if (!arDone){ arDone = true; const k = sec.qs.filter(arOnce).length, nums = Array.from({length:k}, (_, i) => QN(n + i).replace(/[.]$/, '')); h += boardArDir(nums); } q = {...q, options:null}; }
       if (arOnce(q)){ if (!arDone){ arDone = true; h += `<div class="pp-arc"><b>&nbsp;Assertion – Reason&nbsp;</b> <i><b>Codes:</b> ${escH(arCodes(kcc))}</i></div>`; } q = {...q, options:null}; }
       let main = qText(q), parts = [];
-      if (kcc){ const lines = main.split('\n'), pi = lines.findIndex(l => /^\s*\((i|ii|iii|iv|v|vi)\)/i.test(l)); if (pi > 0){ main = lines.slice(0, pi).join('\n'); parts = lines.slice(pi); } }
+      if (kcc || bd){ const lines = main.split('\n'), pi = lines.findIndex(l => /^\s*\((i|ii|iii|iv|v|vi)\)/i.test(l)); if (pi > 0){ main = lines.slice(0, pi).join('\n'); parts = lines.slice(pi); } }
       const partMarks = parts.some(l => /\[(\d+)\]\s*$/.test(l));
-      let b = (kcc && sec.key === 'E' ? '<span class="pp-case">Case Study :</span> ' : '') + `<span class="pp-tx">${q.ar ? mh(main).split(/\n\s*OR\s*(?:\n|$)/).join('<span class="pp-or">OR</span>').replace(/(Assertion\s*\(A\)\s*:|Reason\s*\(R\)\s*:)/g, '<b>$1</b>') : main.split(/\n\s*OR\s*(?:\n|$)/).map(mh).join('<span class="pp-or">OR</span>')}</span>`;
+      if (bd && sec.key === 'E') caseNo++;
+      let b = (kcc && sec.key === 'E' ? '<span class="pp-case">Case Study :</span> ' : bd && sec.key === 'E' && !/^\s*case\s*study/i.test(main) ? `<b>Case Study ${caseNo}:</b> ` : '') + `<span class="pp-tx">${q.ar ? mh(main).split(/\n\s*OR\s*(?:\n|$)/).join('<span class="pp-or">OR</span>').replace(/(Assertion\s*\(A\)\s*:|Reason\s*\(R\)\s*:)/g, '<b>$1</b>') : main.split(/\n\s*OR\s*(?:\n|$)/).map(mh).join('<span class="pp-or">OR</span>')}</span>`;
       if (q.img) b += `<img class="pp-fig" alt="" src="${safeImg(q.img.data)}" style="width:${q.img.size || 6}cm">`;
       parts.forEach((l, i) => {
         if (isOr(l)){ b += '<div class="pp-part"><span></span><b>OR</b></div>'; return; }
         const m = l.match(/\s*\[(\d+)\]\s*$/), txt = m ? l.slice(0, m.index) : l, mm = txt.match(/^\s*(\([ivx]+\))\s*(.*)$/i);
-        const mv = showM ? (m ? +m[1] : (i === parts.length - 1 && !partMarks ? sec.marks : 0)) : 0;
-        b += `<div class="pp-part"><span>${mm ? mm[1] : ''}</span><span class="pp-tx">${mh(mm ? mm[2] : txt)}${mv ? place(`<span class="pp-m">${mk(mv)}</span>`, mm ? mm[2] : txt, 4) : ''}</span></div>`;
+        const mv = bd ? (S.mode === 'test' && m ? +m[1] : 0) : showM ? (m ? +m[1] : (i === parts.length - 1 && !partMarks ? sec.marks : 0)) : 0;
+        b += `<div class="pp-part"><span>${mm ? mm[1] : ''}</span><span class="pp-tx">${bd && mv ? `<span class="pb-pm">${mv}</span>` : ''}${mh(mm ? mm[2] : txt)}${mv && !bd ? place(`<span class="pp-m">${mk(mv)}</span>`, mm ? mm[2] : txt, 4) : ''}</span></div>`;
       });
       const qm = showM && !parts.length ? `<span class="pp-m">${mk(sec.marks)}</span>` : '';
       if (q.options) b += pdfOpts(q, kcc, two, qm);
@@ -541,6 +562,56 @@ function pdfBody(set, kcc, A, two){
       h += `<div class="pp-q"><span class="pp-n">${QN(n)}</span><div style="display:flow-root">${b}</div></div>` + (sl ? `<div class="pp-space${S.spStyle === 'blank' ? ' blank' : ''}" style="height:${(sl * 7.1).toFixed(1)}mm"></div>` : '');
     });
   });
+  if (bd && S.mode === 'test') h += '<div class="pb-end">∗ ∗ ∗ END OF QUESTION PAPER ∗ ∗ ∗</div>';
+  return h;
+}
+/* ---------- board-exam style helpers ---------- */
+const subjShort = () => { const s = S.subject || 'Mathematics'; return /^math/i.test(s) ? 'Maths' : s; };
+function boardFootL(){ return `${S.cls} / ${subjShort()}`; }
+const BOARD_SEC = {A:'questions', B:'Very Short Answer (VSA) type questions', C:'Short Answer (SA) type questions', D:'Long Answer (LA) type questions', E:'case study based questions'};
+function boardSecNote(sec){ const n = sec.qs.length, m = sec.marks; return S.mode === 'test' ? `This section comprises ${n} ${n === 1 ? BOARD_SEC[sec.key].replace(/s$/, '') : BOARD_SEC[sec.key]} of ${m} mark${m === 1 ? '' : 's'} each.` : TYPES[sec.key][0]; }
+function boardArDir(nums){
+  const L = nums.length > 1 ? `Questions ${nums.slice(0, -1).join(', ')} and ${nums[nums.length - 1]}` : `Question ${nums[0]}`;
+  return `<div class="pb-dir"><b>Directions:</b> In ${escH(L)}, a statement of Assertion (A) is followed by a statement of Reason (R). Select the correct answer from the codes (A), (B), (C) and (D) given below:<div class="pb-codes"><span>(A) Both (A) and (R) are true and (R) is the correct explanation of (A).</span><span>(B) Both (A) and (R) are true but (R) is not the correct explanation of (A).</span><span class="h">(C) (A) is true but (R) is false.</span><span class="h">(D) (A) is false but (R) is true.</span></div></div>`;
+}
+const ROMAN = ['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii','xiii','xiv','xv'];
+const hasChoice = q => !!(q.alt && q.alt.q) || /\n\s*OR\s*(\n|$)/.test(q.q || '');
+// CBSE-style instructions worked out from the paper itself (question numbers, sections, internal choices)
+function boardInstr(){
+  if (!paper || paper.booklet || S.mode !== 'test') return autoInstr();
+  const set = paper.sets[0], secs = set.sections, tot = secs.reduce((t, x) => t + x.qs.length, 0), WORD = ['','one','two','three','four','five'];
+  const L = [`This question paper contains ${tot} questions. All questions are compulsory.`];
+  if (secs.length > 1) L.push(`This question paper is divided into ${WORD[secs.length] || secs.length} Sections – ${secs.slice(0, -1).map(x => x.key).join(', ')} and ${secs[secs.length - 1].key}.`);
+  let n = 0;
+  secs.forEach(sec => {
+    const a = n + 1, b = n + sec.qs.length, ar = sec.qs.filter(q => q.ar).length, m = sec.marks, mk = `${m} mark${m > 1 ? 's' : ''}`; n = b;
+    const rng = (x, y) => x === y ? `Question no. ${x}` : y === x + 1 ? `Questions no. ${x} and ${y}` : `Questions no. ${x} to ${y}`;
+    if (sec.key === 'A' && ar && ar < sec.qs.length) L.push(`In Section A, ${rng(a, b - ar)} are multiple choice questions (MCQs) and ${rng(b - ar + 1, b).replace(/^Questions? no\. /, '')} ${ar > 1 ? 'are' : 'is'} Assertion–Reason based question${ar > 1 ? 's' : ''} of ${mk} each.`);
+    else if (sec.key === 'A') L.push(`In Section A, ${rng(a, b)} are multiple choice questions (MCQs) of ${mk} each.`);
+    else L.push(`In Section ${sec.key}, ${rng(a, b)} are ${BOARD_SEC[sec.key]}, carrying ${mk} each.`);
+  });
+  const ch = secs.map(sec => ({k:sec.key, c:sec.qs.filter(hasChoice).length})).filter(x => x.c);
+  if (ch.length){ const part = ch.map(x => x.k === 'E' ? `one sub-part each in ${x.c} question${x.c > 1 ? 's' : ''} of Section E` : `${x.c} question${x.c > 1 ? 's' : ''} in Section ${x.k}`);
+    L.push(`There is no overall choice. However, an internal choice has been provided in ${part.length > 1 ? part.slice(0, -1).join(', ') + ' and ' + part[part.length - 1] : part[0]}.`); }
+  L.push('Use of calculators is not allowed.');
+  return L.map((l, i) => `(${ROMAN[i] || i + 1}) ${l}`).join('\n');
+}
+function pdfBoardHead(set, kind){
+  const many = paper.sets.length > 1, roll = kind === 'paper' || kind === 'omr';
+  let h = `<div class="pb-top">${roll && S.rollBox !== false ? `<div class="pb-roll"><span>Roll No.</span>${'<i></i>'.repeat(10)}</div>` : '<span></span>'}${many ? `<span class="pb-set">${escH(set.label.replace(/^Set\s*/i, 'SET – '))}</span>` : ''}</div>`;
+  h += `<div class="pb-inst">${escH(S.inst || '')}</div>`;
+  const label = ANS_KINDS[kind] ? ANS_KINDS[kind] + ' — ' : kind === 'omr' ? 'MCQ Answer Sheet — ' : '';
+  const exam = S.title || (S.mode === 'test' ? 'Test' : 'Worksheet');
+  h += `<div class="pb-l pb-up">${escH(label + exam)}</div>`;
+  h += `<div class="pb-l">Class – ${escH(S.cls)}&nbsp;&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;&nbsp;Subject – <span class="pb-up">${escH(S.subject || 'Mathematics')}</span>${S.subCode ? ` (${escH(S.subCode)})` : ''}</div>`;
+  if (S.mode === 'test' && kind === 'paper') h += `<div class="pb-meta"><span>${S.time ? 'Time allowed: ' + escH(S.time) : ''}</span><span>Maximum Marks: ${paperMarks()}</span></div>`;
+  else h += `<div class="pb-meta"><span>${S.date ? 'Date: ' + escH(S.date) : ''}</span><span></span></div>`;
+  if ((S.mode === 'worksheet' && kind === 'paper') || kind === 'omr') h += '<div class="pp-name"><span>Name: ______________________________</span><span>Roll No.: ________</span></div>';
+  const ins = kind === 'paper' ? instrText() : '';
+  if (ins){
+    const bold = t => escH(t).replace(/\b(Sections?\s+[A-E](?:\s*(?:,|and)\s*[A-E])*|\d+|All|five|four|three|two|not)\b/g, '<b>$1</b>');
+    h += `<div class="pb-gi"><b>General Instructions:</b><i>Read the following instructions very carefully and strictly follow them:</i>${ins.split('\n').filter(l => l.trim()).map((l, i) => { const m = l.match(/^\s*\(?([ivx]+|\d+)[.)]\s*(.*)$/i); return `<div class="pb-li"><span>(${m ? m[1] : ROMAN[i]})</span><span>${bold(m ? m[2] : l)}</span></div>`; }).join('')}</div>`;
+  }
   return h;
 }
 function pdfKey(set, kcc, A, kind){
@@ -603,9 +674,9 @@ async function buildPdfPage(kind){
       h += `<img class="pp-mast" alt="" src="${safeImg(A.mast[si].data)}">`;
       if (kind === 'paper' && S.instrOn) h += pdfKccInstr();
       if (kind === 'omr') h += '<div class="pp-name"><span>Name: ______________________________</span><span>Roll No.: ________</span></div>';
-    } else h += pdfSimpleHead(set, kind);
+    } else h += BOARD() ? pdfBoardHead(set, kind) : pdfSimpleHead(set, kind);
     const inner = kind === 'omr' ? pdfOmr(set) : ANS_KINDS[kind] ? pdfKey(set, kcc, A, kind) : pdfBody(set, kcc, A, two);
-    h += `<div class="${two ? 'pp-cols' : ''}${kcc ? ' pp-k' : ''}">${inner}</div></section>`;
+    h += `<div class="${two ? 'pp-cols' : ''}${kcc ? ' pp-k' : ''}${BOARD() ? ' pb' : ''}">${inner}</div></section>`;
   });
   const root = $('printRoot');
   root.className = S.bw ? 'pp-bw' : '';

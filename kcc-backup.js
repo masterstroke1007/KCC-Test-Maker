@@ -614,9 +614,14 @@ const Valid = (() => {
 function sumOf(d){ const c = Object.assign({}, d); delete c.sum; return hashStr(JSON.stringify(c)); }
 // check a backup file's text: opens it (password if locked) and compares the fingerprint
 async function checkBackupText(txt){
+  txt = String(txt || '').replace(/^\uFEFF/, '').trim();   // files saved by some phone apps start with an invisible mark
   let raw; try { raw = JSON.parse(txt); } catch(e) { return {ok:false, text:'❌ The file is damaged or incomplete (it cannot be read).'}; }
   const locked = !!(raw && raw.enc === 2);
   let j; try { j = await openBackupText(txt); } catch(e) { return {ok:false, locked, cancel:e && e.code === 'cancel', text:e && e.code === 'badpass' ? '❌ Wrong backup password.' : '❌ The file cannot be opened.'}; }
+  // question files made outside the app (a plain list, or {questions:[…]}) are accepted as a question bank
+  if (Array.isArray(j)) j = {app:'kcc-test-maker', bank:j};
+  else if (j && !j.app && Array.isArray(j.questions)) j = {...j, app:'kcc-test-maker', bank:j.questions};
+  else if (j && !j.app && Array.isArray(j.bank)) j = {...j, app:'kcc-test-maker'};
   if (!j || j.app !== 'kcc-test-maker' || !Array.isArray(j.bank)) return {ok:false, locked, text:'❌ This is not a backup from this app.'};
   const sumOk = !j.sum || sumOf(j) === j.sum, hadSum = !!j.sum;
   const v = Valid.backup(j); if (!v.ok) return {ok:false, locked, text:v.text};

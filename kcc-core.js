@@ -136,33 +136,39 @@ const UI = {
      Store.loadAll()   – load everything at start          Store.on(name, fn) – run fn after that data changes
    Backups, automatic copies, full restore and two-phone sync all read this register, so a new kind of data needs adding only here. */
 const Store = (() => {
-  const reg = new Map(), subs = {};
+  const reg = new Map(), subs = {}, failed = new Set();   // failed = could not be read at start: never saved over, so nothing is lost
   function define(name, o){
     reg.set(name, Object.assign({name, idb:name, ls:'kcc' + name[0].toUpperCase() + name.slice(1), label:name, def:() => [], readOnly:() => false, after:[]}, o));
   }
   const info = n => { const o = reg.get(n); if (!o) throw new Error('Unknown data: ' + n); return o; };
   const get = n => info(n).get();
-  const set = (n, v) => info(n).set(v == null ? info(n).def() : v);
+  const set = (n, v) => { failed.delete(n); return info(n).set(v == null ? info(n).def() : v); };
   function emit(n){ (subs[n] || []).forEach(f => { try { f(); } catch(e) { Err.log(e, 'after change · ' + n); } }); }
   function save(n){
     const o = info(n);
     if (o.readOnly()){ if (typeof roNote === 'function') roNote(); return Promise.resolve(false); }
+    if (failed.has(n)){ status(`${o.label} could not be opened when the app started, so it is not saved now (your old data is kept safe). Close the app fully and open it again.`, true); return Promise.resolve(false); }
     fbMark(); o.after.forEach(f => { try { f(); } catch(e) { Err.log(e, 'after save · ' + n); } });
     const v = o.get();
     const p = useLS ? (store(o.ls, v) ? Promise.resolve(true) : Promise.reject({name:'QuotaExceededError'})) : IDB.set(o.idb, v);
     emit(n);
     return p.then(() => true, e => { Err.log(e, 'save · ' + n); status(`Could not save ${o.label}. ${Err.text(e)}${n === 'bank' ? ' Download a backup now.' : ''}`, true); return false; });
   }
+  // each kind of data loads on its own: one bad item no longer stops the rest (or pushes the app into backup storage)
   async function loadAll(){
+    const bad = [];
     for (const o of reg.values()){
       if (o.custom) continue;
-      const v = useLS ? load(o.ls, null) : await IDB.get(o.idb);
-      o.set(o.merge ? o.merge(v) : (v == null ? o.def() : v));
+      try {
+        const v = useLS ? load(o.ls, null) : await IDB.get(o.idb);
+        o.set(o.merge ? o.merge(v) : (v == null ? o.def() : v));
+      } catch(e) { Err.log(e, 'load · ' + o.name); failed.add(o.name); bad.push(o.label); try { o.set(o.def()); } catch(e2) {} }
     }
+    return bad;
   }
   const saveAll = () => Promise.all([...reg.keys()].map(save));
   const on = (n, f) => { (subs[n] = subs[n] || []).push(f); };
-  return {define, info, get, set, save, saveAll, loadAll, on, names:() => [...reg.keys()]};
+  return {define, info, get, set, save, saveAll, loadAll, on, names:() => [...reg.keys()], failed:() => [...failed], markFailed:n => failed.add(n)};
 })();
 
 /* ---------- SAFE HTML: every piece of text from a person, a file or the cloud is escaped before it goes into HTML,

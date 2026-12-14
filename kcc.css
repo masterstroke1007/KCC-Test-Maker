@@ -841,3 +841,25 @@ body.ts1{zoom:1.12}body.ts2{zoom:1.25}
 /* replaced hand-written colours in the app's scripts */
 .warnTx{color:var(--warn)!important}
 .mrPre{white-space:pre-wrap;font:13px/1.4 var(--font-body);background:var(--panel);border:1px solid var(--line);padding:8px;border-radius:8px;margin:6px 0 0}
+
+/* ===================== v51 · phone header: name on top, buttons in a row below ===================== */
+@media(max-width:700px){
+  .top .brand{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"logo bt bt bt" "menu gap inst net";column-gap:10px;row-gap:8px;align-items:center}
+  .top .brand #brandLogo{grid-area:logo;width:48px;height:48px}
+  .top .brand .bt{grid-area:bt;min-width:0}
+  .top .brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .brand .sub{overflow-wrap:anywhere}
+  .top .brand #navMenuBtn{grid-area:menu}
+  .top .brand #install{grid-area:inst}
+  .top .brand #netPill{grid-area:net;margin:0;justify-self:end;max-width:60vw}
+}
+/* v51 · phone home card: name & details on top, Quick / Search / Lock / Profile in one row below */
+@media(max-width:700px){
+  #dProf{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pic info" "acts acts";column-gap:12px;row-gap:12px;align-items:center}
+  #dProf>.pav{grid-area:pic}
+  #dProf>.pinfo{grid-area:info;min-width:0}
+  #dProf .phi{overflow-wrap:anywhere}
+  #dProf>.pacts{grid-area:acts;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;max-width:none}
+  #dProf .picon{width:auto;flex-direction:column;gap:2px;min-height:52px!important}
+  #dProf .picon small{font-size:12px}
+}

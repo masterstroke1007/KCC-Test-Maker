@@ -235,7 +235,12 @@
     <div class="card" id="layCard">
       <h3 class="sub mt0">Branding</h3>
       <label for="style">Paper style</label>
-    <select id="style"><option value="simple">Simple</option><option value="kcc">Designed (coloured header &amp; footer)</option></select>
+    <select id="style"><option value="simple">Simple</option><option value="kcc">Designed (coloured header &amp; footer)</option><option value="board">Board exam (single column, compact – like CBSE paper)</option></select>
+      <div id="boardBox" class="hide">
+        <div class="row"><div><label for="subCode">Subject code</label><input type="text" id="subCode" placeholder="e.g. 041"></div></div>
+        <label class="chk"><input type="checkbox" id="rollBox"> Print Roll No. boxes</label>
+        <p class="hint">The paper title (step 1) prints as the exam line, e.g. FINAL TERM EXAMINATION (SESSION 2026–27). Instructions are written automatically from the paper.</p>
+      </div>
       <div id="kccBox" class="hide">
       <div class="row">
         <div class="hide"><label for="testName">Test name</label><input type="text" id="testName"></div>
@@ -1016,7 +1021,7 @@ Level: Hard</pre>
   <div class="card">
     <h2>Backup</h2>
     <p class="hint">A backup file is a full copy of your questions, papers, students and marks.</p><details class="more"><summary>More</summary><p class="hint">It stays safe even if Chrome data is cleared. Keep one in Google Drive or WhatsApp, and use it to move everything to another phone.</p></details>
-    <div class="bar mt10"><button id="bkShare" class="main">Save backup to Google Drive / WhatsApp</button><button id="bkSave">Download backup</button><label class="grow m0"><span class="hint">Restore or check a backup file:</span><input type="file" id="bkLoad" accept=".json,.txt,application/json,text/plain"></label></div>
+    <div class="bar mt10"><button id="bkShare" class="main">Save backup to Google Drive / WhatsApp</button><button id="bkSave">Download backup</button><label class="grow m0"><span class="hint">Restore or check a backup file:</span><input type="file" id="bkLoad"></label></div>
     <label class="chk mt10"><input type="checkbox" id="bkLock"> Lock backup files with a password (recommended — they hold Aadhaar, phone numbers and fees)</label>
     <div id="bkPassRow" class="hide"><label for="bkPassIn">Backup password (at least 8 letters/numbers)</label><input type="password" id="bkPassIn" autocomplete="new-password" minlength="8">
       <div class="bar mt6"><button class="small " id="bkPassSave" type="button">Save password</button></div>

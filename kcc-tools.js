@@ -21,16 +21,17 @@ async function buildPages(kind){
   Object.assign(root.style, {display:'block', position:'fixed', left:'-30000px', top:'0', width:cw + 'mm', visibility:'visible'});
   const units = paper.booklet ? [root] : [...root.querySelectorAll('section.pp-set')], pages = [];
   try {
-    for (const u of units){
+    for (const [ui, u] of units.entries()){
+      const lab = paper.booklet ? '' : ((paper.sets[ui] || {}).label || '');
       const kids = [...u.children].filter(x => x.tagName !== 'STYLE' && !x.classList.contains('pp-wm'));
       const cover = kids.find(x => x.classList.contains('pp-cover')), content = kids[kids.length - 1], head = kids.filter(x => x !== cover && x !== content);
       if (cover) pages.push({cover:cover.querySelector('img').src});
       Object.assign(content.style, {columns:'auto', columnCount:'auto', width:colW + 'mm'});
       const hH = head.reduce((t, x) => { const r = x.getBoundingClientRect(), s = getComputedStyle(x); return t + r.height + parseFloat(s.marginTop) + parseFloat(s.marginBottom); }, 0) / MM;
       const blocks = [...content.children].map(x => { const r = x.getBoundingClientRect(), s = getComputedStyle(x); return {html:x.outerHTML, h:(r.height + parseFloat(s.marginTop) + parseFloat(s.marginBottom)) / MM, head:/pp-sh|pp-sn|pp-sech|pp-gh|pp-bkch|pp-arc/.test(x.className) || x.tagName === 'IMG'}; });
-      let pg = {head:head.map(x => x.outerHTML).join(''), cols:[[]], avail:ch - hH}, used = 0;
+      let pg = {head:head.map(x => x.outerHTML).join(''), cols:[[]], avail:ch - hH, u:ui, lab}, used = 0;
       const ncol = two ? 2 : 1;
-      const nextCol = () => { if (pg.cols.length < ncol) pg.cols.push([]); else { pages.push(pg); pg = {head:'', cols:[[]], avail:ch}; } used = 0; };
+      const nextCol = () => { if (pg.cols.length < ncol) pg.cols.push([]); else { pages.push(pg); pg = {head:'', cols:[[]], avail:ch, u:ui, lab}; } used = 0; };
       blocks.forEach((b, i) => {
         const need = b.head && blocks[i + 1] ? b.h + Math.min(blocks[i + 1].h, 25) : b.h;
         if (used > 0 && used + need > pg.avail) nextCol();
@@ -44,8 +45,9 @@ async function buildPages(kind){
     if (p.cover) return `<div style="width:210mm;height:297mm;background:#fff;display:flex;align-items:center;justify-content:center"><img src="${safeImg(p.cover)}" style="max-width:210mm;max-height:297mm;object-fit:contain" alt=""/></div>`;
     const C = pdfColours();
     const foot = kcc ? `<div style="position:absolute;left:${side}mm;right:${side}mm;bottom:4.5mm;height:8.5mm;display:flex;font:700 11.5pt Calibri,Carlito,'Segoe UI',sans-serif"><div style="width:33%;background:${C.foot1};color:${C.foot1t};display:flex;align-items:center;padding-left:2mm">&#160;${escH(brandTxt())} &#160;| &#160;${escH(S.subject || 'Mathematics')} – Class ${escH(S.cls)}</div><div style="width:47%;background:${C.foot2};color:${C.navy};display:flex;align-items:center;justify-content:center;font-style:italic">${escH(S.slogan || '')}</div><div style="width:20%;background:${C.foot3};color:${C.navy};display:flex;align-items:center;justify-content:center">Page ${i + 1} of ${n}</div></div>`
+      : BOARD() ? `<div style="position:absolute;left:${side}mm;right:${side}mm;bottom:6mm;display:flex;justify-content:space-between;font:9pt Cambria,Georgia,serif;color:#000"><span style="width:33%">${escH(S.cls)} / ${escH(subjShort())}${p.lab && paper.sets.length > 1 ? ' / ' + escH(p.lab) : ''}</span><span style="width:34%;text-align:center">Page ${i + 1} of ${n}</span><b style="width:33%;text-align:right">${pages[i + 1] && !pages[i + 1].cover && pages[i + 1].u === p.u ? 'P.T.O.' : ''}</b></div>`
       : `<div style="position:absolute;left:0;right:0;bottom:6mm;text-align:center;font:9pt Cambria,Georgia,serif;color:#555">${i + 1} / ${n}</div>`;
-    const cols = p.cols.map((c, k) => `<div class="${kcc ? 'pp-k' : ''}" style="width:${colW}mm;${two && k === 0 ? `padding-right:${gap / 2}mm;border-right:0.75pt solid #000;` : ''}${two && k === 1 ? `padding-left:${gap / 2}mm;` : ''}box-sizing:content-box">${c.join('')}</div>`).join('');
+    const cols = p.cols.map((c, k) => `<div class="${kcc ? 'pp-k' : ''}${BOARD() ? ' pb' : ''}" style="width:${colW}mm;${two && k === 0 ? `padding-right:${gap / 2}mm;border-right:0.75pt solid #000;` : ''}${two && k === 1 ? `padding-left:${gap / 2}mm;` : ''}box-sizing:content-box">${c.join('')}</div>`).join('');
     return `<div id="printRoot" class="${S.bw ? 'pp-bw' : ''}" style="display:block;position:relative;z-index:0;isolation:isolate;width:210mm;height:297mm;overflow:hidden;background:#fff"><style>${css}</style>${kcc && wm ? `<img class="pp-wm" src="${safeImg(wm.src)}" alt=""/>` : ''}<div style="position:absolute;left:${side}mm;top:${top}mm;width:${cw}mm;height:${ch}mm;overflow:hidden">${p.head}<div style="display:flex;${two ? `width:${cw + gap / 2}mm;margin-left:-${gap / 4}mm;` : ''}">${cols}</div></div>${foot}</div>`;
   });
 }

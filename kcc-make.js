@@ -34,7 +34,7 @@ function fillMake(){
   $('avoid').checked = S.avoid; $('onlyChk').checked = !!S.onlyChk; $('mixOn').checked = S.mix.on; $('mixRow').classList.toggle('hide', !S.mix.on);
   $('mixE').value = S.mix.e; $('mixM').value = S.mix.m; $('mixH').value = S.mix.h;
   $('instrOn').checked = S.instrOn; $('instr').classList.toggle('hide', !S.instrOn); $('instr').value = S.instr;
-  $('style').value = S.style; $('kccBox').classList.toggle('hide', S.style !== 'kcc');
+  $('style').value = S.style; $('kccBox').classList.toggle('hide', S.style !== 'kcc'); $('boardBox').classList.toggle('hide', S.style !== 'board'); $('subCode').value = S.subCode || ''; $('rollBox').checked = S.rollBox !== false;
   for (const id of ['testName','testNo','chNo','chName','topics']) $(id).value = S[id] || '';
   $('arOnce').checked = S.arCodes !== false; $('keepQ').checked = !!S.keepQ; $('coverOn').checked = S.coverOn; $('coverHint').textContent = cover ? '' : 'No cover page added yet. Add it in Settings → Cover page.';
   S.fdSel = (S.fdSel || []).filter(f => f === '' ? bank.some(q => !q.fd) : folderList().includes(f));
@@ -408,7 +408,9 @@ $('wEqual').onclick = () => {
 };
 $('instrOn').onchange = () => { S.instrOn = $('instrOn').checked; saveS(); fillMake(); };
 $('instr').oninput = () => { S.instr = $('instr').value; saveS(); renderPaper(); };
-$('style').onchange = () => { S.style = $('style').value; if (S.style === 'kcc'){ S.cols = 2; S.instrOn = true; } saveS(); fillMake(); };
+$('style').onchange = () => { S.style = $('style').value; if (S.style === 'kcc'){ S.cols = 2; S.instrOn = true; } if (S.style === 'board'){ S.cols = 1; S.instrOn = true; S.arCodes = true; S.margin = 'narrow'; } saveS(); fillMake(); };
+$('subCode').addEventListener('input', () => { S.subCode = $('subCode').value.trim(); saveS(); });
+$('rollBox').onchange = () => { S.rollBox = $('rollBox').checked; saveS(); };
 for (const id of ['testName','testNo','chNo','chName','topics']) $(id).addEventListener('input', () => { S[id] = $(id).value; if (id === 'testName'){ S.title = S.testName; $('title').value = S.title; } saveS(); renderPaper(); });
 $('coverOn').onchange = () => { S.coverOn = $('coverOn').checked; saveS(); renderPaper(); };
 $('arOnce').onchange = () => { S.arCodes = $('arOnce').checked; saveS(); renderPaper(); };
@@ -432,7 +434,7 @@ function autoInstr(){
   lines.push('Draw neat figures wherever required. Use of calculator is not allowed.');
   return lines.map((l, i) => `${i + 1}. ${l}`).join('\n');
 }
-const instrText = () => S.instrOn ? (S.instr.trim() || (S.style === 'kcc' ? 'All questions are compulsory.\nMarks are indicated against each question.' : autoInstr())) : '';
+const instrText = () => S.instrOn ? (S.instr.trim() || (S.style === 'kcc' ? 'All questions are compulsory.\nMarks are indicated against each question.' : S.style === 'board' ? boardInstr() : autoInstr())) : '';
 
 function shuffle(a){ for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
 function arrange(list){ return shuffle(list.filter(q => !q.ar)).concat(list.filter(q => q.ar)); }
@@ -708,7 +710,7 @@ function openEditor(row, sec, qi){
 let papers = [], pFilter = 'all';
 Store.define('papers', {label:'My papers', get:() => papers, set:v => { papers = v; }, sync:{part:'pap', arr:true, id:'id'}});
 function savePapers(){ return Store.save('papers'); }
-const SNAP = ['bkGroup','bkMax','bkAns','bkSol','bkTags','font','fsz','margin','space','spStyle','wsType','tpSel','tagSel','keepQ','fdSel','arCodes','bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid','pb','qnFmt','dfSel','cpSel'];
+const SNAP = ['bkGroup','bkMax','bkAns','bkSol','bkTags','font','fsz','margin','space','spStyle','wsType','tpSel','tagSel','keepQ','fdSel','arCodes','bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','subCode','rollBox','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid','pb','qnFmt','dfSel','cpSel'];
 const snapshot = () => { const o = {}; SNAP.forEach(k => o[k] = S[k] === undefined ? null : clone(S[k])); return o; };
 const allQs = pp => [...pp.sets.flatMap(st => st.sections.flatMap(x => x.qs)), ...(pp.chapters || []).flatMap(c => c.groups.flatMap(g => g.qs))];
 function stripPaper(pp){ const c = clone(pp); delete c.pid; allQs(c).forEach(q => { if (q.img) q.img = {ref:true, size:q.img.size}; }); return c; }

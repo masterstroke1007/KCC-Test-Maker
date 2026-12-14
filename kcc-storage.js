@@ -103,13 +103,23 @@ function saveS(){ fbMark(); if (!store('kccSettings', S)) status('Could not save
 function saveBank(){ return Store.save('bank'); }
 async function loadData(){
   await VAULT.wait();   // with App lock on, nothing is read until the PIN opens the data key
-  try {
-    let b = await IDB.get('bank');
-    if (!Array.isArray(b)){ b = load('kccBank', null) || sampleBank(); await IDB.set('bank', b); try { localStorage.removeItem('kccBank'); } catch(e) {} }
-    bank = b; cover = (await IDB.get('cover')) || null;
-    await Store.loadAll();   // papers, students, results, planner, notes, old sessions, library (see Store.define in each module)
-    if (migrateFolders(bank)) await IDB.set('bank', bank);
-  } catch(e) { Err.log(e, 'load data'); useLS = true; bank = load('kccBank', null) || sampleBank(); try { await Store.loadAll(); } catch(e2) { Err.log(e2, 'load data (backup storage)'); } status('This browser blocked the app’s main storage, so only a small backup storage is used. Download a backup file regularly.', true); }
+  // 1) can the phone's main storage (IndexedDB) be opened at all? Only if it cannot, switch to the small backup storage.
+  let idbOk = true;
+  try { await RAWDB.keys(); } catch(e) { idbOk = false; Err.log(e, 'open phone storage'); }
+  if (idbOk){
+    const bad = [];
+    try {
+      let b = await IDB.get('bank');
+      if (!Array.isArray(b)){ b = load('kccBank', null) || sampleBank(); await IDB.set('bank', b); try { localStorage.removeItem('kccBank'); } catch(e) {} }
+      bank = b; if (migrateFolders(bank)) await IDB.set('bank', bank);
+    } catch(e) { Err.log(e, 'load · question bank'); bad.push('question bank'); Store.markFailed('bank'); }
+    try { cover = (await IDB.get('cover')) || null; } catch(e) { Err.log(e, 'load · cover page'); cover = null; }
+    // 2) papers, students, results, planner, notes, old sessions, library (see Store.define in each module) — each one separately
+    bad.push(...await Store.loadAll());
+    if (bad.length) status(`Some saved data could not be opened: ${bad.join(', ')}. Nothing has been deleted. Close the app fully and open it again; if this stays, send Settings → Problems log.`, true);
+    return;
+  }
+  try { throw new Error('IndexedDB not available'); } catch(e) { Err.log(e, 'load data'); useLS = true; bank = load('kccBank', null) || sampleBank(); try { await Store.loadAll(); } catch(e2) { Err.log(e2, 'load data (backup storage)'); } status('This browser blocked the app’s main storage, so only a small backup storage is used. Download a backup file regularly.', true); }
 }
 /* ---------- folders: NCERT, Exemplar, PYQ ... (q.fd = folder, q.yr = year / paper) ---------- */
 const FOLDERS = ['NCERT','NCERT Exemplar','RD Sharma','RS Aggarwal','PYQ','CBSE Sample Paper','KCC Material','Other'];
