@@ -623,7 +623,7 @@ async function checkBackupText(txt){
   // question files made outside the app (a plain list, or {questions:[…]}) are accepted as a question bank
   if (Array.isArray(j)) j = {app:'kcc-test-maker', bank:j};
   else if (j && !j.app && Array.isArray(j.questions)) j = {...j, app:'kcc-test-maker', bank:j.questions};
-  else if (j && !j.app && Array.isArray(j.bank)) j = {...j, app:'kcc-test-maker'};
+  else if (j && j.app !== 'kcc-test-maker' && Array.isArray(j.bank)) j = {...j, app:'kcc-test-maker'};   // e.g. question files labelled “KCC Teacher Pro”
   if (!j || j.app !== 'kcc-test-maker' || !Array.isArray(j.bank)) return {ok:false, locked, text:'❌ This is not a backup from this app.'};
   const sumOk = !j.sum || sumOf(j) === j.sum, hadSum = !!j.sum;
   const v = Valid.backup(j); if (!v.ok) return {ok:false, locked, text:v.text};
