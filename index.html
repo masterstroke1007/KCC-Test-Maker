@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="kcc.css?v=v51">
+<link rel="stylesheet" href="kcc.css?v=v52">
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
 <body>
@@ -980,7 +980,7 @@ Level: Hard</pre>
     <div class="bar mt8"><button class="main" id="dsLink">Save my recovery link</button><button class="small" id="dsPersist">Protect storage</button></div>
     <p class="hint">Keep the recovery link in WhatsApp (“Message yourself”) or Notes.</p><details class="more"><summary>More</summary><p class="hint">It holds only your cloud address, not your data or password. Your Gemini AI key is not in it — keep that key noted separately.</p></details>
     <p class="status" id="dsStatus" aria-live="polite"></p>
-    <p class="hint ix46">App version: 13 Dec 2026 (security + restore update) · cloud in 22 parts</p>
+    <p class="hint ix46">App version: 16 Dec 2026 (level tests + undo full restore) · cloud in 22 parts</p>
   </div>
   <div class="card" id="errCard">
     <h2>Problems log</h2>
@@ -1034,27 +1034,28 @@ Level: Hard</pre>
 <datalist id="chapList"></datalist><datalist id="tpList"></datalist><datalist id="stpList"></datalist>
 <div id="printRoot"></div>
 
-<script>window.KCCAPP = {v:"v51", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "portal", "tools", "office", "dash", "profile", "ux", "menu", "start"]};</script>
-<script src="kcc-core.js?v=v51"></script>
-<script src="kcc-math.js?v=v51"></script>
-<script src="kcc-booklet.js?v=v51"></script>
-<script src="kcc-storage.js?v=v51"></script>
-<script src="kcc-nav.js?v=v51"></script>
-<script src="kcc-make.js?v=v51"></script>
-<script src="kcc-bank.js?v=v51"></script>
-<script src="kcc-setup.js?v=v51"></script>
-<script src="kcc-output.js?v=v51"></script>
-<script src="kcc-class.js?v=v51"></script>
-<script src="kcc-lock.js?v=v51"></script>
-<script src="kcc-backup.js?v=v51"></script>
-<script src="kcc-portal.js?v=v51"></script>
-<script src="kcc-tools.js?v=v51"></script>
-<script src="kcc-office.js?v=v51"></script>
-<script src="kcc-dash.js?v=v51"></script>
-<script src="kcc-profile.js?v=v51"></script>
-<script src="kcc-ux.js?v=v51"></script>
-<script src="kcc-menu.js?v=v51"></script>
-<script src="kcc-start.js?v=v51"></script>
+<script>window.KCCAPP = {v:"v52", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "office", "dash", "profile", "ux", "menu", "start"]};</script>
+<script src="kcc-core.js?v=v52"></script>
+<script src="kcc-math.js?v=v52"></script>
+<script src="kcc-booklet.js?v=v52"></script>
+<script src="kcc-storage.js?v=v52"></script>
+<script src="kcc-nav.js?v=v52"></script>
+<script src="kcc-make.js?v=v52"></script>
+<script src="kcc-bank.js?v=v52"></script>
+<script src="kcc-setup.js?v=v52"></script>
+<script src="kcc-output.js?v=v52"></script>
+<script src="kcc-class.js?v=v52"></script>
+<script src="kcc-lock.js?v=v52"></script>
+<script src="kcc-backup.js?v=v52"></script>
+<script src="kcc-levels.js?v=v52"></script>
+<script src="kcc-portal.js?v=v52"></script>
+<script src="kcc-tools.js?v=v52"></script>
+<script src="kcc-office.js?v=v52"></script>
+<script src="kcc-dash.js?v=v52"></script>
+<script src="kcc-profile.js?v=v52"></script>
+<script src="kcc-ux.js?v=v52"></script>
+<script src="kcc-menu.js?v=v52"></script>
+<script src="kcc-start.js?v=v52"></script>
 <script>
 // Start-up check: every module file must have loaded, from the same update. If one is missing, old or broken, say so plainly.
 (function(){

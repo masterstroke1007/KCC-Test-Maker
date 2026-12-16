@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “backup” — Automatic copies, cloud sync, restore preview, Valid (backup/cloud validation), backup checks, failure alerts, phones
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v52. */
 /* ---------- AUTOMATIC BACKUP: daily copies inside the app + reminder to save outside ---------- */
 let snaps = [];
 // everything the app keeps, as one object (backups, automatic copies, cloud) — built from the data register (Store)
@@ -36,6 +36,7 @@ async function makeSnap(why, force){
   }
   data = null; snaps.unshift(x); await trimSnaps(); failClear('snap');
   if (!$('p-setup').classList.contains('hide')) renderSnaps();
+  return x;
 }
 async function loadSnaps(){
   if (useLS) return [];
@@ -489,14 +490,15 @@ function restorePreview(j, src, info, onMerge){
   b2.onclick = async () => {
     if (!UI.sure(b2, goneTxt ? `Tap again: remove ${goneTxt} and replace everything` : 'Tap again to replace everything')){ b2.classList.add('main'); return; }
     busy(true); st.textContent = 'Restoring…';
-    try { await fullRestore(j); closeRp(); status(`Full restore done ✓ The app now holds exactly the ${srcName.toLowerCase()}.`); }
+    try { await fullRestore(j); closeRp(); status(`Full restore done ✓ The app now holds exactly the ${srcName.toLowerCase()}. Clicked by mistake? Tap “Undo full restore”.`); }
     catch(e) { UI.msg(st, 'Could not restore: ' + Err.show('full restore', e), true); busy(false); }
   };
 }
-async function fullRestore(j){
+async function fullRestore(j, isUndo){
   if (!j || !Array.isArray(j.bank)) throw new Error('not a backup');
   if (viewArch) exitArch();
-  await makeSnap('before', true).catch(Err.quiet);
+  const sx = await makeSnap('before', true).catch(Err.quiet);
+  if (!isUndo){ undoMem = sx ? null : JSON.stringify(allData()); store('kccUndo', {at:Date.now(), snap:sx ? sx.id : null}); }
   for (const n of Store.names()){   // every registered kind of data is replaced by the backup's copy
     const o = Store.info(n), d = o.def(), v = j[n];
     Store.set(n, v == null || typeof v !== typeof d || Array.isArray(v) !== Array.isArray(d) ? d : Array.isArray(d) ? v : Object.assign(d, v));
@@ -505,7 +507,44 @@ async function fullRestore(j){
   if (j.settings){ const keep = {}; LOCAL_SET.forEach(k => { if (k in S) keep[k] = S[k]; }); S = Object.assign(S, j.settings, keep); applySubject(); }
   saveS(); await Store.saveAll();
   try { fillSetup(); fillMake(); renderSnaps(); renderHome(); } catch(e) {}
+  if (isUndo) undoClear(); else undoBar();
 }
+/* ---------- UNDO FULL RESTORE: for 24 hours after a full restore, one tap brings back the data exactly as it was just before it.
+   Uses the automatic copy made before the restore (Automatic backup → “Before a big change”); if the phone could not make one,
+   the old data is kept in memory until the app is closed. ---------- */
+let undoMem = null;
+function undoInfo(){
+  const u = load('kccUndo', null);
+  if (!u || Date.now() - u.at > 864e5) return null;
+  if (undoMem || (u.snap && snaps.some(x => x.id === u.snap))) return u;
+  return null;
+}
+function undoClear(){ undoMem = null; try { localStorage.removeItem('kccUndo'); } catch(e) {} const b = $('undoBar'); if (b) b.remove(); }
+async function undoRestore(){
+  const u = load('kccUndo', null); let txt = undoMem;
+  if (!txt && u && u.snap){ const x = snaps.find(y => y.id === u.snap); if (x) txt = await snapRead(x); }
+  if (!txt) throw new Error('The copy from before the restore is no longer on this phone. Look in Settings → Automatic backup.');
+  const v = Valid.backup(JSON.parse(txt)); if (!v.ok) throw new Error(v.text);
+  await fullRestore(v.j, true);
+}
+function undoBar(){
+  const u = undoInfo(); let bar = $('undoBar');
+  if (!u){ if (bar) bar.remove(); return; }
+  if (!bar){ bar = el('div', null, 'card'); bar.id = 'undoBar'; bar.setAttribute('role', 'alert'); bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:78px;z-index:900;margin:0;border:2px solid #D6A83E;box-shadow:0 6px 22px rgba(0,0,0,.28);max-width:560px;margin-inline:auto'; document.body.append(bar); }
+  bar.textContent = '';
+  bar.append(el('b', `↩ Full restore done (${new Date(u.at).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})})`),
+    el('p', 'Tapped by mistake? “Undo full restore” brings back all your data exactly as it was just before it (questions, students, results, papers, fees…). Changes made after the restore are lost. Undo is offered for 24 hours.', 'hint'));
+  const b = el('div', null, 'bar'), ub = el('button', 'Undo full restore', 'main'), kb = el('button', 'Keep the restore', 'small'), st = el('p', '', 'status');
+  ub.onclick = async () => {
+    if (!UI.sure(ub, 'Tap again to undo')) return;
+    ub.disabled = kb.disabled = true; st.textContent = 'Bringing your data back…';
+    try { await undoRestore(); status('Undo done ✓ Your data is back exactly as it was before the full restore.'); }
+    catch(e) { ub.disabled = kb.disabled = false; st.textContent = '❌ Could not undo: ' + Err.show('undo full restore', e); st.classList.add('err'); }
+  };
+  kb.onclick = () => { if (!UI.sure(kb, 'Tap again — undo will no longer be offered')) return; undoClear(); status('Kept. The copy from before the restore is still in Settings → Automatic backup for a few days.'); };
+  b.append(ub, kb); bar.append(b, st);
+}
+setTimeout(undoBar, 4000); setTimeout(undoBar, 12000);   // after the app starts (automatic copies are loaded by then)
 
 /* ---------- BACKUP VALIDATION: every backup file, automatic copy and cloud copy is checked before it is used ----------
    - must be a KCC Teacher Pro backup with the right shape (lists are lists, items are records with a proper id)
