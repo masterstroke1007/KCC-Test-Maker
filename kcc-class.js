@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “class” — Students, sessions, fees, marks, attendance, planner
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v55. */
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
 /* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */
@@ -652,7 +652,10 @@ const LIBF = ['Previous year (PYQ)', 'CBSE sample paper', 'Mock test', 'Pre-boar
 Store.define('libs', {label:'the paper library list', idb:'lib', ls:'kccLib', get:() => libs, set:v => { libs = v; }, sync:{part:'misc', arr:true, id:'id'}});
 function saveLibs(){ return Store.save('libs'); }
 const libCol = () => firebase.firestore().collection('users').doc(fbUser.uid).collection('libf');
-async function fileB64(f){ const u = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+// base64 of a small piece of a file (keep pieces a multiple of 3 bytes, so the pieces join into one correct base64 text)
+async function b64Of(blob){ const u = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+// whole file → base64, read 768 KB at a time (the file is never in memory twice as raw bytes + text)
+async function fileB64(f){ const step = 3 * 262144, out = []; for (let i = 0; i < f.size; i += step) out.push(await b64Of(f.slice(i, i + step))); return out.join(''); }
 const b64Blob = (b, type = 'application/pdf') => { const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], {type}); };
 async function libGet(x, part){
   const k = `lf_${x.id}_${part}`; let d = useLS ? null : await IDB.get(k); if (d) return d;

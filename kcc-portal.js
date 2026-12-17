@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “portal” — Subjects, teachers, student portal, student PINs, online tests
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v55. */
 /* ---------- SUBJECTS: chapter lists per subject (CBSE / NCERT rationalised), editable per class ---------- */
 const MATHS = JSON.parse(JSON.stringify(CHAPTERS));
 const SUBJ = {
@@ -78,7 +78,7 @@ async function fillTeachersUI(){
     });
   } catch(e) { box.append(el('p', spErr(e), 'status err')); }
 }
-async function tlistOn(em, on){ const h = djb(em.toLowerCase()); for (const d of (await firebase.firestore().collection('tlist').get()).docs) if (d.data().eh === h) await d.ref.update({on}); }
+async function tlistOn(em, on){ const h = djb(em.toLowerCase()); for (const d of (await firebase.firestore().collection('tlist').where('eh', '==', h).get()).docs) await d.ref.update({on}); }   // only this teacher's entry is read
 function sendInvite(x){ shareText(`Namaste ${x.name},\n${S.inst || 'Our institute'} ka teacher app "KCC Teacher Pro" aapke liye taiyaar hai (${x.subject}).\n\n1. Ye link Chrome me kholiye: ${joinLink()}\n2. Settings → Cloud backup → "Log in with Google" dabaiye.\n3. Apni Gmail ${x.em} chuniye.\n\nAapke students, tests, marks, fees sab sirf aapke paas rahenge. Chrome menu ⋮ → "Add to Home screen" se app jaisa rakh lijiye.`); }
 $('tcAdd').onclick = async () => {
   const ps = (t, e) => UI.msg('tcStatus', t, e);
@@ -226,6 +226,11 @@ service cloud.firestore {
 }`; }
 function spErr(e){ const m = fbErr(e); return /refused/.test(m) ? 'Firebase refused. Open “Rules for the student portal” (bottom of the Student portal card), copy them, paste in Firebase → Firestore Database → Rules and tap Publish.' : m; }
 function pubReady(id){ if (fbS.cfg && fbUser && isStaff() && !Net.online){ const p = $(id); p.textContent = 'Publishing for students needs the internet, and this phone is offline. Your paper is saved here — publish it when you are connected.'; p.classList.add('err'); Net.check(); return false; } if (fbS.cfg && fbUser && isStaff()) return true; const p = $(id); p.textContent = fbUser && fbS.role === 'off' ? 'Your access has been switched off by the institute admin.' : fbUser && fbS.role === 'none' ? 'This Gmail is not added as a teacher. Ask the institute admin to add it.' : 'First turn on cloud backup and log in: Settings → Cloud backup (Firebase).'; p.classList.add('err'); return false; }
+// a PDF straight from the phone's file, one cloud piece at a time: 675,000 bytes → exactly one 900,000-letter piece,
+// so the pieces are the same as before and students open old and new uploads the same way
+async function putFilePart(ref, part, file, onStep){ const raw = CHUNK / 4 * 3, n = Math.max(1, Math.ceil(file.size / raw));
+  for (let i = 0; i < n; i++){ if (onStep) onStep(i, n); const d = await b64Of(file.slice(i * raw, (i + 1) * raw)); await retry(() => withTO(ref.collection('parts').doc(`${part}_${i}`).set({d}), 90000), {tries:3}); }
+  return n; }
 async function putPart(ref, part, str){ const n = Math.max(1, Math.ceil(str.length / CHUNK)); for (let i = 0; i < n; i++) await retry(() => withTO(ref.collection('parts').doc(`${part}_${i}`).set({d:str.slice(i * CHUNK, (i + 1) * CHUNK)}), 90000), {tries:3}); return n; }
 function siteInfo(){ tlistSave(); if (fbS.role !== 'admin') return Promise.resolve(); return withTO(firebase.firestore().collection('site').doc('info').set({inst:S.inst || '', line2:S.line2 || '', teacher:S.teacher || '', phone:S.phone || '', slogan:S.slogan || '', brand:brandTxt(), logo:S.logo ? S.logo.data : '', admin:fbUser.email, at:Date.now()}), 30000).catch(Err.quiet); }
 async function pageHtml(kind){ const root = await buildPdfPage(kind), h = `<div id="printRoot" class="${root.className}">${root.innerHTML}</div>`; root.innerHTML = ''; document.body.classList.remove('haspdf'); return h; }
@@ -306,10 +311,9 @@ $('spUpGo').onclick = async () => {
   const go = $('spUpGo'); go.disabled = true; $('spDone').classList.add('hide');
   try {
     ps('Reading the file…'); let data, mime;
-    if (isImg){ data = (await readImage(f, 1800, 0.85)).data; mime = data.slice(5, data.indexOf(';')); }
-    else { const u = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); data = btoa(s); mime = 'application/pdf'; }
+    if (isImg){ data = (await readImage(f, 1800, 0.85)).data; mime = data.slice(5, data.indexOf(';')); } else mime = 'application/pdf';
     const id = uid(), ref = PUBC().doc(id); ps('Uploading…');
-    const n = await putPart(ref, 'file', data);
+    const n = isImg ? await putPart(ref, 'file', data) : await putFilePart(ref, 'file', f, (i, t) => ps(t > 1 ? `Uploading… part ${i + 1} of ${t}` : 'Uploading…'));
     const x = {title:$('spTitle').value.trim() || f.name.replace(/\.[^.]+$/, ''), cls:$('spCls').value, batch:$('spBatch').value.trim(), kind:'file', type:isPdf ? 'PDF' : 'Photo', at:Date.now(), ans:false, instant:false, has:{file:n}, z:false, mime, fname:isPdf ? f.name : f.name.replace(/\.[^.]+$/, '') + (mime === 'image/png' ? '.png' : '.jpg'), size:f.size, note:$('spNote').value.trim()};
     await withTO(ref.set(tagT(x)), 30000); x.id = id; siteInfo();
     ps(`Published ✓ Students of Class ${x.cls} can see “${x.title}” now.`); doneBar('spDone', x);
