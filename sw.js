@@ -2,7 +2,7 @@
 // App files: network first (3.5 s), then the saved copy — so updates arrive, but a slow or missing network never blocks the app.
 // Libraries from CDNs and fonts: saved copy first (their addresses include a version, so they never change), kept across app updates.
 // Cloud (Firestore, login, AI) is never touched: those must always talk to the internet.
-const VERSION = 'test-maker-v52', LIBS = 'kcc-libs-v1';
+const VERSION = 'test-maker-v53', LIBS = 'kcc-libs-v1';
 const FILES = ["./", "./index.html", "./student.html", "./kcc.css", "./kcc-core.js", "./kcc-math.js", "./kcc-booklet.js", "./kcc-storage.js", "./kcc-nav.js", "./kcc-make.js", "./kcc-bank.js", "./kcc-setup.js", "./kcc-output.js", "./kcc-class.js", "./kcc-lock.js", "./kcc-backup.js", "./kcc-levels.js", "./kcc-portal.js", "./kcc-tools.js", "./kcc-office.js", "./kcc-dash.js", "./kcc-profile.js", "./kcc-ux.js", "./kcc-menu.js", "./kcc-start.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-192.png", "./icon-maskable-512.png"];
 const LIB_HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => {

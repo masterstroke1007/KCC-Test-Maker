@@ -86,7 +86,7 @@ $('bkSave').onclick = async () => { const d = new Date().toISOString().slice(0,1
 async function mergeBackup(j){
     if (!j || !Array.isArray(j.bank)) throw 0;
     await makeSnap('before').catch(Err.quiet);
-    const have = new Set(bank.map(q => q.id)), haveT = new Set(bank.map(q => norm(q.q))); const add = j.bank.filter(q => q && q.id && q.q && !have.has(q.id) && !haveT.has(norm(q.q)));
+    const have = new Set(bank.map(q => q.id)), haveT = new Set(bank.map(q => norm(q.q))); const add = j.bank.filter(q => q && q.id && q.q && !have.has(q.id) && (/^lvl\d+c\d+L\dq/.test(q.id) || !haveT.has(norm(q.q))));
     migrateFolders(add); bank = add.concat(bank); saveBank();
     let ns = 0, nr = 0, np = 0;
     if (Array.isArray(j.students)){ const h = new Set(students.map(x => x.id)); const a = j.students.filter(x => x && x.id && !h.has(x.id)); students = students.concat(a); ns = a.length; saveStudents(); }
