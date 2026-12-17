@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="kcc.css?v=v53">
+<link rel="stylesheet" href="kcc.css?v=v54">
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
 <body>
@@ -1034,28 +1034,28 @@ Level: Hard</pre>
 <datalist id="chapList"></datalist><datalist id="tpList"></datalist><datalist id="stpList"></datalist>
 <div id="printRoot"></div>
 
-<script>window.KCCAPP = {v:"v53", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "office", "dash", "profile", "ux", "menu", "start"]};</script>
-<script src="kcc-core.js?v=v53"></script>
-<script src="kcc-math.js?v=v53"></script>
-<script src="kcc-booklet.js?v=v53"></script>
-<script src="kcc-storage.js?v=v53"></script>
-<script src="kcc-nav.js?v=v53"></script>
-<script src="kcc-make.js?v=v53"></script>
-<script src="kcc-bank.js?v=v53"></script>
-<script src="kcc-setup.js?v=v53"></script>
-<script src="kcc-output.js?v=v53"></script>
-<script src="kcc-class.js?v=v53"></script>
-<script src="kcc-lock.js?v=v53"></script>
-<script src="kcc-backup.js?v=v53"></script>
-<script src="kcc-levels.js?v=v53"></script>
-<script src="kcc-portal.js?v=v53"></script>
-<script src="kcc-tools.js?v=v53"></script>
-<script src="kcc-office.js?v=v53"></script>
-<script src="kcc-dash.js?v=v53"></script>
-<script src="kcc-profile.js?v=v53"></script>
-<script src="kcc-ux.js?v=v53"></script>
-<script src="kcc-menu.js?v=v53"></script>
-<script src="kcc-start.js?v=v53"></script>
+<script>window.KCCAPP = {v:"v54", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "office", "dash", "profile", "ux", "menu", "start"]};</script>
+<script src="kcc-core.js?v=v54"></script>
+<script src="kcc-math.js?v=v54"></script>
+<script src="kcc-booklet.js?v=v54"></script>
+<script src="kcc-storage.js?v=v54"></script>
+<script src="kcc-nav.js?v=v54"></script>
+<script src="kcc-make.js?v=v54"></script>
+<script src="kcc-bank.js?v=v54"></script>
+<script src="kcc-setup.js?v=v54"></script>
+<script src="kcc-output.js?v=v54"></script>
+<script src="kcc-class.js?v=v54"></script>
+<script src="kcc-lock.js?v=v54"></script>
+<script src="kcc-backup.js?v=v54"></script>
+<script src="kcc-levels.js?v=v54"></script>
+<script src="kcc-portal.js?v=v54"></script>
+<script src="kcc-tools.js?v=v54"></script>
+<script src="kcc-office.js?v=v54"></script>
+<script src="kcc-dash.js?v=v54"></script>
+<script src="kcc-profile.js?v=v54"></script>
+<script src="kcc-ux.js?v=v54"></script>
+<script src="kcc-menu.js?v=v54"></script>
+<script src="kcc-start.js?v=v54"></script>
 <script>
 // Start-up check: every module file must have loaded, from the same update. If one is missing, old or broken, say so plainly.
 (function(){
@@ -1065,7 +1065,7 @@ Level: Hard</pre>
   d.setAttribute('role', 'alert');
   d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;color:#142B49;padding:24px;font:16px/1.5 system-ui,sans-serif;overflow:auto';
   d.innerHTML = '<h2 class="mt0">The app could not start</h2><p>These app files are missing, old or damaged:</p><p class="ix48"></p><p>Upload <b>all</b> files of the latest update to GitHub (index.html, kcc.css, sw.js and every kcc-….js file), wait 2 minutes, then close the app fully and open it again.</p><p>Your data is safe on this phone.</p><button class="ix49" type="button">Try again</button>';
-  d.querySelector('p[style]').textContent = bad.map(function(n){ return 'kcc-' + n + '.js'; }).join(', ');
+  d.querySelector('.ix48').textContent = bad.map(function(n){ return 'kcc-' + n + '.js'; }).join(', ');
   d.querySelector('button').onclick = function(){ location.reload(); };
   document.body.appendChild(d);
   try { var l = JSON.parse(localStorage.getItem('kccErrLog') || '[]'); l.unshift({at:Date.now(), where:'start', msg:'Missing or broken app files: ' + bad.join(', ')}); localStorage.setItem('kccErrLog', JSON.stringify(l.slice(0, 40))); } catch(e) {}

@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “lock” — App lock (PIN), erase phone
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v54. */
 /* ---------- APP LOCK (PIN): 6-digit PIN, data encrypted with it (see VAULT), wrong tries remembered even after closing the app ---------- */
 const LOCK_KEY = 'kccLock', FAIL_KEY = 'kccLockFails', PIN_LEN = 6;
 let lockCfg = VAULT.cfg, hiddenAt = 0, pinBuf = '', pinMode = 'unlock', pinFirst = '', pinNext = null, pinForced = false, pinBusy = false, lastAct = Date.now();
@@ -30,7 +30,7 @@ function badTry(){
   lkMsg(fails.n >= 5 ? `Wrong PIN ${fails.n} times. Wait ${Math.ceil((fails.until - Date.now()) / 1000)} seconds.` : `Wrong PIN. Try again.${fails.n >= 3 ? ` (${5 - fails.n} tries left before a wait)` : ''}`);
 }
 const goodTry = () => { fails = {n:0, until:0}; store(FAIL_KEY, fails); };
-function showRec(rc, title){ $('recBox').classList.remove('hide'); $('recCode').textContent = rc; $('recTitle').textContent = title || 'Your recovery code:'; go('setup'); setTimeout(() => $('recBox').scrollIntoView({behavior:'smooth', block:'center'}), 80); }
+function showRec(rc, title){ $('recBox').classList.remove('hide'); $('recCode').textContent = rc; $('recTitle').textContent = title || 'Your recovery code:'; go('setup'); setTimeout(() => setupReveal($('recBox')).scrollIntoView({behavior:'smooth', block:'center'}), 80); }
 async function pinDone(){
   if (pinBusy) return; const p = pinBuf; pinBuf = ''; drawDots();
   if (pinMode === 'set'){

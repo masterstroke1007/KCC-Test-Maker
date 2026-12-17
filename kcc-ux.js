@@ -1,9 +1,10 @@
 /* KCC Teacher Pro · module “ux” — Easy-to-use layer: app text size, Settings in Basic / Advanced
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51.
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v54.
    S.ts = 0 Normal · 1 Large · 2 Extra large (whole app bigger)      S.setAdv = true → Settings shows every card */
 const TS = [['Normal', 'Aa', 18], ['Large', 'Aa', 22], ['Extra large', 'Aa', 26]];
 function applyTs(){ document.body.classList.remove('ts1', 'ts2'); if (S.ts) document.body.classList.add('ts' + S.ts); }
 applyTs();
+let setupReveal = n => n;   // set below; used by jumpTo() and the few direct jumps to Settings cards
 
 /* ---------- Settings: Basic (everyday) and Advanced (everything) ---------- */
 (function(){
@@ -28,11 +29,7 @@ applyTs();
     note.textContent = adv ? 'All settings are shown. Tap “Basic” to see only the everyday ones.' : `Everyday settings only. ${sec.querySelectorAll('.card.adv').length} more (AI key, app lock, data safety, problems log, teachers…) are under “Advanced”.`;
   }
   setMode();
-  // when another screen jumps to a card that is hidden in Basic, open Advanced first
-  const orig = Element.prototype.scrollIntoView;
-  Element.prototype.scrollIntoView = function(...a){
-    try { if (sec.classList.contains('setBasic') && sec.contains(this) && this.closest('.card.adv')){ S.setAdv = true; saveS(); setMode(); } } catch(e) {}
-    return orig.apply(this, a);
-  };
+  // called before the app jumps to a Settings card: if that card is hidden in Basic, open Advanced first
+  setupReveal = node => { try { if (node && sec.classList.contains('setBasic') && sec.contains(node) && node.closest('.card.adv')){ S.setAdv = true; saveS(); setMode(); } } catch(e) {} return node; };
 })();
 KCCAPP.mods.push("ux");

@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “tools” — Images, Excel, AI helper, search, PDF/Word/AI import
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v54. */
 /* ---------- IMAGES: every A4 page as a PNG (for WhatsApp, status, printing a single page) ---------- */
 const MM = 96 / 25.4; // px per mm
 function stripPage(css){ // remove @page { … } blocks (they have nested braces)
@@ -564,7 +564,7 @@ function aiOn(){ return !!aiKey() && $('pAi').checked; }
 function aiNote(){
   const k = !!aiKey(); $('pAi').disabled = !k; if (!k) $('pAi').checked = false; $('pAiOpts').classList.toggle('hide', !k || !$('pAi').checked);
   $('pAiNote').innerHTML = k ? ($('pAi').checked ? 'Each page is read by AI (about 10–30 seconds a page). You still check everything before it is saved.' : 'Off: the PDF text is read directly (fast, but formulas in old book PDFs come out wrong).') : 'Needs a free Gemini key once: <a href="#" id="pAiSet">Settings → Smart PDF import</a>.';
-  const a = $('pAiSet'); if (a) a.onclick = e => { e.preventDefault(); go('setup'); setTimeout(() => $('aiKeyCard').scrollIntoView({behavior:'smooth'}), 60); };
+  const a = $('pAiSet'); if (a) a.onclick = e => { e.preventDefault(); go('setup'); setTimeout(() => setupReveal($('aiKeyCard')).scrollIntoView({behavior:'smooth'}), 60); };
 }
 $('pAi').onchange = aiNote;
 let aiAC = null;

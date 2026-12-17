@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “bank” — Question bank, maths keyboard, similar questions
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v54. */
 /* ---------- BANK ---------- */
 // Read a photo, shrink it, and keep whichever of JPEG/PNG is smaller.
 function readImage(file, maxSide, quality){
@@ -180,12 +180,31 @@ function archiveQ(q, on){
   saveBank(); lStatus(on ? 'Question archived. It stays in the bank but never goes into a paper. Pick “Archived” in the status filter to see or restore it.' : 'Question restored.'); renderList();
   if (!$('simBox').classList.contains('hide')) runSimFind();
 }
-function runSimFind(){
-  const box = $('simBox'); box.textContent = ''; box.classList.remove('hide');
+// compares questions in small steps (about 30 ms at a time) so the phone never freezes on a big bank; a progress line shows while it works
+let simRun = 0;
+async function runSimFind(){
+  const box = $('simBox'), btn = $('simFind'), run = ++simRun; box.textContent = ''; box.classList.remove('hide');
   const rows = targets().filter(q => q.st !== 'archived'), groups = {}; rows.forEach(q => (groups[q.cls + '|' + q.sec] = groups[q.cls + '|' + q.sec] || []).push(q));
-  const pairs = [];
-  Object.values(groups).forEach(g => { for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++){ const sc = simScore(g[i], g[j]); if (sc >= SIM_MIN) pairs.push([g[i], g[j], sc]); } });
+  const pairs = [], gs = Object.values(groups), total = gs.reduce((t, g) => t + g.length * (g.length - 1) / 2, 0);
+  const prog = el('p', 'Looking for similar questions… 0%', 'hint'), stop = el('button', 'Stop', 'small'), ph = el('div', null, 'bar'); ph.append(prog, stop); box.append(ph);
+  let stopped = false; stop.onclick = () => { stopped = true; };
+  btn.disabled = true; let done = 0, t0 = performance.now();
+  try {
+    for (const g of gs) for (let i = 0; i < g.length; i++){
+      for (let j = i + 1; j < g.length; j++){ const sc = simScore(g[i], g[j]); if (sc >= SIM_MIN) pairs.push([g[i], g[j], sc]); }
+      done += g.length - i - 1;
+      if (performance.now() - t0 > 30){
+        prog.textContent = `Looking for similar questions… ${total ? Math.round(done / total * 100) : 100}%`;
+        await new Promise(r => setTimeout(r, 0)); t0 = performance.now();
+        if (run !== simRun || box.classList.contains('hide')) return;   // closed, or started again
+        if (stopped) break;
+      }
+      if (stopped) break;
+    }
+  } finally { btn.disabled = false; }
+  box.textContent = '';
   pairs.sort((a, b) => b[2] - a[2]);
+  if (stopped) box.append(el('p', `Stopped at ${total ? Math.round(done / total * 100) : 100}% – showing what was found so far.`, 'hint'));
   const head = el('div', null, 'bar'); head.append(el('b', pairs.length ? `${pairs.length} similar pair${pairs.length > 1 ? 's' : ''} found` : 'No similar questions found in the questions shown.'));
   const cl = el('button', 'Close', 'small'); cl.onclick = () => { box.classList.add('hide'); box.textContent = ''; }; head.append(cl); box.append(head);
   if (pairs.length) box.append(el('p', 'Archive the one you don’t need. Archived questions stay safe but never go into a paper.', 'hint'));
@@ -199,7 +218,7 @@ function runSimFind(){
   if (pairs.length > 100) box.append(el('p', `Showing 100 of ${pairs.length}. Use the filters (class, chapter) to look at fewer.`, 'hint'));
   box.scrollIntoView({behavior:'smooth', block:'start'});
 }
-$('simFind').onclick = runSimFind;
+$('simFind').onclick = () => runSimFind().catch(e => Err.show('similar questions', e));
 let bankLim = 60;
 const LV = {Easy:0, Medium:1, Hard:2};
 function renderList(){

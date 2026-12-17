@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “office” — Office: posters, certificates, ID cards, OCR
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v54. */
 /* ================= OFFICE: toppers poster, certificates, ID cards, birthdays, enquiries, expenses & salary ================= */
 let ofTab = 'top';
 const OF_TABS = [['top','Toppers'],['mist','Mistake sheets'],['doubt','Doubts'],['cert','Certificates'],['id','ID cards'],['bday','Birthdays'],['enq','Enquiries'],['exp','Expenses']];
@@ -94,7 +94,7 @@ async function topPoster({r, rows}, n){
 const CERT = {top:['Topper of the Month', m => `for securing the highest marks in the tests of ${monName(m)}`], att:['100% Attendance', m => `for perfect attendance in ${monName(m)}`], imp:['Best Improvement', m => `for the best improvement in marks in ${monName(m)}`], cus:['Certificate of Excellence', () => '']};
 function certSuggest(type, m, cls){
   const stu = liveStu().filter(s => !cls || s.cls === cls);
-  if (type === 'att') return stu.filter(s => { const a = attMonths(s)[m]; return a && a.held > 0 && a.abs === 0; }).map(s => ({s, why:'no absent day'}));
+  if (type === 'att') return stu.filter(s => { const a = attMonths(s).find(x => x.m === m); return a && a.held > 0 && a.abs === 0; }).map(s => ({s, why:'no absent day'}));
   const avgIn = (s, f) => { const ps = results.filter(r => r.cls === s.cls && f(ym(r.date))).map(r => pctOf(r, s)).filter(p => p != null); return ps.length ? ps.reduce((t, p) => t + p, 0) / ps.length : null; };
   if (type === 'top'){ const by = {}; stu.forEach(s => { const a = avgIn(s, k => k === m); if (a != null && (!by[s.cls] || a > by[s.cls].a)) by[s.cls] = {s, a}; }); return Object.values(by).map(x => ({s:x.s, why:`${Math.round(x.a)}% average`, p:Math.round(x.a)})); }
   if (type === 'imp'){ const by = {}; stu.forEach(s => { const now = avgIn(s, k => k === m), before = avgIn(s, k => k < m); if (now == null || before == null) return; const d = now - before; if (d > 0 && (!by[s.cls] || d > by[s.cls].d)) by[s.cls] = {s, d}; }); return Object.values(by).map(x => ({s:x.s, why:`+${Math.round(x.d)}% better`})); }
