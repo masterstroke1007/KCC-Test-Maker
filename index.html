@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- security: scripts may run only from this site, the exact inline scripts below (hashes kept by tools/release.py), Firebase (gstatic), the PDF/QR/OCR libraries and Google login -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-N3946/zt1MIc+y4vzsJC2CA4t2s/+0pulB69Wslivsw=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KCC Teacher Pro</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="kcc.css?v=v54">
+<link rel="stylesheet" href="kcc.css?v=v56">
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
 <body>
@@ -952,7 +954,7 @@ Level: Hard</pre>
     <div id="recBox" class="hide warnc ix42">
       <b id="recTitle">Your recovery code:</b> <span class="ix43" id="recCode"></span>
       <p class="ix44">Write this down or take a screenshot and keep it safe. If you forget the PIN, this code is the only way to open your data on this phone. It is shown only once. Do not keep it on this same phone.</p>
-      <button type="button" class="small" id="recDone">I have saved it</button>
+      <div class="bar"><button type="button" class="small main" id="recPrint">Print / PDF slip</button><button type="button" class="small" id="recCopy">Copy code</button><button type="button" class="small" id="recDone">I have saved it</button></div>
     </div>
     <p class="status" id="pinStatus"></p>
   </div>
@@ -1034,28 +1036,28 @@ Level: Hard</pre>
 <datalist id="chapList"></datalist><datalist id="tpList"></datalist><datalist id="stpList"></datalist>
 <div id="printRoot"></div>
 
-<script>window.KCCAPP = {v:"v54", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "office", "dash", "profile", "ux", "menu", "start"]};</script>
-<script src="kcc-core.js?v=v54"></script>
-<script src="kcc-math.js?v=v54"></script>
-<script src="kcc-booklet.js?v=v54"></script>
-<script src="kcc-storage.js?v=v54"></script>
-<script src="kcc-nav.js?v=v54"></script>
-<script src="kcc-make.js?v=v54"></script>
-<script src="kcc-bank.js?v=v54"></script>
-<script src="kcc-setup.js?v=v54"></script>
-<script src="kcc-output.js?v=v54"></script>
-<script src="kcc-class.js?v=v54"></script>
-<script src="kcc-lock.js?v=v54"></script>
-<script src="kcc-backup.js?v=v54"></script>
-<script src="kcc-levels.js?v=v54"></script>
-<script src="kcc-portal.js?v=v54"></script>
-<script src="kcc-tools.js?v=v54"></script>
-<script src="kcc-office.js?v=v54"></script>
-<script src="kcc-dash.js?v=v54"></script>
-<script src="kcc-profile.js?v=v54"></script>
-<script src="kcc-ux.js?v=v54"></script>
-<script src="kcc-menu.js?v=v54"></script>
-<script src="kcc-start.js?v=v54"></script>
+<script>window.KCCAPP = {v:"v56", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "office", "dash", "profile", "ux", "menu", "start"]};</script>
+<script src="kcc-core.js?v=v56"></script>
+<script src="kcc-math.js?v=v56"></script>
+<script src="kcc-booklet.js?v=v56"></script>
+<script src="kcc-storage.js?v=v56"></script>
+<script src="kcc-nav.js?v=v56"></script>
+<script src="kcc-make.js?v=v56"></script>
+<script src="kcc-bank.js?v=v56"></script>
+<script src="kcc-setup.js?v=v56"></script>
+<script src="kcc-output.js?v=v56"></script>
+<script src="kcc-class.js?v=v56"></script>
+<script src="kcc-lock.js?v=v56"></script>
+<script src="kcc-backup.js?v=v56"></script>
+<script src="kcc-levels.js?v=v56"></script>
+<script src="kcc-portal.js?v=v56"></script>
+<script src="kcc-tools.js?v=v56"></script>
+<script src="kcc-office.js?v=v56"></script>
+<script src="kcc-dash.js?v=v56"></script>
+<script src="kcc-profile.js?v=v56"></script>
+<script src="kcc-ux.js?v=v56"></script>
+<script src="kcc-menu.js?v=v56"></script>
+<script src="kcc-start.js?v=v56"></script>
 <script>
 // Start-up check: every module file must have loaded, from the same update. If one is missing, old or broken, say so plainly.
 (function(){

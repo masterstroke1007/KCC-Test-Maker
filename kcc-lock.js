@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “lock” — App lock (PIN), erase phone
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v54. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v56. */
 /* ---------- APP LOCK (PIN): 6-digit PIN, data encrypted with it (see VAULT), wrong tries remembered even after closing the app ---------- */
 const LOCK_KEY = 'kccLock', FAIL_KEY = 'kccLockFails', PIN_LEN = 6;
 let lockCfg = VAULT.cfg, hiddenAt = 0, pinBuf = '', pinMode = 'unlock', pinFirst = '', pinNext = null, pinForced = false, pinBusy = false, lastAct = Date.now();
@@ -30,6 +30,23 @@ function badTry(){
   lkMsg(fails.n >= 5 ? `Wrong PIN ${fails.n} times. Wait ${Math.ceil((fails.until - Date.now()) / 1000)} seconds.` : `Wrong PIN. Try again.${fails.n >= 3 ? ` (${5 - fails.n} tries left before a wait)` : ''}`);
 }
 const goodTry = () => { fails = {n:0, until:0}; store(FAIL_KEY, fails); };
+// recovery code: copy it, or print a slip with the code in big letters (I/1, O/0 are never used in it)
+function recSlip(){
+  const rc = $('recCode').textContent.trim(); if (!rc) return;
+  const big = escH(rc).replace(/(.{4})(?=.)/g, '$1 ');
+  printReport(`<div style="max-width:150mm;margin:10mm auto;border:1.5pt dashed #142B49;border-radius:4mm;padding:8mm;font-family:Inter,Arial,sans-serif">
+    <div style="font-size:12pt;font-weight:700">${escH(S.inst || brandTxt())} · KCC Teacher Pro</div>
+    <h1 style="font-size:18pt;margin:4mm 0 2mm">App lock – recovery code</h1>
+    <div style="font:700 26pt/1.3 'Courier New',monospace;letter-spacing:2pt;border:1pt solid #142B49;border-radius:3mm;padding:4mm;text-align:center;margin:4mm 0">${big}</div>
+    <p style="font-size:11pt;margin:2mm 0">Made on ${fullDate(ymd())}${S.teacher ? ' for ' + escH(S.teacher) : ''}.</p>
+    <p style="font-size:11pt;margin:2mm 0"><b>If you forget the app PIN:</b> open the app → tap “Forgot PIN?” → type this code (spaces do not matter).</p>
+    <p style="font-size:10pt;margin:2mm 0;color:#555">Keep this slip at home, away from the phone. Anyone with this code and the phone can open the app.</p></div>`, 'Recovery-code');
+}
+$('recPrint').onclick = recSlip;
+$('recCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('recCode').textContent.trim()); UI.toast('Code copied. Paste it somewhere safe off this phone (e.g. email it to yourself), then copy something else so it leaves the clipboard.', {ms:7000}); }
+  catch(e) { UI.toast('This phone did not allow copying. Write the code down or use “Print / PDF slip”.', {err:true}); }
+};
 function showRec(rc, title){ $('recBox').classList.remove('hide'); $('recCode').textContent = rc; $('recTitle').textContent = title || 'Your recovery code:'; go('setup'); setTimeout(() => setupReveal($('recBox')).scrollIntoView({behavior:'smooth', block:'center'}), 80); }
 async function pinDone(){
   if (pinBusy) return; const p = pinBuf; pinBuf = ''; drawDots();

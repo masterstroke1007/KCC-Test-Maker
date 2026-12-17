@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- security: scripts may run only from this site, the exact inline scripts below (hashes kept by tools/release.py), Firebase (gstatic), the PDF/QR/OCR libraries and Google login -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-XbSplm1Nomaao/TpivhSsbD0LhLFvjUhVW2npFBUS44=' https://www.gstatic.com https://apis.google.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Student Corner</title>
 <meta name="theme-color" content="#142B49">

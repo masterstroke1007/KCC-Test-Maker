@@ -1,0 +1,94 @@
+/* KCC Teacher Pro — automatic tests of the app's pure logic.
+   tools/release.py runs this inside the real app (headless browser, app fully loaded), before every release.
+   If any test fails, no update is made. Nothing here is part of the app; students and teachers never load it.
+   Each test: T('what it checks', () => { …eq(actual, expected)… }). Dates are fixed so tests never depend on today. */
+(() => {
+  const out = [];
+  const T = (name, fn) => { try { fn(); out.push({name, ok:true}); } catch(e) { out.push({name, ok:false, err:String(e && e.message || e)}); } };
+  const eq = (a, b, what = '') => { const A = JSON.stringify(a), B = JSON.stringify(b); if (A !== B) throw new Error(`${what} expected ${B} but got ${A}`); };
+  const ok = (v, what = 'condition') => { if (!v) throw new Error(what + ' was false'); };
+
+  /* ---------- Aadhaar number check (Verhoeff check digit) ---------- */
+  T('Aadhaar: valid numbers pass', () => { ok(aadhaarOk('234567890124'), '234567890124'); ok(aadhaarOk('987654321012'), '987654321012'); });
+  T('Aadhaar: one wrong digit fails', () => { ok(!aadhaarOk('234567890125')); ok(!aadhaarOk('234567809124'), 'two digits swapped'); });
+  T('Aadhaar: cannot start with 0 or 1', () => { ok(!aadhaarOk('034567890124')); ok(!aadhaarOk('134567890124')); });
+  T('Aadhaar: wrong length or letters fail', () => { ok(!aadhaarOk('23456789012')); ok(!aadhaarOk('2345678901245')); ok(!aadhaarOk('23456789012A')); ok(!aadhaarOk('')); });
+
+  /* ---------- Fees ---------- */
+  const yearly = {t:'y', total:30000, n:3, first:'2026-04-10'};
+  T('Fees: yearly plan splits into equal installments, one month apart', () => {
+    eq(feeInst(yearly).map(x => [x.amt, x.due]), [[10000, '2026-04-10'], [10000, '2026-05-10'], [10000, '2026-06-10']]);
+  });
+  T('Fees: an odd total puts the remainder in the last installment', () => { eq(feeInst({t:'y', total:10000, n:3, first:'2026-04-10'}).map(x => x.amt), [3333, 3333, 3334]); });
+  T('Fees: gap of 3 months between installments', () => { eq(feeInst({t:'y', total:9000, n:3, first:'2026-04-05', gap:3}).map(x => x.due), ['2026-04-05', '2026-07-05', '2026-10-05']); });
+  T('Fees: payment without an installment fills installments in order', () => {
+    const f = feeState({fee:yearly, pays:[{amt:12000, at:'2026-04-05'}]}, '2026-08-01');
+    eq(f.inst.map(x => x.rest), [0, 8000, 10000]); eq([f.paid, f.pending, f.balance, f.extra], [12000, 18000, 18000, 0]);
+  });
+  T('Fees: nothing is pending before the first due date', () => {
+    const f = feeState({fee:yearly, pays:[]}, '2026-04-01'); eq(f.pending, 0); eq(f.next && f.next.label, 'Installment 1'); eq(f.balance, 30000);
+  });
+  T('Fees: due date itself counts as overdue (pending)', () => { eq(feeState({fee:yearly, pays:[]}, '2026-04-10').pending, 10000); });
+  T('Fees: payment tied to installment 3 goes there first', () => {
+    const f = feeState({fee:yearly, pays:[{amt:10000, at:'2026-04-02', inst:2}]}, '2026-05-15'); eq(f.inst.map(x => x.rest), [10000, 10000, 0]); eq(f.pending, 20000);
+  });
+  T('Fees: overpaying an installment spills into the next one', () => {
+    const f = feeState({fee:yearly, pays:[{amt:15000, at:'2026-04-02', inst:0}]}, '2026-04-20'); eq(f.inst.map(x => x.rest), [0, 5000, 10000]);
+  });
+  T('Fees: paying more than the year total shows as extra, balance 0', () => {
+    const f = feeState({fee:yearly, pays:[{amt:31000, at:'2026-04-02'}]}, '2026-12-01'); eq([f.balance, f.extra, f.pending], [0, 1000, 0]);
+  });
+  T('Fees: student without a plan', () => { const f = feeState({pays:[{amt:500, at:'2026-04-02'}]}, '2026-05-01'); eq([f.plan, f.total, f.paid, f.pending], [false, 0, 500, 0]); });
+
+  /* ---------- Maths text (TeX) ---------- */
+  T('TeX: text is split into words and maths', () => { eq(TeX.split('Area $x^2$ cm'), [{t:'Area '}, {m:'x^2', d:false}, {t:' cm'}]); });
+  T('TeX: \\$ stays a real dollar sign, not maths', () => { eq(TeX.split('Cost \\$5 only'), [{t:'Cost $5 only'}]); });
+  T('TeX: display maths $$…$$ is marked as display', () => { eq(TeX.split('$$a+b$$').filter(p => p.m != null).map(p => p.d), [true]); });
+  T('TeX: has() finds maths only when there is some', () => { ok(TeX.has('find $x$')); ok(!TeX.has('no maths here')); ok(!TeX.has('$ 5 and 6')); });
+  T('TeX: fraction and square root become MathML', () => { const m = TeX.mathml('\\frac{1}{2}+\\sqrt{3}'); ok(m.includes('<mfrac>'), 'mfrac'); ok(m.includes('<msqrt>'), 'msqrt'); });
+  T('TeX: powers, Greek letters and symbols', () => { const m = TeX.mathml('\\alpha^2 \\leq \\pi'); ok(m.includes('<msup>'), 'msup'); ok(m.includes('α'), 'alpha'); ok(m.includes('≤'), 'leq'); ok(m.includes('π'), 'pi'); });
+  T('TeX: Word maths (OMML) for a fraction', () => { const o = TeX.omml('\\frac{a}{b}'); ok(/m:f\b/.test(o), 'm:f'); });
+  T('TeX: broken maths does not crash', () => { TeX.mathml('\\frac{1'); TeX.mathml('x^'); TeX.mathml('\\unknowncommand{2}'); TeX.split('$x'); });
+
+  /* ---------- Bulk add (typed / pasted questions) ---------- */
+  const bulk = parseBulk('Q1. What is 2+2?\n(a) 3 (b) 4 (c) 5 (d) 6\nAns: (b)\nSol: 2+2=4\nbecause\nQ2: Prove that root 2 is irrational.\nTopic: Real numbers\nAns: proof');
+  T('Bulk add: finds both questions', () => { eq(bulk.map(x => x.q), ['What is 2+2?', 'Prove that root 2 is irrational.']); });
+  T('Bulk add: four options on one line', () => { eq(bulk[0].options, ['3', '4', '5', '6']); eq(bulk[0].answer, '(b)'); });
+  T('Bulk add: solution can run over several lines', () => { eq(bulk[0].solution, '2+2=4\nbecause'); });
+  T('Bulk add: Topic line is read, not part of the question', () => { eq(bulk[1].tp, 'Real numbers'); eq(bulk[1].options, []); });
+  T('Bulk add: options on separate lines', () => { eq(parseBulk('Q: Pick one\n(a) red\n(b) blue\n(c) green\n(d) black')[0].options, ['red', 'blue', 'green', 'black']); });
+  T('Bulk add: text before the first Q is ignored', () => { eq(parseBulk('Chapter 1 notes\nQ: Real question?').length, 1); eq(parseBulk('no questions at all').length, 0); });
+
+  /* ---------- PDF import (plain text lines) ---------- */
+  const pdf = parsePdfLines(['SECTION A', '1. If x + 2 = 5 then x is', '(a) 1 (b) 2 (c) 3 (d) 4', '2. The value of 2 + 3 is', '(a) 4 (b) 5 (c) 6 (d) 7', 'SECTION B', '3. Find the HCF of 12 and 18.', '4. Solve 2x = 8.']);
+  T('PDF import: four questions found', () => { eq(pdf.length, 4); });
+  T('PDF import: section headings set the section', () => { eq(pdf.map(q => q.sec), ['A', 'A', 'B', 'B']); });
+  T('PDF import: MCQ options are separated from the question', () => { eq(pdf[0].q, 'If x + 2 = 5 then x is'); eq(pdf[0].options, ['1', '2', '3', '4']); });
+  T('PDF import: page numbers are skipped', () => { eq(parsePdfLines(['1. What is 5 + 5?', 'Page 2 of 7', '2. What is 3 × 3?']).length, 2); });
+
+  /* ---------- Backup safety check ---------- */
+  const vb = Valid.backup({app:'kcc-test-maker', bank:[{id:'a1', q:'Q one', correct:9}, {id:'a1', q:'dup'}, {id:'bad id!', q:'x'}, {id:'a3', q:''}, {id:'a4', q:'javascript:alert(1)'}], students:[{id:'s1', name:'Riya', cls:'X'}], notes:{}});
+  T('Backup check: not an object / other app is refused', () => { ok(!Valid.backup(null).ok); ok(!Valid.backup('text').ok); ok(!Valid.backup({app:'other', bank:[]}).ok); });
+  T('Backup check: a file with no question bank is refused', () => { ok(!Valid.backup({app:'kcc-test-maker'}).ok); });
+  T('Backup check: good file is accepted', () => { ok(vb.ok); eq(vb.j.students.length, 1); });
+  T('Backup check: duplicate ids, bad ids and empty questions are left out', () => { eq(vb.j.bank.map(q => q.id), ['a1']); eq(vb.rep.drop.bank, 4); });
+  T('Backup check: “javascript:” text is removed', () => { ok(vb.rep.unsafe >= 1); ok(!JSON.stringify(vb.j).includes('javascript:')); });
+  T('Backup check: impossible answer number is removed', () => { eq(vb.j.bank[0].correct, undefined); });
+  T('Backup check: __proto__ keys never get in', () => { const v = Valid.backup(JSON.parse('{"app":"kcc-test-maker","bank":[{"id":"q1","q":"x","__proto__":{"evil":1}}]}')); ok(v.ok); const q = v.j.bank[0]; ok(Object.getPrototypeOf(q) === Object.prototype, 'question prototype replaced'); ok(q.evil === undefined, 'evil value leaked in'); ok(({}).evil === undefined, 'all objects polluted'); });
+  T('Backup check: cloud copies do not need the app name', () => { ok(Valid.backup({bank:[{id:'q1', q:'x'}]}, {cloud:true}).ok); });
+
+  /* ---------- Two-phone merge (three-way) ---------- */
+  const C = {path:'students', arr:true, id:'id'}, H = arr => { const h = {}; arr.forEach(x => h[x.id] = itemH(x)); return h; };
+  const A = {id:'a', name:'Riya'}, B = {id:'b', name:'Aman'}, base = [A, B];
+  T('Merge: change made only on the other phone is taken', () => { const r = merge3(C, H(base), base, [A, {id:'b', name:'Aman Verma'}], false); eq(r.out.map(x => x.name), ['Riya', 'Aman Verma']); ok(r.changed); eq(r.conf.length, 0); });
+  T('Merge: change made only on this phone is kept', () => { const r = merge3(C, H(base), [{id:'a', name:'Riya S'}, B], base, false); eq(r.out.map(x => x.name), ['Riya S', 'Aman']); ok(!r.changed); });
+  T('Merge: changed on both phones → this phone wins, conflict recorded', () => { const r = merge3(C, H(base), [{id:'a', name:'L'}, B], [{id:'a', name:'R'}, B], false); eq(r.out[0].name, 'L'); eq(r.conf.length, 1); eq(r.conf[0].other.name, 'R'); });
+  T('Merge: with “other phone wins” the other version is kept', () => { const r = merge3(C, H(base), [{id:'a', name:'L'}, B], [{id:'a', name:'R'}, B], true); eq(r.out[0].name, 'R'); });
+  T('Merge: deleted on the other phone (not changed here) is deleted', () => { const r = merge3(C, H(base), base, [A], false); eq(r.out.map(x => x.id), ['a']); });
+  T('Merge: edited here but deleted there → the edited one is kept', () => { const r = merge3(C, H(base), [A, {id:'b', name:'Edited'}], [A], false); eq(r.out.map(x => x.name), ['Riya', 'Edited']); eq(r.conf.length, 1); ok(r.conf[0].deleted); });
+  T('Merge: new items from both phones are all kept', () => { const r = merge3(C, H(base), [...base, {id:'c', name:'C'}], [...base, {id:'d', name:'D'}], false); eq(r.out.map(x => x.id).sort(), ['a', 'b', 'c', 'd']); });
+  T('Merge: first sync on a phone keeps everything from both', () => { const r = merge3(C, null, [A], [B], false); eq(r.out.map(x => x.id).sort(), ['a', 'b']); });
+  T('Merge: nothing changed → nothing to save', () => { const r = merge3(C, H(base), base, base, false); ok(!r.changed); eq(r.conf.length, 0); eq(r.out.length, 2); });
+
+  return out;
+})()

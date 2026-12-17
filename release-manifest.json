@@ -1,0 +1,31 @@
+{
+ "version": "v56",
+ "files": {
+  "index.html": "35ce97ca069af4510f7c6ccc7b2118cdf42c0d06da299c106f14279cfb093655",
+  "kcc-backup.js": "5de0c40b4d7798b6d5e20e1b7e8192664c09933272ea7885def3f6e45c53a48b",
+  "kcc-bank.js": "e5e66c2b4b557cc3e5f625eef7f927c4d839c2dc12440d8e52e1e635e89a5b99",
+  "kcc-booklet.js": "73be8af336c2d2c782d4f575a91537f56a705bbcc07cc32ee832e346c42b189f",
+  "kcc-class.js": "7271357c71adde8b3003635fdfa74b14e2dfda9d0f7d6733f5b02bdfdb5243bf",
+  "kcc-core.js": "df7d68b6524d6e77d26ac1c31aaad386f9c1abd8c46a641b59409125c00ef05a",
+  "kcc-dash.js": "8ef24892b87b0f5f927eb8ac715c47011b3d8e9d7d892f3881fe99c11aba4c8a",
+  "kcc-levels.js": "a0bde592ab4fcd7b3d1e6d61879a284ed8159cabec58daba7c0cb6b8d77c43c1",
+  "kcc-lock.js": "cf2d0741e9763662cfbeaa4af84d87cd844f2805e248e684374ab996a8310b64",
+  "kcc-make.js": "d475dc7f12c2bba32f7d07845777ec566f77bdef5f3d3becbd07379380b09e86",
+  "kcc-math.js": "5d0d2ead5cc7ab44cad048909ae0ada33650d45619369ddac7417c025bc9daa0",
+  "kcc-menu.js": "256af8491b499992cfa614357cba992a8c4882f152a171fd89eb08d64ec6973c",
+  "kcc-nav.js": "3f964ffb59b81e7d3ccfed22edfca01edc2e8969fd88ca34bd824508a89ad7bb",
+  "kcc-office.js": "286c2a72e0fc89ef4823c7a399be5431330fdc2305027cdbd22e52d5aecdb800",
+  "kcc-output.js": "79aede9932d714dba2f2c886cf2ca8b69df2c8755ee837644187697eee58ae3d",
+  "kcc-portal.js": "3a71e8d74ab311432f1e0d0d7aedda2a57f1557e654f687d4810f0fe3fbbeeba",
+  "kcc-profile.js": "9b036c8d67550f253386ebbf1f32f367ee089f062a140b5b10e808f99dbf981e",
+  "kcc-setup.js": "d3651b351514d36f413ff342325cd750ad25fcf9b08a3af8c33b3d11e64bf710",
+  "kcc-start.js": "e941f13e0ef74b3f3be04d7acaca030ee43524688fdae2deee5418bdeec77c0b",
+  "kcc-storage.js": "00bb316382891a0a8c8e826c733e9cc085a3d52e2abb7cb20cb2243270f23715",
+  "kcc-tools.js": "9ba486296a5042da3ef04bbb0cb644bb509d03cd03da651822ee35c1f7878b74",
+  "kcc-ux.js": "7f5343b00c8217f6681ccdbb39143e614296ace7ccca6c1f1a063f4dae1f47ee",
+  "kcc.css": "8c48f8b689ea0678be36f01b44b20403d8eda2739f26f6e95f4ba33abead5c67",
+  "manifest.webmanifest": "096200b76958fb204ab7826ebb3f2811b8f59147e0f63224e098ac5a09e25b19",
+  "student.html": "e850edbdf64df306df496385981f2c894d8bec61cd21859958c945680ef0345d",
+  "sw.js": "94b91a59b3d0ec07d023eac04a463468a1c43d26d08c049804405a1115579f74"
+ }
+}
