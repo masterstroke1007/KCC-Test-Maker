@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- security: scripts may run only from this site, the exact inline scripts below (hashes kept by tools/release.py), Firebase (gstatic), the PDF/QR/OCR libraries and Google login -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-8aMHaM1uK3/5h7ubEG27vIbvXa1bklD8qs9c95hhHAw=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-6OFXfuX45CUFloweMRboqhKEXqfJECA45DYF8HWMez8=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KCC Teacher Pro</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="kcc.css?v=v62">
+<link rel="stylesheet" href="kcc.css?v=v63">
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
 <body>
@@ -29,6 +29,8 @@
     <div id="lkPad" class="lkpad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Delete">⌫</button></div>
     <div class="bar ix1"><button type="button" id="lkForgot" class="small">Forgot PIN?</button><button type="button" id="lkCancel" class="small hide">Cancel</button></div>
     <div id="lkRec" class="hide"><label class="ix2" for="lkRecIn">Recovery code</label><input type="text" id="lkRecIn" placeholder="e.g. ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" id="lkRecGo" class="main full mt8">Unlock and set a new PIN</button>
+      <div class="bar mt8" id="lkAlt"><button type="button" id="lkQA" class="small hide">❓ Answer my security question</button><button type="button" id="lkG" class="small hide">🌐 Reset with Google</button></div>
+      <div id="lkQABox" class="hide"><p id="lkQ" class="lkmsg"></p><input type="text" id="lkQAIn" autocomplete="off" spellcheck="false" placeholder="Your answer"><button type="button" id="lkQAGo" class="main full mt6">Check answer</button></div>
       <button type="button" id="lkWipeShow" class="small mt12">Lost the recovery code too?</button>
       <div id="lkWipe" class="hide ix3"><p class="ix4">Your data on this phone cannot be opened without the PIN or recovery code. You can erase this phone’s copy and get everything back from your cloud backup (log in with Google).</p><button type="button" id="lkWipeGo" class="danger small ix5">Erase this phone’s data</button></div></div>
   </div>
@@ -670,8 +672,17 @@ Level: Hard</pre>
   <div id="st-marks" class="hide">
     <div class="card">
       <h2>1. Choose the test</h2>
-      <label for="mtTest">Test</label>
-      <select id="mtTest"></select>
+      <div id="mtPick">
+        <div id="mtChosen" class="mtChosen hide"><span class="mtIc" id="mtChIc"></span><div class="grow"><b id="mtChName"></b><div class="hint" id="mtChSub"></div></div><button type="button" class="small" id="mtChange">Change</button></div>
+        <div id="mtFind">
+          <label for="mtQ">🔍 Find the test</label>
+          <input type="search" id="mtQ" placeholder="Type 2–3 letters of the test name" autocomplete="off">
+          <div class="mtChips" id="mtChips" role="group" aria-label="Class"></div>
+          <div class="mtRes" id="mtRes" role="listbox" aria-label="Tests found"></div>
+          <div class="bar mt8"><button type="button" class="small" id="mtNew">➕ Another test (not made in this app)</button></div>
+        </div>
+      </div>
+      <select id="mtTest" class="hide" aria-hidden="true" tabindex="-1"></select>
       <div id="mtOther" class="row hide">
         <div><label for="mtName">Test name</label><input type="text" id="mtName" placeholder="e.g. Unit Test 2"></div>
         <div><label for="mtMax">Maximum marks</label><input type="number" id="mtMax" min="1" value="20"></div>
@@ -955,6 +966,22 @@ Level: Hard</pre>
     <div class="bar"><button id="pinSet" class="main">Set a PIN</button><button id="pinNow" class="hide">Lock now</button><button id="pinOff" class="danger hide">Remove PIN</button></div>
     <div id="lockAfterRow" class="hide"><label for="lockAfter">Ask for the PIN again after the app was closed for</label><select id="lockAfter"><option value="0">Every time</option><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option></select>
       <label for="lockIdle">Lock when the app is open but not used for</label><select id="lockIdle"><option value="0">Never</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="30">30 minutes</option></select></div>
+    <div id="prBox" class="hide prBox">
+      <h3>Other ways to reset a forgotten PIN</h3>
+      <div class="prRow"><div><b>🔑 Recovery code</b><span class="hint">Shown once when you set the PIN. Always works.</span></div></div>
+      <div class="prRow"><div><b>❓ Security question</b><span class="hint" id="prQState"></span></div><button type="button" class="small" id="prQBtn">Set</button></div>
+      <div id="prQForm" class="hide">
+        <label for="prQSel">Question</label>
+        <select id="prQSel"><option>What was the name of the principal of my first school?</option><option>What is the name of my mother's village?</option><option>What was the name of my first student?</option><option>Who was my favourite teacher in school?</option><option>What was the name of my first bicycle / scooter?</option><option value="own">Write my own question…</option></select>
+        <input id="prQOwn" class="hide mt6" maxlength="120" placeholder="Your own question">
+        <label for="prQAns">Answer</label><input id="prQAns" maxlength="80" autocomplete="off" spellcheck="false">
+        <label for="prQAns2">Answer again</label><input id="prQAns2" maxlength="80" autocomplete="off" spellcheck="false">
+        <p class="hint">Capital letters, spaces and dots do not matter. Choose something only you know — not your date of birth, phone number or name, which many people know.</p>
+        <div class="bar"><button type="button" class="main" id="prQSave">Save question</button><button type="button" id="prQCancel">Cancel</button><button type="button" class="danger hide" id="prQDel">Remove</button></div>
+      </div>
+      <div class="prRow"><div><b>🌐 Reset with Google</b><span class="hint" id="prGState"></span></div><button type="button" class="small" id="prGBtn">Turn on</button></div>
+      <p class="status" id="prMsg"></p>
+    </div>
     <div id="recBox" class="hide warnc ix42">
       <b id="recTitle">Your recovery code:</b> <span class="ix43" id="recCode"></span>
       <p class="ix44">Write this down or take a screenshot and keep it safe. If you forget the PIN, this code is the only way to open your data on this phone. It is shown only once. Do not keep it on this same phone.</p>
@@ -1040,29 +1067,29 @@ Level: Hard</pre>
 <datalist id="chapList"></datalist><datalist id="tpList"></datalist><datalist id="stpList"></datalist>
 <div id="printRoot"></div>
 
-<script>window.KCCAPP = {v:"v62", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "start"]};</script>
-<script src="kcc-core.js?v=v62"></script>
-<script src="kcc-math.js?v=v62"></script>
-<script src="kcc-booklet.js?v=v62"></script>
-<script src="kcc-storage.js?v=v62"></script>
-<script src="kcc-nav.js?v=v62"></script>
-<script src="kcc-make.js?v=v62"></script>
-<script src="kcc-bank.js?v=v62"></script>
-<script src="kcc-setup.js?v=v62"></script>
-<script src="kcc-output.js?v=v62"></script>
-<script src="kcc-class.js?v=v62"></script>
-<script src="kcc-lock.js?v=v62"></script>
-<script src="kcc-backup.js?v=v62"></script>
-<script src="kcc-levels.js?v=v62"></script>
-<script src="kcc-portal.js?v=v62"></script>
-<script src="kcc-tools.js?v=v62"></script>
-<script src="kcc-scan.js?v=v62"></script>
-<script src="kcc-office.js?v=v62"></script>
-<script src="kcc-dash.js?v=v62"></script>
-<script src="kcc-profile.js?v=v62"></script>
-<script src="kcc-ux.js?v=v62"></script>
-<script src="kcc-menu.js?v=v62"></script>
-<script src="kcc-start.js?v=v62"></script>
+<script>window.KCCAPP = {v:"v63", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "start"]};</script>
+<script src="kcc-core.js?v=v63"></script>
+<script src="kcc-math.js?v=v63"></script>
+<script src="kcc-booklet.js?v=v63"></script>
+<script src="kcc-storage.js?v=v63"></script>
+<script src="kcc-nav.js?v=v63"></script>
+<script src="kcc-make.js?v=v63"></script>
+<script src="kcc-bank.js?v=v63"></script>
+<script src="kcc-setup.js?v=v63"></script>
+<script src="kcc-output.js?v=v63"></script>
+<script src="kcc-class.js?v=v63"></script>
+<script src="kcc-lock.js?v=v63"></script>
+<script src="kcc-backup.js?v=v63"></script>
+<script src="kcc-levels.js?v=v63"></script>
+<script src="kcc-portal.js?v=v63"></script>
+<script src="kcc-tools.js?v=v63"></script>
+<script src="kcc-scan.js?v=v63"></script>
+<script src="kcc-office.js?v=v63"></script>
+<script src="kcc-dash.js?v=v63"></script>
+<script src="kcc-profile.js?v=v63"></script>
+<script src="kcc-ux.js?v=v63"></script>
+<script src="kcc-menu.js?v=v63"></script>
+<script src="kcc-start.js?v=v63"></script>
 <script>
 // Start-up check: every module file must have loaded, from the same update. If one is missing, old or broken, say so plainly.
 (function(){

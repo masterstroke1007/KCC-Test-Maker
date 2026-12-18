@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “levels” — KCC 5-level chapter tests made into ready papers in one tap (My papers → Level tests)
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v53.
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63.
    The level-test questions come from the “KCC Level Tests” file (ids like lvl12c3L1q01 = Class 12, Chapter 3, Level 1, Q1; lvl11… = Class 11, lvl10… = Class 10).
    A paper is made with exactly those questions in their written order — nothing random, no extra OR questions added. */
 const KLT = {
@@ -96,7 +96,7 @@ function kltMakeAll(cls, n){
         mk.disabled = false; renderPapers();
         if (r.err) return UI.msg(st, '❌ ' + r.err, true);
         UI.msg(st, `✅ ${r.ch}: ${r.made.length} level paper${r.made.length === 1 ? '' : 's'} saved below in My papers. Tap “Open” on any one to download / print it.` + (r.warns.length ? ' ⚠️ ' + r.warns.join('; ') + '.' : ''), r.warns.length > 0);
-        const pl = $('pList'); if (pl) pl.scrollIntoView({behavior:'smooth', block:'start'});
+        const pl = $('pList'); if (pl) hubReveal(pl).scrollIntoView({behavior:'smooth', block:'start'});
       }, 30);
       return;
     }

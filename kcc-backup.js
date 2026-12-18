@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “backup” — Automatic copies, cloud sync, restore preview, Valid (backup/cloud validation), backup checks, failure alerts, phones
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v54. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
 /* ---------- AUTOMATIC BACKUP: daily copies inside the app + reminder to save outside ---------- */
 let snaps = [];
 // everything the app keeps, as one object (backups, automatic copies, cloud) — built from the data register (Store)
@@ -665,8 +665,8 @@ setInterval(staleCheck, 30 * 60000);
 $('failRetry').onclick = async () => {
   $('failBar').classList.add('hide');
   if (bkFail.snap){ await makeSnap('before', true).catch(e => failRec('snap', e && e.message || e)); }
-  if (bkFail.cloud){ if (fbUser) await fbUpload(); else { go('setup'); fbMsg('Log in with Google to save to the cloud.', true); $('fbCard').scrollIntoView({block:'start'}); } }
-  if (bkFail.file){ go('setup'); setTimeout(() => $('bkShare').scrollIntoView({behavior:'smooth', block:'center'}), 80); }
+  if (bkFail.cloud){ if (fbUser) await fbUpload(); else { go('setup'); fbMsg('Log in with Google to save to the cloud.', true); hubReveal($('fbCard')).scrollIntoView({block:'start'}); } }
+  if (bkFail.file){ go('setup'); setTimeout(() => hubReveal($('bkShare')).scrollIntoView({behavior:'smooth', block:'center'}), 80); }
   renderFail();
 };
 $('failSee').onclick = () => { go('setup'); setTimeout(() => setupReveal(bkFail.cloud ? $('fbCard') : $('snapList')).scrollIntoView({behavior:'smooth', block:'start'}), 80); };

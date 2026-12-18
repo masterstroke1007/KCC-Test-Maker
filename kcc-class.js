@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “class” — Students, sessions, fees, marks, attendance, planner
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v57. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
 /* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */
@@ -182,8 +182,43 @@ function fillTestSelect(){
   sel.append(o2);
   if (results.length){ const g2 = el('optgroup'); g2.label = 'Open saved marks'; results.slice().sort((a, b) => b.date - a.date).forEach(r => { const o = el('option', `${r.name} · Class ${r.cls}${r.batch ? ' · ' + r.batch : ''}`); o.value = 'r:' + r.id; g2.append(o); }); sel.append(g2); }
   sel.value = [...sel.querySelectorAll('option')].some(o => o.value === keep) ? keep : sel.querySelector('option').value;
-  mtTestChanged();
+  mtTestChanged(); mtPickSync(!keep);
 }
+/* ---- test chooser: search instead of a long list. Nothing shows until you type; the hidden <select> still holds the value ---- */
+const MTP = {cls:'', open:false};
+function mtItems(){
+  const out = [];
+  papers.filter(p => p.status === 'done').forEach(p => out.push({v:'p:' + p.id, ic:'📝', name:p.name, cls:p.cls, sub:`Made in this app · ${p.marks} marks · ${new Date(p.date).toLocaleDateString('en-IN', {day:'numeric', month:'short'})}`, at:p.date || 0}));
+  libs.forEach(x => out.push({v:'l:' + x.id, ic:'📚', name:x.title, cls:x.cls, sub:'Paper library', at:0}));
+  results.forEach(r => out.push({v:'r:' + r.id, ic:'✅', name:r.name, cls:r.cls, sub:`Marks saved${r.batch ? ' · ' + r.batch : ''}${r.dateText ? ' · ' + r.dateText : ''}`, at:r.date || 0}));
+  return out;
+}
+function mtPickShow(it){
+  $('mtChosen').classList.toggle('hide', !it); $('mtFind').classList.toggle('hide', !!it);
+  if (it){ $('mtChIc').textContent = it.ic; $('mtChName').textContent = it.name; $('mtChSub').textContent = `Class ${it.cls} · ${it.sub}`; }
+}
+function mtPickSync(fresh){
+  const v = $('mtTest').value, it = mtItems().find(x => x.v === v);
+  if (MTP.open || fresh || !it){ mtPickShow(v === 'other' ? {ic:'✏️', name:'Another test', cls:$('mtCls').value, sub:'type its name and marks below'} : null); if (v !== 'other') $('mtChosen').classList.add('hide'), $('mtFind').classList.remove('hide'); }
+  else mtPickShow(it);
+  const chips = $('mtChips'); chips.textContent = '';
+  [...new Set(mtItems().map(x => x.cls))].sort().forEach(c => { const b = el('button', 'Class ' + c, 'chip' + (MTP.cls === c ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', MTP.cls === c); b.onclick = () => { MTP.cls = MTP.cls === c ? '' : c; mtPickSync(true); mtFindRun(); }; chips.append(b); });
+  mtFindRun();
+}
+function mtFindRun(){
+  const q = $('mtQ').value.trim().toLowerCase(), box = $('mtRes'); box.textContent = '';
+  if (q.length < 2 && !MTP.cls){ box.append(el('p', mtItems().length ? 'Type 2–3 letters of the test name, or tap a class.' : 'No tests yet. Make a paper, or tap “Another test”.', 'hint')); return; }
+  const words = q.split(/\s+/).filter(Boolean);
+  const list = mtItems().filter(x => (!MTP.cls || x.cls === MTP.cls) && words.every(w => (x.name + ' ' + x.sub + ' class ' + x.cls).toLowerCase().includes(w))).sort((a, b) => b.at - a.at);
+  if (!list.length){ box.append(el('p', 'No test with that name. Check the spelling, or tap “Another test”.', 'hint')); return; }
+  list.slice(0, 30).forEach(x => { const b = el('button', null, 'mtItem'); b.type = 'button'; b.setAttribute('role', 'option');
+    b.append(el('span', x.ic, 'mtIc'), el('span', null, 'grow')); b.lastChild.append(el('b', x.name), el('span', ` Class ${x.cls} · ${x.sub}`, 'hint'));
+    b.onclick = () => { $('mtTest').value = x.v; MTP.open = false; mtTestChanged(); mtPickShow(x); }; box.append(b); });
+  if (list.length > 30) box.append(el('p', `${list.length - 30} more — type more letters.`, 'hint'));
+}
+$('mtQ').oninput = mtFindRun;
+$('mtChange').onclick = () => { MTP.open = true; $('mtQ').value = ''; mtPickSync(); $('mtQ').focus(); };
+$('mtNew').onclick = () => { $('mtTest').value = 'other'; MTP.open = false; mtTestChanged(); mtPickShow({ic:'✏️', name:'Another test', cls:$('mtCls').value, sub:'type its name and marks below'}); $('mtName').focus(); };
 function mtTestChanged(){
   const v = $('mtTest').value; $('mtOther').classList.toggle('hide', v !== 'other');
   if (v.startsWith('p:')){ const p = papers.find(x => 'p:' + x.id === v); if (p){ $('mtCls').value = p.cls; fillBatchUI(); } }
@@ -192,6 +227,7 @@ function mtTestChanged(){
 }
 $('mtTest').onchange = mtTestChanged; $('mtCls').onchange = fillBatchUI;
 $('mtOpen').onclick = () => {
+  if (!$('mtFind').classList.contains('hide')) { $('mtStatus').textContent = 'First find the test: type its name in 🔍 and tap it, or tap “Another test”.'; $('mtQ').focus(); return; }
   const v = $('mtTest').value, cls = $('mtCls').value, batch = $('mtBatch').value;
   if (!students.some(s => s.cls === cls && (!batch || s.batch === batch) && !s.left)) return ($('mtStatus').textContent = `No students in Class ${cls}${batch ? ' · ' + batch : ''}. Add them in the Students tab first.`);
   if (v.startsWith('r:')) curRes = results.find(x => 'r:' + x.id === v);
@@ -208,7 +244,7 @@ $('mtOpen').onclick = () => {
     curRes = {id:uid(), paperId:null, name, cls, batch, date:Date.now(), dateText:$('mtDate').value.trim(), max, qs:[], marks:{}, mode:'total'}; results.push(curRes);
   }
   if ($('mtDate').value.trim()) curRes.dateText = $('mtDate').value.trim();
-  saveResults(); $('mtStatus').textContent = ''; mtStu = 0; renderSheet(); fillTestSelect(); $('mtTest').value = 'r:' + curRes.id; $('mtSheet').scrollIntoView({behavior:'smooth'});
+  saveResults(); $('mtStatus').textContent = ''; mtStu = 0; renderSheet(); fillTestSelect(); $('mtTest').value = 'r:' + curRes.id; MTP.open = false; mtPickSync(); $('mtSheet').scrollIntoView({behavior:'smooth'});
 };
 const sheetStudents = r => students.filter(s => s.cls === r.cls && (!r.batch || s.batch === r.batch) && (!s.left || r.marks[s.id])).sort(byRoll);
 // students of the same class who are NOT on this test's sheet, and why: shown above the sheet with a one-tap fix

@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “make” — Make paper wizard, My papers
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
 /* ---------- MAKE ---------- */
 const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } if (t) UI.toast(t, {err}); };   // also shown at the bottom, on every screen
 function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && usable(q) && (!S.chapters.length || S.chapters.includes(q.ch))); }
@@ -94,7 +94,7 @@ function renderSecBody(){
   total();
 }
 $('pickSeg').onclick = e => { const b = e.target.closest('button'), v = b && b.dataset.v; if (!v) return;
-  if (v === 'lib'){ go('papers'); const c = $('lbCls'); if (c && !c.value) { c.value = S.cls; renderLib(); } setTimeout(() => $('lbCard').scrollIntoView({behavior:'smooth', block:'start'}), 80); return; }
+  if (v === 'lib'){ go('papers'); const c = $('lbCls'); if (c && !c.value) { c.value = S.cls; renderLib(); } setTimeout(() => hubReveal($('lbCard')).scrollIntoView({behavior:'smooth', block:'start'}), 80); return; }
   S.pick = v; saveS(); fillMake(); };
 /* tick all / untick all for folders and chapters */
 $('fdAll').onclick = () => { S.fdSel = [...folderList(), ...(bank.some(q => !q.fd) ? [''] : [])].filter(f => bank.some(q => q.cls === S.cls && (q.fd || '') === f)); saveS(); fillMake(); };
@@ -121,7 +121,7 @@ function mmUpd(){ if (!$('mmNote')) return; const t = patTarget(), n = Object.ke
 $('cpSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.cpSel = b.dataset.v; saveS(); fillMake(); if (mkStep === 2 && S.pick === 'choose') renderChoose(); };
 $('qnSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.qnFmt = b.dataset.v; saveS(); fillStepExtras(); renderPaper(); };
 $('mkSubj').onchange = () => { if (typeof setSubject === 'function') setSubject($('mkSubj').value); fillMake(); };
-$('brandSet').onclick = () => go('setup');
+$('brandSet').onclick = () => { go('setup'); setTimeout(() => hubReveal($('inst')).scrollIntoView({block:'start'}), 60); };
 /* type-wise count of a list of questions: MCQ 12 · A-R 3 · VSA 5 … */
 function typeMix(qs, set){ const TY_LBL = {A:'MCQ', B:'2m', C:'3m', D:'5m', E:'Case'}, n = {}, t = {}; qs.forEach(q => { const k = q.ar ? 'AR' : q.sec; n[k] = (n[k] || 0) + 1; if (set && set.has(q.id)) t[k] = (t[k] || 0) + 1; }); return ['A','AR','B','C','D','E'].filter(k => n[k]).map(k => `${k === 'AR' ? 'A-R' : TY_LBL[k] || k} ${t[k] ? t[k] + '/' : ''}${n[k]}`).join(' · '); }
 /* live marks bar at the bottom of Make paper */
@@ -167,7 +167,7 @@ function mkNew(mode){
 }
 $('mkNewTest').onclick = () => mkNew('test'); $('mkNewWs').onclick = () => mkNew('worksheet'); $('mkNewBook').onclick = () => mkNew('qb');
 $('mkAllP').onclick = () => go('papers');
-$('mkLib').onclick = () => { go('papers'); const c = $('lbCls'); if (c && !c.value){ c.value = S.cls; renderLib(); } setTimeout(() => $('lbCard').scrollIntoView({behavior:'smooth', block:'start'}), 80); };
+$('mkLib').onclick = () => { go('papers'); const c = $('lbCls'); if (c && !c.value){ c.value = S.cls; renderLib(); } setTimeout(() => hubReveal($('lbCard')).scrollIntoView({behavior:'smooth', block:'start'}), 80); };
 function renderHub(){
   const c = $('mkCont'); c.textContent = ''; c.className = '';
   if (paper){

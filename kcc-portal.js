@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “portal” — Subjects, teachers, student portal, student PINs, online tests
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v58. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
 /* ---------- SUBJECTS: chapter lists per subject (CBSE / NCERT rationalised), editable per class ---------- */
 const MATHS = JSON.parse(JSON.stringify(CHAPTERS));
 const SUBJ = {
@@ -97,7 +97,7 @@ $('tcAdd').onclick = async () => {
   const rec = /[#&]r=1/.test(location.hash);
   history.replaceState(null, '', location.href.split('#')[0]);
   let c = null; try { c = Valid.fbConfig(JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))); } catch(e) { Err.log(e, 'invite link'); }
-  const done = () => { if (rec && !S.setupDone){ S.setupDone = true; saveS(); } setTimeout(() => { go('setup'); fbMsg(rec ? 'Recovery: tap “Log in with Google” with your own Gmail. Then tap “Bring it to this phone” to get all your data back.' : 'Welcome! Tap “Log in with Google” and choose the Gmail your institute added.'); $('fbCard').scrollIntoView({block:'start'}); }, 600); };
+  const done = () => { if (rec && !S.setupDone){ S.setupDone = true; saveS(); } setTimeout(() => { go('setup'); fbMsg(rec ? 'Recovery: tap “Log in with Google” with your own Gmail. Then tap “Bring it to this phone” to get all your data back.' : 'Welcome! Tap “Log in with Google” and choose the Gmail your institute added.'); hubReveal($('fbCard')).scrollIntoView({block:'start'}); }, 600); };
   if (!c){ setTimeout(() => status('That invite / recovery link is damaged or not from this app, so it was ignored.', true), 800); return; }
   if (!fbS.cfg){ fbS.cfg = c; saveFb(); return done(); }
   if (fbS.cfg.projectId === c.projectId) return done();
@@ -334,7 +334,7 @@ $('pubOpen').onclick = () => {
   const bk = !!paper.booklet; $('pubBox').classList.remove('hide'); $('pbDone').classList.add('hide');
   $('pbTitle').value = paperName(); $('pbCls').value = S.cls; $('pbAnsBox').classList.toggle('hide', bk); $('pbModeBox').classList.toggle('hide', bk); if (bk) $('pbMode').value = 'view'; $('pbMins').value = minsOf(S.time); $('pbMode').onchange();
   $('pbStatus').textContent = ''; $('pbStatus').classList.remove('err'); pubReady('pbStatus');
-  $('pubBox').scrollIntoView({behavior:'smooth', block:'start'});
+  hubReveal($('pubBox')).scrollIntoView({behavior:'smooth', block:'start'});
 };
 $('pbCancel').onclick = () => $('pubBox').classList.add('hide');
 $('pbGo').onclick = async () => {
@@ -500,7 +500,7 @@ async function getResults(x){
     const b = $('spDone'); b.textContent = ''; b.classList.remove('hide');
     const o = el('button', 'Open result', 'main small'); o.onclick = () => { stTab = 'res'; go('stud'); $('rsTest').value = r.id; renderResult(); }; b.append(o);
     if (guests.length) guestResults(x, kq, guests);
-    if (kq.c.some(c => c == null)){ const e2 = el('button', 'Enter other marks', 'small'); e2.onclick = () => { stTab = 'marks'; go('stud'); fillTestSelect(); $('mtTest').value = 'r:' + r.id; mtTestChanged(); $('mtOpen').click(); }; b.append(e2); }
+    if (kq.c.some(c => c == null)){ const e2 = el('button', 'Enter other marks', 'small'); e2.onclick = () => { stTab = 'marks'; go('stud'); fillTestSelect(); $('mtTest').value = 'r:' + r.id; mtTestChanged(); MTP.open = false; mtPickSync(); $('mtOpen').click(); }; b.append(e2); }
   } catch(e) { ps(spErr(e), true); }
 }
 // open-test answers: people without a student record — shown as their own ranked list (Excel / WhatsApp), not mixed into class results

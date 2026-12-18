@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “office” — Office: posters, certificates, ID cards, OCR
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v54. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
 /* ================= OFFICE: toppers poster, certificates, ID cards, birthdays, enquiries, expenses & salary ================= */
 let ofTab = 'top';
 const OF_TABS = [['top','Toppers'],['mist','Mistake sheets'],['doubt','Doubts'],['cert','Certificates'],['id','ID cards'],['bday','Birthdays'],['enq','Enquiries'],['exp','Expenses']];
@@ -240,20 +240,81 @@ function ofEnq(box){
 const EXP_CAT = ['Rent', 'Electricity', 'Salary', 'Printing & photocopy', 'Stationery', 'Advertising', 'Internet & phone', 'Furniture & repair', 'Other'];
 let expM = null;
 function feesIn(m){ return students.flatMap(s => (s.pays || []).map(p => ({s, p}))).filter(x => (x.p.at || '').startsWith(m)); }
+/* charts for Income & expenses — plain SVG, no library. Colours: fixed categorical order (top 5 heads, the rest folded into “Other”, grey) */
+const EX_C = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac'], EX_OTHER = '#9aa3ae', EX_IN = '#257de0', EX_OUT = '#f47230';
+const exMonAdd = (m, d) => { const [y, mo] = m.split('-').map(Number), x = new Date(y, mo - 1 + d, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; };
+function exByHead(ex){
+  const by = {}; ex.forEach(x => by[x.cat] = (by[x.cat] || 0) + (+x.amt || 0));
+  const all = Object.entries(by).sort((a, b) => b[1] - a[1]), top = all.slice(0, all.length > 6 ? 5 : 6);
+  const rest = all.slice(top.length).reduce((t, x) => t + x[1], 0);
+  const out = top.map(([k, v], i) => ({k, v, c:i < 5 ? EX_C[i] : EX_OTHER})); if (rest) out.push({k:'Other heads', v:rest, c:EX_OTHER}); return out;
+}
+function exSix(m){ const out = []; for (let i = 5; i >= 0; i--){ const mm = exMonAdd(m, -i); out.push({m:mm, fin:feesIn(mm).reduce((t, x) => t + (+x.p.amt || 0), 0), out:plan.exp.filter(x => (x.date || '').startsWith(mm)).reduce((t, x) => t + (+x.amt || 0), 0)}); } return out; }
+function exDonut(parts, total, print){
+  const R = 54, r = 34, cx = 64, cy = 64; let a0 = -Math.PI / 2, s = '';
+  const arc = (a, b, c) => { const big = b - a > Math.PI ? 1 : 0, p = (rr, t) => `${(cx + rr * Math.cos(t)).toFixed(2)} ${(cy + rr * Math.sin(t)).toFixed(2)}`;
+    return `<path d="M${p(R, a)} A${R} ${R} 0 ${big} 1 ${p(R, b)} L${p(r, b)} A${r} ${r} 0 ${big} 0 ${p(r, a)} Z" fill="${c}" stroke="${print ? '#fff' : 'var(--panel)'}" stroke-width="2"><title></title></path>`; };
+  parts.forEach(x => { const a1 = a0 + (x.v / total) * Math.PI * 2; s += parts.length === 1 ? `<circle cx="${cx}" cy="${cy}" r="${(R + r) / 2}" fill="none" stroke="${x.c}" stroke-width="${R - r}"/>` : arc(a0, a1 - 1e-4, x.c).replace('<title></title>', `<title>${escH(x.k)}: ${rs(x.v)}</title>`); a0 = a1; });
+  const ink = print ? '#111' : 'currentColor';
+  const svg = `<svg viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Expenses by head">${s}<text x="64" y="61" text-anchor="middle" font-size="10" fill="${ink}" opacity=".7">Total</text><text x="64" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}">${escH(rs(total))}</text></svg>`;
+  const leg = parts.map(x => `<li style="display:flex;gap:6px;align-items:center;padding:2px 0"><i style="background:${x.c};width:10px;height:10px;border-radius:3px;flex:none"></i><span style="flex:1;min-width:0">${escH(x.k)}</span><b style="margin-left:8px;white-space:nowrap">${escH(rs(x.v))}</b><em style="opacity:.7;font-style:normal;min-width:34px;text-align:right">${Math.round(x.v / total * 100)}%</em></li>`).join('');
+  return `<div class="exDonut" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${svg}<ul class="exLeg" style="list-style:none;margin:0;padding:0;flex:1;min-width:200px;font-size:13px">${leg}</ul></div>`;
+}
+function exBars(six, print){
+  const W = 300, H = 150, L = 6, B = 22, T = 14, max = Math.max(1, ...six.flatMap(x => [x.fin, x.out])), gw = (W - L * 2) / six.length, bw = Math.min(16, gw / 2 - 4);
+  const y = v => H - B - (v / max) * (H - B - T), ink = print ? '#111' : 'currentColor', grid = print ? '#ddd' : 'var(--line)';
+  let s = `<line x1="${L}" x2="${W - L}" y1="${H - B}" y2="${H - B}" stroke="${grid}"/>`;
+  const bar = (x, v, c, lab) => { if (!v) return ''; const top = y(v), h = H - B - top, rr = Math.min(4, h); return `<path d="M${x} ${H - B} V${top + rr} Q${x} ${top} ${x + rr} ${top} H${x + bw - rr} Q${x + bw} ${top} ${x + bw} ${top + rr} V${H - B} Z" fill="${c}"><title>${lab}: ${rs(v)}</title></path>`; };
+  six.forEach((d, i) => { const cx = L + gw * i + gw / 2, mo = monName(d.m).split(' ')[0].slice(0, 3);
+    s += bar(cx - bw - 1, d.fin, EX_IN, `${monName(d.m)} fees`) + bar(cx + 1, d.out, EX_OUT, `${monName(d.m)} expenses`);
+    s += `<text x="${cx}" y="${H - 7}" text-anchor="middle" font-size="10" fill="${ink}" opacity="${i === 5 ? 1 : .7}" font-weight="${i === 5 ? 700 : 400}">${escH(mo)}</text>`; });
+  const k = (v) => v >= 1e5 ? (v / 1e5).toFixed(1).replace(/\.0$/, '') + 'L' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : String(v);
+  s += `<text x="${L}" y="10" font-size="9" fill="${ink}" opacity=".6">max ₹${k(max)}</text>`;
+  const leg = `<div class="exLegH" style="display:flex;gap:14px;font-size:12px;margin-top:4px"><span><i style="background:${EX_IN};display:inline-block;width:10px;height:10px;border-radius:3px"></i> Fees received</span><span><i style="background:${EX_OUT};display:inline-block;width:10px;height:10px;border-radius:3px"></i> Expenses</span></div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:420px;display:block" role="img" aria-label="Fees and expenses, last 6 months">${s}</svg>${leg}`;
+}
 function ofExp(box){
   expM = expM || ym(); const m = expM;
   const top = el('div', null, 'card'); box.append(top);
   const mon = inpt('month', '', m); mon.id = 'expM'; mon.onchange = () => { expM = mon.value || ym(); renderOffice(); };
   top.append(el('h2', 'Income & expenses'), lbl('Month', mon));
   const fees = feesIn(m), fin = fees.reduce((t, x) => t + (+x.p.amt || 0), 0), ex = plan.exp.filter(x => (x.date || '').startsWith(m)), fout = ex.reduce((t, x) => t + (+x.amt || 0), 0);
-  const tl = el('div', null, 'tiles'); [['Fees received', rs(fin), `${fees.length} payment${fees.length === 1 ? '' : 's'}`], ['Expenses', rs(fout), `${ex.length} entr${ex.length === 1 ? 'y' : 'ies'}`], [fin - fout >= 0 ? 'Saving' : 'Loss', rs(Math.abs(fin - fout)), monName(m)]].forEach(([a, b, c2]) => { const t = el('div', null, 'tile'); const bb = el('b', b); bb.style.cssText = 'display:block;font-size:18px;white-space:nowrap'; t.append(el('div', a, 'tag'), bb, el('div', c2, 'hint')); t.style.cssText = 'padding:8px;border:1px solid var(--grey-2);border-radius:10px;background:#fff;min-width:0;overflow:hidden'; tl.append(t); });
-  tl.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0'; top.append(tl);
-  const byCat = {}; ex.forEach(x => byCat[x.cat] = (byCat[x.cat] || 0) + (+x.amt || 0));
-  if (ex.length) top.append(el('p', Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${rs(v)}`).join(' · '), 'hint'));
+  const pm = exMonAdd(m, -1), pin = feesIn(pm).reduce((t, x) => t + (+x.p.amt || 0), 0), pout = plan.exp.filter(x => (x.date || '').startsWith(pm)).reduce((t, x) => t + (+x.amt || 0), 0);
+  const vs = (now, before) => { if (!before) return now ? 'first this month' : ''; const d = Math.round((now - before) / before * 100); if (!d) return `same as ${monName(pm).split(' ')[0]}`; return `${d > 0 ? '▲' : '▼'} ${Math.abs(d)}% vs ${monName(pm).split(' ')[0]}`; };
+  const net = fin - fout, tl = el('div', null, 'exTiles');
+  [['in', 'Fees received', rs(fin), [`${fees.length} payment${fees.length === 1 ? '' : 's'}`, vs(fin, pin)].filter(Boolean).join(' · ')],
+   ['out', 'Expenses', rs(fout), [`${ex.length} entr${ex.length === 1 ? 'y' : 'ies'}`, vs(fout, pout)].filter(Boolean).join(' · ')],
+   [net >= 0 ? 'net' : 'loss', net >= 0 ? 'Saving' : 'Loss', rs(Math.abs(net)), net >= 0 && fin ? `${Math.round(net / fin * 100)}% of fees kept` : net < 0 ? 'spent more than fees' : monName(m)]].forEach(([k, a, b, c2]) => {
+    const x = el('div', null, 'exTile ex-' + k); x.append(el('span', a, 'exL'), el('b', b, 'exV'), el('span', c2, 'exS')); tl.append(x); });
+  top.append(tl);
+  if (!fees.length && !ex.length) top.append(el('p', `Nothing for ${monName(m)} yet. Fees appear here by themselves when you receive them in Students → Fees. Add rent, salary and other costs below in “Add an expense”.`, 'exEmpty'));
+  // where the money went (by head) + last 6 months
+  const byCat = exByHead(ex), charts = el('div', null, 'exCharts');
+  if (ex.length){ const c = el('div', null, 'exChart'); c.append(el('h3', `Where the money went · ${monName(m)}`)); c.insertAdjacentHTML('beforeend', exDonut(byCat, fout)); charts.append(c); }
+  const six = exSix(m);
+  if (six.some(x => x.fin || x.out)){ const c = el('div', null, 'exChart'); c.append(el('h3', 'Last 6 months')); c.insertAdjacentHTML('beforeend', exBars(six)); charts.append(c); }
+  if (charts.children.length) top.append(charts);
+  // fee status: how much of the fees due till today has come in, and who owes the most
+  const act = students.filter(s => !s.left && s.fee), st6 = act.map(s => ({s, f:feeState(s)}));
+  const dueTill = st6.reduce((t, x) => t + x.f.inst.filter(i => i.due <= ymd()).reduce((a, i) => a + i.amt, 0), 0), pend = st6.reduce((t, x) => t + x.f.pending, 0);
+  if (dueTill){
+    const got = Math.max(0, dueTill - pend), pc = Math.round(got / dueTill * 100), fs = el('div', null, 'exFee');
+    fs.append(el('h3', 'Fee status (all fees due till today)'));
+    const bar = el('div', null, 'exProg'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `${pc}% of fees due received`); const fill = el('i'); fill.style.width = pc + '%'; bar.append(fill);
+    fs.append(bar, el('p', `${rs(got)} received of ${rs(dueTill)} · ${pc}% · still pending ${rs(pend)}`, 'exS'));
+    const top5 = st6.filter(x => x.f.pending > 0).sort((a, b) => b.f.pending - a.f.pending).slice(0, 5);
+    if (top5.length){ fs.append(el('p', 'Highest dues', 'exL'));
+      top5.forEach(({s, f}) => { const r = el('div', null, 'exDue'); r.append(el('span', `${s.name} · ${s.cls}${s.batch ? ' · ' + s.batch : ''}`, 'grow'), el('b', rs(f.pending)));
+        if (phoneOf(s)) r.append(btn('Remind', () => sendRemind(s, 'wa'), 'small'));
+        fs.append(r); }); }
+    else fs.append(el('p', 'Nobody has pending fees. 🎉', 'exS'));
+    top.append(fs);
+  }
   top.append(btn('Print monthly statement', () => {
     const tr = (a, b, c2, d) => `<tr><td>${a}</td><td style="text-align:left">${b}</td><td style="text-align:left">${c2}</td><td style="text-align:right">${d}</td></tr>`;
     printReport(`<div class="rc-head">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div></div></div><h1>Income &amp; expenses – ${monName(m)}</h1>
       <h2>Summary</h2><table class="rc-t"><tr><th>Fees received</th><th>Expenses</th><th>${fin - fout >= 0 ? 'Saving' : 'Loss'}</th></tr><tr><td>${rs(fin)}</td><td>${rs(fout)}</td><td><b>${rs(Math.abs(fin - fout))}</b></td></tr></table>
+      ${ex.length || six.some(x => x.fin || x.out) ? `<h2>Charts</h2><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">${ex.length ? `<div style="flex:1;min-width:240px"><b>Where the money went</b>${exDonut(byCat, fout, true)}</div>` : ''}<div style="flex:1;min-width:260px"><b>Last 6 months</b>${exBars(six, true)}</div></div>` : ''}
       <h2>Expenses</h2><table class="rc-t"><tr><th>Date</th><th>Head</th><th>Detail</th><th>Amount</th></tr>${ex.sort((a, b) => a.date.localeCompare(b.date)).map(x => tr(fullDate(x.date), escH(x.cat), escH([x.to, x.note].filter(Boolean).join(' – ')), rs(x.amt))).join('')}<tr><td></td><td></td><td style="text-align:right"><b>Total</b></td><td style="text-align:right"><b>${rs(fout)}</b></td></tr></table>
       <h2>Fees received</h2><table class="rc-t"><tr><th>Date</th><th>Student</th><th>Mode</th><th>Amount</th></tr>${fees.sort((a, b) => a.p.at.localeCompare(b.p.at)).map(x => tr(fullDate(x.p.at), escH(x.s.name + ' (' + x.s.cls + ')'), escH(x.p.mode || ''), rs(x.p.amt))).join('')}<tr><td></td><td></td><td style="text-align:right"><b>Total</b></td><td style="text-align:right"><b>${rs(fin)}</b></td></tr></table>`, `Accounts-${m}`);
   }));

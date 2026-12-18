@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “start” — First-run wizard and app start
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
 /* ---------- FIRST-RUN SETUP: shown once on a new phone ---------- */
 let wzAt = 1;
 function wzShow(n){ wzAt = n; [1, 2, 3].forEach(i => $('wz' + i).classList.toggle('hide', i !== n)); $('wzStep').textContent = `Step ${n} of 3`; $('wzBack').style.visibility = n > 1 ? '' : 'hidden'; $('wzNext').textContent = n === 3 ? 'Start using the app' : 'Next'; $('wzStatus').textContent = ''; $('wz').scrollTop = 0; }
@@ -19,9 +19,9 @@ $('wzNext').onclick = () => {
     S.myCls = cls; S.cls = cls[0]; try { setSubject($('wzSubj').value); } catch(e){ S.subject = $('wzSubj').value; } saveS(); return wzShow(3); }
   S.setupDone = true; saveS(); $('wz').classList.add('hide'); brand(); try { go('home'); } catch(e){} status('All set. Add your first questions in Question bank, or make a paper.');
 };
-$('wzLogin').onclick = () => { S.setupDone = true; saveS(); $('wz').classList.add('hide'); go('setup'); setTimeout(() => { const b = $('fbLogin') || [...document.querySelectorAll('#p-setup button')].find(x => /log in with google/i.test(x.textContent)); if (b){ b.scrollIntoView({behavior:'smooth', block:'center'}); } }, 250); };
+$('wzLogin').onclick = () => { S.setupDone = true; saveS(); $('wz').classList.add('hide'); go('setup'); setTimeout(() => { const b = $('fbLogin') || [...document.querySelectorAll('#p-setup button')].find(x => /log in with google/i.test(x.textContent)); if (b){ hubReveal(b).scrollIntoView({behavior:'smooth', block:'center'}); } }, 250); };
 if (!S.setupDone) setTimeout(openWizard, 300);
-try { const n = sessionStorage.getItem('kccNote'); if (n){ sessionStorage.removeItem('kccNote'); setTimeout(() => { go('setup'); fbMsg(n); $('fbCard').scrollIntoView({block:'start'}); }, 900); } } catch(e) {}
+try { const n = sessionStorage.getItem('kccNote'); if (n){ sessionStorage.removeItem('kccNote'); setTimeout(() => { go('setup'); fbMsg(n); hubReveal($('fbCard')).scrollIntoView({block:'start'}); }, 900); } } catch(e) {}
 // Cloud: changes are saved a minute after editing; also save at once when the app goes to the background, and on opening if anything is still pending
 document.addEventListener('visibilitychange', () => { try { if (document.hidden && fbUser && fbDirty && fbS.auto !== false && !fbBusy && !viewArch){ clearTimeout(fbTimer); fbUpload(); } } catch(e){} });
 setTimeout(() => { try { if (fbUser && fbDirty && fbS.auto !== false && !fbBusy) fbUpload(); } catch(e){} }, 15000);

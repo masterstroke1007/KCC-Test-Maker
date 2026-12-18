@@ -108,5 +108,15 @@
   });
   T('OMR: two circles filled = no marks and no minus', () => { eq(omrScore({key:[0, 1], mk:1, neg:1}, ['multi', 1]), {right:1, wrong:0, marks:1}); });
 
+  /* ---------- v63: PIN reset answers, Income & expenses ---------- */
+  T('Security answer: case, spaces and dots do not matter', () => { eq(VAULT.normAns(' Rohtak '), VAULT.normAns('ROHTAK')); eq(VAULT.normAns('Ram  Lal.'), VAULT.normAns('ram lal')); });
+  T('Security answer: easy answers are warned (dates, numbers, short)', () => { ok(easyAnswer('12/05/1985')); ok(easyAnswer('9811000000')); ok(easyAnswer('abc')); ok(easyAnswer('5 May 1990')); ok(!easyAnswer('Dighal wala kuan')); });
+  T('Expenses: month stepping across the year', () => { eq(exMonAdd('2026-01', -1), '2025-12'); eq(exMonAdd('2026-12', 1), '2027-01'); eq(exMonAdd('2026-07', -5), '2026-02'); });
+  T('Expenses: by head → top 5 + “Other heads”, totals kept', () => {
+    const ex = ['A','B','C','D','E','F','G'].map((c, i) => ({cat:c, amt:(7 - i) * 100})).concat([{cat:'A', amt:50}]);
+    const r = exByHead(ex); eq(r.length, 6); eq(r[0].k, 'A'); eq(r[0].v, 750); eq(r[5].k, 'Other heads'); eq(r[5].v, 300); eq(r.reduce((t, x) => t + x.v, 0), 2850);
+    eq(exByHead([{cat:'Rent', amt:5}, {cat:'Salary', amt:9}]).map(x => x.k), ['Salary', 'Rent']);
+  });
+
   return out;
 })()

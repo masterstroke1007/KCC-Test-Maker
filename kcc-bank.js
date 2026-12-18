@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “bank” — Question bank, maths keyboard, similar questions
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v62. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
 /* ---------- BANK ---------- */
 // Read a photo, shrink it, and keep whichever of JPEG/PNG is smaller.
 function readImage(file, maxSide, quality){
@@ -114,7 +114,7 @@ function editQ(q){
   [0,1,2,3].forEach(i => $('fO'+i).value = q.options ? (q.options[i] || '') : ''); $('fCor').value = q.correct || 0; $('fAr').checked = !!q.ar;
   formImg = q.img ? clone(q.img) : null; showFormImg();
   $('formTitle').textContent = 'Edit question'; $('fSave').textContent = 'Update question'; mcqShow(); fillChapList(); fPrev();
-  $('fQ').scrollIntoView({behavior:'smooth', block:'center'});
+  hubReveal($('fQ')).scrollIntoView({behavior:'smooth', block:'center'});
 }
 let lastDeleted = null;
 function filters(){ return {cls:$('lCls').value, sec:$('lSec').value, ch:$('lCh').value, diff:$('lDiff').value, fd:$('lFd').value, tp:$('lTp').value, tag:$('lTag').value, st:$('lSt').value, chk:$('lChk').value, ty:$('lTy').value, pb:$('lPb').value, find:$('lFind').value.trim().toLowerCase().replace(/[\\$]/g, ' ').replace(/\s+/g, ' ').trim(), cp:QB.q.cp, dup:QB.q.dup, pick:QB.q.pick, fig:QB.q.fig}; }
@@ -221,6 +221,31 @@ async function runSimFind(){
 $('simFind').onclick = () => runSimFind().catch(e => Err.show('similar questions', e));
 let bankLim = 60;
 const LV = {Easy:0, Medium:1, Hard:2};
+// chapter list that opens on tap; remembers which chapters are open while the app is open
+function qbCompact(list, rows){
+  QB.open = QB.open || new Set(); QB.glim = QB.glim || {};
+  list.dataset.compact = '1';
+  const groups = new Map(); rows.forEach(q => { const k = q.cls + '|' + q.ch; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); });
+  const top = el('div', null, 'qbGTop');
+  top.append(el('span', `${groups.size} chapter${groups.size === 1 ? '' : 's'} · tap one to see its questions`, 'hint'));
+  if (QB.open.size){ const ca = el('button', 'Close all', 'small'); ca.type = 'button'; ca.onclick = () => { QB.open.clear(); renderList(); }; top.append(ca); }
+  list.append(top);
+  let cls = '', n = 0;
+  groups.forEach((qs, k) => {
+    const [c, ch] = k.split('|');
+    if (c !== cls && !$('lCls').value){ cls = c; list.append(el('div', `Class ${c}`, 'qbGCls')); }
+    const open = QB.open.has(k), secs = {}; qs.forEach(q => secs[q.sec] = (secs[q.sec] || 0) + 1);
+    const h = el('button', null, 'qbG' + (open ? ' open' : '')); h.type = 'button'; h.setAttribute('aria-expanded', open);
+    h.append(el('span', open ? '▾' : '▸', 'ar'), el('b', ch), el('span', Object.keys(secs).sort().map(s => `${s}·${secs[s]}`).join('  '), 'secs'), el('span', String(qs.length), 'n'));
+    h.onclick = () => { if (open) QB.open.delete(k); else QB.open.add(k); renderList(); if (!open) setTimeout(() => h.isConnected || list.querySelector(`[data-gk="${CSS.escape(k)}"]`)?.scrollIntoView({block:'start', behavior:'smooth'}), 30); };
+    h.dataset.gk = k; list.append(h);
+    if (!open) return;
+    const lim = QB.glim[k] || 40, box = el('div', null, 'qbGBody'); let sec = '';
+    qs.slice(0, lim).forEach(q => { if (q.sec !== sec){ sec = q.sec; box.append(el('div', `Section ${q.sec} – ${TYPES[q.sec][0]} · ${secs[q.sec]}`, 'grp')); } box.append(qbxRow(q, n++)); });
+    if (qs.length > lim){ const mb = el('button', `Show more in this chapter (${qs.length - lim} more)`, 'small full'); mb.type = 'button'; mb.onclick = () => { QB.glim[k] = lim + 60; renderList(); }; box.append(mb); }
+    list.append(box);
+  });
+}
 function renderList(){
   fillFolderSelects();
   const chs = [...new Set(bank.filter(q => !$('lCls').value || q.cls === $('lCls').value).map(q => q.ch))].sort(), lc = $('lCh'), keep = lc.value;
@@ -239,16 +264,18 @@ function renderList(){
   $('delShown').textContent = QB.sel.size ? `Delete ${QB.sel.size} selected` : rows.length ? `Delete ${rows.length} shown` : 'Delete shown'; delete $('delShown').dataset.sure;
   $('delShown').disabled = !rows.length && !QB.sel.size; $('testShown').disabled = !rows.length && !QB.sel.size;
   $('qbxFindX').classList.toggle('hide', !$('lFind').value);
-  const list = $('list'); list.textContent = '';
+  const list = $('list'); list.textContent = ''; delete list.dataset.compact;
   if (!rows.length) list.append(el('p', bank.length ? 'No questions match. Try “Clear all” above.' : 'The bank is empty. Add your first question below.', 'hint'));
   let grp = '';
   const gc = {}; rows.forEach(x => { const k = x.ch + '|' + x.cls + '|' + x.sec; gc[k] = (gc[k] || 0) + 1; });
-  rows.slice(0, bankLim).forEach((q, i) => {
+  // compact view: only chapter names with counts; questions appear when a chapter is tapped (not while searching or for short lists)
+  if (!so && !$('lFind').value.trim() && rows.length > 40){ qbCompact(list, rows); }
+  else rows.slice(0, bankLim).forEach((q, i) => {
     if (!so){ const g = `${q.ch} · Class ${q.cls} · Section ${q.sec}`;
       if (g !== grp){ grp = g; const n = gc[q.ch + '|' + q.cls + '|' + q.sec]; list.append(el('div', `${q.ch} (Class ${q.cls}) · Section ${q.sec} – ${TYPES[q.sec][0]} · ${n}`, 'grp')); } }
     list.append(qbxRow(q, i));
   });
-  if (rows.length > bankLim){ const mb = el('button', `Show more (${rows.length - bankLim} more)`, 'small full'); mb.type = 'button'; mb.onclick = () => { bankLim += 60; renderList(); }; list.append(mb); }
+  if (list.dataset.compact !== '1' && rows.length > bankLim){ const mb = el('button', `Show more (${rows.length - bankLim} more)`, 'small full'); mb.type = 'button'; mb.onclick = () => { bankLim += 60; renderList(); }; list.append(mb); }
   renderLHead(); renderBulk();
   if (QB.cur && !bank.some(q => q.id === QB.cur)) QB.cur = null;
   if (!QB.cur && qbWide() && rows.length) QB.cur = rows[0].id, list.querySelector('.qrow') && list.querySelector('.qrow').classList.add('cur');
@@ -257,7 +284,7 @@ function renderList(){
 for (const id of ['lCls','lSec','lCh','lDiff','lFd','lTp','lTag','lSt','lTy','lPb','lChk']) $(id).onchange = () => { lStatus(''); bankLim = 60; renderList(); };
 { let ft = 0; $('lFind').oninput = () => { clearTimeout(ft); $('qbxFindX').classList.toggle('hide', !$('lFind').value); ft = setTimeout(() => { bankLim = 60; renderList(); }, 180); }; }
 $('fdAdd').onclick = () => { const n = $('fdNew').value.trim(); if (!n) return $('fdNew').focus(); if (!folderList().includes(n)){ S.folders = (S.folders || []).concat(n); saveS(); } $('fdNew').value = ''; lStatus(`Folder “${n}” is ready. Choose it when you add or import questions.`); renderList(); };
-document.querySelector('.jump').onclick = e => { const id = e.target.dataset.j; if (id) $(id).closest('.card').scrollIntoView({behavior:'smooth'}); };
+document.querySelector('.jump').onclick = e => { const id = e.target.dataset.j; if (id) hubReveal($(id)).closest('.card').scrollIntoView({behavior:'smooth'}); };
 $('clearF').onclick = () => { QB.q = {cp:'', dup:false, pick:false, fig:false}; $('lFd').value = '*'; for (const id of ['lCls','lSec','lCh','lDiff','lTp','lTag','lSt','lTy','lPb','lChk']) $(id).value = ''; $('lFind').value = ''; lStatus(''); renderList(); };
 $('delShown').onclick = () => {
   const b = $('delShown'), rows = targets(); if (!rows.length) return;

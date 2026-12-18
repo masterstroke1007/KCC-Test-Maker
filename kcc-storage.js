@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “storage” — Phone storage (IndexedDB), encryption vault, settings, loading all data via Store
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v62. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
 // Bank and cover live in IndexedDB (room for figures); small settings stay in localStorage.
 const RAWDB = (() => {
   let dbp = null;
@@ -14,7 +14,8 @@ const RAWDB = (() => {
 })();
 /* ---------- VAULT: with App lock on, everything the app keeps inside the phone is encrypted (AES-GCM 256).
    The data key is random. It is stored only "wrapped" (encrypted) by a key made from your PIN, and once more by a key
-   made from your recovery code (PBKDF2, 310,000 rounds), so neither the PIN nor the data can be read from the phone's storage. ---------- */
+   made from your recovery code (PBKDF2, 310,000 rounds), so neither the PIN nor the data can be read from the phone's storage.
+   Optional: also by a security answer (600,000 rounds) and by a random key kept only in the teacher's own Google cloud space. ---------- */
 const VAULT = (() => {
   const LK = 'kccLock', IT = 310000, te = new TextEncoder(), td = new TextDecoder();
   const rnd = n => crypto.getRandomValues(new Uint8Array(n));
@@ -24,6 +25,8 @@ const VAULT = (() => {
   async function seal(k, bytes){ const iv = rnd(12); return {iv:b64(iv), ct:b64(await crypto.subtle.encrypt({name:'AES-GCM', iv}, k, bytes))}; }
   async function unseal(k, o){ return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:ub64(o.iv)}, k, ub64(o.ct))); }
   const normRec = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  // security answer: case, spaces and punctuation do not matter (“Ram Lal” = “ramlal”); Hindi letters are kept
+  const normAns = a => String(a || '').toLowerCase().normalize('NFC').replace(/[^a-z0-9\u0900-\u097f]/g, '');
   let cfg = null; try { cfg = JSON.parse(localStorage.getItem(LK)); } catch(e) {}
   let key = null, raw = null, plain = false, readyOk = null;
   const ready = new Promise(ok => { readyOk = ok; });
@@ -60,12 +63,24 @@ const VAULT = (() => {
     saveCfg,
     async tryPin(pin){ if (!isV2()) return false; try { await useRaw(await unseal(await kdf(pin, ub64(cfg.salt), cfg.it || IT), cfg.wp)); return true; } catch(e) { return false; } },
     async tryRec(code){ if (!isV2() || !cfg.wr) return false; try { await useRaw(await unseal(await kdf(normRec(code), ub64(cfg.rsalt), cfg.it || IT), cfg.wr)); return true; } catch(e) { return false; } },
+    normAns,
+    // 3rd way in: a security question. The data key is wrapped once more by a key made from the answer (600,000 rounds — slow to guess)
+    get qa(){ return isV2() && cfg.wq ? cfg.q : null; },
+    async setQA(question, answer){ if (!isV2() || !raw) throw new Error('locked'); const s = rnd(16), it = 600000; cfg = {...cfg, q:String(question).slice(0, 120), qsalt:b64(s), qit:it, wq:await seal(await kdf(normAns(answer), s, it), raw)}; saveCfg(); },
+    clearQA(){ if (!cfg) return; const c = {...cfg}; delete c.q; delete c.qsalt; delete c.qit; delete c.wq; cfg = c; saveCfg(); },
+    async tryQA(answer){ if (!isV2() || !cfg.wq) return false; try { await useRaw(await unseal(await kdf(normAns(answer), ub64(cfg.qsalt), cfg.qit || 600000), cfg.wq)); return true; } catch(e) { return false; } },
+    // 4th way in: a random key kept only in the teacher's own cloud space (Google login); this phone keeps the data key wrapped by it
+    get cloud(){ return !!(isV2() && cfg.wc); },
+    async makeCloud(){ if (!isV2() || !raw) throw new Error('locked'); const ck = rnd(32), k = await crypto.subtle.importKey('raw', ck, 'AES-GCM', false, ['encrypt', 'decrypt']); const wc = await seal(k, raw); return {ck:b64(ck), done:() => { cfg = {...cfg, wc}; saveCfg(); }}; },
+    clearCloud(){ if (!cfg) return; const c = {...cfg}; delete c.wc; cfg = c; saveCfg(); },
+    async tryCloud(ckB64){ if (!isV2() || !cfg.wc) return false; try { const k = await crypto.subtle.importKey('raw', ub64(ckB64), 'AES-GCM', false, ['decrypt']); await useRaw(await unseal(k, cfg.wc)); return true; } catch(e) { return false; } },
     // set a new PIN (and a new recovery code). The first time, the data key is made and everything inside the app is encrypted.
     async setPin(pin, prog){
       const first = !isV2() || !raw; if (first && isV2() && !raw) throw new Error('locked');
       if (!raw) await useRaw(rnd(32));
       const salt = rnd(16), rsalt = rnd(16), rc = recoveryCodeV(), old = cfg || {};
       const n = {v:2, len:pin.length, it:IT, salt:b64(salt), wp:await seal(await kdf(pin, salt, IT), raw), rsalt:b64(rsalt), wr:await seal(await kdf(normRec(rc), rsalt, IT), raw), after:old.after ?? 1, idle:old.idle ?? 5};
+      if (!first){ for (const k of ['q', 'qsalt', 'qit', 'wq', 'wc']) if (old[k] != null) n[k] = old[k]; }   // same data key → security question and Google reset keep working
       cfg = n; saveCfg();                         // saved first: the wrapped key is safe even if the phone stops half-way
       await convertAll(true, prog);
       return rc;

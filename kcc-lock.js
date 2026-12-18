@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “lock” — App lock (PIN), erase phone
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v56. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
 /* ---------- APP LOCK (PIN): 6-digit PIN, data encrypted with it (see VAULT), wrong tries remembered even after closing the app ---------- */
 const LOCK_KEY = 'kccLock', FAIL_KEY = 'kccLockFails', PIN_LEN = 6;
 let lockCfg = VAULT.cfg, hiddenAt = 0, pinBuf = '', pinMode = 'unlock', pinFirst = '', pinNext = null, pinForced = false, pinBusy = false, lastAct = Date.now();
@@ -24,10 +24,10 @@ function hideLock(){ $('lockScr').classList.add('hide'); document.body.classList
 function drawDots(){ $('lkDots').textContent = ''; for (let i = 0; i < pinLen(); i++) $('lkDots').append(el('i', null, i < pinBuf.length ? 'on' : '')); }
 const lkMsg = t => { $('lkMsg').textContent = t; };
 function shake(){ $('lkDots').classList.add('shake'); setTimeout(() => $('lkDots').classList.remove('shake'), 400); }
-function badTry(){
+function badTry(what = 'PIN'){
   fails.n++; if (fails.n >= 5) fails.until = Date.now() + 30000 * Math.pow(2, Math.min(fails.n - 5, 6));   // 30 s, 1 min, 2 min … up to 32 min
   store(FAIL_KEY, fails); shake();
-  lkMsg(fails.n >= 5 ? `Wrong PIN ${fails.n} times. Wait ${Math.ceil((fails.until - Date.now()) / 1000)} seconds.` : `Wrong PIN. Try again.${fails.n >= 3 ? ` (${5 - fails.n} tries left before a wait)` : ''}`);
+  lkMsg(fails.n >= 5 ? `Wrong ${what} ${fails.n} times. Wait ${Math.ceil((fails.until - Date.now()) / 1000)} seconds.` : `Wrong ${what}. Try again.${fails.n >= 3 ? ` (${5 - fails.n} tries left before a wait)` : ''}`);
 }
 const goodTry = () => { fails = {n:0, until:0}; store(FAIL_KEY, fails); };
 // recovery code: copy it, or print a slip with the code in big letters (I/1, O/0 are never used in it)
@@ -82,18 +82,84 @@ function pinKey(k){ if (pinBusy) return; if (k === 'del') pinBuf = pinBuf.slice(
 $('lkPad').onclick = e => { const b = e.target.closest('button'); if (b) pinKey(b.dataset.k); };
 document.addEventListener('keydown', e => { if (!lockShown() || $('lkRec').contains(e.target)) return; if (/^\d$/.test(e.key)) pinKey(e.key); else if (e.key === 'Backspace') pinKey('del'); });
 $('lkCancel').onclick = () => { pinNext = null; if (pinForced) return; hideLock(); fillLockUI(); };
-$('lkForgot').onclick = () => { $('lkRec').classList.remove('hide'); $('lkRecIn').focus(); };
+$('lkForgot').onclick = () => { $('lkRec').classList.remove('hide'); $('lkQA').classList.toggle('hide', !VAULT.qa); $('lkG').classList.toggle('hide', !VAULT.cloud); $('lkQABox').classList.add('hide'); $('lkRecIn').focus(); };
+/* ---------- forgotten PIN: security question, or Google login (the key kept in the teacher's own cloud space) ---------- */
+const PR_DOC = () => firebase.firestore().collection('users').doc(fbUser.uid).collection('vault').doc('pinreset');
+$('lkQA').onclick = () => { $('lkQABox').classList.remove('hide'); $('lkQ').textContent = VAULT.qa || ''; $('lkQAIn').focus(); };
+$('lkQAGo').onclick = async () => {
+  if (Date.now() < fails.until) return lkMsg(`Too many wrong tries. Wait ${Math.ceil((fails.until - Date.now()) / 1000)} seconds.`);
+  const v = $('lkQAIn').value; if (VAULT.normAns(v).length < 2) return lkMsg('Type your answer.');
+  lkMsg('Checking… (takes a few seconds)'); $('lkQAGo').disabled = true;
+  try { if (!(await VAULT.tryQA(v))) return badTry('answer'); goodTry(); $('lkQAIn').value = ''; pinForced = true; showLock('set', 'Answer accepted ✓ Now choose a new 6-digit PIN.'); }
+  finally { $('lkQAGo').disabled = false; }
+};
+$('lkG').onclick = async () => {
+  if (Date.now() < fails.until) return lkMsg(`Too many wrong tries. Wait ${Math.ceil((fails.until - Date.now()) / 1000)} seconds.`);
+  lkMsg('Opening Google login…');
+  try {
+    await fbInit();
+    if (!fbUser){ const pv = new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({prompt:'select_account'}); await firebase.auth().signInWithPopup(pv); }
+    for (let i = 0; i < 30 && !fbUser && firebase.auth().currentUser; i++) await new Promise(r => setTimeout(r, 100));   // the login listener sets fbUser a moment later
+    if (!fbUser) return lkMsg('Google login did not finish. Try again.');
+    lkMsg('Checking with your cloud…');
+    const d = await withTO(PR_DOC().get(), 20000);
+    if (!d.exists || !d.data().ck) return lkMsg('Google reset is not set up for this Google account. Log in with the same Google account you use for Cloud backup, or use the recovery code.');
+    if (!(await VAULT.tryCloud(d.data().ck))) return lkMsg('This Google account’s reset key does not fit this phone’s data. Use the recovery code.');
+    goodTry(); pinForced = true; showLock('set', 'Google account confirmed ✓ Now choose a new 6-digit PIN.');
+  } catch(e) { lkMsg('Google reset did not work: ' + (e && (e.code === 'nocfg' ? 'cloud backup is not set up on this phone.' : (e.message || e.code)) || e)); }
+};
+// Settings → App lock → “Other ways to reset a forgotten PIN”
+const prMsg = (t, err) => UI.msg('prMsg', t, err);
+function fillPinReset(){
+  const v2 = !!(lockCfg && lockCfg.v === 2); $('prBox').classList.toggle('hide', !v2); if (!v2) return;
+  const q = VAULT.qa; $('prQState').textContent = q ? `On · “${q}”` : 'Off'; $('prQBtn').textContent = q ? 'Change' : 'Set'; $('prQDel').classList.toggle('hide', !q);
+  $('prGState').textContent = VAULT.cloud ? 'On · log in with your Google account on the lock screen to reset' : (typeof fbUser !== 'undefined' && fbUser ? 'Off' : 'Off · first log in to Cloud backup (Settings) with Google');
+  $('prGBtn').textContent = VAULT.cloud ? 'Turn off' : 'Turn on';
+}
+$('prQSel').onchange = () => $('prQOwn').classList.toggle('hide', $('prQSel').value !== 'own');
+$('prQBtn').onclick = () => { $('prQForm').classList.remove('hide'); $('prQAns').value = ''; $('prQAns2').value = ''; $('prQAns').focus(); };
+$('prQCancel').onclick = () => $('prQForm').classList.add('hide');
+// answers that many people can guess: dates, phone numbers, the teacher's own name, very short words
+function easyAnswer(a){ const n = VAULT.normAns(a); return n.length < 4 || /^\d+$/.test(n) || /\d{1,2}\D?\d{1,2}\D?\d{2,4}/.test(a) || /(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(a) && /\d/.test(a)
+  || [S.teacher, S.inst, S.brand].some(x => x && VAULT.normAns(x).includes(n)); }
+$('prQSave').onclick = function(){
+  const q = ($('prQSel').value === 'own' ? $('prQOwn').value : $('prQSel').value).trim(), a = $('prQAns').value;
+  if (q.length < 8) return prMsg('Write a full question.', true);
+  if (VAULT.normAns(a).length < 3) return prMsg('The answer is too short.', true);
+  if (VAULT.normAns(a) !== VAULT.normAns($('prQAns2').value)) return prMsg('The two answers are not the same.', true);
+  if (easyAnswer(a) && !UI.sure(this, 'Easy to guess – tap again to use anyway')) return prMsg('This answer looks easy to guess (a date, number, your name or a very short word). Better choose another one.', true);
+  needPin(async () => {
+    hideLock(); prMsg('Saving… (a few seconds)');
+    try { await VAULT.setQA(q, a); lockCfg = VAULT.cfg; $('prQForm').classList.add('hide'); fillPinReset(); prMsg(''); UI.toast('Security question saved'); }
+    catch(e) { prMsg('Could not save: ' + Err.show('security question', e, null), true); }
+  });
+};
+$('prQDel').onclick = function(){ if (!UI.sure(this, 'Tap again to remove')) return; VAULT.clearQA(); lockCfg = VAULT.cfg; $('prQForm').classList.add('hide'); fillPinReset(); UI.toast('Security question removed'); };
+$('prGBtn').onclick = function(){
+  if (VAULT.cloud){
+    if (!UI.sure(this, 'Tap again to turn off')) return;
+    VAULT.clearCloud(); lockCfg = VAULT.cfg; fillPinReset();
+    if (fbUser) PR_DOC().delete().catch(Err.quiet);
+    return UI.toast('Reset with Google turned off');
+  }
+  if (typeof fbUser === 'undefined' || !fbUser) return prMsg('First log in with Google in Settings → Cloud backup, then turn this on.', true);
+  needPin(async () => {
+    hideLock(); prMsg('Turning on…');
+    try { const c = await VAULT.makeCloud(); await withTO(PR_DOC().set({ck:c.ck, at:Date.now(), em:(fbUser.email || '').toLowerCase()}), 20000); c.done(); lockCfg = VAULT.cfg; fillPinReset(); prMsg(''); UI.toast(`Reset with Google is on (${fbUser.email})`); }
+    catch(e) { prMsg('Could not turn on: ' + (e && (e.code === 'permission-denied' ? 'Firebase refused – check you are logged in as a teacher.' : (e.message || e.code)) || e), true); }
+  });
+};
 $('lkRecGo').onclick = async () => {
   const v = $('lkRecIn').value;
   if (Date.now() < fails.until) return lkMsg(`Too many wrong tries. Wait ${Math.ceil((fails.until - Date.now()) / 1000)} seconds.`);
   if (!lockCfg) return;
   lkMsg('Checking…');
   if (lockCfg.v === 2){
-    if (!(await VAULT.tryRec(v))) return badTry();
+    if (!(await VAULT.tryRec(v))) return badTry('recovery code');
     goodTry(); $('lkRecIn').value = ''; pinForced = true; return showLock('set', 'Recovery code accepted ✓ Now choose a new 6-digit PIN.');
   }
   if (await sha(lockCfg.salt + VAULT.normRec(v)) === lockCfg.rec){ goodTry(); $('lkRecIn').value = ''; pinForced = true; return showLock('set', 'Recovery code accepted ✓ Now choose a new 6-digit PIN.'); }
-  badTry();
+  badTry('recovery code');
 };
 $('lkWipeShow').onclick = () => $('lkWipe').classList.toggle('hide');
 $('lkWipeGo').onclick = () => { const b = $('lkWipeGo'); if (!UI.sure(b, 'Tap again: erase everything on this phone')) return; eraseThisPhone(true, 'Erased. Log in with Google in Settings → Cloud backup to bring your data back.'); };
@@ -102,6 +168,7 @@ function fillLockUI(){
   $('pinSet').textContent = on ? 'Change PIN' : 'Set a PIN'; $('pinOff').classList.toggle('hide', !on); $('lockAfterRow').classList.toggle('hide', !on); $('pinNow').classList.toggle('hide', !on);
   $('pinState').textContent = !on ? 'App lock is off. Your data on this phone is not encrypted.' : v2 ? 'App lock is ON · data on this phone is encrypted 🔒' : 'App lock is ON, but with an old 4-digit PIN and no encryption. Tap “Change PIN” to upgrade.';
   if (on){ $('lockAfter').value = String(lockCfg.after ?? 1); $('lockIdle').value = String(lockCfg.idle ?? 5); }
+  try { fillPinReset(); } catch(e) {}
 }
 // changing or removing the PIN always asks for the current PIN first
 function needPin(then){ if (!lockCfg) return then(); pinNext = then; showLock('verify'); }
