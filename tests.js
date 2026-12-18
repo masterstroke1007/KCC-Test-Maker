@@ -118,5 +118,31 @@
     eq(exByHead([{cat:'Rent', amt:5}, {cat:'Salary', amt:9}]).map(x => x.k), ['Salary', 'Rent']);
   });
 
+  /* ---------- v64: LaTeX typed without $ signs, repeats, question health ---------- */
+  T('Maths: LaTeX without $ signs becomes maths, words stay text', () => {
+    const p = TeX.split('If A=\\begin{bmatrix}1&0\\\\0&1\\end{bmatrix}, then A^{-1} is');
+    eq(p.map(x => x.m != null ? 'M' : x.t), ['If ', 'M', ', then ', 'M', ' is']); eq(p[3].m, 'A^{-1}');
+    eq(TeX.split('value of |\\mathrm{adj} A|=8, then').filter(x => x.m != null).map(x => x.m), ['|\\mathrm{adj} A|=8']);
+    eq(TeX.split('(i) (A+B)^{2} (ii) AB=BA')[0].t, '(i) ');
+    eq(TeX.split('Plain text, no maths.'), [{t:'Plain text, no maths.'}]);
+  });
+  T('Maths: broken formulas are found', () => {
+    eq(TeX.broken('Find $x^2'), ['a $ … $ formula is not closed']); ok(TeX.broken('\\frac{1}{2').length > 0, 'open brace'); eq(TeX.broken('If $x=\\frac12$ then'), []);
+  });
+  T('Repeats: same question with or without $ signs has one key', () => {
+    eq(qKey({q:'The value of $\\begin{vmatrix}\\cos 75^\\circ\\end{vmatrix}$ is', options:['1','$\\frac12$']}), qKey({q:'The value of \\begin{vmatrix}\\cos75^{\\circ}\\end{vmatrix} is', options:['1','\\frac{1}{2}']}));
+    ok(qKey({q:'Find x'}) !== qKey({q:'Find y'}), 'different questions');
+  });
+  T('Question health: wrong answer letter, missing correct option, teacher marks', () => {
+    const q = {q:'What is $2+2$ here?', options:['3','4','5','6'], correct:1};
+    eq(qIssues(q), {bad:[], ans:[]}); eq(qIssues({...q, answer:'(c)'}).ans.length, 1); eq(qIssues({...q, correct:null}).ans, ['no correct option is set']);
+    eq(qIssues({...q, flag:'ans'}).ans[0], 'marked “wrong answer” by you'); eq(qIssues({...q, options:['3','4','4','6']}).bad, ['two options are the same']);
+  });
+  T('Marks tag: 1-mark questions skip it only when chosen', () => {
+    const keep = [S.showMarks, S.mode, S.mkSkip1]; S.showMarks = true; S.mode = 'test'; S.mkSkip1 = true;
+    try { eq(marksOn({marks:1}), false); eq(marksOn({marks:3}), true); S.mkSkip1 = false; eq(marksOn({marks:1}), true); S.showMarks = false; eq(marksOn({marks:3}), false); }
+    finally { [S.showMarks, S.mode, S.mkSkip1] = keep; }
+  });
+
   return out;
 })()

@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “bank” — Question bank, maths keyboard, similar questions
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v64. */
 /* ---------- BANK ---------- */
 // Read a photo, shrink it, and keep whichever of JPEG/PNG is smaller.
 function readImage(file, maxSide, quality){
@@ -117,7 +117,7 @@ function editQ(q){
   hubReveal($('fQ')).scrollIntoView({behavior:'smooth', block:'center'});
 }
 let lastDeleted = null;
-function filters(){ return {cls:$('lCls').value, sec:$('lSec').value, ch:$('lCh').value, diff:$('lDiff').value, fd:$('lFd').value, tp:$('lTp').value, tag:$('lTag').value, st:$('lSt').value, chk:$('lChk').value, ty:$('lTy').value, pb:$('lPb').value, find:$('lFind').value.trim().toLowerCase().replace(/[\\$]/g, ' ').replace(/\s+/g, ' ').trim(), cp:QB.q.cp, dup:QB.q.dup, pick:QB.q.pick, fig:QB.q.fig}; }
+function filters(){ return {cls:$('lCls').value, sec:$('lSec').value, ch:$('lCh').value, diff:$('lDiff').value, fd:$('lFd').value, tp:$('lTp').value, tag:$('lTag').value, st:$('lSt').value, chk:$('lChk').value, ty:$('lTy').value, pb:$('lPb').value, find:$('lFind').value.trim().toLowerCase().replace(/[\\$]/g, ' ').replace(/\s+/g, ' ').trim(), cp:QB.q.cp, dup:QB.q.dup, pick:QB.q.pick, fig:QB.q.fig, iss:QB.q.iss}; }
 function shown(){ const f = filters(); return bank.filter(q => qMatch(q, f)); }
 function lStatus(t, undo){
   const p = $('lStatus'); p.textContent = t;
@@ -211,7 +211,7 @@ async function runSimFind(){
   pairs.slice(0, 100).forEach(([a, b2, sc]) => {
     const it = el('div', null, 'item'); it.append(el('div', `Class ${a.cls} · Section ${a.sec} · ${simWhy(sc)}`, 'tag'));
     [a, b2].forEach(q => { const r = el('div'); r.style.cssText = 'border-left:3px solid var(--line);padding:4px 0 4px 8px;margin:6px 0';
-      r.append(el('div', `${q.ch} · ${q.diff || 'Medium'}${q.used ? ` · used ${q.used}×` : ''}`, 'tag'), elM('div', q.q));
+      r.append(el('div', `${q.ch} · ${lvName(q.diff)}${q.used ? ` · used ${q.used}×` : ''}`, 'tag'), elM('div', q.q));
       const bb = el('div', null, 'b'), ar = el('button', 'Archive this', 'small'), ed = el('button', 'Edit', 'small'); ar.onclick = () => archiveQ(q, true); ed.onclick = () => editQ(q); bb.append(ed, ar); r.append(bb); it.append(r); });
     box.append(it);
   });
@@ -285,7 +285,7 @@ for (const id of ['lCls','lSec','lCh','lDiff','lFd','lTp','lTag','lSt','lTy','lP
 { let ft = 0; $('lFind').oninput = () => { clearTimeout(ft); $('qbxFindX').classList.toggle('hide', !$('lFind').value); ft = setTimeout(() => { bankLim = 60; renderList(); }, 180); }; }
 $('fdAdd').onclick = () => { const n = $('fdNew').value.trim(); if (!n) return $('fdNew').focus(); if (!folderList().includes(n)){ S.folders = (S.folders || []).concat(n); saveS(); } $('fdNew').value = ''; lStatus(`Folder “${n}” is ready. Choose it when you add or import questions.`); renderList(); };
 document.querySelector('.jump').onclick = e => { const id = e.target.dataset.j; if (id) hubReveal($(id)).closest('.card').scrollIntoView({behavior:'smooth'}); };
-$('clearF').onclick = () => { QB.q = {cp:'', dup:false, pick:false, fig:false}; $('lFd').value = '*'; for (const id of ['lCls','lSec','lCh','lDiff','lTp','lTag','lSt','lTy','lPb','lChk']) $(id).value = ''; $('lFind').value = ''; lStatus(''); renderList(); };
+$('clearF').onclick = () => { QB.q = {cp:'', dup:false, pick:false, fig:false, iss:false}; $('lFd').value = '*'; for (const id of ['lCls','lSec','lCh','lDiff','lTp','lTag','lSt','lTy','lPb','lChk']) $(id).value = ''; $('lFind').value = ''; lStatus(''); renderList(); };
 $('delShown').onclick = () => {
   const b = $('delShown'), rows = targets(); if (!rows.length) return;
   if (!UI.sure(b, `Tap again to delete ${rows.length}`)) return; QB.sel.clear();
@@ -325,7 +325,7 @@ $('mvGo').onclick = () => {
 };
 
 /* ---------- QUESTION BROWSER: chapter tree · search + quick filters · list · maths preview · bulk select ---------- */
-const QB = {sel:new Set(), cur:null, rows:[], dup:new Map(), q:{cp:'', dup:false, pick:false, fig:false}};
+const QB = {sel:new Set(), cur:null, rows:[], dup:new Map(), q:{cp:'', dup:false, pick:false, fig:false, iss:false}};
 const qbWide = () => matchMedia('(min-width:1200px)').matches, qbPhone = () => matchMedia('(max-width:759px)').matches;
 const qbTxt = q => [q.q, ...(q.options || []), q.answer, q.solution, q.tp, q.stp, q.ch, q.fd, ...(q.tags || []), q.alt && q.alt.q].filter(Boolean).join(' ').toLowerCase().replace(/[\\$]/g, ' ');
 function qMatch(q, f, skip){
@@ -343,6 +343,7 @@ function qMatch(q, f, skip){
   if (k('diff') && f.diff && (q.diff || 'Medium') !== f.diff) return false;
   if (f.cp && (f.cp === 'y') !== isComp(q, q.sec)) return false;
   if (f.dup && !QB.dup.has(q.id)) return false;
+  if (k('iss') && f.iss && !qHurt(q)) return false;
   if (f.pick && !S.picks.includes(q.id)) return false;
   if (f.fig && !q.img) return false;
   if (f.find){ const t = qbTxt(q); if (!f.find.split(/\s+/).every(w => t.includes(w))) return false; }
@@ -359,7 +360,7 @@ function qbDupIndex(){
 function qbDupBuild(){
   const ex = {}, nr = {}, m = new Map(), live = bank.filter(q => q.st !== 'archived');
   const optN = q => (q.options || []).map(o => String(o).toLowerCase().replace(/\d+(?:\.\d+)?/g, '#').replace(/[^a-z#]/g, '')).join('/');
-  live.forEach(q => { const a = q.cls + '|' + norm(q.q) + '|' + (q.options || []).map(norm).join('/'); (ex[a] = ex[a] || []).push(q);
+  live.forEach(q => { const a = q.cls + '|' + qKey(q);   // same question typed with or without $ signs / spaces counts as a repeat (ex[a] = ex[a] || []).push(q);
     const si = simInfo(q); if (si.n >= 3){ const b = q.cls + '|' + si.key + '|' + optN(q); (nr[b] = nr[b] || []).push(q); } });
   Object.values(nr).forEach(g => { if (g.length > 1) g.forEach(q => m.set(q.id, {lvl:1, with:g.filter(x => x !== q)})); });
   Object.values(ex).forEach(g => { if (g.length > 1) g.forEach(q => m.set(q.id, {lvl:2, with:g.filter(x => x !== q)})); });
@@ -378,16 +379,17 @@ function renderChips(){
   const chip = (lab, on, fn, title) => { const b = el('button', lab, on ? 'on' : ''); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (title) b.title = title; b.onclick = () => { fn(); qbGo(); }; box.append(b); };
   Object.keys(TYPES).forEach(k => chip(k + ' · ' + TYPES[k][1], f.sec === k, () => $('lSec').value = f.sec === k ? '' : k, `Section ${k}`));
   box.append(el('span', null, 'qbx-sep'));
-  ['Easy','Medium','Hard'].forEach(d => chip(d, f.diff === d, () => $('lDiff').value = f.diff === d ? '' : d));
+  ['Easy','Medium','Hard'].forEach(d => chip(LV_STAR[d] + ' ' + lvName(d), f.diff === d, () => $('lDiff').value = f.diff === d ? '' : d));
   box.append(el('span', null, 'qbx-sep'));
   chip('Competency', QB.q.cp === 'y', () => QB.q.cp = QB.q.cp === 'y' ? '' : 'y', 'MCQ, A–R, case study, or tagged Competency-based / Case-based');
   chip('Not checked', f.chk === 'n', () => $('lChk').value = f.chk === 'n' ? '' : 'n');
   chip('⚠ Repeats', QB.q.dup, () => QB.q.dup = !QB.q.dup, 'Same question twice, or only numbers changed');
+  { const nI = bank.filter(x => x.st !== 'archived' && qHurt(x)).length; if (nI || QB.q.iss) chip(`⚠✗ Problems (${nI})`, QB.q.iss, () => QB.q.iss = !QB.q.iss, 'Corrupted text / maths, or answer missing or marked wrong'); }
   chip('★ Must use', QB.q.pick, () => QB.q.pick = !QB.q.pick);
   chip('Has figure', QB.q.fig, () => QB.q.fig = !QB.q.fig);
   const nOn = ['cls','ch','tp','tag','ty','pb','st'].filter(x => f[x]).length + (f.fd !== '*' ? 1 : 0);
   $('qbxMoreBtn').textContent = nOn ? `Filters (${nOn})` : 'Filters';
-  if (nOn || f.sec || f.diff || f.chk || f.find || QB.q.cp || QB.q.dup || QB.q.pick || QB.q.fig){ const c = el('button', 'Clear all', 'qbx-clr'); c.type = 'button'; c.onclick = () => $('clearF').click(); box.append(c); }
+  if (nOn || f.sec || f.diff || f.chk || f.find || QB.q.cp || QB.q.dup || QB.q.pick || QB.q.fig || QB.q.iss){ const c = el('button', 'Clear all', 'qbx-clr'); c.type = 'button'; c.onclick = () => $('clearF').click(); box.append(c); }
 }
 /* left: books, classes, chapters, topics — counts follow the other filters */
 function renderTree(){
@@ -422,12 +424,13 @@ function renderTree(){
 /* centre: one row per question */
 function qbBadges(q, box){
   const b = (t, c, ti) => { const s = el('span', t, 'bd' + (c ? ' ' + c : '')); if (ti) s.title = ti; box.append(s); };
-  b(q.sec, 'bsec', TYPES[q.sec] ? TYPES[q.sec][0] : ''); const d = q.diff || 'Medium'; b(d, 'lv-' + d[0].toLowerCase());
+  b(q.sec, 'bsec', TYPES[q.sec] ? TYPES[q.sec][0] : ''); const d = q.diff || 'Medium'; b(LV_STAR[d] + ' ' + lvName(d), 'lv-' + d[0].toLowerCase());
   if (q.ty) b(q.ty === 'R' ? 'Rem/Und' : q.ty === 'A' ? 'Apply' : 'Analyse', 'ty', TY_NAME[q.ty]);
   if (isComp(q, q.sec)) b('Comp', 'cp', 'Competency-focused');
   if (q.ar) b('A–R'); if (q.alt && q.alt.q) b('OR'); if (q.img) b('Figure');
   if (q.chk) b('✓', 'ok', 'Checked'); if (S.picks.includes(q.id)) b('★', 'pk', 'Must use');
   if (q.st && q.st !== 'approved') b(q.st, 'st');
+  { const r = qIssues(q); if (r.bad.length) b('⚠ Corrupted', 'qb-bad', r.bad.join('; ')); if (r.ans.length) b('✗ Answer', 'qb-ans', r.ans.join('; ')); }
   const dp = QB.dup.get(q.id); if (dp) b(dp.lvl === 2 ? '⚠ Repeat' : '≈ Similar', dp.lvl === 2 ? 'dp' : 'sm', dp.lvl === 2 ? 'Same question is in the bank more than once' : 'Same question with only numbers changed');
 }
 function qbxRow(q, i){
@@ -499,7 +502,9 @@ function renderPrev(){
   // tags right here
   const tg = el('div', null, 'pv-tags');
   const seg = (lab, vals, curV, set) => { tg.append(el('div', lab, 'pv-h')); const s = el('div', null, 'seg pv-seg'); vals.forEach(([v, t]) => { const b = el('button', t, curV === v ? 'on' : ''); b.type = 'button'; b.setAttribute('aria-pressed', curV === v ? 'true' : 'false'); b.onclick = () => { set(v); qbSave(q); renderPrev(); }; s.append(b); }); tg.append(s); };
-  seg('Difficulty', [['Easy','Easy'],['Medium','Medium'],['Hard','Hard']], q.diff || 'Medium', v => q.diff = v);
+  { const r = qIssues(q); if (r.bad.length || r.ans.length){ const w = el('div', null, 'pv-iss'); r.bad.forEach(x => w.append(el('div', '⚠ ' + x, 'qissline'))); r.ans.forEach(x => w.append(el('div', '✗ ' + x, 'qissline a'))); tg.append(w); } }
+  seg('Difficulty', [['Easy','★ Easy'],['Medium','★★ Moderate'],['Hard','★★★ Difficult']], q.diff || 'Medium', v => q.diff = v);
+  seg('Problem mark', [['','None'],['ans','✗ Wrong answer'],['bad','⚠ Corrupted']], q.flag || '', v => { if (v) q.flag = v; else delete q.flag; });
   seg('Typology (CBSE)', [['R','Remember'],['A','Apply'],['E','Analyse'],['','Not set']], q.ty || '', v => { if (v) q.ty = v; else delete q.ty; });
   tg.append(el('div', 'Competency & tags', 'pv-h'));
   const ch = el('div', null, 'chips');
@@ -536,7 +541,7 @@ function renderBulk(){
   const row = el('div', null, 'qbx-ba');
   const act = (t, fn, c) => { const x = el('button', t, 'small' + (c ? ' ' + c : '')); x.type = 'button'; x.onclick = () => fn(x); row.append(x); };
   const done = msg => { saveBank(); lStatus(msg); renderList(); if (QB.cur) renderPrev(); };
-  ['Easy','Medium','Hard'].forEach(d => act(d, () => { const r = sel(); r.forEach(q => q.diff = d); done(`${r.length} set to ${d}.`); }));
+  ['Easy','Medium','Hard'].forEach(d => act(LV_STAR[d] + ' ' + lvName(d), () => { const r = sel(); r.forEach(q => q.diff = d); done(`${r.length} set to ${lvName(d)}.`); }));
   act('+ Competency', () => { const r = sel(); r.forEach(q => { if (!(q.tags || []).includes('Competency-based')) q.tags = (q.tags || []).concat('Competency-based'); }); done(`${r.length} tagged Competency-based.`); });
   act('− Competency', () => { const r = sel(); r.forEach(q => { if (q.tags){ q.tags = q.tags.filter(t => t !== 'Competency-based' && t !== 'Case-based'); if (!q.tags.length) delete q.tags; } }); done(`Competency tag removed from ${r.length}.`); });
   act('Checked ✓', () => { const r = sel(), now = Date.now(); r.forEach(q => q.chk = q.chk || now); done(`${r.length} marked as checked ✓.`); });

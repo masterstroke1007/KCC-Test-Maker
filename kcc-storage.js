@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “storage” — Phone storage (IndexedDB), encryption vault, settings, loading all data via Store
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v64. */
 // Bank and cover live in IndexedDB (room for figures); small settings stay in localStorage.
 const RAWDB = (() => {
   let dbp = null;
@@ -100,7 +100,7 @@ const sampleBank = () => SAMPLE.map(q => ({id:uid(),cls:'X',ch:QE,diff:'Medium',
 const S_HAD = load('kccSettings', null) != null;
 let S = Object.assign({qnFmt:'n',dfSel:[],cpSel:'',mode:'test',cls:'X',title:'Class Test – Quadratic Equations',time:'',date:'',showMarks:true,sets:1,setMode:'shuffle',preset:'class20',secs:null,chapters:[],picks:[],inst:'',line2:'',teacher:'',logo:null,
   avoid:true,mix:{on:false,e:30,m:50,h:20},weights:{on:false,map:{}},cols:1,instrOn:false,instr:'',coverOn:false,myPats:[],
-  pick:'random',chosen:[],bp:{},style:'simple',testName:'Practice Test',testNo:'01',chNo:'',chName:'',topics:'',subject:'Mathematics',phone:'',brand:'',slogan:'',bw:false,fmt:'docx',arCodes:true,keepQ:false,bkGroup:'type',bkMax:0,bkAns:'',bkSol:false,bkTags:false,font:'Cambria',fsz:11,margin:'normal',space:'none',spStyle:'lines',wsType:'Practice',tags:[],tpSel:[],tagSel:[],folders:[],fdSel:[]}, load('kccSettings', {}));
+  pick:'random',chosen:[],bp:{},style:'simple',testName:'Practice Test',testNo:'01',chNo:'',chName:'',topics:'',subject:'Mathematics',phone:'',brand:'',slogan:'',bw:false,fmt:'docx',arCodes:true,keepQ:false,bkGroup:'type',bkMax:0,bkAns:'',bkSol:false,bkTags:false,font:'Cambria',fsz:11,margin:'normal',space:'none',spStyle:'lines',mkSkip1:true,border:'none',wmOn:true,lvIcon:false,wsType:'Practice',tags:[],tpSel:[],tagSel:[],folders:[],fdSel:[]}, load('kccSettings', {}));
 function applyPreset(p){
   S.preset = p;
   if (p.startsWith('my:')){
@@ -156,6 +156,8 @@ const inPb = q => !S.pb || S.cls !== 'X' || !q.pb || q.pb === S.pb;
 const inChk = q => !S.onlyChk || !!q.chk;
 const inDf = q => !(S.dfSel || []).length || S.dfSel.includes(q.diff || 'Medium');
 const inCp = q => !S.cpSel || (S.cpSel === 'comp') === isComp(q, q.sec);
+// marks tag printed after a question? (1-mark questions skip it when “not on 1-mark” is chosen: the section heading already says 1 mark each)
+const marksOn = sec => !!(S.showMarks && S.mode === 'test' && !(S.mkSkip1 && sec && sec.marks === 1));
 const usable = q => okSt(q) && inFd(q) && inTp(q) && inTag(q) && inPb(q) && inChk(q) && inDf(q) && inCp(q);
 /* question number as printed: 1.  Q1.  Q.1  (1)  or A1. (restarts in each section) */
 let QNB = {key:'', base:0};

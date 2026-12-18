@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “output” — Paper design, Word, PDF, paper check, blueprint, sharing
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v65. */
 /* ---------- KCC designed style: drawn header, banner, section headings, watermark ---------- */
 const NAVY = '#1b2a5e', YEL = '#f5c518', CREAM = '#fff4cc', FC = '"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TYPE_LONG = {A:'MCQs', B:'Very Short Answer Type', C:'Short Answer Type', D:'Long Answer Type', E:'Case Study / Competency Based'};
@@ -30,12 +30,8 @@ function drawMasthead(set, kind, logo){
   const k = 2.06, X = v => Math.round(v * k), [c, g] = cv(2240, X(292));
   g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.textBaseline = 'middle'; g.textAlign = 'left';
   // logo
+  // logo: only the one uploaded in Settings (no built-in logo is drawn when none is uploaded)
   if (logo){ const bw = X(195), bh = X(86), sc = Math.min(bw / logo.width, bh / logo.height); g.drawImage(logo, X(12) + (bw - logo.width * sc) / 2, X(7) + (bh - logo.height * sc) / 2, logo.width * sc, logo.height * sc); }
-  else {
-    poly(g, [[X(42), X(10)], [X(205), X(10)], [X(178), X(90)], [X(15), X(90)]]); g.fillStyle = NAVY; g.fill();
-    poly(g, [[X(188), X(10)], [X(205), X(10)], [X(178), X(90)], [X(161), X(90)]]); g.fillStyle = YEL; g.fill();
-    g.fillStyle = '#fff'; g.textAlign = 'center'; setFont(g, brandTxt(), X(130), X(58), 'italic 800'); g.fillText(brandTxt(), X(98), X(52)); g.textAlign = 'left';
-  }
   g.fillStyle = NAVY; g.fillRect(X(217), X(8), X(4), X(84));
   setFont(g, S.inst, X(530), X(48), '800'); g.fillText(S.inst, X(240), X(26));
   if (S.line2){
@@ -102,12 +98,10 @@ function drawSecHead(key, n, m){
   g.textAlign = 'left'; setFont(g, `(${TYPE_LONG[key]})`, 1072 - rw - 352, 36, '800'); g.fillText(`(${TYPE_LONG[key]})`, 336, 44);
   return out(c);
 }
-function drawWatermark(logo){
-  const [c, g] = cv(1600, 1100); g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (logo){ g.globalAlpha = 0.08; const sz = 640, sc = Math.min(sz / logo.width, sz / logo.height); g.drawImage(logo, 800 - logo.width * sc / 2, 380 - logo.height * sc / 2, logo.width * sc, logo.height * sc); }
-  g.globalAlpha = 0.07; g.fillStyle = NAVY; setFont(g, brandTxt(), 1300, 300, '800'); g.fillText(brandTxt(), 800, logo ? 700 : 560);
-  g.globalAlpha = 0.1; setFont(g, (S.inst || '').toUpperCase(), 1500, 78, '700'); g.fillText((S.inst || '').toUpperCase(), 800, logo ? 880 : 790);
-  setFont(g, (S.line2 || '').toUpperCase(), 1400, 48, '600'); g.fillText((S.line2 || '').toUpperCase(), 800, logo ? 960 : 870);
+function drawWatermark(logo){   // only the logo the teacher uploaded – never a built-in mark
+  if (!logo) return null;
+  const [c, g] = cv(1600, 1100); g.globalAlpha = 0.08; const sz = 900, sc = Math.min(sz / logo.width, sz / logo.height);
+  g.drawImage(logo, 800 - logo.width * sc / 2, 550 - logo.height * sc / 2, logo.width * sc, logo.height * sc);
   return out(c);
 }
 async function makeAssets(kind){
@@ -149,7 +143,14 @@ function marginTw(){ const k = KCC(), m = S.margin || 'normal'; const T = k ? {n
 function sectPr(cols, type){
   const refs = KCC() ? '<w:headerReference w:type="default" r:id="rIdHdr"/><w:footerReference w:type="default" r:id="rIdFtr"/>' : '';
   const M = marginTw(), mar = `<w:pgMar w:top="${M.top}" w:right="${M.side}" w:bottom="${M.bottom}" w:left="${M.side}" w:header="${KCC() ? 240 : 400}" w:footer="${KCC() ? 300 : 400}" w:gutter="0"/>`;
-  return `<w:sectPr>${refs}${type?`<w:type w:val="${type}"/>`:''}<w:pgSz w:w="11906" w:h="16838"/>${mar}<w:cols w:num="${cols}" w:space="${GAP}"${cols > 1 ? ' w:sep="1"' : ''}/></w:sectPr>`;
+  return `<w:sectPr>${refs}${type?`<w:type w:val="${type}"/>`:''}<w:pgSz w:w="11906" w:h="16838"/>${mar}${pgBorders()}<w:cols w:num="${cols}" w:space="${GAP}"${cols > 1 ? ' w:sep="1"' : ''}/></w:sectPr>`;
+}
+// page border (Paper customisation → Page border): none / thin line / double line / thick
+function pgBorders(){
+  const b = S.border || 'none'; if (b === 'none') return '';
+  const col = S.bw || !KCC() ? '000000' : '1B2A5E', v = b === 'double' ? 'double' : 'single', sz = b === 'thick' ? 18 : b === 'double' ? 6 : 6;
+  const one = side => `<w:${side} w:val="${v}" w:sz="${sz}" w:space="${b === 'double' ? 8 : 10}" w:color="${col}"/>`;
+  return `<w:pgBorders w:offsetFrom="text">${one('top')}${one('left')}${one('bottom')}${one('right')}</w:pgBorders>`;
 }
 function media(img){
   const key = img.data.slice(0, 64) + img.data.length;
@@ -205,13 +206,13 @@ function bodyXml(set, kind, CW){
         if (keySol(q)) body += para(rm(keySol(q).split('\n').map(l => l.replace(STEP_RE, m => '  ' + m.trim())).join('\n'), {sz:20}), {ind:[425,0], after:80});
         return;
       }
-      const marks = S.showMarks && S.mode === 'test' && !/^\s*\((i|ii|iii|iv|v|vi)\).*\[\d+\]\s*$/im.test(q.q) ? `\t[${sec.marks}]` : '';
+      const marks = marksOn(sec) && !/^\s*\((i|ii|iii|iv|v|vi)\).*\[\d+\]\s*$/im.test(q.q) ? `\t[${sec.marks}]` : '';
       const more = !!(q.options || q.img);
       const chunks = qText(q).split(/\n\s*OR\s*(?:\n|$)/);
       chunks.forEach((ck, ci) => {
         const lastC = ci === chunks.length - 1;
         if (ci) body += para(r('OR', {b:true}), {align:'center', before:20, after:20});
-        body += para((ci ? r('\t') : r(`${QN(n)}\t`, {b:true})) + (q.ar ? arRm(ck) : rm(ck)) + (lastC ? r(marks, {b:true}) : ''), {ind:[425,425], tabs:[['left',425], ['right',CW - 30]], after:lastC && !more ? 60 : 0, keep:more || !lastC});
+        body += para((ci ? r('\t') : r(`${QN(n)}`, {b:true}) + lvRun(q) + r('\t')) + (q.ar ? arRm(ck) : rm(ck)) + (lastC ? r(marks, {b:true}) : ''), {ind:[425,425], tabs:[['left',425], ['right',CW - 30]], after:lastC && !more ? 60 : 0, keep:more || !lastC});
       });
       if (q.img){
         const maxW = Math.min((CW - 425) * 635, Math.round((q.img.size || 6) * 360000));
@@ -248,6 +249,9 @@ function omrXml(set){
   return x + '</w:tbl>' + para(r(`Total MCQs: ${n}     Correct: ______     Marks: ______`, {b:true, sz:20}), {before:120});
 }
 const NS = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+// small difficulty stars after a question number (only when “Show difficulty stars” is on)
+const LV_COL = {Easy:'2E9E4F', Medium:'C98A00', Hard:'D7263D'};
+const lvRun = q => S.lvIcon && q ? r(' ' + (LV_STAR[q.diff || 'Medium'] || ''), {sz:12, color:S.bw ? '000000' : LV_COL[q.diff || 'Medium']}) : '';
 const markBox = m => r(`\u00a0[${m}\u00a0Mark${m > 1 ? 's' : ''}]\u00a0`, {b:true, sz:19, bdr:'2E9E4F', shd:'F1FAF3'});
 let CHW = 108; const MBW = 1150; // rough twips per character and width of a marks box
 const fitsAfter = (startTw, text, CW) => startTw + TeX.width(text) * CHW + MBW <= CW - 60;
@@ -262,15 +266,16 @@ function instrTable(){
   return `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblBorders>${none}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${w1}"/><w:gridCol w:w="${W - w1}"/></w:tblGrid><w:tr>${tc(w1, left)}${tc(W - w1, right)}</w:tr></w:tbl>`;
 }
 function kccBody(set, CW){
-  let body = '', n = 0; const IND = 560, showM = S.showMarks && S.mode === 'test';
+  let body = '', n = 0; const IND = S.lvIcon ? 700 : 560; let showM = false;
   set.sections.forEach(sec => {
+    showM = marksOn(sec);
     qnSec(sec.key, n); const hi = DX.assets.sec[`${sec.key}:${sec.qs.length}:${sec.marks}`], cx = CW * 635;
     body += para(drawing(hi, cx, Math.round(cx * hi.h / hi.w)), {before:100, after:60, head:true});
     let arDone = false;
     sec.qs.forEach(q => {
       n++;
       if (arOnce(q)){ if (!arDone){ arDone = true; body += arPara(true); } q = {...q, options:null}; }
-      let num = r(` ${QN(n)} `, {b:true, sz:21, bdr:'D7263D', shd:'FCE4E6'}) + r('\t');
+      let num = r(` ${QN(n)} `, {b:true, sz:21, bdr:'D7263D', shd:'FCE4E6'}) + lvRun(q) + r('\t');
       const full = qText(q), lines = full.split('\n'), pi = lines.findIndex(l => /^\s*\((i|ii|iii|iv|v|vi)\)/i.test(l));
       let main = pi > 0 ? lines.slice(0, pi).join('\n') : full; const parts = pi > 0 ? lines.slice(pi) : [];
       let lab = sec.key === 'E' ? r('Case Study :', {b:true, shd:'F5C518'}) + r(' ') : '';
@@ -334,6 +339,7 @@ function footerPart(){
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${NS}>${tbl}${para('', {after:0, tiny:true})}</w:ftr>`;
 }
 function headerPart(){
+  if (S.wmOn === false || !DX.assets.wm) return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}>${para('', {after:0, tiny:true})}</w:hdr>`;
   const wm = DX.assets.wm, cx = Math.round(W * 635 * 0.9), cy = Math.round(cx * wm.h / wm.w);
   const anchor = `<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:align>center</wp:align></wp:positionH><wp:positionV relativeFrom="page"><wp:align>center</wp:align></wp:positionV><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="9000" name="Watermark"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="9000" name="wm.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdWm"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}>${para(anchor, {after:0, tiny:true})}</w:hdr>`;
@@ -402,14 +408,14 @@ async function buildDocx(kind){
   DX.media.forEach(m => files.push({name:'word/' + m.file, data:b64(m.data)}));
   if (KCC()){
     files.push({name:'word/header1.xml', data:headerPart()}, {name:'word/footer1.xml', data:bwXml(footerPart())});
-    files.push({name:'word/_rels/header1.xml.rels', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdWm" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/wm.png"/></Relationships>'});
-    files.push({name:'word/media/wm.png', data:b64(DX.assets.wm.data)});
+    if (DX.assets.wm) files.push({name:'word/_rels/header1.xml.rels', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdWm" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/wm.png"/></Relationships>'});
+    if (DX.assets.wm) files.push({name:'word/media/wm.png', data:b64(DX.assets.wm.data)});
   }
   return makeZip(files);
 }
 // Black & white: grey the drawn header images and turn coloured text, boxes and shading into greys
 function grayOne(a){ return new Promise(ok => { const i = new Image(); i.onload = () => { const [c, g] = cv(i.width, i.height); g.filter = 'grayscale(1)'; g.drawImage(i, 0, 0); ok({data:c.toDataURL('image/png'), w:a.w, h:a.h}); }; i.onerror = () => ok(a); i.src = a.data; }); }
-async function grayAssets(A){ const sec = {}; for (const k in A.sec) sec[k] = await grayOne(A.sec[k]); return {mast:await Promise.all(A.mast.map(grayOne)), sec, wm:await grayOne(A.wm), banners:await Promise.all((A.banners || []).map(grayOne))}; }
+async function grayAssets(A){ const sec = {}; for (const k in A.sec) sec[k] = await grayOne(A.sec[k]); return {mast:await Promise.all(A.mast.map(grayOne)), sec, wm:A.wm ? await grayOne(A.wm) : null, banners:await Promise.all((A.banners || []).map(grayOne))}; }
 function bwXml(x){
   if (!S.bw) return x;
   return x.replace(/(<w:(color|shd|bdr|top|left|bottom|right|insideH|insideV)\b[^>]*?w:(val|fill|color)=")([0-9A-Fa-f]{6})"/g, (m, pre, tag, attr, hex) => {
@@ -442,20 +448,32 @@ function pdfColours(){
   return S.bw ? {navy:'#000', yel:'#c8c8c8', yel2:'#e2e2e2', cream:'#f2f2f2', red:'#000', pink:'#ececec', green:'#000', mint:'#f2f2f2', foot1:'#333', foot1t:'#fff', foot2:'#e0e0e0', foot3:'#c4c4c4', ink:'#000'}
               : {navy:'#1b2a5e', yel:'#f5c518', yel2:'#f9df85', cream:'#fff6dc', red:'#d7263d', pink:'#fce4e6', green:'#2e9e4f', mint:'#f1faf3', foot1:'#1b2a5e', foot1t:'#fff', foot2:'#f9df85', foot3:'#f5c518', ink:'#111'};
 }
+// Designed-style footer as one picture (brand | footer line). Phone Chrome drops colours and cuts text in page-margin boxes,
+// a picture always prints exactly. Page number stays as text next to it.
+function kccFootSvg(){
+  const C = pdfColours(), wmm = (210 - 2 * marginTw().side / 56.7) * 0.8, VW = Math.round(wmm * 10), VH = 85, w1 = Math.round(VW * 33 / 80);
+  const left = `${brandTxt()}  |  ${S.subject || 'Mathematics'} – Class ${S.cls}`, mid = S.slogan || '';
+  const [, g] = cv(10, 10), fit = (t, maxW, wt) => { let f = 41; do { g.font = `${wt} ${f}px Calibri, Carlito, "Segoe UI", sans-serif`; if (g.measureText(t).width <= maxW) break; f -= 1; } while (f > 18); return f; };
+  const f1 = fit(left, w1 - 34, '700'), f2 = fit(mid, VW - w1 - 40, 'italic 700'), x = s => xe(s);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${wmm.toFixed(1)}mm" height="8.5mm" viewBox="0 0 ${VW} ${VH}"><rect width="${w1}" height="${VH}" fill="${C.foot1}"/><text x="18" y="${VH / 2}" dominant-baseline="central" font-family="Calibri,Carlito,'Segoe UI',sans-serif" font-weight="700" font-size="${f1}" fill="${C.foot1t}" xml:space="preserve">${x(left)}</text><rect x="${w1}" width="${VW - w1}" height="${VH}" fill="${C.foot2}"/><text x="${w1 + (VW - w1) / 2}" y="${VH / 2}" dominant-baseline="central" text-anchor="middle" font-family="Calibri,Carlito,'Segoe UI',sans-serif" font-style="italic" font-weight="700" font-size="${f2}" fill="${C.navy}">${x(mid)}</text></svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+// page border for PDF (Chrome prints a border round every page)
+function pdfBorder(kcc){ const b = S.border || 'none'; if (b === 'none') return ''; const c = S.bw || !kcc ? '#000' : pdfColours().navy; return `border:${b === 'thick' ? '2.2pt solid' : b === 'double' ? '2.6pt double' : '0.9pt solid'} ${c};padding:2.5mm 3mm;`; }
 const cssStr = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ') + '"';
 function pdfCss(kcc){
   const C = pdfColours();
   const page = kcc
-    ? `@page{size:A4;margin:${(marginTw().top / 56.7).toFixed(1)}mm ${(marginTw().side / 56.7).toFixed(1)}mm 16mm;
-        @bottom-left{content:${cssStr(`  ${brandTxt()}  |  ${S.subject || 'Mathematics'} – Class ${S.cls}`)};background:${C.foot1};color:${C.foot1t};font:700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:33%;margin:3mm 0 4.5mm;padding-left:2mm;vertical-align:middle;text-align:left}
-        @bottom-center{content:${cssStr(S.slogan || '')};background:${C.foot2};color:${C.navy};font:italic 700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:47%;margin:3mm 0 4.5mm;vertical-align:middle}
-        @bottom-right{content:"Page " counter(page) " of " counter(pages);background:${C.foot3};color:${C.navy};font:700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:20%;margin:3mm 0 4.5mm;vertical-align:middle;text-align:center}}`
-    : BOARD() ? `@page{size:A4;margin:${(marginTw().top / 56.7).toFixed(1)}mm ${(marginTw().side / 56.7).toFixed(1)}mm 14mm;
+    ? `@page{size:A4;margin:${(marginTw().top / 56.7).toFixed(1)}mm ${(marginTw().side / 56.7).toFixed(1)}mm 16mm;${pdfBorder(true)}
+        @bottom-left{content:url("${kccFootSvg()}");width:80%;margin:3mm 0 4.5mm;vertical-align:middle;text-align:left}
+        @bottom-center{content:none}
+        @bottom-right{content:"Page " counter(page) " of " counter(pages);color:${C.navy};font:700 11.5pt Calibri,Carlito,"Segoe UI",sans-serif;width:20%;margin:3mm 0 4.5mm;vertical-align:middle;text-align:center}}`
+    : BOARD() ? `@page{size:A4;margin:${(marginTw().top / 56.7).toFixed(1)}mm ${(marginTw().side / 56.7).toFixed(1)}mm 14mm;${pdfBorder(false)}
         @bottom-left{content:${cssStr(boardFootL())};font:9pt "${S.font || 'Cambria'}",Cambria,Georgia,serif;color:#000;vertical-align:top;padding-top:2mm}
         @bottom-center{content:"Page " counter(page) " of " counter(pages);font:9pt "${S.font || 'Cambria'}",Cambria,Georgia,serif;color:#000;vertical-align:top;padding-top:2mm}}`
-    : `@page{size:A4;margin:${(marginTw().top / 56.7).toFixed(1)}mm ${(marginTw().side / 56.7).toFixed(1)}mm 14mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt Cambria,Georgia,serif;color:#555}}`;
+    : `@page{size:A4;margin:${(marginTw().top / 56.7).toFixed(1)}mm ${(marginTw().side / 56.7).toFixed(1)}mm 14mm;${pdfBorder(false)}@bottom-center{content:counter(page) " / " counter(pages);font:9pt Cambria,Georgia,serif;color:#555}}`;
   return `${page}
-  @page cover{margin:0;@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}
+  @page cover{margin:0;border:none;padding:0;@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}
   #printRoot{font:${S.fsz || 11}pt/1.4 "${S.font || 'Cambria'}",${/Calibri|Arial/.test(S.font) ? 'Carlito,Arial,sans-serif' : 'Cambria,"Noto Serif",Georgia,serif'};color:${C.ink};-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #printRoot math{font-family:math,"Cambria Math","Noto Sans Math",serif;font-size:1.04em}
   #printRoot img{max-width:100%}
@@ -482,6 +500,8 @@ function pdfCss(kcc){
   .pp-q{display:block;position:relative;padding-left:9mm;margin:0 0 1.6mm;break-inside:${S.keepQ ? 'avoid' : 'auto'};orphans:2;widows:2}
   .pp-q>.pp-n{position:absolute;left:0;top:0;width:7.5mm}
   .pp-n{font-weight:700}.pp-tx{white-space:pre-wrap}
+  .pp-lv{display:block;font-style:normal;font-size:6.5pt;line-height:1;letter-spacing:-0.5pt;margin-top:0.6mm;text-align:center;white-space:nowrap}.pp-lv.lvE{color:${S.bw ? '#000' : '#2e9e4f'}}.pp-lv.lvM{color:${S.bw ? '#000' : '#c98a00'}}.pp-lv.lvH{color:${S.bw ? '#000' : '#d7263d'}}
+  .pp-k .pp-q>.pp-n .pp-lv{border:0;background:none}
   .pp-m{font-weight:700;white-space:nowrap;float:right;margin-left:2mm}
   .pp-opts>.pp-m{display:block;float:none;margin-left:auto;min-width:0!important;padding:0;align-self:end}
   .pp-k .pp-n{border:1pt solid ${C.red};background:${C.pink};border-radius:1mm;text-align:center;height:max-content;font:700 10pt "Segoe UI",Roboto,sans-serif;padding:0.3mm 0}
@@ -529,13 +549,14 @@ function pdfOpts(q, kcc, two, qm){
   return `<div class="pp-opts ${escH(cls)}">${q.options.map((o, i) => `<span><span>(${(up ? 'ABCD' : 'abcd')[i]})</span><span>${mh(o)}${last && i === 3 ? qm : ''}</span></span>`).join('')}${last ? '' : qm || ''}</div>`;
 }
 function pdfBody(set, kcc, A, two){
-  let h = '', n = 0; const bd = BOARD(), showM = S.showMarks && S.mode === 'test' && !bd; // board style: marks are in the section line; only sub-part marks are printed
+  let h = '', n = 0; const bd = BOARD(), showM0 = S.showMarks && S.mode === 'test' && !bd; let showM = showM0; // board style: marks are in the section line; only sub-part marks are printed
   const mk = m => kcc ? `[${m} Mark${m > 1 ? 's' : ''}]` : `[${m}]`; let caseNo = 0;
   // will the marks box fit at the end of the last line? (otherwise it goes on its own line, never lost at a column break)
   const colW = (210 - 2 * marginTw().side / 56.7) / (two ? 2 : 1) - (two ? 3.2 : 0), lineC = Math.floor((colW - 9) / (1.95 * (S.fsz || 11) / 11)), mkC = kcc ? 10 : 4;
   const fits = (text, ind) => { const lc = lineC - (ind || 0), len = TeX.width(String(text).split('\n').pop()) * 1.05; return len <= lc ? len + mkC + 1.5 <= lc : (len % lc) + mkC + 4 <= lc; };
   const place = (m, text, ind) => fits(text, ind) ? m : `<div class="pp-mline">${m}</div>`;
   set.sections.forEach(sec => {
+    showM = showM0 && marksOn(sec);
     qnSec(sec.key, n); h += kcc ? `<img class="pp-sech" alt="" src="${safeImg(A.sec[`${sec.key}:${sec.qs.length}:${sec.marks}`].data)}">`
              : `<div class="pp-sh">SECTION ${sec.key}</div><div class="pp-sn">${escH(bd ? boardSecNote(sec) : pdfSecNote(sec.key, sec.qs.length, sec.marks))}</div>`;
     let arDone = false;
@@ -559,7 +580,7 @@ function pdfBody(set, kcc, A, two){
       if (q.options) b += pdfOpts(q, kcc, two, qm);
       else if (qm) b += q.img ? `<div class="pp-mline">${qm}</div>` : place(qm, (kcc && sec.key === 'E' ? 'Case Study : ' : '') + main.split(/\n\s*OR\s*(?:\n|$)/).pop());
       const sl = spaceLines(sec, q);
-      h += `<div class="pp-q"><span class="pp-n">${QN(n)}</span><div style="display:flow-root">${b}</div></div>` + (sl ? `<div class="pp-space${S.spStyle === 'blank' ? ' blank' : ''}" style="height:${(sl * 7.1).toFixed(1)}mm"></div>` : '');
+      h += `<div class="pp-q"><span class="pp-n">${QN(n)}${S.lvIcon ? `<i class="pp-lv lv${(q.diff || 'Medium')[0]}">${LV_STAR[q.diff || 'Medium'] || ''}</i>` : ''}</span><div style="display:flow-root">${b}</div></div>` + (sl ? `<div class="pp-space${S.spStyle === 'blank' ? ' blank' : ''}" style="height:${(sl * 7.1).toFixed(1)}mm"></div>` : '');
     });
   });
   if (bd && S.mode === 'test') h += '<div class="pb-end">∗ ∗ ∗ END OF QUESTION PAPER ∗ ∗ ∗</div>';
@@ -680,7 +701,7 @@ async function buildPdfPage(kind){
   });
   const root = $('printRoot');
   root.className = S.bw ? 'pp-bw' : '';
-  Safe.set(root, `<style>${pdfCss(kcc)}${paper.booklet ? bookCss() : ''}</style>${kcc ? `<img class="pp-wm" alt="" src="${safeImg(A.wm.data)}">` : ''}${h}`);
+  Safe.set(root, `<style>${pdfCss(kcc)}${paper.booklet ? bookCss() : ''}</style>${kcc && S.wmOn !== false && A.wm ? `<img class="pp-wm" alt="" src="${safeImg(A.wm.data)}">` : ''}${h}`);
   document.body.classList.add('haspdf');
   await Promise.all([...root.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(Err.quiet) : 0));
   return root;
@@ -747,14 +768,16 @@ function auditPaper(){
   const want = Object.keys(TYPES).reduce((t, k) => t + effCount(k) * ((S.secs[k] || {}).marks || 0), 0), wantQ = Object.keys(TYPES).reduce((t, k) => t + effCount(k), 0);
   const multi = paper.sets.length > 1, setName = i => multi ? paper.sets[i].label + ': ' : '';
   const stats = paper.sets.map((st, si) => {
-    let n = 0, marks = 0; const seen = new Map(), ch = {}, df = {Easy:0, Medium:0, Hard:0}, noAns = [], noSol = [], mcqBad = [], mathBad = [], dup = [];
+    let n = 0, marks = 0; const seen = new Map(), ch = {}, df = {Easy:0, Medium:0, Hard:0}, noAns = [], noSol = [], mcqBad = [], mathBad = [], dup = [], flagged = [];
     st.sections.forEach(sec => sec.qs.forEach(q => { n++; marks += sec.marks; ch[q.ch || '—'] = (ch[q.ch || '—'] || 0) + sec.marks; df[q.diff || 'Medium'] = (df[q.diff || 'Medium'] || 0) + 1;
-      const k = q.id || norm(q.q), k2 = norm(q.q); if (seen.has(k) || seen.has(k2)) dup.push(`Q${n} = Q${seen.get(k) || seen.get(k2)}`); else { seen.set(k, n); seen.set(k2, n); }
+      const k = q.id || norm(q.q), k2 = norm(q.q), k3 = 'k:' + qKey(q); if (seen.has(k) || seen.has(k2) || seen.has(k3)) dup.push(`Q${n} = Q${seen.get(k) || seen.get(k2) || seen.get(k3)}`); else { seen.set(k, n); seen.set(k2, n); seen.set(k3, n); }
+      { const bq = bank.find(x => x.id === q.id); if (bq && bq.flag) flagged.push(`Q${n} (${bq.flag === 'ans' ? 'answer marked wrong' : 'marked corrupted'})`);
+        const an = qIssues({...q, flag:null}).ans.filter(x => /answer says/.test(x)); if (an.length) mcqBad.push(`Q${n}: ${an[0]}`); }
       if (q.options){ if (q.options.length < 4 || q.options.some(o => !String(o || '').trim())) mcqBad.push(`Q${n} has an empty option`); else if (new Set(q.options.map(o => String(o).toLowerCase().replace(/\s+/g, ''))).size < q.options.length) mcqBad.push(`Q${n} has two same options`); if (q.correct == null || q.correct < 0 || q.correct > 3) noAns.push(n); }
       else if (!String(q.answer || '').trim()) noAns.push(n);
       if (!String(q.solution || '').trim()) noSol.push(n);
-      const me = [q.q, ...(q.options || []), q.answer, q.solution, q.alt && q.alt.q].flatMap(mathErrs); if (me.length) mathBad.push(`Q${n}: ${me[0]}`); }));
-    return {n, marks, ch, df, noAns, noSol, mcqBad, mathBad, dup, ids:new Set(st.sections.flatMap(sec => sec.qs.map(q => q.id)))};
+      const me = [q.q, ...(q.options || []), q.answer, q.solution, q.alt && q.alt.q].flatMap(t => [...mathErrs(t), ...(t ? TeX.broken(t) : [])]); if (me.length) mathBad.push(`Q${n}: ${me[0]}`); }));
+    return {n, marks, ch, df, noAns, noSol, mcqBad, mathBad, dup, flagged, ids:new Set(st.sections.flatMap(sec => sec.qs.map(q => q.id)))};
   });
   // 1. total marks
   stats.forEach((x, i) => { if (x.marks !== want) add('bad', `${setName(i)}total is ${x.marks} marks (${x.n} questions), but the pattern needs ${want} marks (${wantQ} questions). Add questions to the bank or change the pattern.`); });
@@ -767,17 +790,18 @@ function auditPaper(){
   stats.forEach((x, i) => {
     if (x.mcqBad.length) add('bad', `${setName(i)}${x.mcqBad.slice(0, 4).join(' · ')}${x.mcqBad.length > 4 ? ' …' : ''}`);
     if (x.mathBad.length) add('bad', `${setName(i)}formula problem – ${x.mathBad.slice(0, 3).join(' · ')}${x.mathBad.length > 3 ? ` (+${x.mathBad.length - 3} more)` : ''}. Fix it in the Question bank.`);
+    if (x.flagged.length) add('bad', `${setName(i)}you marked these in the bank: ${x.flagged.slice(0, 5).join(', ')}${x.flagged.length > 5 ? ' …' : ''}. Swap them or fix them in the bank.`);
     if (x.noAns.length) add('warn', `${setName(i)}no answer for Q${x.noAns.slice(0, 8).join(', Q')}${x.noAns.length > 8 ? ' …' : ''} – the answer key will be blank there.`);
     if (x.noSol.length) add('warn', `${setName(i)}no solution for ${x.noSol.length} question${x.noSol.length > 1 ? 's' : ''} (matters only for the solutions file).`);
   });
-  if (stats.every(x => !x.mcqBad.length && !x.mathBad.length && !x.noAns.length)) add('ok', 'Every question has an answer; MCQ options and formulas look fine.');
+  if (stats.every(x => !x.mcqBad.length && !x.mathBad.length && !x.noAns.length && !x.flagged.length)) add('ok', 'Every question has an answer; MCQ options and formulas look fine.');
   // 4. chapters
   const A = stats[0], used = chaptersInUse();
   const missing = used.filter(c => !A.ch[c]); if (missing.length && S.pick === 'random') add('warn', `No question from: ${missing.join(', ')}.`);
   if (S.weights && S.weights.on && S.pick === 'random'){ const off = used.filter(c => Math.abs((A.ch[c] || 0) - (+S.weights.map[c] || 0)) > 2); if (off.length) add('warn', `Chapter marks differ from your weightage: ${off.map(c => `${c} ${A.ch[c] || 0}/${+S.weights.map[c] || 0}`).join(', ')}.`); else add('ok', 'Chapter weightage matches.'); }
   else if (Object.keys(A.ch).length) add('ok', `Chapters: ${Object.entries(A.ch).sort((a, b) => b[1] - a[1]).map(([c, m]) => `${c} ${m}`).join(', ')}.`);
   // 5. difficulty
-  if (S.mix && S.mix.on){ const tot = (S.mix.e + S.mix.m + S.mix.h) || 1, n = A.n || 1, gap = Math.max(Math.abs(A.df.Easy / n - S.mix.e / tot), Math.abs(A.df.Hard / n - S.mix.h / tot)); add(gap > 0.15 ? 'warn' : 'ok', `Level mix: ${A.df.Easy} easy · ${A.df.Medium} medium · ${A.df.Hard} hard${gap > 0.15 ? ' – far from the mix you asked for (not enough questions of some level).' : '.'}`); }
+  if (S.mix && S.mix.on){ const tot = (S.mix.e + S.mix.m + S.mix.h) || 1, n = A.n || 1, gap = Math.max(Math.abs(A.df.Easy / n - S.mix.e / tot), Math.abs(A.df.Hard / n - S.mix.h / tot)); add(gap > 0.15 ? 'warn' : 'ok', `Level mix: ★ ${A.df.Easy} easy · ★★ ${A.df.Medium} moderate · ★★★ ${A.df.Hard} difficult${gap > 0.15 ? ' – far from the mix you asked for (not enough questions of some level).' : '.'}`); }
   // 6. sets fair: every place in Set B / C has the same chapter, marks and level as in Set A
   if (multi && S.setMode === 'different'){ const flat = st => st.sections.flatMap(sec => sec.qs.map(q => ({q, m:sec.marks, k:sec.key})));
     const fa = flat(paper.sets[0]);

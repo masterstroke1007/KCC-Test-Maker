@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “math” — LaTeX → MathML / Word equations
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v64. */
 /* ---------- Maths: type LaTeX between $ signs. Shown as MathML on screen/PDF and as real Word equations (OMML) in .docx ---------- */
 const TeX = (() => {
   const SYM = {times:'×',div:'÷',pm:'±',mp:'∓',cdot:'·',le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',approx:'≈',equiv:'≡',sim:'∼',simeq:'≃',cong:'≅',propto:'∝',parallel:'∥',perp:'⊥',angle:'∠',triangle:'△',circ:'∘',degree:'°',therefore:'∴',because:'∵',in:'∈',notin:'∉',ni:'∋',subset:'⊂',subseteq:'⊆',supset:'⊃',supseteq:'⊇',cup:'∪',cap:'∩',setminus:'∖',to:'→',rightarrow:'→',leftarrow:'←',gets:'←',Rightarrow:'⇒',implies:'⇒',Leftarrow:'⇐',Leftrightarrow:'⇔',iff:'⇔',leftrightarrow:'↔',longrightarrow:'⟶',mapsto:'↦',forall:'∀',exists:'∃',neg:'¬',lnot:'¬',land:'∧',lor:'∨',wedge:'∧',vee:'∨',ast:'∗',star:'⋆',mid:'∣',nmid:'∤',ldots:'…',cdots:'⋯',dots:'…',vdots:'⋮',ddots:'⋱',prime:'′',nabla:'∇',partial:'∂',langle:'⟨',rangle:'⟩',lfloor:'⌊',rfloor:'⌋',lceil:'⌈',rceil:'⌉',gt:'>',lt:'<',colon:':',square:'□',checkmark:'✓',ll:'≪',gg:'≫',uparrow:'↑',downarrow:'↓',bot:'⊥',top:'⊤',oplus:'⊕',otimes:'⊗',bullet:'•','|':'‖','{':'{','}':'}','%':'%','#':'#','&':'&','_':'_',lbrace:'{',rbrace:'}',vert:'|',Vert:'‖'};
@@ -249,25 +249,106 @@ const TeX = (() => {
     }
     return 1;
   }
+  // LaTeX typed WITHOUT $ signs (common in AI / PDF imports: "If A=\begin{bmatrix}…\end{bmatrix}, then A^{-1} is")
+  // is found and treated as maths, so it never prints as raw code. Works on screen, PDF and Word.
+  const CORE = w => /\\[A-Za-z]/.test(w) || /[\^_]\{/.test(w) || /\\\\/.test(w);
+  const LABEL = /^\((?:[ivx]+|[a-dA-D])\)[,.;:]?$/;
+  const CONN = w => w.length <= 7 && !LABEL.test(w) && /^[A-Za-z0-9()\[\]|=+\-−<>.,'′∘°]+$/.test(w) && (/[0-9()\[\]|=+\-−<>]/.test(w) || (w.length === 1 && w !== 'a'));
+  const braces = w => { let d = 0; for (let i = 0; i < w.length; i++){ if (w[i] === '\\'){ i++; continue; } if (w[i] === '{') d++; else if (w[i] === '}') d--; } return d; };
+  function bare(t){
+    if (!/\\[A-Za-z]|[\^_]\{/.test(t)) return [{t}];
+    const tk = t.split(/(\s+)/), W = [], isM = [];
+    tk.forEach((x, i) => { if (i % 2 === 0) { W.push(i); isM.push(false); } });
+    // core tokens, then keep absorbing while braces are open
+    for (let j = 0; j < W.length; j++){
+      if (!CORE(tk[W[j]])) continue;
+      let d = 0, k = j; for (; k < W.length; k++){ isM[k] = true; d += braces(tk[W[k]]); if (d <= 0) break; }
+      j = k;
+    }
+    // short neighbours like "|A", "A|=8," or "[2x" join the maths next to them
+    for (let pass = 0; pass < 2; pass++) for (let j = 0; j < W.length; j++){
+      if (isM[j] || !tk[W[j]]) continue;
+      if ((isM[j - 1] || isM[j + 1]) && CONN(tk[W[j]])) isM[j] = 'c';
+    }
+    const out = []; let txt = '', mth = '';
+    const flushM = () => { if (!mth) return; const m = mth.match(/^(.*?)([,.;:?!]*)$/s); let core = m[1], tail = m[2];
+      if (braces(core) !== 0){ core = mth; tail = ''; }
+      if (txt) out.push({t:txt}); txt = ''; out.push({m:core.trim(), d:false}); txt = tail; mth = ''; };
+    tk.forEach((x, i) => {
+      if (i % 2){ if (mth && i + 1 < tk.length && isM[(i + 1) / 2]) mth += ' '; else { flushM(); txt += x; } return; }
+      const j = i / 2; if (isM[j]) mth += x; else { flushM(); txt += x; }
+    });
+    flushM(); if (txt) out.push({t:txt});
+    // a run that is only neighbours (no real LaTeX) stays plain text
+    return out.map(p => p.m != null && !CORE(p.m) ? {t:p.m} : p).reduce((a, p) => { const l = a[a.length - 1]; if (p.t != null && l && l.t != null) l.t += p.t; else a.push(p); return a; }, []);
+  }
   // Split "text $maths$ text" into parts. \$ is a plain dollar sign. Maths stays on one line.
   function split(s){
     const out = [], re = /\\\$|\$\$([^$\n]+)\$\$|\$([^$\n]+)\$/g; let last = 0, m, buf = '';
     s = String(s == null ? '' : s);
+    const pushT = b => { b.split('\n').forEach((ln, i) => { if (i) out.push({t:'\n'}); if (ln) bare(ln).forEach(p => out.push(p)); }); };
     while ((m = re.exec(s))){
       buf += s.slice(last, m.index); last = re.lastIndex;
       if (m[0] === '\\$'){ buf += '$'; continue; }
-      if (buf) out.push({t:buf}); buf = '';
+      if (buf) pushT(buf); buf = '';
       out.push({m:m[1] != null ? m[1] : m[2], d:m[1] != null});
     }
-    buf += s.slice(last); if (buf) out.push({t:buf});
-    return out;
+    buf += s.slice(last); if (buf) pushT(buf);
+    return out.reduce((a, p) => { const l = a[a.length - 1]; if (p.t != null && l && l.t != null) l.t += p.t; else a.push(p); return a; }, []);
   }
-  const has = s => /\$[^$\n]+\$/.test(String(s || ''));
+  const has = s => /\$[^$\n]+\$/.test(String(s || '')) || /\\[A-Za-z]{2,}|[\^_]\{/.test(String(s || ''));
+  // true when a question still has LaTeX code that would not turn into maths (broken / corrupted text)
+  function broken(s){
+    s = String(s || ''); const why = [];
+    if (((s.match(/(^|[^\\])\$/g) || []).length) % 2) why.push('a $ … $ formula is not closed');
+    if (/\uFFFD|â€|Ã[\x80-\xBF]|\?\?\?/.test(s)) why.push('garbled characters');
+    split(s).forEach(p => { if (p.m == null) { if (/\\(begin|end|frac|sqrt|mathrm|left|right|times|cdot)\b/.test(p.t)) why.push('LaTeX code left in the text'); return; }
+      if (braces(p.m) !== 0) why.push('{ } brackets do not match');
+      const b = (p.m.match(/\\begin\{/g) || []).length, e = (p.m.match(/\\end\{/g) || []).length; if (b !== e) why.push('\\begin / \\end do not match');
+      try { parse(p.m); } catch(err) { why.push('maths cannot be read'); } });
+    return [...new Set(why)];
+  }
   const width = s => split(s).reduce((t, p) => t + (p.m != null ? Math.ceil(wid(parse(p.m))) : p.t.length), 0);
   // plain text for searching and duplicate checks
-  return {parse, mathml, omml, split, has, width, mml};
+  return {parse, mathml, omml, split, has, width, mml, bare, broken};
 })();
 
+/* ---------- same question written two ways ($…$ or not, spaces, \left …) gets the same key: used to stop repeats ---------- */
+TeX.key = s => String(s || '').toLowerCase().replace(/\\(mathrm|text|textbf|mathbf|left|right|displaystyle|limits|operatorname)\b/g, '').replace(/[−–]/g, '-').replace(/\\[,;:! ]/g, '').replace(/[\\${}\s.,;:!?'"]/g, '').replace(/\^?(∘|°|circ)/g, '°');
+const qKey = q => q ? TeX.key(q.q) + '|' + (q.options || []).map(TeX.key).join('/') : '';
+/* ---------- question health: ⚠ broken / corrupted text, ✗ answer missing or looks wrong. Shown in the bank, Choose list and preview ---------- */
+const LV_NAME = {Easy:'Easy', Medium:'Moderate', Hard:'Difficult'}, LV_STAR = {Easy:'★', Medium:'★★', Hard:'★★★'};
+const lvName = d => LV_NAME[d || 'Medium'] || d;
+const ISS = new WeakMap();
+function qIssues(q){
+  if (!q) return {bad:[], ans:[]};
+  const sig = [q.q, (q.options || []).join('\u0001'), q.answer, q.solution ? 1 : 0, q.correct, q.flag, q.alt && q.alt.q].join('\u0002'), c = ISS.get(q);
+  if (c && c.sig === sig) return c.r;
+  const r = qIssues0(q); ISS.set(q, {sig, r}); return r;
+}
+const qHurt = q => { const r = qIssues(q); return r.bad.length || r.ans.length; };
+function qIssues0(q){
+  const bad = [], ans = [];
+  [q.q, ...(q.options || []), q.answer, q.alt && q.alt.q].forEach(t => { if (t) bad.push(...TeX.broken(t)); });
+  if (String(q.q || '').replace(/\$[^$]*\$/g, 'x').trim().length < 6) bad.push('question text is too short');
+  if (q.options){
+    if (q.options.length < 4 || q.options.some(o => !String(o == null ? '' : o).trim())) bad.push('an MCQ option is empty');
+    else if (new Set(q.options.map(TeX.key)).size < q.options.length) bad.push('two options are the same');
+    if (q.correct == null || q.correct < 0 || q.correct >= q.options.length) ans.push('no correct option is set');
+    else { const m = String(q.answer || '').trim().match(/^\(?\s*([a-dA-D])\s*\)?(?:\s|$|[.:,])/); if (m && 'abcd'.indexOf(m[1].toLowerCase()) !== q.correct) ans.push(`answer says (${m[1].toLowerCase()}) but option (${'abcd'[q.correct]}) is marked correct`); }
+  } else if (!String(q.answer || '').trim() && !String(q.solution || '').trim()) ans.push('no answer');
+  if (q.flag === 'ans') ans.unshift('marked “wrong answer” by you');
+  if (q.flag === 'bad') bad.unshift('marked “corrupted” by you');
+  return {bad:[...new Set(bad)], ans:[...new Set(ans)]};
+}
+// little icons for a question: ⚠ (red-orange) corrupted, ✗ answer problem. Returns null when all is fine.
+function issueIcons(q){
+  const r = qIssues(q); if (!r.bad.length && !r.ans.length) return null;
+  const box = document.createElement('span'); box.className = 'qiss';
+  if (r.bad.length){ const s = document.createElement('span'); s.className = 'qiss-b'; s.textContent = '⚠'; s.title = 'Corrupted: ' + r.bad.join('; '); s.setAttribute('aria-label', s.title); box.append(s); }
+  if (r.ans.length){ const s = document.createElement('span'); s.className = 'qiss-a'; s.textContent = '✗'; s.title = 'Answer problem: ' + r.ans.join('; '); s.setAttribute('aria-label', s.title); box.append(s); }
+  return box;
+}
 const escH = esc;   // one escaper for the whole app (also escapes quotes, so it is safe inside attributes)
 function mh(text){ return TeX.split(text).map(p => { if (p.m == null) return escH(p.t); try { return TeX.mathml(p.m, p.d); } catch(e) { return escH('$' + p.m + '$'); } }).join(''); }
 function mx(text){ return Safe.frag(mh(text)); }

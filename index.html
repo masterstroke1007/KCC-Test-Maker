@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- security: scripts may run only from this site, the exact inline scripts below (hashes kept by tools/release.py), Firebase (gstatic), the PDF/QR/OCR libraries and Google login -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-6OFXfuX45CUFloweMRboqhKEXqfJECA45DYF8HWMez8=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-dUqtHsUEbXOHin3i+sXv9sYt9uvUCdCrcWQ+6Uvvm7E=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KCC Teacher Pro</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="kcc.css?v=v63">
+<link rel="stylesheet" href="kcc.css?v=v65">
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
 <body>
@@ -204,8 +204,10 @@
     <h2>Smart choice</h2>
     <label class="chk"><input type="checkbox" id="avoid"> Use fresh questions first (avoid ones used in earlier papers)</label>
     <label class="chk"><input type="checkbox" id="onlyChk"> Use only checked ✓ questions (proofread)</label>
-    <label class="chk"><input type="checkbox" id="mixOn"> Difficulty mix</label>
-    <div class="row3 hide" id="mixRow"><div><label for="mixE">Easy %</label><input type="number" id="mixE" min="0" max="100"></div><div><label for="mixM">Medium %</label><input type="number" id="mixM" min="0" max="100"></div><div><label for="mixH">Hard %</label><input type="number" id="mixH" min="0" max="100"></div></div>
+    <label class="mt12">Difficulty mix <span class="lvkey"><span class="lv-e">★ Easy</span> <span class="lv-m">★★ Moderate</span> <span class="lv-h">★★★ Difficult</span></span></label>
+    <div class="seg wrapseg" id="mixSeg"><button type="button" data-v="off">Any level</button><button type="button" data-v="30-50-20">Balanced</button><button type="button" data-v="50-40-10">Easy-heavy</button><button type="button" data-v="20-50-30">Tough</button><button type="button" data-v="custom">Custom %</button></div>
+    <div class="row3 hide" id="mixRow"><div><label for="mixE">★ Easy %</label><input type="number" id="mixE" min="0" max="100" inputmode="numeric"></div><div><label for="mixM">★★ Moderate %</label><input type="number" id="mixM" min="0" max="100" inputmode="numeric"></div><div><label for="mixH">★★★ Difficult %</label><input type="number" id="mixH" min="0" max="100" inputmode="numeric"></div></div>
+    <p class="hint mt4" id="mixNote"></p>
     <label class="chk"><input type="checkbox" id="wOn"> Chapter weightage (marks per chapter)</label>
     <div class="hide" id="wBox"><table class="sec" id="wTable"></table><div class="bar mt6"><span class="hint grow" id="wTotal"></span><button class="small" id="wCbse">CBSE weightage</button><button class="small" id="wEqual">Split equally</button></div></div>
   </div>
@@ -223,7 +225,9 @@
     <div class="bar hide" id="patNameRow"><input type="text" id="patName" class="grow" placeholder="Name, e.g. Weekly Test 25" aria-label="Pattern name"><button class="small" id="patOk">Save</button></div>
     <table class="sec mt10"><thead><tr><th></th><th>Section</th><th>Qns</th><th>Marks</th><th title="Questions with internal choice">OR</th><th>In bank</th></tr></thead><tbody id="secBody"></tbody></table>
     <div class="total" id="total"></div>
-    <label class="chk"><input type="checkbox" id="showMarks"> Print marks against questions</label>
+    <label class="mt12">Marks against questions</label>
+    <div class="seg" id="mkSeg"><button type="button" data-v="all">On every question</button><button type="button" data-v="skip1">Not on 1-mark (saves space)</button><button type="button" data-v="none">None</button></div>
+    <input type="checkbox" id="showMarks" class="hide" aria-hidden="true" tabindex="-1">
   </div>
     <div class="card" id="numCard">
       <h3 class="sub mt0">Question numbering</h3>
@@ -259,15 +263,20 @@
 
     <label class="mt12">Columns</label>
     <div class="seg" id="colsSeg"><button data-v="1">One column</button><button data-v="2">Two columns</button></div>
+    <label class="mt12">Colours</label>
+    <div class="seg" id="bwSeg"><button data-v="0">Colour</button><button data-v="1">Black &amp; white</button></div>
     <label class="chk"><input type="checkbox" id="instrOn"> Print general instructions</label>
     <textarea id="instr" class="hide" placeholder="Leave empty for automatic CBSE-style instructions, or type your own, one per line."></textarea>
-    <div class="row mt12">
+    <label class="mt12">Page border</label>
+    <div class="seg" id="bdSeg"><button type="button" data-v="none">No border</button><button type="button" data-v="line">Thin line</button><button type="button" data-v="double">Double line</button><button type="button" data-v="thick">Thick</button></div>
+    <div id="wmBox"><label class="chk"><input type="checkbox" id="wmOn"> Faint logo watermark behind the questions</label></div>
+    <label class="chk"><input type="checkbox" id="lvIcon"> Difficulty stars next to question numbers</label>
+    <details class="more mt12" id="layMore"><summary>More options – font, size, margins, answer space, cover page</summary>
+    <div class="row mt6" id="fontRow">
       <div><label for="font">Font</label><select id="font"><option>Cambria</option><option>Times New Roman</option><option>Georgia</option><option>Calibri</option><option>Arial</option></select></div>
       <div><label for="fsz">Text size</label><select id="fsz"><option value="10">10 pt (compact)</option><option value="10.5">10.5 pt</option><option value="11">11 pt (normal)</option><option value="12">12 pt (large)</option></select></div>
       <div><label for="margin">Margins</label><select id="margin"><option value="narrow">Narrow (more on a page)</option><option value="normal">Normal</option><option value="wide">Wide</option></select></div>
     </div>
-    <label class="mt12">Colours</label>
-    <div class="seg" id="bwSeg"><button data-v="0">Colour</button><button data-v="1">Black &amp; white</button></div>
     <label class="mt12">Answer space under each question</label>
     <div class="seg" id="spSeg"><button data-v="none">None</button><button data-v="small">Small</button><button data-v="medium">Medium</button><button data-v="large">Large</button></div>
     <div class="seg mt6" id="spStyle"><button data-v="lines">Ruled lines</button><button data-v="blank">Blank space</button></div>
@@ -276,6 +285,7 @@
     <label class="chk"><input type="checkbox" id="arOnce"> Assertion–Reason: print the 4 codes once, not under every question</label>
     <label class="chk"><input type="checkbox" id="coverOn"> Add cover page (one before each set)</label>
     <p class="hint" id="coverHint"></p>
+    </details>
     
     </div>
     <div class="mkNav"><button type="button" class="small" data-go="2">← Questions</button><button class="main grow" id="build">Preview paper →</button></div>
@@ -344,7 +354,7 @@
       <select id="lCls" aria-label="Filter class"><option value="">All classes</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select>
       <select id="lCh" aria-label="Filter chapter"><option value="">All chapters</option></select>
       <select id="lSec" aria-label="Filter section"><option value="">All sections</option><option value="A">A · MCQ</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select>
-      <select id="lDiff" aria-label="Filter level"><option value="">All levels</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+      <select id="lDiff" aria-label="Filter level"><option value="">All levels</option><option value="Easy">★ Easy</option><option value="Medium">★★ Moderate</option><option value="Hard">★★★ Difficult</option></select>
       <select id="lFd" class="fdsel" data-all="All folders" aria-label="Filter folder"></select>
       <select id="lTp" aria-label="Filter topic"><option value="">All topics</option></select>
       <select id="lTag" aria-label="Filter tag"><option value="">All tags</option></select>
@@ -366,7 +376,7 @@
         <input type="text" id="mvCh" list="chapList" placeholder="New chapter name" aria-label="New chapter name">
         <select id="mvCls" aria-label="New class"><option value="">Same class</option><option value="IX">Class IX</option><option value="X">Class X</option><option value="XI">Class XI</option><option value="XII">Class XII</option></select>
         <select id="mvSec" aria-label="New section"><option value="">Same section</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select>
-        <select id="mvDiff" aria-label="New level"><option value="">Same level</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+        <select id="mvDiff" aria-label="New level"><option value="">Same level</option><option value="Easy">★ Easy</option><option value="Medium">★★ Moderate</option><option value="Hard">★★★ Difficult</option></select>
         <select id="mvFd" class="fdsel" data-all="Same folder" aria-label="New folder"></select>
         <input type="text" id="mvTp" list="tpList" placeholder="New topic" aria-label="New topic">
         <select id="mvTag" aria-label="Add tag"><option value="">Add no tag</option></select>
@@ -438,7 +448,7 @@
     <div class="row" id="aiNewRow">
       <div><label for="aiSec">Type</label><select id="aiSec"><option value="A">MCQ (1 mark)</option><option value="B">2 marks</option><option value="C">3 marks</option><option value="D">5 marks</option><option value="E">Case study (4 marks)</option></select></div>
       <div><label for="aiN">How many</label><select id="aiN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
-      <div><label for="aiLv">Level</label><select id="aiLv"><option>Mixed</option><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+      <div><label for="aiLv">Level</label><select id="aiLv"><option>Mixed</option><option value="Easy">★ Easy</option><option value="Medium">★★ Moderate</option><option value="Hard">★★★ Difficult</option></select></div>
     </div>
     <div class="bar mt10"><button  id="aiGpt">ChatGPT</button><button  id="aiGem">Gemini</button><button  id="aiCla">Claude</button><button id="aiCopy">Copy only</button></div>
     <p class="status" id="aiStatus"></p>
@@ -449,7 +459,7 @@
     <div class="row3">
       <div><label for="fCls">Class</label><select id="fCls"><option value="IX">IX</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></div>
       <div><label for="fSec">Section</label><select id="fSec"><option value="A">A · MCQ</option><option value="B">B · VSA</option><option value="C">C · SA</option><option value="D">D · LA</option><option value="E">E · Case</option></select></div>
-      <div><label for="fDiff">Level</label><select id="fDiff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div>
+      <div><label for="fDiff">Level</label><select id="fDiff"><option value="Easy">★ Easy</option><option value="Medium" selected>★★ Moderate</option><option value="Hard">★★★ Difficult</option></select></div>
     </div>
     <label for="fCh">Chapter</label><input type="text" id="fCh" list="chapList">
     <div class="row"><div><label for="fFd">Folder</label><select id="fFd" class="fdsel"></select></div><div><label for="fYr">Year / paper</label><input type="text" id="fYr" placeholder="e.g. 2025 Set 1"></div></div>
@@ -1067,29 +1077,29 @@ Level: Hard</pre>
 <datalist id="chapList"></datalist><datalist id="tpList"></datalist><datalist id="stpList"></datalist>
 <div id="printRoot"></div>
 
-<script>window.KCCAPP = {v:"v63", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "start"]};</script>
-<script src="kcc-core.js?v=v63"></script>
-<script src="kcc-math.js?v=v63"></script>
-<script src="kcc-booklet.js?v=v63"></script>
-<script src="kcc-storage.js?v=v63"></script>
-<script src="kcc-nav.js?v=v63"></script>
-<script src="kcc-make.js?v=v63"></script>
-<script src="kcc-bank.js?v=v63"></script>
-<script src="kcc-setup.js?v=v63"></script>
-<script src="kcc-output.js?v=v63"></script>
-<script src="kcc-class.js?v=v63"></script>
-<script src="kcc-lock.js?v=v63"></script>
-<script src="kcc-backup.js?v=v63"></script>
-<script src="kcc-levels.js?v=v63"></script>
-<script src="kcc-portal.js?v=v63"></script>
-<script src="kcc-tools.js?v=v63"></script>
-<script src="kcc-scan.js?v=v63"></script>
-<script src="kcc-office.js?v=v63"></script>
-<script src="kcc-dash.js?v=v63"></script>
-<script src="kcc-profile.js?v=v63"></script>
-<script src="kcc-ux.js?v=v63"></script>
-<script src="kcc-menu.js?v=v63"></script>
-<script src="kcc-start.js?v=v63"></script>
+<script>window.KCCAPP = {v:"v65", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "start"]};</script>
+<script src="kcc-core.js?v=v65"></script>
+<script src="kcc-math.js?v=v65"></script>
+<script src="kcc-booklet.js?v=v65"></script>
+<script src="kcc-storage.js?v=v65"></script>
+<script src="kcc-nav.js?v=v65"></script>
+<script src="kcc-make.js?v=v65"></script>
+<script src="kcc-bank.js?v=v65"></script>
+<script src="kcc-setup.js?v=v65"></script>
+<script src="kcc-output.js?v=v65"></script>
+<script src="kcc-class.js?v=v65"></script>
+<script src="kcc-lock.js?v=v65"></script>
+<script src="kcc-backup.js?v=v65"></script>
+<script src="kcc-levels.js?v=v65"></script>
+<script src="kcc-portal.js?v=v65"></script>
+<script src="kcc-tools.js?v=v65"></script>
+<script src="kcc-scan.js?v=v65"></script>
+<script src="kcc-office.js?v=v65"></script>
+<script src="kcc-dash.js?v=v65"></script>
+<script src="kcc-profile.js?v=v65"></script>
+<script src="kcc-ux.js?v=v65"></script>
+<script src="kcc-menu.js?v=v65"></script>
+<script src="kcc-start.js?v=v65"></script>
 <script>
 // Start-up check: every module file must have loaded, from the same update. If one is missing, old or broken, say so plainly.
 (function(){

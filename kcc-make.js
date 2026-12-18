@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “make” — Make paper wizard, My papers
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v64. */
 /* ---------- MAKE ---------- */
 const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } if (t) UI.toast(t, {err}); };   // also shown at the bottom, on every screen
 function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && usable(q) && (!S.chapters.length || S.chapters.includes(q.ch))); }
@@ -31,8 +31,10 @@ function fillMake(){
   for (const b of $('wsSize').children) b.classList.toggle('on', S.mode === 'worksheet' && S.pick === 'random' && +b.dataset.v === Object.keys(TYPES).reduce((t, k) => t + (S.secs[k].on ? S.secs[k].count : 0), 0));
   for (const b of $('fmtSeg').children) b.classList.toggle('on', b.dataset.v === S.fmt);
   $('shBar').classList.toggle('hide', !canShareFiles || S.fmt !== 'docx');
-  $('avoid').checked = S.avoid; $('onlyChk').checked = !!S.onlyChk; $('mixOn').checked = S.mix.on; $('mixRow').classList.toggle('hide', !S.mix.on);
-  $('mixE').value = S.mix.e; $('mixM').value = S.mix.m; $('mixH').value = S.mix.h;
+  $('avoid').checked = S.avoid; $('onlyChk').checked = !!S.onlyChk; fillMix();
+  for (const b of $('mkSeg').children) b.classList.toggle('on', b.dataset.v === (!S.showMarks ? 'none' : S.mkSkip1 ? 'skip1' : 'all'));
+  for (const b of $('bdSeg').children) b.classList.toggle('on', b.dataset.v === (S.border || 'none'));
+  $('wmOn').checked = S.wmOn !== false; $('wmBox').classList.toggle('hide', S.style !== 'kcc'); $('lvIcon').checked = !!S.lvIcon;
   $('instrOn').checked = S.instrOn; $('instr').classList.toggle('hide', !S.instrOn); $('instr').value = S.instr;
   $('style').value = S.style; $('kccBox').classList.toggle('hide', S.style !== 'kcc'); $('boardBox').classList.toggle('hide', S.style !== 'board'); $('subCode').value = S.subCode || ''; $('rollBox').checked = S.rollBox !== false;
   for (const id of ['testName','testNo','chNo','chName','topics']) $(id).value = S[id] || '';
@@ -111,7 +113,7 @@ function fillStepExtras(){
   S.dfSel = (S.dfSel || []).filter(d => DIFFS.includes(d));
   const dc = $('dfChips'); dc.textContent = '';
   DIFFS.forEach(d => { const l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = S.dfSel.includes(d); i.onchange = () => { S.dfSel = i.checked ? [...S.dfSel, d] : S.dfSel.filter(x => x !== d); saveS(); fillMake(); if (mkStep === 2 && S.pick === 'choose') renderChoose(); };
-    l.append(i, document.createTextNode(`${d} (${base.filter(q => (q.diff || 'Medium') === d).length})`)); dc.append(l); });
+    l.append(i, document.createTextNode(`${LV_STAR[d]} ${lvName(d)} (${base.filter(q => (q.diff || 'Medium') === d).length})`)); dc.append(l); });
   for (const b of $('cpSeg').children) b.classList.toggle('on', b.dataset.v === (S.cpSel || ''));
   for (const b of $('qnSeg').children) b.classList.toggle('on', b.dataset.v === (S.qnFmt || 'n'));
   const left = base.filter(q => inDf(q) && inCp(q)).length; $('fltNote').textContent = `${left} question${left === 1 ? '' : 's'} match the chapters and filters.`;
@@ -224,7 +226,8 @@ function chooseRows(){
 function setChosen(q, on){ const has = (S.chosen || []).includes(q.id); if (on && !has) S.chosen = (S.chosen || []).concat(q.id); if (!on && has) S.chosen = S.chosen.filter(x => x !== q.id); }
 function pickRow(q, set){
   const it = el('label', null, 'item pick' + (set.has(q.id) ? ' picked' : '')), cb = el('input'); cb.type = 'checkbox'; cb.checked = set.has(q.id);
-  const box = el('div'); box.append(el('div', `Section ${q.sec} · ${q.diff || 'Medium'}${q.yr ? ' · ' + q.yr : ''}${q.tp ? ' · ' + q.tp : ''}${q.used ? ` · used ${q.used}×` : ''}`, 'tag'), elM('div', q.q, 'tx'));
+  const box = el('div'), tg = el('div', `Section ${q.sec} · ${LV_STAR[q.diff || 'Medium']} ${lvName(q.diff)}${q.yr ? ' · ' + q.yr : ''}${q.tp ? ' · ' + q.tp : ''}${q.used ? ` · used ${q.used}×` : ''}`, 'tag'), ic = issueIcons(q);
+  if (ic){ tg.append(' ', ic); it.classList.add('qbadrow'); } box.append(tg, elM('div', q.q, 'tx'));
   if (q.options){ const o = el('div', null, 'tag'); o.append(...q.options.map((x, i) => { const sp = el('span'); sp.append(`(${'abcd'[i]}) `, mx(x), '   '); return sp; })); box.append(o); }
   if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; box.append(im); }
   cb.onchange = () => { setChosen(q, cb.checked); it.classList.toggle('picked', cb.checked); saveS(); chooseCount(); renderSecBody(); it.dispatchEvent(new CustomEvent('picked', {bubbles:true})); };
@@ -271,7 +274,8 @@ function renderSwipe(rows){
   if (swIdx >= rows.length){ const d = el('div', null, 'card'); d.style.textAlign = 'center'; d.append(el('h2', '🎉 All cards seen'), el('p', `${rows.filter(q => set.has(q.id)).length} of ${rows.length} added.`, 'hint'), btnS('Start again', () => { swIdx = 0; swHist = []; renderChoose(); }, 'main'), btnS('↶ Undo last', swUndo)); list.append(d); return; }
   const q = rows[swIdx], wrap = el('div'); wrap.style.cssText = 'position:relative;touch-action:pan-y;user-select:none';
   const card = el('div', null, 'card'); card.style.cssText = 'margin:8px 0;min-height:260px;transition:transform .25s,opacity .25s;border-width:2px;' + (set.has(q.id) ? 'border-color:var(--blue)' : '');
-  card.append(el('div', `${swIdx + 1} / ${rows.length} · 📁 ${q.fd || 'No folder'} · ${q.ch} · Section ${q.sec} · ${q.diff || 'Medium'}${q.yr ? ' · ' + q.yr : ''}${q.used ? ` · used ${q.used}×` : ''}${set.has(q.id) ? ' · ✓ added' : ''}`, 'tag'));
+  card.append(el('div', `${swIdx + 1} / ${rows.length} · 📁 ${q.fd || 'No folder'} · ${q.ch} · Section ${q.sec} · ${LV_STAR[q.diff || 'Medium']} ${lvName(q.diff)}${q.yr ? ' · ' + q.yr : ''}${q.used ? ` · used ${q.used}×` : ''}${set.has(q.id) ? ' · ✓ added' : ''}`, 'tag'));
+  { const ic = issueIcons(q); if (ic){ const r = qIssues(q), w = el('div', [...r.bad.map(x => '⚠ ' + x), ...r.ans.map(x => '✗ ' + x)].join(' · '), 'qissline'); card.append(w); } }
   const tx = elM('div', q.q, 'tx'); tx.style.cssText = 'font-size:17px;margin-top:8px;white-space:pre-wrap'; card.append(tx);
   if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; im.style.cssText = 'max-width:100%;margin-top:8px'; card.append(im); }
   if (q.options){ const o = el('div'); o.style.cssText = 'display:grid;gap:4px;margin-top:8px'; q.options.forEach((x, i) => { const r = el('div'); r.append(`(${'abcd'[i]}) `, mx(x)); o.append(r); }); card.append(o); }
@@ -377,8 +381,25 @@ $('bwSeg').onclick = e => { if (!e.target.dataset.v) return; S.bw = e.target.dat
 $('fmtSeg').onclick = e => { if (!e.target.dataset.v) return; S.fmt = e.target.dataset.v; saveS(); fillMake(); status(S.fmt === 'pdf' ? 'PDF: the Download buttons open the print screen. Choose “Save as PDF” there.' : S.fmt === 'png' ? 'Image: every A4 page becomes a PNG picture. Download one page, or share all on WhatsApp.' : 'Word: the Download buttons save a .docx file.'); };
 $('avoid').onchange = () => { S.avoid = $('avoid').checked; saveS(); };
 $('onlyChk').onchange = () => { S.onlyChk = $('onlyChk').checked; saveS(); fillMake(); status(S.onlyChk ? `Only checked ✓ questions will be used (${bank.filter(q => q.cls === S.cls && q.chk && okSt(q)).length} in Class ${S.cls}).` : 'All approved questions will be used.'); };
-$('mixOn').onchange = () => { S.mix.on = $('mixOn').checked; saveS(); fillMake(); };
-for (const [id, k] of [['mixE','e'],['mixM','m'],['mixH','h']]) $(id).oninput = () => { S.mix[k] = Math.max(0, +$(id).value || 0); saveS(); };
+/* difficulty mix: one tap presets (Balanced / Easy-heavy / Tough) or your own % */
+function MIXP(){ return {'30-50-20':[30, 50, 20], '50-40-10':[50, 40, 10], '20-50-30':[20, 50, 30]}; }
+function mixMode(){ if (!S.mix.on) return 'off'; const k = `${S.mix.e}-${S.mix.m}-${S.mix.h}`; return MIXP()[k] && !S.mix.custom ? k : 'custom'; }
+function fillMix(){
+  const md = mixMode(); for (const b of $('mixSeg').children) b.classList.toggle('on', b.dataset.v === md);
+  $('mixRow').classList.toggle('hide', md !== 'custom'); $('mixE').value = S.mix.e; $('mixM').value = S.mix.m; $('mixH').value = S.mix.h;
+  const pool = bank.filter(q => q.cls === S.cls && usable(q)), c = {Easy:0, Medium:0, Hard:0}; pool.forEach(q => c[q.diff || 'Medium'] = (c[q.diff || 'Medium'] || 0) + 1);
+  const tot = (S.mix.e + S.mix.m + S.mix.h) || 1, sum = S.mix.e + S.mix.m + S.mix.h;
+  $('mixNote').textContent = (S.mix.on ? `Paper will have about ${Math.round(S.mix.e * 100 / tot)}% easy, ${Math.round(S.mix.m * 100 / tot)}% moderate, ${Math.round(S.mix.h * 100 / tot)}% difficult questions${md === 'custom' && sum !== 100 ? ` (your numbers add up to ${sum}, so they are scaled to 100%)` : ''}. ` : 'Questions of any level. ')
+    + `Bank has ★ ${c.Easy} easy · ★★ ${c.Medium} moderate · ★★★ ${c.Hard} difficult.`;
+}
+$('mixSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v;
+  if (v === 'off') S.mix.on = false; else if (v === 'custom'){ S.mix.on = true; S.mix.custom = true; } else { const [a, m, h] = MIXP()[v]; Object.assign(S.mix, {on:true, e:a, m, h, custom:false}); }
+  saveS(); fillMix(); if (v === 'custom') $('mixE').focus(); };
+for (const [id, k] of [['mixE','e'],['mixM','m'],['mixH','h']]) $(id).oninput = () => { S.mix[k] = Math.max(0, Math.min(100, +$(id).value || 0)); S.mix.custom = true; saveS(); fillMix(); };
+$('mkSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.showMarks = b.dataset.v !== 'none'; S.mkSkip1 = b.dataset.v === 'skip1'; saveS(); fillMake(); renderPaper(); };
+$('bdSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.border = b.dataset.v; saveS(); fillMake(); renderPaper(); };
+$('wmOn').onchange = () => { S.wmOn = $('wmOn').checked; saveS(); };
+$('lvIcon').onchange = () => { S.lvIcon = $('lvIcon').checked; saveS(); renderPaper(); };
 $('wOn').onchange = () => { S.weights.on = $('wOn').checked; saveS(); fillMake(); };
 // CBSE unit-wise weightage (80-mark board paper). Unit marks are shared equally by the chapters in use, then scaled to the paper total.
 const CBSE_UNITS = {
@@ -434,14 +455,15 @@ function autoInstr(){
   lines.push('Draw neat figures wherever required. Use of calculator is not allowed.');
   return lines.map((l, i) => `${i + 1}. ${l}`).join('\n');
 }
-const instrText = () => S.instrOn ? (S.instr.trim() || (S.style === 'kcc' ? 'All questions are compulsory.\nMarks are indicated against each question.' : S.style === 'board' ? boardInstr() : autoInstr())) : '';
+const instrText = () => S.instrOn ? (S.instr.trim() || (S.style === 'kcc' ? 'All questions are compulsory.\n' + (S.showMarks && S.mode === 'test' ? (S.mkSkip1 ? (paper && paper.sets && paper.sets[0] && paper.sets[0].sections.length && paper.sets[0].sections.every(x => x.marks === 1) ? 'Each question carries 1 mark.' : 'Marks are given in each section heading and against questions of more than 1 mark.') : 'Marks are indicated against each question.') : 'Read each question carefully.') : S.style === 'board' ? boardInstr() : autoInstr())) + (S.lvIcon ? '\nDifficulty: ★ Easy   ★★ Moderate   ★★★ Difficult' : '') : '';
 
 function shuffle(a){ for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
 function arrange(list){ return shuffle(list.filter(q => !q.ar)).concat(list.filter(q => q.ar)); }
 // One picker for everything: must-use first, then chapter weightage, fresh questions and difficulty mix.
 function pickSet(secs, exclude, usePicks){
-  const sel = {}, taken = new Set(exclude); secs.forEach(s => sel[s.key] = []);
-  if (usePicks) secs.forEach(s => eligible(s.key).filter(q => S.picks.includes(q.id) && !taken.has(q.id)).slice(0, s.count).forEach(q => { sel[s.key].push(q); taken.add(q.id); }));
+  const sel = {}, taken = new Set(exclude), takenK = new Set(bank.filter(q => taken.has(q.id)).map(qKey)); secs.forEach(s => sel[s.key] = []);
+  const take = q => { taken.add(q.id); takenK.add(qKey(q)); };
+  if (usePicks) secs.forEach(s => eligible(s.key).filter(q => S.picks.includes(q.id) && !taken.has(q.id) && !takenK.has(qKey(q))).slice(0, s.count).forEach(q => { sel[s.key].push(q); take(q); }));
   let deficit = null;
   if (S.weights.on){ deficit = {}; chaptersInUse().forEach(c => deficit[c] = +S.weights.map[c] || 0); secs.forEach(s => sel[s.key].forEach(q => { if (q.ch in deficit) deficit[q.ch] -= s.marks; })); }
   for (const s of secs.slice().sort((a, b) => b.marks - a.marks)){
@@ -455,16 +477,16 @@ function pickSet(secs, exclude, usePicks){
       shuffle(wants);
     }
     for (let i = 0; i < need; i++){
-      const pool = eligible(s.key).filter(q => !taken.has(q.id)); if (!pool.length) break;
+      const pool = eligible(s.key).filter(q => !taken.has(q.id) && !takenK.has(qKey(q))); if (!pool.length) break;
       const want = wants[i]; let best = null, bestSc = Infinity;
       for (const q of pool){
-        let sc = Math.random();
+        let sc = Math.random() + (qHurt(q) ? 500 : 0);   // corrupted / wrong-answer questions only when nothing else is left
         if (want && (q.diff || 'Medium') !== want) sc += 5;
         if (S.avoid) sc += Math.min(q.used || 0, 5) * 4;
         if (deficit){ const d = q.ch in deficit ? deficit[q.ch] : -50; sc += d > 0 ? -Math.min(d, 30) * 0.6 : 12 + Math.min(-d, 30) * 0.5; }
         if (sc < bestSc){ bestSc = sc; best = q; }
       }
-      sel[s.key].push(best); taken.add(best.id); if (deficit && best.ch in deficit) deficit[best.ch] -= s.marks;
+      sel[s.key].push(best); take(best); if (deficit && best.ch in deficit) deficit[best.ch] -= s.marks;
     }
   }
   return sel;
@@ -475,7 +497,7 @@ function shuffledCopy(set, label){
   }))}))};
 }
 // Sets that really match: for each place in Set A, pick a different question with the same chapter, marks (section) and level
-function matchScore(q, t){ let sc = Math.random() * 0.5;
+function matchScore(q, t){ let sc = Math.random() * 0.5 + (qHurt(q) ? 500 : 0);
   if (!!q.ar !== !!t.ar) sc += 1000; if (!!q.options !== !!t.options) sc += 200;
   if ((q.ch || '') !== (t.ch || '')) sc += 100; if ((q.diff || 'Medium') !== (t.diff || 'Medium')) sc += 30;
   if (q.tp && t.tp && q.tp === t.tp) sc -= 2; if (S.avoid) sc += Math.min(q.used || 0, 5) * 0.8; return sc; }
@@ -483,30 +505,30 @@ function bestMatch(pool, t){ let best = null, bs = Infinity; for (const q of poo
 function matchSet(base, label, taken, warn){
   const set = {label, sections:[]};
   base.sections.forEach(bs => {
-    const qs = [], here = new Set();
+    const qs = [], here = new Set(), hereK = new Set();
     bs.qs.forEach((t, j) => {
-      let pool = eligible(bs.key).filter(q => !taken.has(q.id) && !here.has(q.id) && q.id !== t.id), q = bestMatch(pool, t);
-      if (!q){ pool = eligible(bs.key).filter(x => !here.has(x.id) && x.id !== t.id); q = bestMatch(pool, t); if (q) warn.push(`${label} reuses some Section ${bs.key} questions`); }
+      let pool = eligible(bs.key).filter(q => !taken.has(q.id) && !here.has(q.id) && q.id !== t.id && !hereK.has(qKey(q)) && qKey(q) !== qKey(t)), q = bestMatch(pool, t);
+      if (!q){ pool = eligible(bs.key).filter(x => !here.has(x.id) && x.id !== t.id && !hereK.has(qKey(x))); q = bestMatch(pool, t); if (q) warn.push(`${label} reuses some Section ${bs.key} questions`); }
       if (!q){ warn.push(`${label}: Section ${bs.key} has no other question for Q${j + 1}`); q = t; }
       else if ((q.ch || '') !== (t.ch || '') || (q.diff || 'Medium') !== (t.diff || 'Medium')) warn.push(`${label} could not match every chapter / level (add more questions of those chapters)`);
-      qs.push(clone(q)); here.add(q.id); taken.add(q.id);
+      qs.push(clone(q)); here.add(q.id); hereK.add(qKey(q)); taken.add(q.id);
     });
     set.sections.push({key:bs.key, marks:bs.marks, qs:qs.filter(q => !q.ar).concat(qs.filter(q => q.ar))});
   });
   return set;
 }
-function scoreQ(q, want){ let sc = Math.random(); if (want && (q.diff || 'Medium') !== want) sc += 5; if (S.avoid) sc += Math.min(q.used || 0, 5) * 4; return sc; }
+function scoreQ(q, want){ let sc = Math.random() + (qHurt(q) ? 500 : 0); if (want && (q.diff || 'Medium') !== want) sc += 5; if (S.avoid) sc += Math.min(q.used || 0, 5) * 4; return sc; }
 function mixWants(n){ if (!S.mix.on) return []; const tot = (S.mix.e + S.mix.m + S.mix.h) || 1, cnt = {Easy:Math.round(n * S.mix.e / tot), Hard:Math.round(n * S.mix.h / tot)}; cnt.Medium = Math.max(0, n - cnt.Easy - cnt.Hard); const w = []; for (const k in cnt) for (let i = 0; i < cnt[k]; i++) w.push(k); return shuffle(w); }
 function pickBlueprint(secs, exclude){
-  const sel = {}, taken = new Set(exclude);
+  const sel = {}, taken = new Set(exclude), takenK = new Set(bank.filter(q => taken.has(q.id)).map(qKey));
   for (const s of secs){
     sel[s.key] = []; const wants = mixWants(s.count); let wi = 0;
     for (const c of chaptersInUse()){
       const n = +((S.bp[c] || {})[s.key]) || 0;
       for (let i = 0; i < n; i++){
-        const pool = eligible(s.key).filter(q => q.ch === c && !taken.has(q.id)); if (!pool.length) break;
+        const pool = eligible(s.key).filter(q => q.ch === c && !taken.has(q.id) && !takenK.has(qKey(q))); if (!pool.length) break;
         const want = wants[wi++]; let best = pool[0], bs = Infinity; pool.forEach(q => { const sc = scoreQ(q, want); if (sc < bs){ bs = sc; best = q; } });
-        sel[s.key].push(best); taken.add(best.id);
+        sel[s.key].push(best); taken.add(best.id); takenK.add(qKey(best));
       }
     }
   }
@@ -577,8 +599,8 @@ function editable(){ return S.setMode === 'different' || cur === 0; }
 function afterEdit(){ $('savedNote').textContent = ''; if (paper) paper.auditAck = false; if (S.setMode === 'shuffle' && cur === 0) for (let i = 1; i < paper.sets.length; i++) paper.sets[i] = shuffledCopy(paper.sets[0], SETS[i]); renderPaper(); }
 function swap(si, qi){
   const sec = paper.sets[cur].sections[si];
-  const inPaper = new Set(paper.sets.flatMap(st => st.sections.flatMap(x => x.qs.flatMap(q => [q.id, q.alt && q.alt.id].filter(Boolean)))));
-  const pool = eligible(sec.key).filter(q => !inPaper.has(q.id));
+  const inPaper = new Set(paper.sets.flatMap(st => st.sections.flatMap(x => x.qs.flatMap(q => [q.id, q.alt && q.alt.id].filter(Boolean))))), inK = new Set(paper.sets[cur].sections.flatMap(x => x.qs.map(qKey)));
+  const pool = eligible(sec.key).filter(q => !inPaper.has(q.id) && !inK.has(qKey(q)));
   if (!pool.length) return status(`No other Section ${sec.key} questions left in the bank for these chapters.`, true);
   const pick = clone(bestMatch(pool, sec.qs[qi]) || pool[0]);
   sec.qs[qi] = pick; sec.qs = sec.qs.filter(q => !q.ar).concat(sec.qs.filter(q => q.ar)); status('Question swapped.'); afterEdit();
@@ -587,15 +609,15 @@ function swap(si, qi){
 function swapChoices(row, si, qi){
   const open = row.querySelector('.pickBox'); if (open){ open.remove(); return; }
   const sec = paper.sets[cur].sections[si], t = sec.qs[qi];
-  const inPaper = new Set(paper.sets.flatMap(st => st.sections.flatMap(x => x.qs.flatMap(q => [q.id, q.alt && q.alt.id].filter(Boolean)))));
-  const pool = eligible(sec.key).filter(q => !inPaper.has(q.id));
+  const inPaper = new Set(paper.sets.flatMap(st => st.sections.flatMap(x => x.qs.flatMap(q => [q.id, q.alt && q.alt.id].filter(Boolean))))), inK = new Set(paper.sets[cur].sections.flatMap(x => x.qs.map(qKey)));
+  const pool = eligible(sec.key).filter(q => !inPaper.has(q.id) && !inK.has(qKey(q)));
   if (!pool.length) return status(`No other Section ${sec.key} questions left in the bank for these chapters.`, true);
   const list = pool.map(q => [matchScore(q, t), q]).sort((x, y) => x[0] - y[0]).slice(0, 6).map(x => x[1]);
   const box = el('div', null, 'pickBox'); box.style.cssText = 'grid-column:1/-1;border:1px solid var(--grey-2);border-radius:8px;padding:6px;margin-top:6px';
   box.append(el('div', 'Tap “Use” on the question you want:', 'hint'));
   list.forEach(q => {
     const r = el('div'); r.style.cssText = 'border-top:1px solid var(--grey);padding:6px 0';
-    r.append(elM('div', qText(q)), el('div', `${q.ch || ''} · ${q.diff || 'Medium'}${q.used ? ` · used ${q.used}×` : ' · fresh'}`, 'tag'));
+    r.append(elM('div', qText(q)), el('div', `${q.ch || ''} · ${LV_STAR[q.diff || 'Medium']} ${lvName(q.diff)}${q.used ? ` · used ${q.used}×` : ' · fresh'}`, 'tag'));
     const u = el('button', 'Use', 'small'); u.onclick = () => { sec.qs[qi] = clone(q); sec.qs = sec.qs.filter(x => !x.ar).concat(sec.qs.filter(x => x.ar)); status('Question replaced.'); afterEdit(); };
     r.append(u); box.append(r);
   });
@@ -651,7 +673,7 @@ function renderPaper(){
   if (paper && paper.sets.length > 1) paper.sets.forEach((st, i) => { const b = el('button', st.label); if (i === cur) b.className = 'on'; b.onclick = () => { cur = i; renderPaper(); }; tabs.append(b); });
   if (S.instrOn){ const d = el('div', null, 'instr'); d.append(el('b', 'General Instructions:')); d.append(document.createTextNode('\n' + instrText())); p.append(d); }
   if (!set){ p.append(el('p', 'Paper not made yet. Go to step 3 and tap “Preview paper”.', 'empty')); return; }
-  const showAns = $('showAns').checked; let n = 0;
+  const showAns = $('showAns').checked; let n = 0; const seenK = new Map();
   const body = el('div', null, 'pbody'); p.append(body);
   set.sections.forEach((sec, si) => {
     if (S.style === 'kcc'){ const hi = new Image(); hi.className = 'sech'; hi.alt = `Section ${sec.key}`; hi.src = drawSecHead(sec.key, sec.qs.length, sec.marks).data; body.append(hi); }
@@ -659,8 +681,11 @@ function renderPaper(){
     let arDone = false; qnSec(sec.key, n);
     sec.qs.forEach((q, qi) => {
       if (arOnce(q) && !arDone){ arDone = true; const d = el('div', null, 'arc'); d.append(el('b', 'Assertion – Reason  '), el('i', 'Codes: ' + arCodes(S.style === 'kcc'))); body.append(d); }
-      const row = el('div', null, 'q');
-      row.append(el('span', QN(++n), 'n'), elM('span', qText(q), 'tx'), el('span', S.showMarks && S.mode === 'test' ? (S.style === 'kcc' ? `[${sec.marks} Mark${sec.marks > 1 ? 's' : ''}]` : `[${sec.marks}]`) : '', 'm'));
+      const row = el('div', null, 'q'), nb = el('span', QN(++n), 'n');
+      if (S.lvIcon) nb.append(el('small', LV_STAR[q.diff || 'Medium'] || '★★', 'lvst lv-' + (q.diff || 'Medium')[0].toLowerCase()));
+      const k = qKey(q); if (seenK.has(k)) { row.classList.add('qrep'); row.append(el('div', `⚠ Repeat of ${seenK.get(k)} – tap Swap`, 'qrepn')); } else seenK.set(k, QN(n));
+      row.append(nb, elM('span', qText(q), 'tx'), el('span', marksOn(sec) ? (S.style === 'kcc' ? `[${sec.marks} Mark${sec.marks > 1 ? 's' : ''}]` : `[${sec.marks}]`) : '', 'm'));
+      { const bq0 = bank.find(b => b.id === q.id), ic = issueIcons(bq0 ? {...q, flag:bq0.flag} : q); if (ic){ row.classList.add('qbadrow'); ic.classList.add('qiss-pv'); ic.title = [...ic.children].map(c => c.title).join(' · '); row.append(ic); } }
       if (q.img){ const im = new Image(); im.src = q.img.data; im.alt = 'Figure'; im.className = 'fig'; im.style.width = Math.min(100, q.img.size * 9) + '%'; row.append(im); }
       if (q.options && !arOnce(q)){ const o = el('div', null, 'opts'); q.options.forEach((x, i) => { const sp = el('span', null, 'op'); sp.append(el('span', `(${(S.style === 'kcc' ? 'ABCD' : 'abcd')[i]})`), elM('span', x)); o.append(sp); }); row.append(o); }
       if (showAns) row.append(elM('div', 'Ans: ' + keyAns(q) + (keySol(q) ? '\n' + keySol(q) : ''), 'ans'));
@@ -672,7 +697,10 @@ function renderPaper(){
         const sw = el('button', 'Swap'); sw.onclick = () => swap(si, qi);
         const pk = el('button', 'Pick'); pk.onclick = () => swapChoices(row, si, qi);
         const rm = el('button', 'Remove'); rm.onclick = () => { sec.qs.splice(qi, 1); afterEdit(); };
-        a.append(ed, up, dn, sw, pk, rm);
+        const bq = bank.find(b => b.id === q.id), wf = el('button', bq && bq.flag === 'ans' ? '✓ Ans OK' : '✗ Ans'); wf.setAttribute('aria-label', bq && bq.flag === 'ans' ? 'Remove wrong-answer mark' : 'Mark answer as wrong');
+        wf.title = 'Mark this question’s answer as wrong in your bank (it will not be picked again until fixed)';
+        wf.onclick = () => { if (!bq) return status('This question is not in your bank.', true); if (bq.flag === 'ans') delete bq.flag; else bq.flag = 'ans'; saveBank(); status(bq.flag ? 'Marked “wrong answer” in your bank. Fix it there, or Swap it here.' : 'Wrong-answer mark removed.'); renderPaper(); };
+        a.append(ed, up, dn, sw, pk, rm, wf);
         if (q.alt && q.alt.q){ const ro = el('button', 'Remove OR'); ro.onclick = () => { delete q.alt; afterEdit(); }; a.append(ro); }
         row.append(a);
       }
@@ -710,7 +738,7 @@ function openEditor(row, sec, qi){
 let papers = [], pFilter = 'all';
 Store.define('papers', {label:'My papers', get:() => papers, set:v => { papers = v; }, sync:{part:'pap', arr:true, id:'id'}});
 function savePapers(){ return Store.save('papers'); }
-const SNAP = ['bkGroup','bkMax','bkAns','bkSol','bkTags','font','fsz','margin','space','spStyle','wsType','tpSel','tagSel','keepQ','fdSel','arCodes','bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','subCode','rollBox','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid','pb','qnFmt','dfSel','cpSel'];
+const SNAP = ['bkGroup','bkMax','bkAns','bkSol','bkTags','font','fsz','margin','space','spStyle','wsType','tpSel','tagSel','keepQ','fdSel','arCodes','bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','subCode','rollBox','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid','pb','qnFmt','dfSel','cpSel','mkSkip1','border','wmOn','lvIcon'];
 const snapshot = () => { const o = {}; SNAP.forEach(k => o[k] = S[k] === undefined ? null : clone(S[k])); return o; };
 const allQs = pp => [...pp.sets.flatMap(st => st.sections.flatMap(x => x.qs)), ...(pp.chapters || []).flatMap(c => c.groups.flatMap(g => g.qs))];
 function stripPaper(pp){ const c = clone(pp); delete c.pid; allQs(c).forEach(q => { if (q.img) q.img = {ref:true, size:q.img.size}; }); return c; }
