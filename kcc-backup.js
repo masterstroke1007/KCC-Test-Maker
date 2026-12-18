@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “backup” — Automatic copies, cloud sync, restore preview, Valid (backup/cloud validation), backup checks, failure alerts, phones
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v70. */
 /* ---------- AUTOMATIC BACKUP: daily copies inside the app + reminder to save outside ---------- */
 let snaps = [];
 // everything the app keeps, as one object (backups, automatic copies, cloud) — built from the data register (Store)
@@ -596,7 +596,7 @@ const Valid = (() => {
       else {
         const S2 = j.settings;
         if (S2.logo != null && !(isRec(S2.logo) && IMG_RE.test(S2.logo.data || ''))){ delete S2.logo; rep.unsafe++; }
-        for (const k of ['inst', 'line2', 'teacher', 'phone', 'brand', 'slogan', 'subject', 'title', 'instr']) if (S2[k] != null) S2[k] = cleanText(S2[k], k === 'instr' ? 5000 : 300);
+        for (const k of ['inst', 'line2', 'teacher', 'phone', 'brand', 'slogan', 'signName', 'subject', 'title', 'instr']) if (S2[k] != null) S2[k] = cleanText(S2[k], k === 'instr' ? 5000 : 300);
         if (S2.cls != null && !CLS_OK.has(S2.cls)) S2.cls = 'X';
         delete S2.bkNotify; delete S2.setupDone;   // these belong to one phone
       }

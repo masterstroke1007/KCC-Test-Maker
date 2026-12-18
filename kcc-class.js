@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “class” — Students, sessions, fees, marks, attendance, planner
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v69. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v70. */
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
 /* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */
@@ -1049,7 +1049,10 @@ function frT(g, t, x, y, sz, wt, col, opt = {}){ g.font = `${wt} ${sz}px ${FR.F}
 function frStamp(g, txt, col, x, y){ g.save(); g.translate(x, y); g.rotate(-0.2); g.globalAlpha = 0.88; g.font = `700 ${txt.length > 6 ? 46 : 66}px ${FR.F}`; const w = g.measureText(txt).width + 50, h = txt.length > 6 ? 84 : 108;
   g.strokeStyle = col; g.lineWidth = 8; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 16); g.stroke(); g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 4); g.restore(); }
 function frRows(g, rows, y, gap = 62){ rows.forEach(([k, v, col]) => { frT(g, k, FR.L, y, 30, 500, FR.GREY); frT(g, v, 440, y, 30, 700, col || FR.NAV, {max:FR.R - 440}); y += gap; g.fillStyle = FR.LINE; g.fillRect(FR.L, y - 40, FR.R - FR.L, 2); }); return y; }
-function frWho(g, s, label){ frT(g, label, FR.L, FR.T + 28, 26, 500, FR.GREY); frT(g, s.name, FR.L, FR.T + 88, 52, 700, FR.NAV, {max:560}); frT(g, [`Class ${s.cls}`, s.roll ? 'Roll ' + s.roll : '', s.batch || ''].filter(Boolean).join('  ·  '), FR.L, FR.T + 132, 28, 500, FR.GREY, {max:560}); }
+function frWho(g, s, label){ frT(g, label, FR.L, FR.T + 28, 26, 500, FR.GREY); frT(g, s.name, FR.L, FR.T + 88, 52, 700, FR.NAV, {max:560}); frT(g, [`Class ${s.cls}`, s.roll ? 'Roll ' + s.roll : '', s.batch ? 'Batch ' + s.batch : ''].filter(Boolean).join('  ·  '), FR.L, FR.T + 132, 28, 500, FR.GREY, {max:560}); }
+// who signs: Settings → “Name on receipts & notices”; never the header’s teacher line (it often holds a class or subject)
+const frSigner = () => (S.signName || '').trim();
+function frSign(g, y){ const n = frSigner(); g.fillStyle = FR.NAV; g.fillRect(FR.R - 300, y - 44, 300, 2); frT(g, n || 'Authorised Signatory', FR.R - 150, y, n ? 28 : 24, n ? 700 : 500, n ? FR.NAV : FR.GREY, {align:'center', max:300}); if (n) frT(g, 'Authorised Signatory', FR.R - 150, y + 34, 20, 500, FR.GREY, {align:'center'}); }
 const frName = (kind, s) => `${({fee:'Fee-receipt', att:'Attendance', rem:'Fee-reminder', abs:'Absent-notice'})[kind]}-${String(s.name).replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-')}`;
 // 1. fee receipt
 async function feePicture(s, p){
@@ -1057,11 +1060,14 @@ async function feePicture(s, p){
   frT(g, 'Receipt No.', FR.R, FR.T + 28, 24, 500, FR.GREY, {align:'right'}); frT(g, p.no.split('/').pop(), FR.R, FR.T + 76, 40, 700, FR.NAV, {align:'right'}); frT(g, fullDate(p.at), FR.R, FR.T + 120, 28, 500, FR.GREY, {align:'right'});
   g.fillStyle = 'rgba(238,247,240,.96)'; g.strokeStyle = FR.GRN; g.lineWidth = 3; g.beginPath(); g.roundRect(FR.L - 15, FR.T + 180, FR.R - FR.L + 30, 200, 26); g.fill(); g.stroke();
   frT(g, 'Amount received', FR.L + 20, FR.T + 228, 28, 500, FR.GREY); frT(g, rs(p.amt), FR.L + 20, FR.T + 318, 84, 700, FR.GRN); frT(g, `Rupees ${inWords(p.amt)} only  ·  ${p.mode}`, FR.L + 20, FR.T + 358, 26, 500, FR.NAV, {max:FR.R - FR.L - 40});
-  const rows = []; if (instLabel(s, p)) rows.push(['For', instLabel(s, p)]); rows.push(['Paid this session', st.plan ? `${rs(st.paid)} of ${rs(st.total)}` : rs(st.paid)]);
-  if (st.plan) rows.push(['Balance', rs(st.balance), st.balance > 0 ? FR.RED : FR.GRN]); if (st.next && st.balance > 0) rows.push(['Next due', `${st.next.label ? st.next.label + ' · ' : ''}${showDate(st.next.due)}`]); if (p.note) rows.push(['Ref.', p.note]);
-  frRows(g, rows, FR.T + 450);
-  frStamp(g, st.pending > 0 ? 'PART PAID' : 'PAID', st.pending > 0 ? '#c25e00' : FR.GRN, 840, 1010);
-  frT(g, 'Thank you!', FR.L, 1045, 34, 700, FR.NAV); if (S.teacher) frT(g, S.teacher, FR.L, 1088, 28, 500, FR.GREY, {max:500});
+  // main lines first; date / mode / session only fill empty space (at most 5 lines, so nothing overlaps)
+  const rows = []; if (instLabel(s, p)) rows.push(['For', instLabel(s, p)]); else if (p.note) rows.push(['For', p.note]);
+  rows.push(['Paid this session', st.plan ? `${rs(st.paid)} of ${rs(st.total)}` : rs(st.paid)]);
+  if (st.plan) rows.push(['Balance', rs(st.balance), st.balance > 0 ? FR.RED : FR.GRN]); if (st.next && st.balance > 0) rows.push(['Next due', `${st.next.label ? st.next.label + ' · ' : ''}${showDate(st.next.due)}`]); if (p.note && instLabel(s, p)) rows.push(['Ref.', p.note]);
+  for (const f of [['Payment date', new Date(p.at + 'T00:00').toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'})], ['Mode', p.mode], S.session ? ['Session', S.session] : null]) if (f && rows.length < 5) rows.push(f);
+  frRows(g, rows.slice(0, 5), FR.T + 448, 56); const base = 1068;
+  frStamp(g, st.pending > 0 ? 'PART PAID' : 'PAID', st.pending > 0 ? '#c25e00' : FR.GRN, 545, base - 25);
+  frT(g, 'Thank you!', FR.L, base - 40, 34, 700, FR.NAV); frSign(g, base + 10);
   return c;
 }
 // 2. fee reminder
@@ -1074,7 +1080,7 @@ async function remindPicture(s){
   rows.push(['Paid so far', rs(st.paid), FR.GRN]);
   const y = frRows(g, rows, FR.T + 450);
   frT(g, 'Kindly pay at the earliest. 🙏', FR.L, Math.min(y + 20, 1010), 32, 700, FR.NAV); frT(g, 'If already paid, please ignore this message.', FR.L, Math.min(y + 66, 1056), 26, 500, FR.GREY);
-  if (S.teacher) frT(g, '– ' + S.teacher, FR.L, 1100, 28, 500, FR.GREY, {max:500});
+  frSign(g, 1080);
   return c;
 }
 // 3. absent notice (one day)
@@ -1088,7 +1094,7 @@ async function absentPicture(s, date){
   const rows = [[`Absent in ${monName(mo)}`, `${inMo} day${inMo === 1 ? '' : 's'}`, inMo > 2 ? FR.RED : FR.NAV]]; if (pc != null) rows.push(['Attendance so far', `${pc}%  (${x.held - x.absDates.length} of ${x.held} classes)`, pc < 75 ? FR.RED : FR.GRN]);
   const y = frRows(g, rows, FR.T + 480);
   frT(g, 'Kindly make sure of regular attendance.', FR.L, y + 20, 30, 700, FR.NAV, {max:FR.R - FR.L}); frT(g, 'If there was a reason, please let us know.', FR.L, y + 64, 26, 500, FR.GREY);
-  if (S.teacher) frT(g, '– ' + S.teacher, FR.L, 1100, 28, 500, FR.GREY, {max:500});
+  frSign(g, 1080);
   return c;
 }
 // 4. attendance report on the frame (whole session): % ring, totals, absent dates month by month

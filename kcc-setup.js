@@ -1,8 +1,8 @@
 /* KCC Teacher Pro · module “setup” — Settings screen, backup files
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v70. */
 /* ---------- SETUP ---------- */
-function fillSetup(){ try { renderErrLog(); } catch(e) {} showCover(); fillHdrs(); fillDrop(); $('inst').value = S.inst; $('line2').value = S.line2; $('teacher').value = S.teacher; for (const id of ['subject','phone','brand','slogan']) $(id).value = S[id] || ''; $('logoInfo').textContent = S.logo ? 'Logo added.' : 'No logo.'; }
-for (const id of ['inst','line2','teacher','subject','phone','brand','slogan']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); brand(); });
+function fillSetup(){ try { renderErrLog(); } catch(e) {} showCover(); fillHdrs(); fillDrop(); $('inst').value = S.inst; $('line2').value = S.line2; $('teacher').value = S.teacher; for (const id of ['subject','phone','brand','slogan','signName']) $(id).value = S[id] || ''; $('logoInfo').textContent = S.logo ? 'Logo added.' : 'No logo.'; }
+for (const id of ['inst','line2','teacher','subject','phone','brand','slogan','signName']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); brand(); });
 $('wzAgain').onclick = () => openWizard();
 function fillDrop(){ $('dropTxt').value = dropList($('dropCls').value).join('\n'); $('dropMsg').textContent = ''; }
 $('dropCls').onchange = fillDrop;
