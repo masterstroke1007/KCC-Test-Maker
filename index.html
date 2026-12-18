@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- security: scripts may run only from this site, the exact inline scripts below (hashes kept by tools/release.py), Firebase (gstatic), the PDF/QR/OCR libraries and Google login -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-dUqtHsUEbXOHin3i+sXv9sYt9uvUCdCrcWQ+6Uvvm7E=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-Ny+vVJ8Wpx7+Tr8oZLog2sZadnOEcHyrRKOtwF16jnk=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KCC Teacher Pro</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="kcc.css?v=v65">
+<link rel="stylesheet" href="kcc.css?v=v69">
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
 <body>
@@ -786,8 +786,11 @@ Level: Hard</pre>
       <div class="list hide mt8" id="atAbList"></div>
     </div>
     <div class="card">
-      <h2>Monthly attendance</h2>
-      <div class="row"><div><label for="atMonth">Month</label><input type="month" id="atMonth"></div><div><label>&nbsp;</label><div class="bar m0"><button class="small" id="atCsv">Excel (CSV)</button><button class="small" id="atPdf">PDF / print</button></div></div></div>
+      <h2>Attendance report</h2>
+      <div class="seg" id="atRange"><button type="button" data-v="month">One month</button><button type="button" data-v="all">Whole session</button></div>
+      <div class="row mt6"><div id="atMonthBox"><label for="atMonth">Month</label><input type="month" id="atMonth"></div><div><label>&nbsp;</label><div class="bar m0"><button class="small" id="atCsv">Excel (CSV)</button><button class="small" id="atPdf">PDF / print</button></div></div></div>
+      <label class="chk"><input type="checkbox" id="atLow"> Lowest attendance first</label>
+      <p class="hint">Tap any student to see every absent date, month calendars and missed tests – and send it to the parent as a picture.</p>
       <div class="scroll"><table class="ov rs" id="atTable"></table></div>
     </div>
   </div>
@@ -1077,29 +1080,29 @@ Level: Hard</pre>
 <datalist id="chapList"></datalist><datalist id="tpList"></datalist><datalist id="stpList"></datalist>
 <div id="printRoot"></div>
 
-<script>window.KCCAPP = {v:"v65", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "start"]};</script>
-<script src="kcc-core.js?v=v65"></script>
-<script src="kcc-math.js?v=v65"></script>
-<script src="kcc-booklet.js?v=v65"></script>
-<script src="kcc-storage.js?v=v65"></script>
-<script src="kcc-nav.js?v=v65"></script>
-<script src="kcc-make.js?v=v65"></script>
-<script src="kcc-bank.js?v=v65"></script>
-<script src="kcc-setup.js?v=v65"></script>
-<script src="kcc-output.js?v=v65"></script>
-<script src="kcc-class.js?v=v65"></script>
-<script src="kcc-lock.js?v=v65"></script>
-<script src="kcc-backup.js?v=v65"></script>
-<script src="kcc-levels.js?v=v65"></script>
-<script src="kcc-portal.js?v=v65"></script>
-<script src="kcc-tools.js?v=v65"></script>
-<script src="kcc-scan.js?v=v65"></script>
-<script src="kcc-office.js?v=v65"></script>
-<script src="kcc-dash.js?v=v65"></script>
-<script src="kcc-profile.js?v=v65"></script>
-<script src="kcc-ux.js?v=v65"></script>
-<script src="kcc-menu.js?v=v65"></script>
-<script src="kcc-start.js?v=v65"></script>
+<script>window.KCCAPP = {v:"v69", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "start"]};</script>
+<script src="kcc-core.js?v=v69"></script>
+<script src="kcc-math.js?v=v69"></script>
+<script src="kcc-booklet.js?v=v69"></script>
+<script src="kcc-storage.js?v=v69"></script>
+<script src="kcc-nav.js?v=v69"></script>
+<script src="kcc-make.js?v=v69"></script>
+<script src="kcc-bank.js?v=v69"></script>
+<script src="kcc-setup.js?v=v69"></script>
+<script src="kcc-output.js?v=v69"></script>
+<script src="kcc-class.js?v=v69"></script>
+<script src="kcc-lock.js?v=v69"></script>
+<script src="kcc-backup.js?v=v69"></script>
+<script src="kcc-levels.js?v=v69"></script>
+<script src="kcc-portal.js?v=v69"></script>
+<script src="kcc-tools.js?v=v69"></script>
+<script src="kcc-scan.js?v=v69"></script>
+<script src="kcc-office.js?v=v69"></script>
+<script src="kcc-dash.js?v=v69"></script>
+<script src="kcc-profile.js?v=v69"></script>
+<script src="kcc-ux.js?v=v69"></script>
+<script src="kcc-menu.js?v=v69"></script>
+<script src="kcc-start.js?v=v69"></script>
 <script>
 // Start-up check: every module file must have loaded, from the same update. If one is missing, old or broken, say so plainly.
 (function(){

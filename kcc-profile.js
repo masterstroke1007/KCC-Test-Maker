@@ -1,6 +1,6 @@
 /* KCC Teacher Pro · module “profile” — One-screen student profile with 7 tabs
    Overview · Academic performance · Test history · Attendance · Fees · Homework · Parent communication
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51.
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v66.
    New data: s.comm = [{id, at:'YYYY-MM-DD', k:'wa'|'sms'|'call'|'meet'|'in'|'note', t:'title', x:'text'}] (parent communication log, saved with the student) */
 let pfId = null, pfTab = 'ov', pfTestF = 'all', pfMon = null, pfMsgKind = null, pfPay = null, pfPaid = null;
 const PF_TABS = [['ov', 'Overview'], ['ac', 'Academic'], ['th', 'Tests'], ['at', 'Attendance'], ['fe', 'Fees'], ['hw', 'Homework'], ['pc', 'Parents']];
@@ -216,6 +216,7 @@ function pfAttendance(s, body){
   if (!x.held){ body.append(pfCard(null, el('p', 'No attendance marked for this class yet. Mark it in Class → Attendance.', 'hint'))); return; }
   let longest = 0, run = 0; Object.keys(plan.att).filter(k => { const [c, b] = k.split('|'); return c === s.cls && (!b || b === s.batch); }).sort((a, b) => a.split('|')[2].localeCompare(b.split('|')[2])).forEach(k => { if ((plan.att[k].ab || []).includes(s.id)){ run++; longest = Math.max(longest, run); } else run = 0; });
   body.append(pfTiles([[pc + '%', 'Attendance', pc < 75 ? 'bad' : 'ok'], [x.held - x.absDates.length, 'Present', '', `of ${x.held} classes`], [x.absDates.length, 'Absent', x.absDates.length ? 'bad' : ''], [x.streak || longest, x.streak ? 'Absent now (in a row)' : 'Longest absence', x.streak >= 3 ? 'bad' : '', 'classes']]));
+  { const dn = el('div', null, 'pfDonutRow'); dn.append(attDonut(pc, 110), el('div', `${x.held - x.absDates.length} present · ${x.absDates.length} absent\nout of ${x.held} classes`, 'pfDonutTx')); body.append(dn); }
   if (x.streak >= 3) body.append(el('div', `⚠️ Absent in the last ${x.streak} classes in a row. Please call the parent.`, 'pfWarn'));
   // month calendar
   const mos = months.map(m => m.m); if (!pfMon || !mos.includes(pfMon)) pfMon = mos[mos.length - 1];
@@ -232,7 +233,7 @@ function pfAttendance(s, body){
   if (x.absDates.length){ const c = pfCard(`Absent dates (${x.absDates.length})`), w = el('div', null, 'pfDays'); x.absDates.slice().reverse().forEach(dt => w.append(el('span', new Date(dt + 'T00:00').toLocaleDateString('en-IN', {day:'numeric', month:'short', weekday:'short'})))); c.append(w); body.append(c); }
   const bar = el('div', null, 'bar'), txt = absenceText(s, x);
   if (phoneOf(s)) bar.append(pfBtn('Send report to parent (WhatsApp)', 'main', () => pfSend(s, 'wa', txt, 'Attendance report')));
-  bar.append(pfBtn('Share', '', () => shareText(txt))); body.append(bar);
+  bar.append(pfBtn('🖼 Send as picture', phoneOf(s) ? '' : 'main', () => attShare(s)), pfBtn('Share as text', '', () => shareText(txt))); body.append(bar);
 }
 
 /* ---------- 5. Fees ---------- */

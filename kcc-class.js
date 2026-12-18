@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “class” — Students, sessions, fees, marks, attendance, planner
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v69. */
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
 /* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */
@@ -541,7 +541,8 @@ function renderFees(){
         ph.append(r); });
       it.append(ph); }
     if (fcOpen === s.id){ const ph = el('div', null, 'phist'); s.pays.slice().sort((x, y) => y.at.localeCompare(x.at)).forEach(p => { const r = el('div'); r.append(el('span', `${showDate(p.at)} · ${rs(p.amt)} · ${p.mode}${instLabel(s, p) ? ' · for ' + instLabel(s, p) : ''}${p.note ? ' · ' + p.note : ''} · ${p.no}`, 'grow'));
-      const pr = el('button', 'Receipt', 'small'); pr.onclick = () => printReceipt(s, p); const wa = el('button', 'Send', 'small'); wa.onclick = () => window.open(waUrl(phoneOf(s), receiptText(s, p, feeState(s))), '_blank'); r.append(pr, wa);
+      const pic = el('button', '🖼 Picture', 'small main'); pic.onclick = () => frShare('fee', s, () => feePicture(s, p), receiptText(s, p, feeState(s)));
+      const pr = el('button', 'Receipt', 'small'); pr.onclick = () => printReceipt(s, p); const wa = el('button', 'Send text', 'small'); wa.onclick = () => window.open(waUrl(phoneOf(s), receiptText(s, p, feeState(s))), '_blank'); r.append(pic, pr, wa);
       if (!viewArch){ const ed = el('button', 'Edit', 'small'); ed.onclick = () => openPay(s, p); r.append(ed); }
       if (!viewArch){ const dl = el('button', 'Delete', 'small'); dl.onclick = () => { if (!UI.sure(dl, 'Tap again')) return; s.pays = s.pays.filter(x => x.id !== p.id); saveStudents(); renderFees(); }; r.append(dl); }
       ph.append(r); }); it.append(ph); }
@@ -600,10 +601,11 @@ $('pySave').onclick = () => {
   if (inst != null) p.inst = inst;
   s.pays = (s.pays || []).concat(p); delete s.remind; saveStudents(); $('pyBox').classList.add('hide');
   const st = feeState(s); fcOpen = null; renderFees();
-  UI.toast(`${rs(amt)} received from ${s.name} · receipt ${p.no}`, {act:['Send receipt', () => window.open(waUrl(phoneOf(s), receiptText(s, p, st)), '_blank')]});
+  UI.toast(`${rs(amt)} received from ${s.name} · receipt ${p.no}`, {act:['Send receipt picture', () => frShare('fee', s, () => feePicture(s, p), receiptText(s, p, st))]});
   const box = $('fcStatus'); box.textContent = `${rs(amt)} saved for ${s.name}${instLabel(s, p) ? ' (' + instLabel(s, p) + ')' : ''}. Receipt ${p.no}. `;
-  const wa = el('button', 'Send receipt on WhatsApp', 'small main'); wa.onclick = () => window.open(waUrl(phoneOf(s), receiptText(s, p, st)), '_blank');
-  const pr = el('button', 'Print / PDF receipt', 'small'); pr.onclick = () => printReceipt(s, p); box.append(wa, document.createTextNode(' '), pr);
+  const pic = el('button', '🖼 Send receipt picture', 'small main'); pic.onclick = () => frShare('fee', s, () => feePicture(s, p), receiptText(s, p, st));
+  const wa = el('button', 'Send as text', 'small'); wa.onclick = () => window.open(waUrl(phoneOf(s), receiptText(s, p, st)), '_blank');
+  const pr = el('button', 'Print / PDF receipt', 'small'); pr.onclick = () => printReceipt(s, p); box.append(pic, document.createTextNode(' '), wa, document.createTextNode(' '), pr);
   box.scrollIntoView({behavior:'smooth', block:'center'});
 };
 /* reminders to all pending */
@@ -613,7 +615,8 @@ $('fcRemind').onclick = () => {
   rows.forEach(({s, st}) => { const it = el('div', null, 'item'); it.append(el('b', `${s.roll ? s.roll + '. ' : ''}${s.name} · ${rs(st.pending)}`), el('div', `${st.over.map(x => x.label).join(', ')}${phoneOf(s) ? '' : ' · no phone number saved'}${s.remind === ymd() ? ' · sent today ✓' : ''}`, 'tag'));
     const b = el('div', null, 'b'), w = el('button', 'WhatsApp', 'small main'), sm = el('button', 'SMS', 'small');
     const done = () => { it.querySelector('.tag').textContent = `${st.over.map(x => x.label).join(', ')} · sent today ✓`; it.style.opacity = .6; };
-    w.onclick = () => { sendRemind(s, 'wa'); done(); }; sm.onclick = () => { sendRemind(s, 'sms'); done(); }; b.append(w, sm); it.append(b); if (s.remind === ymd()) it.style.opacity = .6; box.append(it); });
+    const pc = el('button', '🖼 Picture', 'small'); pc.onclick = () => { frShare('rem', s, () => remindPicture(s), remindText(s, st)); s.remind = ymd(); saveStudents(); done(); };
+    w.onclick = () => { sendRemind(s, 'wa'); done(); }; sm.onclick = () => { sendRemind(s, 'sms'); done(); }; b.append(pc, w, sm); it.append(b); if (s.remind === ymd()) it.style.opacity = .6; box.append(it); });
   $('frBox').scrollIntoView({behavior:'smooth', block:'start'});
 };
 $('frClose').onclick = () => { $('frBox').classList.add('hide'); renderFees(); };
@@ -639,7 +642,8 @@ function renderAbsent(list, rec){
     const b = el('div', null, 'b'), mark = () => { const r = plan.att[attKey()]; if (!r) return; r.sent = [...new Set((r.sent || []).concat(s.id))]; savePlan(); renderAtt(); };
     const w = el('button', 'WhatsApp', 'small main'); w.onclick = () => { window.open(waUrl(ph, absentText(s, date)), '_blank'); mark(); };
     const sm = el('button', 'SMS', 'small'); sm.onclick = () => { window.open(`sms:${ph}?body=${encodeURIComponent(absentText(s, date))}`, '_blank'); mark(); };
-    b.append(w, sm); it.append(b); box.append(it);
+    const pc = el('button', '🖼 Picture', 'small'); pc.onclick = () => { frShare('abs', s, () => absentPicture(s, date), absentText(s, date)); mark(); };
+    b.append(pc, w, sm); it.append(b); box.append(it);
   });
 }
 /* ---------- NOTICE BOARD: kept in site/notices (students read it after login; no new rules needed) ---------- */
@@ -952,22 +956,37 @@ function attMonth(cls, bt, month){
   const list = students.filter(s => s.cls === cls && (!bt || s.batch === bt) && !s.left).sort(byRoll);
   return {dates, rows:list.map(s => { let held = 0, abs = 0; days.forEach(k => { const b = k.split('|')[1]; if (b && s.batch !== b) return; held++; if (plan.att[k].ab.includes(s.id)) abs++; }); return {s, held, abs, p:held ? Math.round((held - abs) / held * 100) : null}; })};
 }
+let atAll = false, atLow = false;   // whole session instead of one month; lowest attendance first
 function renderAttMonth(){
-  const t = $('atTable'); t.textContent = ''; const {dates, rows} = attMonth($('atCls').value, $('atBatch').value, $('atMonth').value);
-  const hr = el('tr'); ['Roll', 'Name', 'Days', 'Absent', '%'].forEach(h => hr.append(el('th', h))); t.append(hr);
-  if (!dates.length){ const tr = el('tr'), td = el('td', 'No attendance marked in this month.'); td.colSpan = 5; tr.append(td); t.append(tr); return; }
-  rows.forEach(x => { const tr = el('tr'); tr.append(el('td', x.s.roll || ''), el('td', x.s.name), el('td', String(x.held)), el('td', String(x.abs)), el('td', x.p == null ? '' : x.p + '%')); if (x.p != null && x.p < 75) tr.className = 'low'; t.append(tr); });
+  const t = $('atTable'); t.textContent = ''; const cls = $('atCls').value, bt = $('atBatch').value, mo = atAll ? '' : $('atMonth').value;
+  for (const b of $('atRange').children) b.classList.toggle('on', (b.dataset.v === 'all') === atAll); $('atMonthBox').classList.toggle('hide', atAll); $('atLow').checked = atLow;
+  const {dates, rows} = attMonth(cls, bt, mo);
+  const hr = el('tr'); ['Roll', 'Name · absent on', 'Days', 'Absent', '%'].forEach(h => hr.append(el('th', h))); t.append(hr);
+  if (!dates.length){ const tr = el('tr'), td = el('td', atAll ? 'No attendance marked yet.' : 'No attendance marked in this month.'); td.colSpan = 5; tr.append(td); t.append(tr); return; }
+  const list = atLow ? rows.slice().sort((a, b) => (a.p ?? 101) - (b.p ?? 101)) : rows;
+  list.forEach(x => {
+    const ab = absenceInfo(x.s).absDates.filter(d => !mo || d.startsWith(mo));
+    const tx = ab.length ? (mo ? ab.map(d => +d.slice(8)).join(', ') : ab.map(d => new Date(d + 'T00:00').toLocaleDateString('en-IN', {day:'numeric', month:'short'})).join(', ')) : '—';
+    const tr = el('tr', null, 'atRowTap'); tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.setAttribute('aria-label', `${x.s.name}: show absent dates`);
+    const nm = el('td', null, 'atName'); nm.append(el('b', x.s.name), el('small', ab.length ? tx : 'Never absent', ab.length ? 'atDates' : 'atNone'));
+    tr.append(el('td', x.s.roll || ''), nm, el('td', String(x.held)), el('td', String(x.abs)), el('td', x.p == null ? '' : x.p + '%'));
+    if (x.p != null && x.p < 75) tr.classList.add('low');
+    tr.onclick = () => openAbsence(x.s); tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openAbsence(x.s); } };
+    t.append(tr);
+  });
 }
+$('atRange').onclick = e => { const b = e.target.closest('button'); if (!b) return; atAll = b.dataset.v === 'all'; renderAttMonth(); };
+$('atLow').onchange = () => { atLow = $('atLow').checked; renderAttMonth(); };
 $('atCsv').onclick = () => {
-  const cls = $('atCls').value, bt = $('atBatch').value, m = $('atMonth').value, {dates, rows} = attMonth(cls, bt, m);
+  const cls = $('atCls').value, bt = $('atBatch').value, m = atAll ? '' : $('atMonth').value, {dates, rows} = attMonth(cls, bt, m);
   const lines = [['Roll', 'Name', ...dates.map(d => d.slice(8) + '/' + d.slice(5, 7)), 'Present', 'Absent', '%'].join(',')];
   rows.forEach(x => { const cells = dates.map(d => { const k = Object.keys(plan.att).find(k => k.endsWith('|' + d) && k.startsWith(cls + '|') && (!k.split('|')[1] || k.split('|')[1] === x.s.batch)); return k ? (plan.att[k].ab.includes(x.s.id) ? 'A' : 'P') : ''; }); lines.push([x.s.roll || '', '"' + x.s.name + '"', ...cells, x.held - x.abs, x.abs, x.p ?? ''].join(',')); });
-  saveFile(new Blob(['﻿' + lines.join('\r\n')], {type:'text/csv'}), `Attendance-Class-${cls}${bt ? '-' + bt : ''}-${m}.csv`);
+  saveFile(new Blob(['﻿' + lines.join('\r\n')], {type:'text/csv'}), `Attendance-Class-${cls}${bt ? '-' + bt : ''}-${m || 'session'}.csv`);
 };
 $('atPdf').onclick = () => {
-  const cls = $('atCls').value, bt = $('atBatch').value, m = $('atMonth').value, {dates, rows} = attMonth(cls, bt, m);
+  const cls = $('atCls').value, bt = $('atBatch').value, m = atAll ? '' : $('atMonth').value, {dates, rows} = attMonth(cls, bt, m);
   const head = `<div class="rc-head">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>`;
-  printReport(`${head}<h1>Attendance · Class ${escH(cls)}${bt ? ' · ' + escH(bt) : ''} · ${new Date(m + '-01T00:00').toLocaleDateString('en-IN', {month:'long', year:'numeric'})}</h1><table class="rc-t"><tr><th>Roll</th><th>Name</th><th>Classes held</th><th>Absent</th><th>Attendance</th></tr>${rows.map(x => `<tr${x.p != null && x.p < 75 ? ' class="low"' : ''}><td>${escH(x.s.roll || '')}</td><td style="text-align:left">${escH(x.s.name)}</td><td>${x.held}</td><td>${x.abs}</td><td>${x.p ?? '—'}${x.p != null ? '%' : ''}</td></tr>`).join('')}</table><p style="font-size:9pt;color:#555">Below 75% shown in red. ${dates.length} days marked.</p>`, `Attendance-${escH(cls)}-${m}`);
+  printReport(`${head}<h1>Attendance · Class ${escH(cls)}${bt ? ' · ' + escH(bt) : ''} · ${m ? new Date(m + '-01T00:00').toLocaleDateString('en-IN', {month:'long', year:'numeric'}) : 'Whole session' + (S.session ? ' ' + escH(S.session) : '')}</h1><table class="rc-t"><tr><th>Roll</th><th>Name</th><th>Classes held</th><th>Absent</th><th>Attendance</th><th>Absent on</th></tr>${rows.map(x => { const ab = absenceInfo(x.s).absDates.filter(d => !m || d.startsWith(m)), dt = ab.length ? (m ? ab.map(d => +d.slice(8)).join(', ') : ab.map(d => new Date(d + 'T00:00').toLocaleDateString('en-IN', {day:'numeric', month:'short'})).join(', ')) : '—'; return `<tr${x.p != null && x.p < 75 ? ' class="low"' : ''}><td>${escH(x.s.roll || '')}</td><td style="text-align:left">${escH(x.s.name)}</td><td>${x.held}</td><td>${x.abs}</td><td>${x.p ?? '—'}${x.p != null ? '%' : ''}</td><td style="text-align:left;font-size:8.5pt">${escH(dt)}</td></tr>`; }).join('')}</table><p style="font-size:9pt;color:#555">Below 75% shown in red. ${dates.length} days marked.</p>`, `Attendance-${escH(cls)}-${m || 'session'}`);
 };
 function attOf(s){ let held = 0, abs = 0; Object.keys(plan.att).forEach(k => { const [c, b] = k.split('|'); if (c !== s.cls || (b && b !== s.batch)) return; held++; if (plan.att[k].ab.includes(s.id)) abs++; }); return held ? {held, abs, p:Math.round((held - abs) / held * 100)} : null; }
 /* --- one tap: on which dates a student was absent, and which tests were missed --- */
@@ -983,6 +1002,157 @@ function absenceInfo(s){
   tests.forEach(r => { const m = r.marks[s.id]; if (m && m.ab) missed.push(r); else if (m && calcTotal(m, r) != null) given.push(r); else if (!joined || (r.date || 0) >= joined - 864e5) notEntered.push(r); });
   return {held:days.length, absDates, streak, missed, notEntered, given, testsHeld:missed.length + given.length};
 }
+/* --- v66: attendance at a glance – donut, month calendars with red absent dates, and a picture to send to parents --- */
+function attDays(s){ const m = {}; Object.keys(plan.att).forEach(k => { const [c, b, d] = k.split('|'); if (c !== s.cls || (b && b !== s.batch)) return; m[d] = (plan.att[k].ab || []).includes(s.id) ? 'a' : 'p'; }); return m; }
+function attDonut(pc, size){   // round chart: green = present, red = absent, % in the middle
+  const d = el('div', null, 'attDonut'); d.style.setProperty('--p', pc == null ? 0 : pc); d.style.setProperty('--sz', (size || 92) + 'px');
+  d.setAttribute('role', 'img'); d.setAttribute('aria-label', pc == null ? 'No attendance yet' : `Attendance ${pc}%`);
+  d.append(el('b', pc == null ? '–' : pc + '%')); return d;
+}
+function attCalendars(s, x){   // one small calendar per month (newest first); absent days in red, present in green
+  const days = attDays(s), mos = [...new Set(Object.keys(days).map(d => d.slice(0, 7)))].sort().reverse(), wrap = el('div', null, 'attCals');
+  mos.forEach(mo => {
+    const ab = Object.keys(days).filter(d => d.startsWith(mo) && days[d] === 'a').length, held = Object.keys(days).filter(d => d.startsWith(mo)).length;
+    const c = el('div', null, 'attCal'); c.append(el('div', `${monName(mo)} · absent ${ab} of ${held}`, 'attCalHd' + (ab ? ' bad' : '')));
+    const g = el('div', null, 'pfCal'); ['M','T','W','T','F','S','S'].forEach(w => g.append(el('span', w, 'w')));
+    const [yy, mm] = mo.split('-').map(Number), first = (new Date(yy, mm - 1, 1).getDay() + 6) % 7, dim = new Date(yy, mm, 0).getDate();
+    for (let k = 0; k < first; k++) g.append(el('span'));
+    for (let k = 1; k <= dim; k++){ const v = days[`${mo}-${String(k).padStart(2, '0')}`]; const sp = el('span', String(k), v || ''); if (v === 'a') sp.title = 'Absent'; g.append(sp); }
+    c.append(g); wrap.append(c);
+  });
+  return wrap;
+}
+// picture of the attendance report (for WhatsApp to parents): name, %, round chart, absent dates month by month, tests missed
+/* --- v69: Canva design frames (Krishna Coaching Centre) – fee receipt, attendance report, fee reminder, absent notice.
+   The frame is the picture made in Canva (frame-*.png, 1080 × 1350). The app writes each student's details inside its gold border.
+   If a frame file is missing, a plain navy-and-gold header is drawn instead. --- */
+const FRAME_FILE = {fee:'frame-fee.png', att:'frame-att.png', rem:'frame-rem.png', abs:'frame-abs.png'}, FRAME_TITLE = {fee:'FEE RECEIPT', att:'ATTENDANCE REPORT', rem:'FEE REMINDER', abs:'ABSENT NOTICE'};
+const FR = {L:90, R:990, T:280, B:1115, W:1080, H:1350, F:'Poppins,"Segoe UI",Roboto,Arial,sans-serif', NAV:'#142B49', GOLD:'#D6A83E', RED:'#d7263d', GRN:'#2e9e4f', GREY:'#5f5f5f', LINE:'#e8e0cd'};
+const frameImgs = {};
+async function frameCanvas(kind){
+  const c = document.createElement('canvas'); c.width = FR.W; c.height = FR.H; const g = c.getContext('2d');
+  try { await Promise.race([document.fonts && document.fonts.load(`700 40px Poppins`), new Promise(ok => setTimeout(ok, 1500))]); } catch(e) {}
+  if (!(kind in frameImgs)) frameImgs[kind] = await loadImg(FRAME_FILE[kind] + '?v=' + KCCAPP.v);
+  const im = frameImgs[kind];
+  if (im){ g.drawImage(im, 0, 0, FR.W, FR.H); return {c, g}; }
+  // fallback: simple frame drawn by the app
+  g.fillStyle = '#fffdf7'; g.fillRect(0, 0, FR.W, FR.H); g.fillStyle = FR.NAV; g.fillRect(0, 0, FR.W, 205); g.fillStyle = FR.GOLD; g.fillRect(0, 205, FR.W, 6);
+  let lx = 50; if (S.logo){ const lg = await loadImg(S.logo.data); if (lg){ const sc = Math.min(140 / lg.width, 140 / lg.height); g.drawImage(lg, 45, 32, lg.width * sc, lg.height * sc); lx = 210; } }
+  g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = `700 44px ${FR.F}`; g.fillText(S.inst || '', lx, 80, 560); g.fillStyle = FR.GOLD; g.font = `500 22px ${FR.F}`; g.fillText([S.line2, S.phone].filter(Boolean).join(' · '), lx, 128, 560);
+  g.fillStyle = FR.GOLD; g.beginPath(); g.roundRect(800, 78, 240, 62, 31); g.fill(); g.fillStyle = FR.NAV; g.font = `700 ${FRAME_TITLE[kind].length > 12 ? 19 : 24}px ${FR.F}`; g.textAlign = 'center'; g.fillText(FRAME_TITLE[kind], 920, 110); g.textAlign = 'left';
+  g.strokeStyle = FR.GOLD; g.lineWidth = 2; g.strokeRect(40, 245, 1000, 900); g.fillStyle = '#f4f1e7'; g.fillRect(0, 1190, FR.W, 160); g.fillStyle = FR.GOLD; g.fillRect(0, 1188, FR.W, 4);
+  g.fillStyle = FR.NAV; g.font = `italic 500 32px ${FR.F}`; g.fillText(S.slogan || '', 80, 1265, 640); if (S.phone){ g.fillStyle = FR.GOLD; g.font = `700 34px ${FR.F}`; g.textAlign = 'right'; g.fillText(S.phone, 1000, 1265); g.textAlign = 'left'; }
+  return {c, g};
+}
+// small drawing helpers inside the frame
+function frT(g, t, x, y, sz, wt, col, opt = {}){ g.font = `${wt} ${sz}px ${FR.F}`; g.fillStyle = col; g.textAlign = opt.align || 'left'; g.textBaseline = 'alphabetic'; let s = sz; const mw = opt.max; while (mw && g.measureText(t).width > mw && s > 14){ s -= 2; g.font = `${wt} ${s}px ${FR.F}`; } g.fillText(t, x, y); g.textAlign = 'left'; }
+function frStamp(g, txt, col, x, y){ g.save(); g.translate(x, y); g.rotate(-0.2); g.globalAlpha = 0.88; g.font = `700 ${txt.length > 6 ? 46 : 66}px ${FR.F}`; const w = g.measureText(txt).width + 50, h = txt.length > 6 ? 84 : 108;
+  g.strokeStyle = col; g.lineWidth = 8; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 16); g.stroke(); g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 4); g.restore(); }
+function frRows(g, rows, y, gap = 62){ rows.forEach(([k, v, col]) => { frT(g, k, FR.L, y, 30, 500, FR.GREY); frT(g, v, 440, y, 30, 700, col || FR.NAV, {max:FR.R - 440}); y += gap; g.fillStyle = FR.LINE; g.fillRect(FR.L, y - 40, FR.R - FR.L, 2); }); return y; }
+function frWho(g, s, label){ frT(g, label, FR.L, FR.T + 28, 26, 500, FR.GREY); frT(g, s.name, FR.L, FR.T + 88, 52, 700, FR.NAV, {max:560}); frT(g, [`Class ${s.cls}`, s.roll ? 'Roll ' + s.roll : '', s.batch || ''].filter(Boolean).join('  ·  '), FR.L, FR.T + 132, 28, 500, FR.GREY, {max:560}); }
+const frName = (kind, s) => `${({fee:'Fee-receipt', att:'Attendance', rem:'Fee-reminder', abs:'Absent-notice'})[kind]}-${String(s.name).replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-')}`;
+// 1. fee receipt
+async function feePicture(s, p){
+  const st = feeState(s), {c, g} = await frameCanvas('fee'); frWho(g, s, 'Received from');
+  frT(g, 'Receipt No.', FR.R, FR.T + 28, 24, 500, FR.GREY, {align:'right'}); frT(g, p.no.split('/').pop(), FR.R, FR.T + 76, 40, 700, FR.NAV, {align:'right'}); frT(g, fullDate(p.at), FR.R, FR.T + 120, 28, 500, FR.GREY, {align:'right'});
+  g.fillStyle = 'rgba(238,247,240,.96)'; g.strokeStyle = FR.GRN; g.lineWidth = 3; g.beginPath(); g.roundRect(FR.L - 15, FR.T + 180, FR.R - FR.L + 30, 200, 26); g.fill(); g.stroke();
+  frT(g, 'Amount received', FR.L + 20, FR.T + 228, 28, 500, FR.GREY); frT(g, rs(p.amt), FR.L + 20, FR.T + 318, 84, 700, FR.GRN); frT(g, `Rupees ${inWords(p.amt)} only  ·  ${p.mode}`, FR.L + 20, FR.T + 358, 26, 500, FR.NAV, {max:FR.R - FR.L - 40});
+  const rows = []; if (instLabel(s, p)) rows.push(['For', instLabel(s, p)]); rows.push(['Paid this session', st.plan ? `${rs(st.paid)} of ${rs(st.total)}` : rs(st.paid)]);
+  if (st.plan) rows.push(['Balance', rs(st.balance), st.balance > 0 ? FR.RED : FR.GRN]); if (st.next && st.balance > 0) rows.push(['Next due', `${st.next.label ? st.next.label + ' · ' : ''}${showDate(st.next.due)}`]); if (p.note) rows.push(['Ref.', p.note]);
+  frRows(g, rows, FR.T + 450);
+  frStamp(g, st.pending > 0 ? 'PART PAID' : 'PAID', st.pending > 0 ? '#c25e00' : FR.GRN, 840, 1010);
+  frT(g, 'Thank you!', FR.L, 1045, 34, 700, FR.NAV); if (S.teacher) frT(g, S.teacher, FR.L, 1088, 28, 500, FR.GREY, {max:500});
+  return c;
+}
+// 2. fee reminder
+async function remindPicture(s){
+  const st = feeState(s), {c, g} = await frameCanvas('rem'); frWho(g, s, 'Dear Parent of');
+  frT(g, fullDate(ymd()), FR.R, FR.T + 28, 26, 500, FR.GREY, {align:'right'});
+  g.fillStyle = 'rgba(253,233,235,.96)'; g.strokeStyle = FR.RED; g.lineWidth = 3; g.beginPath(); g.roundRect(FR.L - 15, FR.T + 180, FR.R - FR.L + 30, 200, 26); g.fill(); g.stroke();
+  frT(g, 'Fee pending', FR.L + 20, FR.T + 228, 28, 500, FR.GREY); frT(g, rs(st.pending), FR.L + 20, FR.T + 318, 84, 700, FR.RED); frT(g, `Rupees ${inWords(st.pending)} only`, FR.L + 20, FR.T + 358, 26, 500, FR.NAV, {max:FR.R - FR.L - 40});
+  const rows = st.over.slice(0, 4).map(x => [x.label, `${rs(x.rest)} · due ${showDate(x.due)}`, FR.RED]); if (st.over.length > 4) rows.push(['…', `${st.over.length - 4} more`]);
+  rows.push(['Paid so far', rs(st.paid), FR.GRN]);
+  const y = frRows(g, rows, FR.T + 450);
+  frT(g, 'Kindly pay at the earliest. 🙏', FR.L, Math.min(y + 20, 1010), 32, 700, FR.NAV); frT(g, 'If already paid, please ignore this message.', FR.L, Math.min(y + 66, 1056), 26, 500, FR.GREY);
+  if (S.teacher) frT(g, '– ' + S.teacher, FR.L, 1100, 28, 500, FR.GREY, {max:500});
+  return c;
+}
+// 3. absent notice (one day)
+async function absentPicture(s, date){
+  const x = absenceInfo(s), pc = x.held ? Math.round((x.held - x.absDates.length) / x.held * 100) : null, {c, g} = await frameCanvas('abs'); frWho(g, s, 'Dear Parent of');
+  g.fillStyle = 'rgba(253,233,235,.96)'; g.strokeStyle = FR.RED; g.lineWidth = 3; g.beginPath(); g.roundRect(FR.L - 15, FR.T + 180, FR.R - FR.L + 30, 220, 26); g.fill(); g.stroke();
+  frT(g, date === ymd() ? 'was absent today' : 'was absent on', FR.L + 20, FR.T + 230, 30, 500, FR.GREY);
+  frT(g, new Date(date + 'T00:00').toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'}), FR.L + 20, FR.T + 310, 54, 700, FR.RED, {max:FR.R - FR.L - 40});
+  frT(g, 'from class', FR.L + 20, FR.T + 365, 28, 500, FR.NAV);
+  const mo = date.slice(0, 7), inMo = x.absDates.filter(d => d.startsWith(mo)).length;
+  const rows = [[`Absent in ${monName(mo)}`, `${inMo} day${inMo === 1 ? '' : 's'}`, inMo > 2 ? FR.RED : FR.NAV]]; if (pc != null) rows.push(['Attendance so far', `${pc}%  (${x.held - x.absDates.length} of ${x.held} classes)`, pc < 75 ? FR.RED : FR.GRN]);
+  const y = frRows(g, rows, FR.T + 480);
+  frT(g, 'Kindly make sure of regular attendance.', FR.L, y + 20, 30, 700, FR.NAV, {max:FR.R - FR.L}); frT(g, 'If there was a reason, please let us know.', FR.L, y + 64, 26, 500, FR.GREY);
+  if (S.teacher) frT(g, '– ' + S.teacher, FR.L, 1100, 28, 500, FR.GREY, {max:500});
+  return c;
+}
+// 4. attendance report on the frame (whole session): % ring, totals, absent dates month by month
+async function attFramePicture(s){
+  const x = absenceInfo(s), pc = x.held ? Math.round((x.held - x.absDates.length) / x.held * 100) : null, {c, g} = await frameCanvas('att'); frWho(g, s, 'Attendance report of');
+  const cx = FR.R - 95, cy = FR.T + 90, R0 = 78; g.lineWidth = 26; g.strokeStyle = '#f3c9cf'; g.beginPath(); g.arc(cx, cy, R0, 0, 7); g.stroke();
+  if (pc != null){ g.strokeStyle = FR.GRN; g.beginPath(); g.arc(cx, cy, R0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pc / 100); g.stroke(); }
+  frT(g, pc == null ? '–' : pc + '%', cx, cy + 14, 40, 700, pc != null && pc < 75 ? FR.RED : FR.NAV, {align:'center'});
+  const tile = (tx, v, t, col) => { g.fillStyle = 'rgba(244,246,250,.95)'; g.beginPath(); g.roundRect(tx, FR.T + 200, 280, 110, 18); g.fill(); frT(g, String(v), tx + 22, FR.T + 252, 42, 700, col); frT(g, t, tx + 22, FR.T + 292, 23, 500, FR.GREY); };
+  tile(FR.L - 10, x.held - x.absDates.length, `Present of ${x.held}`, FR.GRN); tile(FR.L + 300, x.absDates.length, 'Days absent', x.absDates.length ? FR.RED : FR.NAV); tile(FR.L + 610, x.missed.length, 'Tests missed', x.missed.length ? FR.RED : FR.NAV);
+  let y = FR.T + 380;
+  if (!x.held){ frT(g, 'No attendance marked yet.', FR.L, y, 30, 500, FR.GREY); return c; }
+  if (!x.absDates.length){ frT(g, 'Present in every class 👍', FR.L, y, 34, 700, FR.GRN); return c; }
+  frT(g, 'Absent on', FR.L, y, 32, 700, FR.NAV); y += 26;
+  const by = {}; x.absDates.forEach(d => (by[d.slice(0, 7)] = by[d.slice(0, 7)] || []).push(d)); const mos = Object.keys(by).sort();
+  // shrink chips until everything fits above the bottom (newest months kept if it still does not fit)
+  const layout = (sz, list) => { let yy = y, rows = []; g.font = `600 ${sz}px ${FR.F}`; list.forEach(mo => { let xx = FR.L + 190, line = yy + 12; by[mo].forEach(d => { const t = new Date(d + 'T00:00').toLocaleDateString('en-IN', {day:'numeric', weekday:'short'}), w = g.measureText(t).width + sz; if (xx + w > FR.R){ xx = FR.L + 190; line += sz + 22; } rows.push({mo, t, x:xx, y:line, w}); xx += w + 10; }); yy = line + sz + 30; }); return {rows, end:yy}; };
+  let sz = 28, list = mos, L0 = layout(sz, list); while (L0.end > 1090 && sz > 18){ sz -= 2; L0 = layout(sz, list); } while (L0.end > 1090 && list.length > 1){ list = list.slice(1); L0 = layout(sz, list); }
+  let lastMo = null; L0.rows.forEach(r => { if (r.mo !== lastMo){ lastMo = r.mo; frT(g, `${monName(r.mo)} (${by[r.mo].length})`, FR.L, r.y + sz * 0.95, sz - 2, 700, FR.NAV, {max:180}); }
+    g.fillStyle = '#fde3e6'; g.beginPath(); g.roundRect(r.x, r.y, r.w, sz + 16, 10); g.fill(); frT(g, r.t, r.x + sz / 2, r.y + sz + 2, sz, 600, FR.RED); });
+  if (list.length < mos.length) frT(g, `+ ${mos.length - list.length} earlier month(s) – ask for full report`, FR.L, 1100, 22, 500, FR.GREY);
+  return c;
+}
+const frShare = async (kind, s, make, text) => { try { const c = await make(); await shareCanvas(c, frName(kind, s), text || ''); } catch(e) { Err.log(e, 'Could not make the picture.'); } };
+async function attPicture(s){ return attFramePicture(s); }
+async function attPictureOld(s){
+  const x = absenceInfo(s), pc = x.held ? Math.round((x.held - x.absDates.length) / x.held * 100) : null;
+  const by = {}; x.absDates.forEach(d => (by[d.slice(0, 7)] = by[d.slice(0, 7)] || []).push(d));
+  const mos = Object.keys(by).sort(), W = 1080, F = '"Segoe UI",Roboto,Arial,sans-serif', NAV = '#142B49', GOLD = '#D6A83E', RED = '#d7263d', GRN = '#2e9e4f';
+  const meas = document.createElement('canvas').getContext('2d'); meas.font = `600 30px ${F}`;
+  const chipRows = mos.map(mo => { let rows = 1, xx = 260; by[mo].forEach(d => { const t = new Date(d + 'T00:00').toLocaleDateString('en-IN', {day:'numeric', weekday:'short'}), w = meas.measureText(t).width + 34; if (xx + w > W - 50){ rows++; xx = 260; } xx += w + 12; }); return rows; });
+  const H = 470 + (mos.length ? 70 + chipRows.reduce((t, r) => t + r * 58 + 18, 0) : 90) + (x.missed.length ? 80 + Math.min(x.missed.length, 8) * 46 : 0) + 90;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = NAV; g.fillRect(0, 0, W, 150); g.fillStyle = GOLD; g.fillRect(0, 150, W, 8);
+  let lx = 50; if (S.logo){ const im = await loadImg(S.logo.data); if (im){ const sc = Math.min(110 / im.width, 110 / im.height); g.fillStyle = '#fff'; g.beginPath(); g.arc(105, 75, 62, 0, 7); g.fill(); g.drawImage(im, 105 - im.width * sc / 2, 75 - im.height * sc / 2, im.width * sc, im.height * sc); lx = 190; } }
+  g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = `800 44px ${F}`; g.fillText(S.inst || 'Attendance report', lx, 58, W - lx - 40);
+  g.fillStyle = GOLD; g.font = `600 28px ${F}`; g.fillText('Attendance report' + (S.session ? ' · ' + S.session : ''), lx, 108, W - lx - 40);
+  g.fillStyle = NAV; g.font = `800 42px ${F}`; g.fillText(s.name, 50, 215, 640); g.font = `500 28px ${F}`; g.fillStyle = '#555';
+  g.fillText(`Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}${s.roll ? ' · Roll ' + s.roll : ''}`, 50, 262, 640);
+  // donut
+  const cx = W - 170, cy = 300, R0 = 115; g.lineWidth = 42; g.strokeStyle = '#f3c9cf'; g.beginPath(); g.arc(cx, cy, R0, 0, 7); g.stroke();
+  if (pc != null){ g.strokeStyle = GRN; g.beginPath(); g.arc(cx, cy, R0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pc / 100); g.stroke(); }
+  g.fillStyle = pc != null && pc < 75 ? RED : NAV; g.textAlign = 'center'; g.font = `800 54px ${F}`; g.fillText(pc == null ? '–' : pc + '%', cx, cy - 6); g.font = `600 22px ${F}`; g.fillStyle = '#666'; g.fillText('present', cx, cy + 38); g.textAlign = 'left';
+  const tile = (tx, v, t, col) => { g.fillStyle = '#f4f6fa'; g.beginPath(); g.roundRect(tx, 300, 190, 120, 18); g.fill(); g.fillStyle = col; g.font = `800 46px ${F}`; g.fillText(String(v), tx + 22, 345); g.fillStyle = '#555'; g.font = `600 24px ${F}`; g.fillText(t, tx + 22, 392); };
+  tile(50, x.held - x.absDates.length, `Present / ${x.held}`, GRN); tile(260, x.absDates.length, 'Days absent', x.absDates.length ? RED : NAV); tile(470, x.missed.length, 'Tests missed', x.missed.length ? RED : NAV);
+  let y = 470;
+  if (!x.held){ g.fillStyle = '#555'; g.font = `600 30px ${F}`; g.fillText('No attendance marked yet.', 50, y + 30); y += 90; }
+  else if (!mos.length){ g.fillStyle = GRN; g.font = `700 32px ${F}`; g.fillText('Present in every class 👍', 50, y + 30); y += 90; }
+  else {
+    g.fillStyle = NAV; g.font = `800 32px ${F}`; g.fillText('Absent on', 50, y + 25); y += 70;
+    mos.forEach((mo, i) => {
+      g.fillStyle = NAV; g.font = `700 28px ${F}`; g.fillText(`${monName(mo)} (${by[mo].length})`, 50, y + 24, 200);
+      let xx = 260, yy = y; g.font = `600 30px ${F}`;
+      by[mo].forEach(d => { const t = new Date(d + 'T00:00').toLocaleDateString('en-IN', {day:'numeric', weekday:'short'}), w = g.measureText(t).width + 34; if (xx + w > W - 50){ xx = 260; yy += 58; }
+        g.fillStyle = '#fde3e6'; g.beginPath(); g.roundRect(xx, yy, w, 48, 12); g.fill(); g.fillStyle = RED; g.fillText(t, xx + 17, yy + 25); xx += w + 12; });
+      y += chipRows[i] * 58 + 18;
+    });
+  }
+  if (x.missed.length){ g.fillStyle = NAV; g.font = `800 32px ${F}`; g.fillText('Tests missed', 50, y + 30); y += 80; g.font = `500 27px ${F}`;
+    x.missed.slice(-8).reverse().forEach(r => { g.fillStyle = '#333'; g.fillText('• ' + r.name, 60, y, 700); g.fillStyle = '#777'; g.textAlign = 'right'; g.fillText(abTestDate(r), W - 50, y); g.textAlign = 'left'; y += 46; }); }
+  g.fillStyle = GOLD; g.fillRect(0, H - 70, W, 70); g.fillStyle = NAV; g.font = `700 26px ${F}`; g.fillText((S.teacher ? S.teacher + '  ·  ' : '') + new Date().toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}), 50, H - 35, W - 100);
+  return c;
+}
+const attShare = async s => { try { const c = await attPicture(s); await shareCanvas(c, `Attendance-${s.name.replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-')}`, absenceText(s, absenceInfo(s))); } catch(e) { Err.log(e, 'Could not make the picture.'); } };
 const abTestDate = r => r.dateText || (r.date ? new Date(r.date).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) : '');
 function absenceText(s, x){
   const L = [`*${S.inst || 'Attendance report'}*`, `Student: ${s.name}${s.roll ? ' (Roll ' + s.roll + ')' : ''} · Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}`, ''];
@@ -999,7 +1169,7 @@ function openAbsence(s){
   box.append(el('div', `Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}${viewArch ? ' · old session' : ''}`, 'hint'));
   const pc = x.held ? Math.round((x.held - x.absDates.length) / x.held * 100) : null, tiles = el('div', null, 'abTiles');
   [[pc == null ? '–' : pc + '%', 'Attendance'], [String(x.absDates.length), 'Days absent'], [String(x.missed.length), 'Tests missed']].forEach(([v, t]) => { const d = el('div'); d.append(el('b', v), document.createTextNode(t)); tiles.append(d); });
-  box.append(tiles);
+  { const top = el('div', null, 'abTop'); top.append(attDonut(pc, 96), tiles); box.append(top); }
   if (x.streak >= 3) box.append(el('div', `⚠️ Absent in the last ${x.streak} classes in a row. Please call the parent.`, 'abWarn'));
   if (pc != null && pc < 75) box.append(el('div', '⚠️ Attendance is below 75%.', 'abWarn'));
   box.append(el('h3', `Absent dates (${x.absDates.length} of ${x.held} classes)`));
@@ -1007,6 +1177,7 @@ function openAbsence(s){
   else if (!x.absDates.length) box.append(el('p', 'Present in every class. 👍', 'hint'));
   else { const by = {}; x.absDates.slice().reverse().forEach(d => { const mo = d.slice(0, 7); (by[mo] = by[mo] || []).push(d); });
     Object.keys(by).forEach(mo => { box.append(el('div', new Date(mo + '-01T00:00').toLocaleDateString('en-IN', {month:'long', year:'numeric'}) + ` · ${by[mo].length} day${by[mo].length > 1 ? 's' : ''}`, 'abMo')); const ch = el('div', null, 'abDays'); by[mo].slice().reverse().forEach(d => ch.append(el('span', new Date(d + 'T00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric'})))); box.append(ch); }); }
+  if (x.held){ const d = el('details', null, 'abCalBox'); d.append(el('summary', '📅 Month calendars (red = absent)'), attCalendars(s, x)); box.append(d); }
   box.append(el('h3', `Tests missed (${x.missed.length} of ${x.testsHeld})`));
   if (!x.missed.length) box.append(el('p', x.testsHeld ? 'Gave every test. 👍' : 'No tests yet.', 'hint'));
   x.missed.slice().reverse().forEach(r => { const row = el('div', null, 'abRow'); row.append(el('span', r.name), el('b', abTestDate(r))); box.append(row); });
@@ -1015,7 +1186,9 @@ function openAbsence(s){
   const bar = el('div', null, 'bar'); bar.style.marginTop = '14px';
   const ph = phoneOf(s), txt = absenceText(s, x);
   if (ph){ const wa = el('button', 'Send to parent (WhatsApp)', 'main'); wa.onclick = () => window.open(waUrl(ph, txt), '_blank'); bar.append(wa); }
-  const sh = el('button', ph ? 'Share' : 'Share (WhatsApp)', ph ? '' : 'main'); sh.onclick = () => shareText(txt); bar.append(sh);
+  const pic = el('button', '🖼 Send as picture', ph ? '' : 'main'); pic.onclick = () => attShare(s); bar.append(pic);
+  const sh = el('button', 'Share as text'); sh.onclick = () => shareText(txt); bar.append(sh);
+  if (typeof openProfile === 'function' && !viewArch){ const pf = el('button', '👤 Full profile'); pf.onclick = () => { closeAbsence(); openProfile(s, 'at'); }; bar.append(pf); }
   box.append(bar);
   $('abBox').classList.remove('hide'); document.body.style.overflow = 'hidden';
 }

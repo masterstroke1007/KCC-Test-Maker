@@ -958,3 +958,15 @@ body.ts1{zoom:1.12}body.ts2{zoom:1.25}
 .lvkey{font-weight:600;font-size:12px;margin-left:6px;white-space:normal}.lvkey span{margin-right:6px;white-space:nowrap}
 .seg.wrapseg button{flex:1 1 30%}
 @media(prefers-color-scheme:dark){.qiss-b,.bd.qb-bad{background:#4a3410;color:#ffcf7a}.qiss-a,.bd.qb-ans{background:#4c1720;color:#ff9aa8}.pv-iss{background:#2b2312;border-color:#6b5222}.qissline{color:#ffcf7a}.qissline.a{color:#ff9aa8}}
+/* v66: attendance donut, month calendars, tappable report rows */
+.attDonut{--p:0;--sz:92px;width:var(--sz);height:var(--sz);flex:none;border-radius:50%;background:conic-gradient(var(--ok,#2e9e4f) calc(var(--p)*1%),var(--bad-soft,#f8d3d8) 0);display:grid;place-items:center;position:relative}
+.attDonut::before{content:"";position:absolute;inset:16%;border-radius:50%;background:var(--panel,#fff)}
+.attDonut b{position:relative;font:800 19px var(--font-head,sans-serif);color:var(--ink)}
+#abBox .abTop{display:flex;gap:10px;align-items:center}#abBox .abTop .abTiles{flex:1;margin:6px 0}
+#abBox .abCalBox{margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;padding:6px 10px}#abBox .abCalBox>summary{cursor:pointer;font-weight:700;min-height:34px;display:flex;align-items:center}
+.attCals{display:grid;gap:10px;margin:6px 0}.attCal{border-top:1px solid var(--line);padding-top:6px}
+.attCalHd{font-weight:700;font-size:14px;margin-bottom:4px}.attCalHd.bad{color:var(--bad)}
+#atTable tr.atRowTap{cursor:pointer}#atTable tr.atRowTap:active td,#atTable tr.atRowTap:hover td{background:var(--sel,#f3ead2)}
+#atTable td.atName{text-align:left;min-width:150px}#atTable td.atName b{display:block;text-decoration:underline dotted;text-underline-offset:3px}
+#atTable td.atName small{display:block;font-size:12px;line-height:1.35;margin-top:2px}#atTable .atDates{color:var(--bad)}#atTable .atNone{color:var(--ok)}
+.pfDonutRow{display:flex;align-items:center;gap:14px;margin:8px 0}.pfDonutTx{white-space:pre-line;font-weight:600;color:var(--ink-2)}
