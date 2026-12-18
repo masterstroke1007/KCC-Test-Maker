@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “class” — Students, sessions, fees, marks, attendance, planner
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v55. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v57. */
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
 /* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */
@@ -211,6 +211,22 @@ $('mtOpen').onclick = () => {
   saveResults(); $('mtStatus').textContent = ''; mtStu = 0; renderSheet(); fillTestSelect(); $('mtTest').value = 'r:' + curRes.id; $('mtSheet').scrollIntoView({behavior:'smooth'});
 };
 const sheetStudents = r => students.filter(s => s.cls === r.cls && (!r.batch || s.batch === r.batch) && (!s.left || r.marks[s.id])).sort(byRoll);
+// students of the same class who are NOT on this test's sheet, and why: shown above the sheet with a one-tap fix
+function sheetMissing(r){
+  const out = {batch:{}, nB:0, left:0};
+  students.forEach(s => { if (s.cls !== r.cls) return; if (s.left && !r.marks[s.id]){ out.left++; return; } if (r.batch && s.batch !== r.batch){ const k = s.batch || '(no batch)'; out.batch[k] = (out.batch[k] || 0) + 1; out.nB++; } });
+  return out;
+}
+function sheetNote(r, after){
+  const m = sheetMissing(r); if (!m.nB && !m.left) return null;
+  const d = el('div', null, 'warnBox mt8'), parts = [];
+  if (m.nB) parts.push(`${m.nB} Class ${r.cls} student${m.nB > 1 ? 's are' : ' is'} not shown because this test is only for batch “${r.batch}” (${Object.entries(m.batch).map(([k, n]) => `${k}: ${n}`).join(', ')}).`);
+  if (m.left) parts.push(`${m.left} student${m.left > 1 ? 's' : ''} marked as left ${m.left > 1 ? 'are' : 'is'} not shown.`);
+  d.append(el('p', parts.join(' '), 'm0'));
+  if (m.nB && !viewArch){ const b = el('button', `Show all Class ${r.cls} students (make this test for all batches)`, 'small main mt6'); b.type = 'button';
+    b.onclick = () => { const old = r.batch; r.batch = ''; saveResults(); after(); UI.toast(`Test now for all Class ${r.cls} batches`, {undo:() => { r.batch = old; saveResults(); after(); }}); }; d.append(b); }
+  return d;
+}
 function calcTotal(m, r){ if (r.mode === 'qw' && m.q){ const v = m.q.filter(x => x != null && x !== ''); return v.length ? v.reduce((t, x) => t + (+x || 0), 0) : null; } return m.total; }
 function renderSheet(){
   const r = curRes; if (!r) return; $('mtSheet').classList.remove('hide');
@@ -221,6 +237,7 @@ function renderSheet(){
   for (const b of $('mtMode').children) b.classList.toggle('on', b.dataset.v === r.mode);
   $('mtHint').textContent = r.mode === 'qw' ? 'Type the marks for each question. Totals, chapter and topic analysis are worked out for you. Marks are saved as you type.' : 'Type each student’s total. Tick AB for absent. Marks are saved as you type.' + (r.qs.length ? ' Use Question-wise to get chapter and topic analysis.' : '');
   const box = $('mtBody'); box.textContent = ''; const list = sheetStudents(r);
+  { const n = sheetNote(r, () => { renderSheet(); mtSaved(); }); if (n) box.append(n); }
   if (r.mode !== 'qw'){
     const t = el('table', null, 'ov mt'); const hr = el('tr'); hr.append(el('th', 'Roll'), el('th', 'Name'), el('th', 'Marks'), el('th', 'AB')); t.append(hr);
     list.forEach(s => {
@@ -286,6 +303,7 @@ function fillResSelect(id){
 function renderResult(){
   const r = fillResSelect('rsTest'), t = $('rsTable'), tl = $('rsTiles'); t.textContent = ''; tl.textContent = '';
   if (!r){ const tr = el('tr'); tr.append(el('td', 'Enter marks first (Enter marks tab).')); t.append(tr); return; }
+  { const old = $('rsMiss'); if (old) old.remove(); const n = sheetNote(r, renderResult); if (n){ n.id = 'rsMiss'; t.parentElement.before(n); } }
   const {rows, sat} = resRows(r), avg = sat.length ? sat.reduce((a, x) => a + x.t, 0) / sat.length : 0, pass = sat.filter(x => x.p >= 33).length;
   [[`${sat.length}/${rows.length}`, 'Appeared'], [sat.length ? `${Math.round(avg * 10) / 10}` : '—', `Average (${pct(avg, r.max)}%)`], [sat.length ? sat[0].t : '—', sat.length ? 'Highest · ' + sat.filter(x => x.t === sat[0].t).map(x => x.s.name).join(', ') : 'Highest'], [sat.length ? sat[sat.length - 1].t : '—', 'Lowest'], [sat.length ? `${Math.round(pass / sat.length * 100)}%` : '—', `Passed (33%+): ${pass}`]]
     .forEach(([a, b]) => { const d = el('div', null, 'tile'); d.append(el('b', String(a)), el('span', b)); tl.append(d); });

@@ -168,7 +168,7 @@ def main():
     ap.add_argument('--to'); ap.add_argument('--check', action='store_true'); ap.add_argument('--test', action='store_true', help='(default now) run the browser test + logic tests'); ap.add_argument('--no-test', action='store_true')
     ap.add_argument('--baseline', action='store_true'); ap.add_argument('--fix-csp', action='store_true'); ap.add_argument('--zip')
     a = ap.parse_args()
-    if a.fix_csp:
+    if a.fix_csp or not a.check:   # a real release always rewrites the hashes; --check only reports
         for f in CSP_FILES:
             if ex(f): e = csp_fix(f); print(e or f'✓ {f}: security hashes up to date')
     err, warn, info = check()

@@ -863,3 +863,21 @@ body.ts1{zoom:1.12}body.ts2{zoom:1.25}
   #dProf .picon{width:auto;flex-direction:column;gap:2px;min-height:52px!important}
   #dProf .picon small{font-size:12px}
 }
+/* a yellow note box (e.g. students not shown on a marks sheet) */
+.warnBox{background:var(--warn-soft);color:var(--gold-ink);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:14px}
+.warnBox .m0{margin:0}
+/* marks from photos / OMR (v59) */
+.scBox{border:2px solid var(--gold);border-radius:14px;padding:10px 12px;background:var(--panel)}
+.scBox h3{margin:0 0 6px;font:700 15px var(--font-head);color:var(--brand-ink)}
+.scRows{display:flex;flex-direction:column;gap:8px}
+.scRow{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}
+.scRow.bad{border-color:var(--gold)}.scRow.dup{border-color:var(--bad);background:var(--bad-soft)}.scRow.skipped{opacity:.45}
+.scThumb{width:64px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;flex:none}
+.scMid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.scMid select{width:100%}
+.scRight{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:76px}.scRight input{width:100%;text-align:center;font-weight:700}
+.omrKey{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;margin-top:6px}
+.omrK{display:flex;align-items:center;gap:4px}.omrK b{width:26px;text-align:right;font-size:13px}
+.omrK button{min-width:30px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel);font:700 13px var(--font-body)}
+.omrK button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.omrK button.key{box-shadow:0 0 0 2px var(--ok)}
+.omrKey.small .omrK button{min-width:28px}
+.scMid .pfPill{white-space:normal;align-self:flex-start}

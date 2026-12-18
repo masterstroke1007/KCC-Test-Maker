@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- security: scripts may run only from this site, the exact inline scripts below (hashes kept by tools/release.py), Firebase (gstatic), the PDF/QR/OCR libraries and Google login -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-N3946/zt1MIc+y4vzsJC2CA4t2s/+0pulB69Wslivsw=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-i/3Z/4RH6vC7A+nMN+eFjYCzyVKRsc+F8pb8sQRDmBc=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KCC Teacher Pro</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="kcc.css?v=v56">
+<link rel="stylesheet" href="kcc.css?v=v60">
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
 <body>
@@ -306,6 +306,9 @@
     <div id="pbOnBox" class="hide">
       <div class="row" id="pbTimeRow"><div><label for="pbMins">Time (minutes)</label><input type="number" id="pbMins" min="1" max="300" value="20"></div><div><label for="pbRes">Score to students</label><select id="pbRes"><option value="instant">Right after they submit</option><option value="later">After I release answers</option></select></div></div>
       <p class="hint hide" id="pbPracHint">Practice: no timer. Students see right and wrong answers after each try and can try again as many times as they like. Their first try comes to you in “Get results”.</p>
+      <label for="pbWho">Who can take it</label>
+      <select id="pbWho"><option value="pin">Only my students – login with PIN</option><option value="guest">Anyone with the link – no PIN (open test)</option></select>
+      <p class="hint hide" id="pbWhoHint">Open test: the student opens the link, types name, class and school, and starts. One try per phone. Results come as a separate ranked list (not in class results). Use it for practice or outside students — for real marks keep the PIN test, because names cannot be checked.</p>
       <p class="hint">MCQs are checked automatically.</p><details class="more"><summary>More</summary><p class="hint">Other questions show on the phone for students to write in their copy; add those marks later in Class → Enter marks. Each student can submit only once, after logging in with their PIN.</p></details>
     </div></div>
     <div id="pbAnsBox"><label for="pbAns">Answer key &amp; solutions</label>
@@ -557,6 +560,7 @@ Level: Hard</pre>
         <div class="row"><div><label for="spCls">Class</label><select id="spCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div><div><label for="spBatch">Batch (optional)</label><input type="text" id="spBatch" list="batchList" placeholder="All batches"></div></div>
         <label for="spNote">Note for students (optional)</label><input type="text" id="spNote" placeholder="e.g. Solve by Monday">
         <label for="spFile">File (PDF up to 8 MB, or a photo)</label><input type="file" id="spFile" accept="application/pdf,.pdf,image/*">
+        <div id="spSize" class="hide mt6"></div>
         <button class="main full mt8" id="spUpGo">Publish this file</button>
       </details>
       <p class="status" id="spStatus" aria-live="polite"></p><div class="bar hide" id="spDone"></div>
@@ -1036,28 +1040,29 @@ Level: Hard</pre>
 <datalist id="chapList"></datalist><datalist id="tpList"></datalist><datalist id="stpList"></datalist>
 <div id="printRoot"></div>
 
-<script>window.KCCAPP = {v:"v56", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "office", "dash", "profile", "ux", "menu", "start"]};</script>
-<script src="kcc-core.js?v=v56"></script>
-<script src="kcc-math.js?v=v56"></script>
-<script src="kcc-booklet.js?v=v56"></script>
-<script src="kcc-storage.js?v=v56"></script>
-<script src="kcc-nav.js?v=v56"></script>
-<script src="kcc-make.js?v=v56"></script>
-<script src="kcc-bank.js?v=v56"></script>
-<script src="kcc-setup.js?v=v56"></script>
-<script src="kcc-output.js?v=v56"></script>
-<script src="kcc-class.js?v=v56"></script>
-<script src="kcc-lock.js?v=v56"></script>
-<script src="kcc-backup.js?v=v56"></script>
-<script src="kcc-levels.js?v=v56"></script>
-<script src="kcc-portal.js?v=v56"></script>
-<script src="kcc-tools.js?v=v56"></script>
-<script src="kcc-office.js?v=v56"></script>
-<script src="kcc-dash.js?v=v56"></script>
-<script src="kcc-profile.js?v=v56"></script>
-<script src="kcc-ux.js?v=v56"></script>
-<script src="kcc-menu.js?v=v56"></script>
-<script src="kcc-start.js?v=v56"></script>
+<script>window.KCCAPP = {v:"v60", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "start"]};</script>
+<script src="kcc-core.js?v=v60"></script>
+<script src="kcc-math.js?v=v60"></script>
+<script src="kcc-booklet.js?v=v60"></script>
+<script src="kcc-storage.js?v=v60"></script>
+<script src="kcc-nav.js?v=v60"></script>
+<script src="kcc-make.js?v=v60"></script>
+<script src="kcc-bank.js?v=v60"></script>
+<script src="kcc-setup.js?v=v60"></script>
+<script src="kcc-output.js?v=v60"></script>
+<script src="kcc-class.js?v=v60"></script>
+<script src="kcc-lock.js?v=v60"></script>
+<script src="kcc-backup.js?v=v60"></script>
+<script src="kcc-levels.js?v=v60"></script>
+<script src="kcc-portal.js?v=v60"></script>
+<script src="kcc-tools.js?v=v60"></script>
+<script src="kcc-scan.js?v=v60"></script>
+<script src="kcc-office.js?v=v60"></script>
+<script src="kcc-dash.js?v=v60"></script>
+<script src="kcc-profile.js?v=v60"></script>
+<script src="kcc-ux.js?v=v60"></script>
+<script src="kcc-menu.js?v=v60"></script>
+<script src="kcc-start.js?v=v60"></script>
 <script>
 // Start-up check: every module file must have loaded, from the same update. If one is missing, old or broken, say so plainly.
 (function(){

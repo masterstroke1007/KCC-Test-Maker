@@ -90,5 +90,23 @@
   T('Merge: first sync on a phone keeps everything from both', () => { const r = merge3(C, null, [A], [B], false); eq(r.out.map(x => x.id).sort(), ['a', 'b']); });
   T('Merge: nothing changed → nothing to save', () => { const r = merge3(C, H(base), base, base, false); ok(!r.changed); eq(r.conf.length, 0); eq(r.out.length, 2); });
 
+  /* ---------- Marks from photos / OMR ---------- */
+  const SL = [{id:'a', name:'Riya Sharma', roll:'12'}, {id:'b', name:'Aman Verma', roll:'7'}, {id:'c', name:'Riya Singh', roll:''}];
+  T('Photo marks: roll number finds the student (007 = 7)', () => { eq(scMatch(SL, '007', '').s.id, 'b'); eq(scMatch(SL, '12', 'someone else').by, 'roll'); });
+  T('Photo marks: name is used when roll is missing', () => { eq(scMatch(SL, '', 'Aman V.').s.id, 'b'); eq(scMatch(SL, '', 'riya singh').s.id, 'c'); });
+  T('Photo marks: two students with the same first name → asks, does not guess', () => { const m = scMatch(SL, '', 'Riya'); eq(m.s, null); eq(m.multi.map(s => s.id).sort(), ['a', 'c']); });
+  T('Photo marks: full name picks the right one of two', () => { eq(scMatch(SL, '', 'Riya Sharma').s.id, 'a'); });
+  T('Photo marks: the same roll no. for two students → asks', () => { const m = scMatch([{id:'x', name:'A', roll:'5'}, {id:'y', name:'B', roll:'5'}], '5', ''); eq(m.s, null); eq(m.multi.length, 2); });
+  T('Photo marks: an unknown name is not guessed', () => { eq(scMatch(SL, '', 'Mohit Kumar').s, null); eq(scMatch(SL, '', '').s, null); });
+  T('OMR: perspective map puts the 4 corners exactly', () => {
+    const dst = [[100, 80], [900, 120], [60, 1300], [950, 1250]], m = omrHomog(OMR.corner, dst);
+    OMR.corner.forEach(([x, y], i) => { const [u, v] = m(x, y); ok(Math.abs(u - dst[i][0]) < 1e-6 && Math.abs(v - dst[i][1]) < 1e-6, 'corner ' + i); });
+  });
+  T('OMR: score with marks per right answer and minus marking', () => {
+    const o = {key:[0, 1, 2, 3, null], mk:2, neg:0.5}; eq(omrScore(o, [0, 1, 0, null, 2]), {right:2, wrong:1, marks:3.5});
+    eq(omrScore({key:[0, 0], mk:1, neg:5}, [1, 1]).marks, 0, 'never below 0');
+  });
+  T('OMR: two circles filled = no marks and no minus', () => { eq(omrScore({key:[0, 1], mk:1, neg:1}, ['multi', 1]), {right:1, wrong:0, marks:1}); });
+
   return out;
 })()

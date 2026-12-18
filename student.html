@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- security: scripts may run only from this site, the exact inline scripts below (hashes kept by tools/release.py), Firebase (gstatic), the PDF/QR/OCR libraries and Google login -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-XbSplm1Nomaao/TpivhSsbD0LhLFvjUhVW2npFBUS44=' https://www.gstatic.com https://apis.google.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-POui5cMTo2z71L/jz3u/1kBDTJIiMs6RdwUISvhc2uM=' https://www.gstatic.com https://apis.google.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Student Corner</title>
 <meta name="theme-color" content="#142B49">
@@ -97,6 +97,18 @@ body.viewing main>*:not(#viewer){display:none}
 <header class="top"><div class="brand"><div class="logo" id="logo">KCC</div><div class="bt"><h1 id="inst">Student Corner</h1><div class="sub" id="subl">Tests · Worksheets · Notes</div><div class="who hide" id="who"><span id="whoTxt"></span><button id="logout">Log out</button></div><div class="subs hide" id="subBar"></div></div></div></header>
 <main>
   <div class="card" id="noLink"><h2>Link not complete</h2><p>Please open the full link your teacher sent on WhatsApp.</p></div>
+  <section id="guest" class="hide">
+    <div class="card">
+      <h2 id="gTitle">Online test</h2>
+      <p class="hint" id="gInfo"></p>
+      <p class="hint">No PIN needed. Type your details correctly — your teacher sees these with your marks.</p>
+      <label for="gName">Your full name</label><input id="gName" maxlength="60" autocomplete="name">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="gCls">Class &amp; section</label><input id="gCls" maxlength="20" placeholder="e.g. X-A"></div><div><label for="gRoll">Roll no.</label><input id="gRoll" maxlength="20" inputmode="numeric"></div></div>
+      <label for="gSchool">School / coaching name</label><input id="gSchool" maxlength="80">
+      <button class="main full" id="gGo" style="margin-top:12px">Continue</button>
+      <p class="hint" id="gMsg" aria-live="polite"></p>
+    </div>
+  </section>
   <section id="login" class="hide">
     <div class="card">
       <h2>Log in</h2>
@@ -188,7 +200,7 @@ const msg = (id, t, err) => { $(id).textContent = t; $(id).classList.toggle('err
 function errText(e){ const c = String((e && (e.code || e.message)) || e); if (c === 'dep') return e.why === 'offline' ? 'You are offline. The page will load by itself when the internet is back.' : 'The internet works, but this network blocks a site the page needs (gstatic.com). Try mobile data instead of this Wi-Fi.'; if (!navigator.onLine) return 'You are offline. It will load by itself when the internet is back.'; if (c === 'net' || /timeout|unavailable|network/.test(c)) return 'The internet is very slow or not working. Tap Refresh to try again.'; if (/operation-not-allowed|admin-restricted/.test(c)) return 'Login is not switched on yet. Please tell sir.'; if (/permission/.test(c)) return 'Not allowed. Log out and log in again with your PIN.'; return 'Something went wrong: ' + c; }
 async function gunz(b){ const bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
 const when = t => new Date(t).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
-function show(id){ for (const s of ['noLink','login','home']) $(s).classList.toggle('hide', s !== id); }
+function show(id){ for (const s of ['noLink','login','home','guest']) $(s).classList.toggle('hide', s !== id); }
 
 async function start(){
   if (!cfg) return show('noLink');
@@ -199,6 +211,7 @@ async function start(){
     db = firebase.firestore(); auth = firebase.auth();
     withRetry(() => db.collection('site').doc('info').get(), 20000).then(d => { if (!d.exists) return; const s = d.data(); site = s; if (s.inst){ $('inst').textContent = s.inst; document.title = s.inst + ' – Student Corner'; } $('subl').textContent = [s.teacher, 'Student Corner'].filter(Boolean).join(' · '); const lg = $('logo'); if (safeImg(s.logo)){ lg.textContent = ''; const i = new Image(); i.src = safeImg(s.logo); i.alt = ''; lg.append(i); lg.classList.add('img'); } else lg.textContent = s.brand || 'KCC'; }).catch(() => {});
     await new Promise(ok => { const un = auth.onAuthStateChanged(() => { un(); ok(); }); });
+    if (hp.get('g')) return guestStart(hp.get('g'));
     await loadSubjects();
     if (LS.get('stuLogin')){ LS.del('stuLogin'); msg('lgMsg', 'The app was updated. Please log in once more.'); }
     logins = (LS.get('stuLogins') || []).filter(x => x && x.t && x.k);
@@ -385,13 +398,39 @@ async function submit(x, all, ans, auto){
   if (x.practice && done[x.id]){ const rec = {ans:all.map(q => q.o ? (ans[q.n - 1] ?? null) : null), at:Date.now()}; const pk = LS.get(pracKey(x)) || {tries:1}; pk.tries++; pk.last = rec; LS.set(pracKey(x), pk); LS.del(ansKey(x)); LS.del(startKey(x)); open(x, false); return; }
   if (sending || done[x.id]) return; sending = true; clearInterval(tick);
   msg('vStatus', auto ? 'Time is over. Submitting…' : 'Submitting…');
-  const rec = {pub:x.id, t:me.t, sid:me.sid, name:me.name, roll:me.roll, cls:me.cls, batch:me.batch, ans:all.map(q => q.o ? (ans[q.n - 1] ?? null) : null), at:Date.now(), started:LS.get(startKey(x)) || null, auto:!!auto};
+  const rec = {pub:x.id, t:me.t, sid:me.sid, name:me.name, roll:me.roll, cls:me.cls, batch:me.batch, ...(me.guest ? {school:me.school, guest:true} : {}), ans:all.map(q => q.o ? (ans[q.n - 1] ?? null) : null), at:Date.now(), started:LS.get(startKey(x)) || null, auto:!!auto};
   for (let t = 0; t < 4; t++){
-    try { await withTO(db.collection('subs').doc(`${x.id}_${me.sid}`).set(rec), 25000); pendingSub = null; done[x.id] = rec; LS.del(ansKey(x)); LS.del(startKey(x)); sending = false; $('timer').classList.add('hide'); renderList(); open(x, false); return; }
-    catch(e) { const c = String(e.code || e); if (/permission/.test(c)){ sending = false; $('timer').classList.add('hide'); return msg('vStatus', 'Could not submit: the test is closed, or it was already submitted. Show this screen to sir.', true); } msg('vStatus', `No internet. Trying again… (${t + 1})`, true); await new Promise(r => setTimeout(r, 4000)); }
+    try { await withTO(db.collection('subs').doc(`${x.id}_${me.sid}`).set(rec), 25000); pendingSub = null; done[x.id] = rec; LS.del(ansKey(x)); LS.del(startKey(x)); sending = false; $('timer').classList.add('hide'); if (!me.guest) renderList(); open(x, false); return; }
+    catch(e) { const c = String(e.code || e); if (/permission/.test(c)){ sending = false; $('timer').classList.add('hide'); return msg('vStatus', me.guest ? 'Could not submit: the test is closed, or this phone has already sent it once.' : 'Could not submit: the test is closed, or it was already submitted. Show this screen to sir.', true); } msg('vStatus', `No internet. Trying again… (${t + 1})`, true); await new Promise(r => setTimeout(r, 4000)); }
   }
   sending = false; pendingSub = [x, all, ans, auto]; msg('vStatus', 'No internet, so the test is not sent yet. Your answers are saved on this phone and will be sent by themselves when the internet is back (keep this page open), or tap Submit again.', true);
 }
+/* ---------- OPEN TEST: a test the teacher made for “anyone with the link” — no PIN; name, class, school typed by the student.
+   One try per phone: the answer is saved as subs/<test>_g_<this phone's login>, and the rules allow it only once. ---------- */
+let guestX = null;
+async function guestStart(id){
+  try {
+    if (!auth.currentUser) await withTO(auth.signInAnonymously(), 25000);
+    const d = await withRetry(() => db.collection('pub').doc(id).get(), 20000);
+    if (!d.exists || !d.data().guest){ show('noLink'); $('noLink').querySelector('h2').textContent = 'Test not found'; $('noLink').querySelector('p').textContent = 'This test was removed, or the link is not complete. Ask your teacher for the link again.'; return; }
+    const x = guestX = {id:d.id, ...d.data()}, sid = 'g_' + auth.currentUser.uid;
+    $('gTitle').textContent = x.title; $('gInfo').textContent = `${x.nq} questions · ${x.marks} marks${x.practice ? ' · practice, no time limit' : ` · ${x.mins} minutes`}`;
+    const saved = LS.get('stuGuest') || {}; ['Name', 'Cls', 'Roll', 'School'].forEach(k => { if (saved[k]) $('g' + k).value = saved[k]; });
+    const sub = await withRetry(() => db.collection('subs').doc(`${x.id}_${sid}`).get(), 20000).catch(() => null);
+    if (sub && sub.exists){ const r = sub.data(); me = guestMe(r.name, r.cls, r.roll, r.school, x, sid); done = {[x.id]:r}; return guestOpen(); }
+    show('guest');
+  } catch(e) { show('guest'); msg('gMsg', errText(e), true); }
+}
+function guestMe(name, cls, roll, school, x, sid){ return {guest:true, t:x.t, sid, name, cls, roll, school, batch:''}; }
+function guestOpen(){ $('who').classList.remove('hide'); $('whoTxt').textContent = `${me.name} · ${me.cls}${me.roll ? ' · Roll ' + me.roll : ''}`; $('logout').classList.add('hide'); show('guest'); $('guest').classList.add('hide'); open(guestX, false); $('back').classList.add('hide'); }
+$('gGo').onclick = () => {
+  const v = k => $('g' + k).value.trim().replace(/\s+/g, ' ');
+  if (v('Name').length < 2) return msg('gMsg', 'Type your full name.', true);
+  if (!v('Cls')) return msg('gMsg', 'Type your class and section.', true);
+  if (!v('School')) return msg('gMsg', 'Type your school or coaching name.', true);
+  LS.set('stuGuest', {Name:v('Name'), Cls:v('Cls'), Roll:v('Roll'), School:v('School')});
+  me = guestMe(v('Name'), v('Cls'), v('Roll'), v('School'), guestX, 'g_' + auth.currentUser.uid); done = {}; guestOpen();
+};
 /* ---------- DOUBT BOX: student sends a doubt (text + photo), sir answers in the app ---------- */
 let dbPhoto = null;
 async function loadDoubts(){
