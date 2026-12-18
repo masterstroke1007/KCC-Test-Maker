@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “bank” — Question bank, maths keyboard, similar questions
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v54. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v62. */
 /* ---------- BANK ---------- */
 // Read a photo, shrink it, and keep whichever of JPEG/PNG is smaller.
 function readImage(file, maxSide, quality){
@@ -321,8 +321,15 @@ function qMatch(q, f, skip){
   if (f.find){ const t = qbTxt(q); if (!f.find.split(/\s+/).every(w => t.includes(w))) return false; }
   return true;
 }
+setTimeout(() => { const run = () => { try { if (bank.length > 300) qbDupIndex(); } catch(e) {} }; if (window.requestIdleCallback) requestIdleCallback(run, {timeout:8000}); else run(); }, 4000);
 /* repeats: same text (and options) in the same class = “Repeat”; same words with only numbers changed = “Similar” */
+// worked out once and kept until the bank changes (it looks at every question, so it is slow on a big bank)
+let qbDupMemo = null;
 function qbDupIndex(){
+  if (qbDupMemo && qbDupMemo.rev === bankRev && qbDupMemo.bank === bank && qbDupMemo.n === bank.length) return qbDupMemo.m;
+  const m = qbDupBuild(); qbDupMemo = {rev:bankRev, bank, n:bank.length, m}; return m;
+}
+function qbDupBuild(){
   const ex = {}, nr = {}, m = new Map(), live = bank.filter(q => q.st !== 'archived');
   const optN = q => (q.options || []).map(o => String(o).toLowerCase().replace(/\d+(?:\.\d+)?/g, '#').replace(/[^a-z#]/g, '')).join('/');
   live.forEach(q => { const a = q.cls + '|' + norm(q.q) + '|' + (q.options || []).map(norm).join('/'); (ex[a] = ex[a] || []).push(q);

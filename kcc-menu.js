@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “menu” — Main menu in 6 groups: sidebar (big screens), bottom bar + drawer (phones), quick actions, reports
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v54. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v61. */
 /* ---------- MAIN MENU: every feature in 6 groups, so a teacher always knows where to look ----------
    Dashboard · Academics · Students · Finance · Management · Tools
    Large screens: a sidebar with all groups. Phones: a bottom bar with the 6 groups (a tap opens that group's few items)
@@ -25,8 +25,10 @@ const MENU = [
   {g:'acad', name:'Academics', ic:'🎓', items:[
     {id:'bank', name:'Question bank', ic:'📚', hint:'Add, import and check questions', page:'bank', go:() => go('bank')},
     {id:'gen', name:'Test generator', ic:'📝', hint:'Make a test, worksheet or booklet', page:'make', go:() => { mkNextStep = 0; go('make'); }},
-    {id:'tests', name:'Tests', ic:'🗂️', hint:'My papers, paper library, online tests', page:'papers', go:() => go('papers')},
-    {id:'results', name:'Results', ic:'🏅', hint:'Marks, ranks, analysis', page:'stud', tab:['res', 'marks', 'ana'], go:() => stud('res')}]},
+    {id:'tests', name:'My papers & tests', ic:'🗂️', hint:'Saved papers, level tests, paper library', page:'papers', go:() => go('papers'), kw:'my paper papers saved test library level'},
+    {id:'portal', name:'Student portal', ic:'🌐', hint:'Publish papers and online tests (with or without PIN), student link, results', page:'papers', sub:'portal', go:() => { go('papers'); jumpTo('spCard'); }, kw:'portal online test publish link open test pin student app pdf'},
+    {id:'results', name:'Results', ic:'🏅', hint:'Marks, ranks, analysis', page:'stud', tab:['res', 'marks', 'ana'], go:() => stud('res')},
+    {id:'marks', name:'Enter marks', ic:'✍️', hint:'Marks sheet; fill it from photos or OMR sheets', page:'stud', tab:['marks'], go:() => stud('marks'), kw:'marks marksheet mark sheet photo omr scan camera ai'}]},
   {g:'stu', name:'Students', ic:'👥', items:[
     {id:'slist', name:'Student list', ic:'👤', hint:'Add, edit, PINs, photos', page:'stud', tab:['list'], go:() => stud('list')},
     {id:'att', name:'Attendance', ic:'✅', hint:'Mark today’s attendance', page:'stud', tab:['att'], go:() => stud('att', () => { $('atDate').value = ymd(); renderAtt(); })},

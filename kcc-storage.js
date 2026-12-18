@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “storage” — Phone storage (IndexedDB), encryption vault, settings, loading all data via Store
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v62. */
 // Bank and cover live in IndexedDB (room for figures); small settings stay in localStorage.
 const RAWDB = (() => {
   let dbp = null;
@@ -100,7 +100,8 @@ if (!Array.isArray(S.headers)){ S.headers = S_HAD && [HEADERS.kcc[0], HEADERS.de
 if (S.setupDone == null) S.setupDone = S_HAD;
 const brandTxt = () => (S.brand || '').trim() || (S.inst || '').split(/\s+/).filter(w => /^[A-Za-z]/.test(w) && !/^(of|the|and|&)$/i.test(w)).map(w => w[0].toUpperCase()).join('').slice(0, 4) || 'TP';
 function saveS(){ fbMark(); if (!store('kccSettings', S)) status('Could not save settings (browser storage is full or blocked).', true); }
-function saveBank(){ return Store.save('bank'); }
+let bankRev = 0;   // goes up on every change to the question bank (lets screens reuse work done earlier)
+function saveBank(){ bankRev++; return Store.save('bank'); }
 async function loadData(){
   await VAULT.wait();   // with App lock on, nothing is read until the PIN opens the data key
   // 1) can the phone's main storage (IndexedDB) be opened at all? Only if it cannot, switch to the small backup storage.

@@ -1,9 +1,9 @@
 {
- "version": "v60",
+ "version": "v62",
  "files": {
-  "index.html": "af8dbdd4d0f54b3a88bcd15666d5d4eac235f8b3fef6f13225661cbeee62e572",
+  "index.html": "a420570092df36bc591d902636d9d71209ff08c60f1b77df046b8f6299966ae3",
   "kcc-backup.js": "5de0c40b4d7798b6d5e20e1b7e8192664c09933272ea7885def3f6e45c53a48b",
-  "kcc-bank.js": "e5e66c2b4b557cc3e5f625eef7f927c4d839c2dc12440d8e52e1e635e89a5b99",
+  "kcc-bank.js": "42b87099bc34d404ba129d7f6e9ddcbe8e2fb4ff5b9d1eebc14a7cfede1607c4",
   "kcc-booklet.js": "73be8af336c2d2c782d4f575a91537f56a705bbcc07cc32ee832e346c42b189f",
   "kcc-class.js": "f24724ede3f8e22dbb30901f08130a81daed9bf0f15d2e2baa161e3b6528c2d7",
   "kcc-core.js": "df7d68b6524d6e77d26ac1c31aaad386f9c1abd8c46a641b59409125c00ef05a",
@@ -12,7 +12,7 @@
   "kcc-lock.js": "cf2d0741e9763662cfbeaa4af84d87cd844f2805e248e684374ab996a8310b64",
   "kcc-make.js": "d475dc7f12c2bba32f7d07845777ec566f77bdef5f3d3becbd07379380b09e86",
   "kcc-math.js": "5d0d2ead5cc7ab44cad048909ae0ada33650d45619369ddac7417c025bc9daa0",
-  "kcc-menu.js": "256af8491b499992cfa614357cba992a8c4882f152a171fd89eb08d64ec6973c",
+  "kcc-menu.js": "f6ccdb9bd7ce323a28fbeafba000656f99faacd4216d83043a6bed19db5b171f",
   "kcc-nav.js": "3f964ffb59b81e7d3ccfed22edfca01edc2e8969fd88ca34bd824508a89ad7bb",
   "kcc-office.js": "286c2a72e0fc89ef4823c7a399be5431330fdc2305027cdbd22e52d5aecdb800",
   "kcc-output.js": "79aede9932d714dba2f2c886cf2ca8b69df2c8755ee837644187697eee58ae3d",
@@ -21,12 +21,12 @@
   "kcc-scan.js": "07d7eb85e156900f46ca553253d12680c6ed00065d497dbee9924274ae6123d9",
   "kcc-setup.js": "d3651b351514d36f413ff342325cd750ad25fcf9b08a3af8c33b3d11e64bf710",
   "kcc-start.js": "e941f13e0ef74b3f3be04d7acaca030ee43524688fdae2deee5418bdeec77c0b",
-  "kcc-storage.js": "00bb316382891a0a8c8e826c733e9cc085a3d52e2abb7cb20cb2243270f23715",
-  "kcc-tools.js": "9ba486296a5042da3ef04bbb0cb644bb509d03cd03da651822ee35c1f7878b74",
+  "kcc-storage.js": "2805e71dd54754687f14449ed17d8265003b9951d1eaf9d4c2f25142787e0afc",
+  "kcc-tools.js": "3f4b135d84f67a1224e9b99cab7d83dcd4dfd01b5af1bc0db1bbb10507905648",
   "kcc-ux.js": "7f5343b00c8217f6681ccdbb39143e614296ace7ccca6c1f1a063f4dae1f47ee",
   "kcc.css": "dd3646a5b80e5d453201039b0d9ea13f9abb6f9d6c13eedfe80a83a0c6ceab47",
   "manifest.webmanifest": "096200b76958fb204ab7826ebb3f2811b8f59147e0f63224e098ac5a09e25b19",
   "student.html": "5c5dec3ce4a2de07e741bf16f4eb8888fd5650c94e6f401efcc038a14d8b21a2",
-  "sw.js": "5856de6769fb377d850b68630c97532b028a00e50b98a70edc8935af8f72079a"
+  "sw.js": "d2244e98a9d76962eea02cd9666f438c2597f2dbfb218a28d282caef9490148c"
  }
 }
