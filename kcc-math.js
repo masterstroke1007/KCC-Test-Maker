@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “math” — LaTeX → MathML / Word equations
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v64. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v73. */
 /* ---------- Maths: type LaTeX between $ signs. Shown as MathML on screen/PDF and as real Word equations (OMML) in .docx ---------- */
 const TeX = (() => {
   const SYM = {times:'×',div:'÷',pm:'±',mp:'∓',cdot:'·',le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',approx:'≈',equiv:'≡',sim:'∼',simeq:'≃',cong:'≅',propto:'∝',parallel:'∥',perp:'⊥',angle:'∠',triangle:'△',circ:'∘',degree:'°',therefore:'∴',because:'∵',in:'∈',notin:'∉',ni:'∋',subset:'⊂',subseteq:'⊆',supset:'⊃',supseteq:'⊇',cup:'∪',cap:'∩',setminus:'∖',to:'→',rightarrow:'→',leftarrow:'←',gets:'←',Rightarrow:'⇒',implies:'⇒',Leftarrow:'⇐',Leftrightarrow:'⇔',iff:'⇔',leftrightarrow:'↔',longrightarrow:'⟶',mapsto:'↦',forall:'∀',exists:'∃',neg:'¬',lnot:'¬',land:'∧',lor:'∨',wedge:'∧',vee:'∨',ast:'∗',star:'⋆',mid:'∣',nmid:'∤',ldots:'…',cdots:'⋯',dots:'…',vdots:'⋮',ddots:'⋱',prime:'′',nabla:'∇',partial:'∂',langle:'⟨',rangle:'⟩',lfloor:'⌊',rfloor:'⌋',lceil:'⌈',rceil:'⌉',gt:'>',lt:'<',colon:':',square:'□',checkmark:'✓',ll:'≪',gg:'≫',uparrow:'↑',downarrow:'↓',bot:'⊥',top:'⊤',oplus:'⊕',otimes:'⊗',bullet:'•','|':'‖','{':'{','}':'}','%':'%','#':'#','&':'&','_':'_',lbrace:'{',rbrace:'}',vert:'|',Vert:'‖'};
@@ -26,7 +26,11 @@ const TeX = (() => {
         else { t.push({c:s[j] || '', p:i}); i = j + 1; }
         continue;
       }
-      if (/\s/.test(c)){ i++; continue; }
+      if (/\s/.test(c)){   // v73: a space between two numbers/letters is kept (e.g. a row matrix typed as [2x 3]); LaTeX would join them into 2x3
+        let j = i; while (j < s.length && /\s/.test(s[j])) j++;
+        const a = t[t.length - 1], b0 = t[t.length - 2], nx = s[j] || '';
+        if (a && (a.n != null || /^[a-zA-Z]$/.test(a.ch || '')) && (/[0-9]/.test(nx) || (/^[a-zA-Z]$/.test(a.ch || '') && /[a-zA-Z]/.test(nx))) && !(b0 && ((b0.c != null && b0.c !== ' ') || b0.ch === '^' || b0.ch === '_'))) t.push({c:' ', p:i});
+        i = j; continue; }
       if (/[0-9.]/.test(c)){ let j = i; while (j < s.length && /[0-9]/.test(s[j])) j++; if (s[j] === '.' && /[0-9]/.test(s[j + 1] || '')){ j++; while (j < s.length && /[0-9]/.test(s[j])) j++; } if (j === i) j++; t.push({n:s.slice(i, j), p:i}); i = j; continue; }
       t.push({ch:c, p:i}); i++;
     }

@@ -197,5 +197,44 @@
     finally { Object.assign(S, JSON.parse(keep)); bank = kb; }
   });
 
+  /* ---------- v73: maths spaces, Paper check one-tap fixes ---------- */
+  T('Maths: a space between numbers/letters is kept ([2x 3]), normal maths unchanged', () => {
+    const txt = t => TeX.mathml(t).replace(/<[^>]+>/g, '');
+    const sp = t => (TeX.mathml(t).match(/<mspace/g) || []).length;
+    eq(sp('[2x 3]'), 1); eq(sp('[1 2 3]'), 2); eq(sp('2 x + 3'), 0); eq(sp('x^2 3'), 0, 'exponent stays'); eq(sp('\\frac 1 2'), 0); eq(txt('\\frac 1 2'), '12');
+    ok(/[\s\u2000-\u200a]/.test(TeX.omml('[2x 3]').replace(/<[^>]+>/g, '')), 'Word keeps the space');
+  });
+  T('Paper check: repeats are replaced by new bank questions in one tap', () => {
+    const keep = {bank, paper, S:JSON.stringify({cls:S.cls, chapters:S.chapters, setMode:S.setMode, pick:S.pick})};
+    try {
+      S.cls = 'X'; S.chapters = []; S.setMode = 'shuffle'; S.pick = 'random';
+      const mk = (i, ch) => ({id:'fx' + i, cls:'X', sec:'A', ch, marks:1, diff:'Medium', q:`Question number ${i} about ${ch}?`, options:['1','2','3','4'], correct:0});
+      bank = [mk(1,'Matrices'), mk(2,'Matrices'), mk(3,'Matrices'), mk(4,'Determinants'), mk(5,'Determinants')];
+      const q1 = clone(bank[0]), dupe = {...clone(bank[0]), id:'pdf9'}, q4 = clone(bank[3]);
+      paper = {sets:[{label:'Set A', sections:[{key:'A', marks:1, qs:[q1, q4, dupe]}]}]};
+      const a = auditPaper(), it = a.R.find(x => /same question twice/.test(x.t)); ok(it && it.fix, 'fix offered');
+      const r = it.fix.run(); eq(r.rep, 1); eq(r.gone, 0);
+      const ids = paper.sets[0].sections[0].qs.map(q => q.id); eq(ids.length, 3); eq(new Set(ids.map(i => bank.find(b => b.id === i) ? i : 'x')).size, 3, 'all different');
+      eq(auditPaper().R.some(x => /same question twice/.test(x.t)), false, 'no repeat left');
+      bank = [mk(1,'Matrices')]; paper = {sets:[{label:'Set A', sections:[{key:'A', marks:1, qs:[clone(bank[0]), {...clone(bank[0]), id:'pdf2'}]}]}]};
+      const r2 = auditPaper().R.find(x => x.fix && /twice/.test(x.t)).fix.run(); eq([r2.rep, r2.gone], [0, 1], 'nothing left in the bank: removed');
+    } finally { bank = keep.bank; paper = keep.paper; Object.assign(S, JSON.parse(keep.S)); }
+  });
+
+  /* ---------- v74: statements on new lines, header spelling, repeats replaced when the paper is made ---------- */
+  T('Statements (i) (ii) (iii) typed in one line go on new lines', () => {
+    eq(listBreak('Which is true? (i) $AB = BA$ (ii) $A+B$ (iii) none (iv) all'), 'Which is true?\n(i) $AB = BA$\n(ii) $A+B$\n(iii) none\n(iv) all');
+    eq(listBreak('Only (i) and (iii)'), 'Only (i) and (iii)', 'options-like text unchanged');
+    eq(listBreak('Q\n(i) a\n(ii) b\n(iii) c'), 'Q\n(i) a\n(ii) b\n(iii) c', 'already on lines');
+    eq(listBreak('If $f(iii)$ and (i) x (ii) y'), 'If $f(iii)$ and (i) x (ii) y', 'needs three, outside formulas');
+  });
+  T('Header spelling: typos found and corrected, right words left alone', () => {
+    const keep = JSON.stringify({slogan:S.slogan, chName:S.chName, topics:S.topics, testName:S.testName, title:S.title});
+    try { S.slogan = 'Before a Better Version of Your Eelf'; S.chName = 'Matrix and Determinats'; S.topics = 'Matrix and Determinats'; S.testName = 'CBSE Board 2026 - M1'; S.title = 'CBSE Board 2026 - M1';
+      const sp = headSpell(); eq(sp.map(x => x.w + '>' + x.fix), ['Eelf>Self', 'Determinats>Determinants']);
+      fixHeadSpell(sp); eq(S.slogan, 'Before a Better Version of Your Self'); eq(S.chName, 'Matrix and Determinants'); eq(S.topics, 'Matrix and Determinants'); eq(headSpell().length, 0);
+    } finally { Object.assign(S, JSON.parse(keep)); }
+  });
+
   return out;
 })()

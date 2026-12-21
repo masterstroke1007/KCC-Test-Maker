@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “make” — Make paper wizard, My papers
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v72. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v74. */
 /* ---------- MAKE ---------- */
 const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } if (t) UI.toast(t, {err}); };   // also shown at the bottom, on every screen
 function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && usable(q) && (!S.chapters.length || S.chapters.includes(q.ch))); }
@@ -600,6 +600,9 @@ $('build').onclick = () => {
     const got = {}; paper.sets[0].sections.forEach(sec => sec.qs.forEach(q => got[q.ch] = (got[q.ch] || 0) + sec.marks));
     info = (autoW ? ' CBSE chapter weightage used (board pattern).' : '') + ' Chapter marks (Set A): ' + chaptersInUse().filter(c => (+S.weights.map[c] || 0) || got[c]).map(c => `${c} ${got[c] || 0}/${+S.weights.map[c] || 0}`).join(', ') + '.';
   }
+  { // v74: a question that is in the paper twice (e.g. a PDF that repeats it) is replaced by another one from the bank at once
+    let rep = 0, gone = 0; auditPaper().R.filter(x => x.fix && /same question twice/.test(x.t)).forEach(x => { const r = x.fix.run(); rep += r.rep; gone += r.gone; });
+    if (rep || gone) info += ` ${rep + gone} repeated question${rep + gone > 1 ? 's were' : ' was'} found: ${rep} replaced with other bank questions${gone ? `, ${gone} removed (no other question left)` : ''}.`; }
   builtSig = buildSig(); mkGoStep(4);
   status((warn.length ? [...new Set(warn)].join(' · ') + '. Add more questions to the bank for a full paper.' : 'Paper ready. Swap any question you don’t like, then download.') + info, warn.length > 0);
 };
@@ -613,6 +616,35 @@ $('build').onclick = () => {
   if (paper && paper.sets && builtSig && !isBook()) status('Questions or sections changed, so the paper was made again.');
   buildPaper();
 };
+/* v73: one-tap fixes from Paper check. Each place {si, k, qi} = set, section, question.
+   The question there is replaced by the closest good question from the bank (same section, chapter and level first; never one
+   already in the paper, never a repeat, never one marked wrong/corrupted). If the bank has none left, the question is removed.
+   With “same questions shuffled” sets, Set A is fixed and the other sets are made again from it. */
+function fixReplace(places){
+  const mirror = S.setMode === 'shuffle' || S.pick === 'choose';
+  if (mirror) places = places.filter(p => p.si === 0);
+  const allQ = () => paper.sets.flatMap(st => st.sections.flatMap(x => x.qs));
+  const tk = q => 't:' + TeX.key(q.q);
+  const taken = new Set(allQ().flatMap(q => [q.id, q.alt && q.alt.id].filter(Boolean))), keys = new Set(allQ().flatMap(q => [qKey(q), tk(q)]));
+  let rep = 0, gone = 0;
+  places.slice().sort((a, b) => b.si - a.si || b.k - a.k || b.qi - a.qi).forEach(p => {
+    const sec = paper.sets[p.si] && paper.sets[p.si].sections[p.k]; if (!sec || !sec.qs[p.qi]) return;
+    const t = sec.qs[p.qi], free = q => !taken.has(q.id) && !keys.has(qKey(q)) && !keys.has(tk(q)) && !qHurt(q) && !!q.ar === !!t.ar && !!q.options === !!t.options;
+    let pool = eligible(sec.key).filter(free);
+    if (!pool.length) pool = bank.filter(q => q.cls === S.cls && q.sec === sec.key && q.st !== 'archived' && q.st !== 'rejected' && (!t.ch || q.ch === t.ch) && free(q));
+    const q = pool.length ? bestMatch(pool, t) : null;
+    if (q){ const c = clone(q); sec.qs[p.qi] = c; taken.add(c.id); keys.add(qKey(c)); keys.add(tk(c)); rep++; }
+    else { sec.qs.splice(p.qi, 1); gone++; }
+  });
+  paper.sets.forEach(st => st.sections.forEach(sec => { sec.qs = sec.qs.filter(q => !q.ar).concat(sec.qs.filter(q => q.ar)); }));
+  if (mirror) for (let i = 1; i < paper.sets.length; i++) paper.sets[i] = shuffledCopy(paper.sets[0], SETS[i]);
+  return {rep, gone};
+}
+function fixArOrder(){ paper.sets.forEach(st => st.sections.forEach(sec => { sec.qs = sec.qs.filter(q => !q.ar).concat(sec.qs.filter(q => q.ar)); })); return {rep:0, gone:0}; }
+function fixChecked(){   // the teacher says “I have read them”: mark the paper's questions checked ✓ in the bank
+  const ids = new Set(paper.sets.flatMap(st => st.sections.flatMap(x => x.qs.map(q => q.id)))); let n = 0;
+  bank.forEach(q => { if (ids.has(q.id) && !q.chk){ q.chk = Date.now(); n++; } }); if (n) saveBank(); return {chk:n};
+}
 function editable(){ return S.setMode === 'different' || cur === 0; }
 function afterEdit(){ $('savedNote').textContent = ''; if (paper) paper.auditAck = false; if (S.setMode === 'shuffle' && cur === 0) for (let i = 1; i < paper.sets.length; i++) paper.sets[i] = shuffledCopy(paper.sets[0], SETS[i]); renderPaper(); }
 function swap(si, qi){
@@ -677,7 +709,16 @@ function steps(q, marks){
   if (!out.some(x => x.m != null) && out.length){ if (S.msAuto === false) out[out.length - 1].m = marks; else autoSteps(out, marks); }
   return out;
 }
-const qText = q => q.alt && q.alt.q ? q.q + '\nOR\n' + q.alt.q : q.q;
+/* v74: statements typed in one line — “… true? (i) … (ii) … (iii) … (iv) …” — are printed one below the other, like the
+   same question typed with Enter. Only when (i), (ii), (iii) come in that order outside formulas, and the text has no new lines there yet. */
+function listBreak(t){
+  t = String(t == null ? '' : t); if (!/\(iii\)/.test(t) || /\n\s*\(ii\)/.test(t)) return t;
+  const parts = t.split(/(\$[^$]*\$)/), labels = [];
+  parts.forEach((p, i) => { if (i % 2) return; const re = /\((i|ii|iii|iv|v|vi)\)/g; let m; while ((m = re.exec(p))) labels.push(m[1]); });
+  if (labels.slice(0, 3).join() !== 'i,ii,iii') return t;
+  return parts.map((p, i) => i % 2 ? p : p.replace(/[ \t]*\((i|ii|iii|iv|v|vi)\)[ \t]*/g, (m, r) => `\n(${r}) `)).join('').replace(/^\n/, '').replace(/\n{2,}/g, '\n');
+}
+const qText = q => q.alt && q.alt.q ? listBreak(q.q) + '\nOR\n' + listBreak(q.alt.q) : listBreak(q.q);
 const withAlt = q => q.alt && q.alt.q ? {...q, q:qText(q)} : q;
 const isOr = l => /^\s*OR\s*$/.test(l);
 const keyAns = q => q.options ? mcqAns(q) : (q.answer || '—') + (q.alt && q.alt.q ? '\nOR: ' + (q.alt.answer || '—') : '');

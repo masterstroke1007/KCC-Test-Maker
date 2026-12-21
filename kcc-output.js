@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “output” — Paper design, Word, PDF, paper check, blueprint, sharing
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v72. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v74. */
 /* ---------- KCC designed style: drawn header, banner, section headings, watermark ---------- */
 const NAVY = '#1b2a5e', YEL = '#f5c518', CREAM = '#fff4cc', FC = '"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TYPE_LONG = {A:'MCQs', B:'Very Short Answer Type', C:'Short Answer Type', D:'Long Answer Type', E:'Case Study / Competency Based'};
@@ -788,34 +788,36 @@ const DROP_DEFAULT = {X:["euclid's division lemma","euclid's division algorithm"
   XII:['mathematical induction','binary operation','rolle','mean value theorem',"lagrange's mean",'elementary operation','elementary transformation','elementary row','tangent and normal','equation of the normal','approximat','limit of a sum','binomial distribution','bernoulli trial','equation of the plane','equation of a plane','coplanar','between two curves','enclosed between the curves']};
 function dropList(cls){ if (S.drop && S.drop[cls] != null) return String(S.drop[cls]).split('\n').map(x => x.trim().toLowerCase()).filter(Boolean); return subjNow() === 'Mathematics' ? (DROP_DEFAULT[cls] || []) : []; }
 function auditPaper(){
-  const R = [], add = (lv, t) => R.push({lv, t}); if (!paper) return {R, bad:0, warn:0};
+  const R = [], add = (lv, t, fix) => R.push(fix ? {lv, t, fix} : {lv, t}); if (!paper) return {R, bad:0, warn:0};
+  const plural = (n, a, b) => n === 1 ? a : b;
   if (paper.booklet){ add('ok', 'Booklet: questions come with their answers.'); return {R, bad:0, warn:0}; }
   const want = Object.keys(TYPES).reduce((t, k) => t + effCount(k) * ((S.secs[k] || {}).marks || 0), 0), wantQ = Object.keys(TYPES).reduce((t, k) => t + effCount(k), 0);
   const multi = paper.sets.length > 1, setName = i => multi ? paper.sets[i].label + ': ' : '';
   const stats = paper.sets.map((st, si) => {
-    let n = 0, marks = 0; const seen = new Map(), ch = {}, df = {Easy:0, Medium:0, Hard:0}, noAns = [], noSol = [], mcqBad = [], mathBad = [], dup = [], flagged = [];
-    st.sections.forEach(sec => sec.qs.forEach(q => { n++; marks += sec.marks; ch[q.ch || '—'] = (ch[q.ch || '—'] || 0) + sec.marks; df[q.diff || 'Medium'] = (df[q.diff || 'Medium'] || 0) + 1;
-      const k = q.id || norm(q.q), k2 = norm(q.q), k3 = 'k:' + qKey(q); if (seen.has(k) || seen.has(k2) || seen.has(k3)) dup.push(`Q${n} = Q${seen.get(k) || seen.get(k2) || seen.get(k3)}`); else { seen.set(k, n); seen.set(k2, n); seen.set(k3, n); }
-      { const bq = bank.find(x => x.id === q.id); if (bq && bq.flag) flagged.push(`Q${n} (${bq.flag === 'ans' ? 'answer marked wrong' : 'marked corrupted'})`);
-        const an = qIssues({...q, flag:null}).ans.filter(x => /answer says/.test(x)); if (an.length) mcqBad.push(`Q${n}: ${an[0]}`); }
-      if (q.options){ if (q.options.length < 4 || q.options.some(o => !String(o || '').trim())) mcqBad.push(`Q${n} has an empty option`); else if (new Set(q.options.map(o => String(o).toLowerCase().replace(/\s+/g, ''))).size < q.options.length) mcqBad.push(`Q${n} has two same options`); if (q.correct == null || q.correct < 0 || q.correct > 3) noAns.push(n); }
+    let n = 0, marks = 0; const seen = new Map(), ch = {}, df = {Easy:0, Medium:0, Hard:0}, noAns = [], noSol = [], mcqBad = [], mathBad = [], dup = [], flagged = [], P = {dup:[], flag:[], mcq:[], math:[]};
+    st.sections.forEach((sec, sk) => sec.qs.forEach((q, qi) => { n++; const here = {si, k:sk, qi}; marks += sec.marks; ch[q.ch || '—'] = (ch[q.ch || '—'] || 0) + sec.marks; df[q.diff || 'Medium'] = (df[q.diff || 'Medium'] || 0) + 1;
+      const k = q.id || norm(q.q), k2 = norm(q.q), k3 = 'k:' + qKey(q); if (seen.has(k) || seen.has(k2) || seen.has(k3)){ dup.push(`Q${n} = Q${seen.get(k) || seen.get(k2) || seen.get(k3)}`); P.dup.push(here); } else { seen.set(k, n); seen.set(k2, n); seen.set(k3, n); }
+      { const bq = bank.find(x => x.id === q.id); if (bq && bq.flag){ flagged.push(`Q${n} (${bq.flag === 'ans' ? 'answer marked wrong' : 'marked corrupted'})`); P.flag.push(here); }
+        const an = qIssues({...q, flag:null}).ans.filter(x => /answer says/.test(x)); if (an.length){ mcqBad.push(`Q${n}: ${an[0]}`); P.mcq.push(here); } }
+      if (q.options){ if (q.options.length < 4 || q.options.some(o => !String(o || '').trim())){ mcqBad.push(`Q${n} has an empty option`); P.mcq.push(here); } else if (new Set(q.options.map(o => String(o).toLowerCase().replace(/\s+/g, ''))).size < q.options.length){ mcqBad.push(`Q${n} has two same options`); P.mcq.push(here); } if (q.correct == null || q.correct < 0 || q.correct > 3) noAns.push(n); }
       else if (!String(q.answer || '').trim()) noAns.push(n);
       if (!String(q.solution || '').trim()) noSol.push(n);
-      const me = [q.q, ...(q.options || []), q.answer, q.solution, q.alt && q.alt.q].flatMap(t => [...mathErrs(t), ...(t ? TeX.broken(t) : [])]); if (me.length) mathBad.push(`Q${n}: ${me[0]}`); }));
-    return {n, marks, ch, df, noAns, noSol, mcqBad, mathBad, dup, flagged, ids:new Set(st.sections.flatMap(sec => sec.qs.map(q => q.id)))};
+      const me = [q.q, ...(q.options || []), q.answer, q.solution, q.alt && q.alt.q].flatMap(t => [...mathErrs(t), ...(t ? TeX.broken(t) : [])]); if (me.length){ mathBad.push(`Q${n}: ${me[0]}`); P.math.push(here); } }));
+    return {n, marks, ch, df, noAns, noSol, mcqBad, mathBad, dup, flagged, P, ids:new Set(st.sections.flatMap(sec => sec.qs.map(q => q.id)))};
   });
   // 1. total marks
   stats.forEach((x, i) => { if (x.marks !== want) add('bad', `${setName(i)}total is ${x.marks} marks (${x.n} questions), but the pattern needs ${want} marks (${wantQ} questions). Add questions to the bank or change the pattern.`); });
   if (stats.every(x => x.marks === want)) add('ok', `Total marks ${want} · ${wantQ} questions${multi ? ' in every set' : ''}.`);
-  { const nu = paper.sets[0].sections.reduce((t, sec) => t + sec.qs.filter(q => { const b = bank.find(x => x.id === q.id); return !(b && b.chk); }).length, 0); if (nu) add('warn', `${nu} question${nu > 1 ? 's are' : ' is'} not marked checked ✓ yet. Read them once before printing.`); else add('ok', 'Every question is checked ✓.'); }
+  { const nu = paper.sets[0].sections.reduce((t, sec) => t + sec.qs.filter(q => { const b = bank.find(x => x.id === q.id); return !(b && b.chk); }).length, 0); if (nu) add('warn', `${nu} question${nu > 1 ? 's are' : ' is'} not marked checked ✓ yet. Read them once before printing.`, {label:'I have read them – mark all checked ✓', run:fixChecked, sure:'Tap again: you have read every question of this paper'}); else add('ok', 'Every question is checked ✓.'); }
   // 2. repeated questions
-  stats.forEach((x, i) => { if (x.dup.length) add('bad', `${setName(i)}same question twice: ${x.dup.join(', ')}. Use Swap on one of them.`); });
+  stats.forEach((x, i) => { if (x.dup.length) add('bad', `${setName(i)}same question twice: ${x.dup.join(', ')}.`, {label:`Replace ${x.dup.length} repeat${x.dup.length > 1 ? 's' : ''} with new questions`, run:() => fixReplace(x.P.dup)}); });
   if (multi && S.setMode === 'different'){ for (let i = 1; i < stats.length; i++){ const same = [...stats[i].ids].filter(id => stats[0].ids.has(id)).length; if (same) add('warn', `${paper.sets[i].label} shares ${same} question${same > 1 ? 's' : ''} with Set A (the bank ran short).`); } }
   // 3. answers, MCQs, formulas
   stats.forEach((x, i) => {
-    if (x.mcqBad.length) add('bad', `${setName(i)}${x.mcqBad.slice(0, 4).join(' · ')}${x.mcqBad.length > 4 ? ' …' : ''}`);
-    if (x.mathBad.length) add('bad', `${setName(i)}formula problem – ${x.mathBad.slice(0, 3).join(' · ')}${x.mathBad.length > 3 ? ` (+${x.mathBad.length - 3} more)` : ''}. Fix it in the Question bank.`);
-    if (x.flagged.length) add('bad', `${setName(i)}you marked these in the bank: ${x.flagged.slice(0, 5).join(', ')}${x.flagged.length > 5 ? ' …' : ''}. Swap them or fix them in the bank.`);
+    const fx = (ps, what) => ps.length ? {label:`Replace ${ps.length} ${what}`, run:() => fixReplace(ps)} : null;
+    if (x.mcqBad.length) add('bad', `${setName(i)}${x.mcqBad.slice(0, 4).join(' · ')}${x.mcqBad.length > 4 ? ' …' : ''}`, fx(x.P.mcq, plural(x.P.mcq.length, 'question', 'questions')));
+    if (x.mathBad.length) add('bad', `${setName(i)}formula problem – ${x.mathBad.slice(0, 3).join(' · ')}${x.mathBad.length > 3 ? ` (+${x.mathBad.length - 3} more)` : ''}. Fix it in the Question bank, or replace ${plural(x.P.math.length, 'it', 'them')}.`, fx(x.P.math, plural(x.P.math.length, 'question', 'questions')));
+    if (x.flagged.length) add('bad', `${setName(i)}you marked these in the bank: ${x.flagged.slice(0, 5).join(', ')}${x.flagged.length > 5 ? ' …' : ''}.`, fx(x.P.flag, plural(x.P.flag.length, 'marked question', 'marked questions')));
     if (x.noAns.length) add('warn', `${setName(i)}no answer for Q${x.noAns.slice(0, 8).join(', Q')}${x.noAns.length > 8 ? ' …' : ''} – the answer key will be blank there.`);
     if (x.noSol.length) add('warn', `${setName(i)}no solution for ${x.noSol.length} question${x.noSol.length > 1 ? 's' : ''} (matters only for the solutions file).`);
   });
@@ -842,7 +844,7 @@ function auditPaper(){
     paper.sets.forEach((st, i) => st.sections.forEach(sec => { const f = sec.qs.map(q => !!q.ar), first = f.indexOf(true); if (first < 0) return; arN += f.filter(Boolean).length;
       if (f.slice(first).some(x => !x)) broken.push(`${setName(i)}Section ${sec.key}`);
       sec.qs.filter(q => q.ar && (!q.options || q.options.length !== 4)).length && broken.push(`${setName(i)}Section ${sec.key} (an A-R question has no 4 codes)`); }));
-    if (broken.length) add('bad', `Assertion–Reason questions are not together: ${[...new Set(broken)].join(', ')}. Make the paper again or Swap.`);
+    if (broken.length) add('bad', `Assertion–Reason questions are not together: ${[...new Set(broken)].join(', ')}.`, {label:'Put them together at the end', run:fixArOrder});
     else if (arN) add(S.arCodes !== false ? 'ok' : 'warn', S.arCodes !== false ? 'Assertion–Reason questions are together at the end of the section, codes printed once.' : 'Assertion–Reason codes are printed under every question. Tick “print the 4 codes once” to save space.'); }
   // 6c. typology and competency (CBSE question-paper design)
   if (S.mode === 'test') paper.sets.slice(0, 1).forEach(st => { const b = bpStats(st); if (!b.tot) return;
@@ -851,7 +853,7 @@ function auditPaper(){
     const tyTxt = ['R','A','E'].filter(k => b.ty[k]).map(k => `${TY_SHORT[k]} ${pc(b.ty[k])}%`).join(' · ');
     if (b.tyNone === b.nq) add('warn', 'Typology is not set for any question. Set it in the bank (Remembering & Understanding / Applying / Analysing) to see the typology balance.');
     else add(b.tyNone ? 'warn' : 'ok', `Typology (by marks): ${tyTxt}${b.tyNone ? ` · ${b.tyNone} question${b.tyNone > 1 ? 's' : ''} (${pc(b.ty['-'])}% marks) without typology` : ''}.`);
-    if (S.cls === 'X' && S.pb){ const wrong = st.sections.flatMap(x => x.qs).filter(q => q.pb && q.pb !== S.pb).length; add(wrong ? 'bad' : 'ok', wrong ? `${wrong} question${wrong > 1 ? 's are' : ' is'} marked for the other paper (${S.pb === 'S' ? 'Basic' : 'Standard'} only). Swap them.` : `Mathematics ${S.pb === 'S' ? 'Standard (041)' : 'Basic (241)'}: no question from the other paper.`); }
+    if (S.cls === 'X' && S.pb){ const wp = st.sections.flatMap((x, k) => x.qs.map((q, qi) => ({q, p:{si:0, k, qi}}))).filter(o => o.q.pb && o.q.pb !== S.pb).map(o => o.p), wrong = wp.length; add(wrong ? 'bad' : 'ok', wrong ? `${wrong} question${wrong > 1 ? 's are' : ' is'} marked for the other paper (${S.pb === 'S' ? 'Basic' : 'Standard'} only). Swap them.` : `Mathematics ${S.pb === 'S' ? 'Standard (041)' : 'Basic (241)'}: no question from the other paper.`, wrong ? {label:`Replace ${wrong} with the right paper's questions`, run:() => fixReplace(wp)} : null); }
   });
   // 6d. case studies: parts add up to the marks, and there is an internal choice
   paper.sets.slice(0, 1).forEach(st => st.sections.filter(x => x.key === 'E').forEach(sec => sec.qs.forEach((q, j) => { const r = caseCheck(q.q, sec.marks); if (r) add('warn', `Case study ${j + 1}: ${r}`); })));
@@ -862,8 +864,10 @@ function auditPaper(){
     else if (est) add('ok', `Estimated writing time: about ${est} minutes.`); }
   // 6f. topics removed from the syllabus
   { const kw = dropList(S.cls); if (kw.length){ const hits = [];
-    paper.sets.forEach((st, i) => st.sections.forEach(sec => sec.qs.forEach((q, j) => { const t = ((q.q || '') + ' ' + (q.tp || '') + ' ' + (q.stp || '') + ' ' + (q.alt && q.alt.q || '')).toLowerCase(), k = kw.find(w => t.includes(w)); if (k) hits.push(`${setName(i)}Section ${sec.key} Q${j + 1} (“${k}”)`); })));
-    if (hits.length) add('warn', `May be from a topic removed from the syllabus: ${hits.slice(0, 6).join(', ')}${hits.length > 6 ? ' …' : ''}. Check, then Swap. (List in Settings → Removed topics.)`); } }
+    const hp = []; paper.sets.forEach((st, i) => st.sections.forEach((sec, sk) => sec.qs.forEach((q, j) => { const t = ((q.q || '') + ' ' + (q.tp || '') + ' ' + (q.stp || '') + ' ' + (q.alt && q.alt.q || '')).toLowerCase(), k = kw.find(w => t.includes(w)); if (k){ hits.push(`${setName(i)}Section ${sec.key} Q${j + 1} (“${k}”)`); hp.push({si:i, k:sk, qi:j}); } })));
+    if (hits.length) add('warn', `May be from a topic removed from the syllabus: ${hits.slice(0, 6).join(', ')}${hits.length > 6 ? ' …' : ''}. Check them. (List in Settings → Removed topics.)`, {label:`Replace ${hp.length} question${hp.length > 1 ? 's' : ''}`, run:() => fixReplace(hp)}); } }
+  // 6g. v74: spelling in the header / footer lines (a typo prints on every page)
+  { const sp = headSpell(); if (sp.length) add('warn', `Spelling in the header or footer: ${sp.map(x => `“${x.w}” → “${x.fix}” (${x.where})`).join(', ')}.`, {label:`Correct ${sp.length > 1 ? 'all ' + sp.length : 'it'}`, run:() => fixHeadSpell(sp)}); }
   // 7. header
   if (!String(S.title || '').trim()) add('warn', 'The paper has no title.'); if (S.mode === 'test' && !String(S.time || '').trim()) add('warn', 'Time allowed is empty.');
   return {R, bad:R.filter(x => x.lv === 'bad').length, warn:R.filter(x => x.lv === 'warn').length};
@@ -871,12 +875,58 @@ function auditPaper(){
 function renderAudit(open){
   const a = auditPaper(), box = $('auList'); box.textContent = ''; if (!paper) return a;
   const ic = {ok:'✓', warn:'⚠', bad:'✗'}, col = {ok:'#2e9e4f', warn:'#a06800', bad:'#d7263d'};
-  a.R.sort((x, y) => ['bad','warn','ok'].indexOf(x.lv) - ['bad','warn','ok'].indexOf(y.lv)).forEach(x => { const d = el('div'); d.style.cssText = 'display:flex;gap:8px;padding:4px 0;font-size:14px'; const i = el('b', ic[x.lv]); i.style.color = col[x.lv]; d.append(i, el('span', x.t)); box.append(d); });
+  a.R.sort((x, y) => ['bad','warn','ok'].indexOf(x.lv) - ['bad','warn','ok'].indexOf(y.lv)).forEach(x => { const d = el('div'); d.style.cssText = 'display:flex;gap:8px;padding:4px 0;font-size:14px'; const i = el('b', ic[x.lv]); i.style.color = col[x.lv]; const tx = el('span', x.t); d.append(i, tx);
+    if (x.fix){ const b = UI.btn('🔧 ' + x.fix.label, 'small auFix', () => { if (x.fix.sure && !UI.sure(b, x.fix.sure)) return; auFix(x.fix); }, 'paper check fix'); tx.append(el('br'), b); }
+    box.append(d); });
   $('auHead').textContent = a.bad ? `· ${a.bad} problem${a.bad > 1 ? 's' : ''}${a.warn ? `, ${a.warn} to look at` : ''}` : a.warn ? `· ready, ${a.warn} thing${a.warn > 1 ? 's' : ''} to look at` : '· ready ✓';
   $('auOpen').textContent = a.bad ? `Paper check ✗ ${a.bad}` : a.warn ? 'Paper check ⚠' : 'Paper check ✓';
   $('auOpen').style.color = a.bad ? '#d7263d' : ''; $('auAckBar').classList.toggle('hide', !a.bad || !!paper.auditAck);
   if (open || a.bad) $('auBox').classList.remove('hide');
   return a;
+}
+/* v74: header / footer spelling. Words in the test name, chapter name, topics and footer line are compared with the app's own
+   word list (chapter names of Classes IX–XII, the question bank's chapters and topics, and common words used on papers).
+   A word that is not in the list but is 1 letter away from a word in it (2 for long words) is shown with the right spelling. */
+const SPELL_WORDS = ('a an and the of to in on for with by from at as is be are your you our my this that we it its all each any not no be better best version self '
+  + 'test tests paper papers practice unit term half yearly annual final examination exam exams session sample mock pre board weekly monthly daily worksheet worksheets '
+  + 'revision assignment class chapter chapters topic topics part set series level levels cbse ncert exemplar mathematics maths math physics chemistry biology science '
+  + 'matrix matrices determinant determinants inverse inverses adjoint continuity differentiability derivative derivatives application applications integral integrals '
+  + 'integration differential equations equation vector vectors three dimensional geometry linear programming probability statistics relations relation functions function '
+  + 'inverse trigonometric trigonometry real numbers number polynomials polynomial pair variables quadratic arithmetic progressions progression triangles triangle coordinate '
+  + 'introduction some circles circle areas related surface volumes volume sets limits limit permutations combinations binomial theorem sequences sequence conic sections '
+  + 'straight lines line complex mathematical induction reasoning heights distances similarity area perimeter mensuration success hard work learn learning excel improve '
+  + 'keep shining dream dreams achieve goal goals student students teacher coaching centre center institute school public academy classes tuition hindi english '
+  + 'before after about more most very only also use every day today new old first second third mid end full syllabus marks mark time hours hour minutes question questions '
+  + 'answer answers key solution solutions case study studies based assertion reason mcq mcqs objective subjective online offline home homework holiday winter summer '
+  + 'success successful future bright hope believe yourself never give up try again practise makes perfect knowledge power true false important formula formulas').split(/\s+/);
+function spellDict(){ const d = new Set(SPELL_WORDS);
+  const add = t => String(t || '').toLowerCase().split(/[^a-z]+/).forEach(w => { if (w.length > 1) d.add(w); });
+  Object.values(CHAPTERS).forEach(L => L.forEach(add)); bank.forEach(q => { add(q.ch); add(q.tp); add(q.stp); }); return d; }
+function editDist(a, b){ if (Math.abs(a.length - b.length) > 2) return 9; const D = Array.from({length:a.length + 1}, (_, i) => [i]); for (let j = 1; j <= b.length; j++) D[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return D[a.length][b.length]; }
+const SPELL_FIELDS = [['slogan', 'footer'], ['testName', 'test name'], ['title', 'title'], ['chName', 'chapter name'], ['topics', 'topics']];
+function headSpell(){
+  const d = spellDict(), list = [...d], out = [], seen = new Set();
+  SPELL_FIELDS.forEach(([k, where]) => { String(S[k] || '').split(/[^A-Za-z]+/).forEach(w => { const lw = w.toLowerCase(); if (lw.length < 4 || d.has(lw) || seen.has(lw)) return;
+    let best = null, bd = 9; for (const x of list){ if (Math.abs(x.length - lw.length) > 2 || x.length < 3) continue; const e = editDist(lw, x); if (e < bd || (e === bd && best && x.length > best.length)){ bd = e; best = x; } }
+    if (best && (bd === 1 || (bd === 2 && lw.length >= 8))){ seen.add(lw); const fix = w[0] === w[0].toUpperCase() ? (w === w.toUpperCase() ? best.toUpperCase() : best[0].toUpperCase() + best.slice(1)) : best; out.push({k, w, fix, where}); } }); });
+  return out;
+}
+function fixHeadSpell(sp){ sp.forEach(x => SPELL_FIELDS.forEach(([k]) => { if (S[k]) S[k] = String(S[k]).replace(new RegExp(`\\b${x.w}\\b`, 'g'), x.fix); }));
+  saveS(); try { for (const id of ['testName','chName','topics']) if ($(id)) $(id).value = S[id] || ''; if ($('title')) $('title').value = S.title || ''; if ($('slogan')) $('slogan').value = S.slogan || ''; } catch(e) {}
+  return {spell:sp.length}; }
+// v73: run one fix, redraw the paper, run the check again and say what changed
+function auFix(fix){
+  const before = paperMarks(), r = fix.run() || {};
+  $('savedNote').textContent = ''; paper.auditAck = false; renderPaper();
+  const a = renderAudit(true), parts = [];
+  if (r.rep) parts.push(`${r.rep} question${r.rep > 1 ? 's' : ''} replaced with new ones from the bank`);
+  if (r.gone) parts.push(`${r.gone} removed (no other suitable question left in the bank) – total is now ${paperMarks()} marks instead of ${before}`);
+  if (r.spell) parts.push(`${r.spell} spelling${r.spell > 1 ? 's' : ''} corrected in the header / footer`);
+  if (r.chk != null) parts.push(r.chk ? `${r.chk} question${r.chk > 1 ? 's' : ''} marked checked ✓` : 'These questions are not in your bank, so nothing was marked');
+  const msg = (parts.length ? parts.join('; ') + '. ' : 'Done. ') + (a.bad ? `Paper check still shows ${a.bad} problem${a.bad > 1 ? 's' : ''}.` : 'Paper check: no problems left ✓');
+  status(msg, !!(r.gone || a.bad)); UI.toast(parts[0] || 'Fixed', {err:!!r.gone});
+  $('auBox').scrollIntoView({behavior:'smooth', block:'start'});
 }
 function auditGate(){
   if (!paper) return true; const a = renderAudit(false);

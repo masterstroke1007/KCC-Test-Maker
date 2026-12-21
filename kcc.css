@@ -1003,3 +1003,7 @@ body.mkSimple .mk-adv{display:none!important}
 .grHelp{margin:6px 0 0;padding-left:18px}.grHelp code{font-size:13px}
 .grCard .status.err{color:var(--red)}
 @media(prefers-color-scheme:dark){.grCard{background:var(--navy-dk);color:#fff}}
+
+/* v73 · Paper check fix buttons */
+#auList .auFix{margin-top:6px;min-height:38px;font-size:13.5px;background:var(--gold-soft);border:1px solid var(--gold-line);color:var(--navy)}
+@media(prefers-color-scheme:dark){#auList .auFix{background:var(--gold);color:var(--navy)}}
