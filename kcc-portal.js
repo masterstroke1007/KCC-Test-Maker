@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “portal” — Subjects, teachers, student portal, student PINs, online tests
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v71. */
 /* ---------- SUBJECTS: chapter lists per subject (CBSE / NCERT rationalised), editable per class ---------- */
 const MATHS = JSON.parse(JSON.stringify(CHAPTERS));
 const SUBJ = {
@@ -57,7 +57,7 @@ async function migrateOld(){ // one time: tag Manoj's data from before teachers 
     for (const d of (await withTO(db.collection('keys').get(), 30000)).docs) if (!d.data().t) await d.ref.delete();
     const reps = (await withTO(db.collection('reports').get(), 30000)).docs; for (const d of reps) if (!d.data().t) await d.ref.delete();
     const n = await withTO(db.collection('site').doc('notices').get(), 20000); if (n.exists){ await db.collection('site').doc('notices_' + T).set(n.data()); await n.ref.delete(); }
-    if (students.some(s => s.pin)) await syncKeys();
+    if (stuMain().some(s => s.pin)) await syncKeys();
     if (S.repAuto || reps.length) await syncReports(true);
     siteInfo(); fbS.migr2 = true; saveFb();
   } catch(e) { console.warn('KCC move of old data waits:', e && (e.code || e.message || e)); }
@@ -343,7 +343,7 @@ $('pbGo').onclick = async () => {
   const bk = !!paper.booklet, ans = bk ? 'no' : $('pbAns').value, go = $('pbGo'), practice = !bk && $('pbMode').value === 'practice', online = !bk && ($('pbMode').value === 'online' || practice);
   if (online && !paper.sets[0].sections.some(sec => sec.qs.some(q => q.options))) return ps('This paper has no MCQs, so it cannot be an online test. Choose “Read & save as PDF”.', true);
   const guest = online && $('pbWho').value === 'guest';
-  if (online && !guest && !students.some(st => st.pin && st.cls === $('pbCls').value)) return ps(`No Class ${$('pbCls').value} student has a PIN yet, so nobody could log in. Class → Students → Student login (PINs) → Make PINs & upload.`, true);
+  if (online && !guest && !stuMain().some(st => st.pin && st.cls === $('pbCls').value)) return ps(`No Class ${$('pbCls').value} student has a PIN yet, so nobody could log in. Class → Students → Student login (PINs) → Make PINs & upload.`, true);
   const kinds = ['paper'].concat(ans === 'no' ? [] : ['key'].concat($('pbSol').checked ? ['sol'] : []));
   const NAME = {paper:bk ? 'booklet' : 'paper', key:'answer key', sol:'solutions'};
   go.disabled = true; $('pbDone').classList.add('hide');
@@ -423,7 +423,7 @@ let keyTimer = null;
 const PIN_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const oldPin = p => /^\d{4}$/.test(String(p || ''));
 function randPin(){ const v = crypto.getRandomValues(new Uint32Array(6)); return [...v].map(x => PIN_ABC[x % PIN_ABC.length]).join(''); }
-function keysWanted(){ const m = {}; students.filter(s => !s.left && s.pin && rollId(s.roll)).forEach(s => m[keyId(s)] = {t:fbUser.uid, sid:s.id, name:s.name, roll:rollId(s.roll), cls:s.cls, batch:s.batch || ''}); return m; }
+function keysWanted(){ const m = {}; stuMain().filter(s => !s.left && s.pin && rollId(s.roll)).forEach(s => m[keyId(s)] = {t:fbUser.uid, sid:s.id, name:s.name, roll:rollId(s.roll), cls:s.cls, batch:s.batch || ''}); return m; }
 async function syncKeys(){
   if (!fbUser) throw {code:'nologin'};
   const col = firebase.firestore().collection('keys'), want = keysWanted(), have = {};
@@ -434,10 +434,10 @@ async function syncKeys(){
   for (const id in want) if (!same(want[id], have[id])){ await retry(() => withTO(col.doc(id).set(want[id]), 20000), {tries:3}); n++; }
   store('kccKeysAt', Date.now()); return n;
 }
-function pinMark(){ if (!fbUser || !students.some(s => s.pin)) return; clearTimeout(keyTimer); keyTimer = setTimeout(() => syncKeys().then(() => pinInfo()).catch(Err.quiet), 4000); }
+function pinMark(){ if (!fbUser || !stuMain().some(s => s.pin)) return; clearTimeout(keyTimer); keyTimer = setTimeout(() => syncKeys().then(() => pinInfo()).catch(Err.quiet), 4000); }
 function pinInfo(){
   const box = $('pinInfo'); if (!box) return;
-  const act = students.filter(s => !s.left), withPin = act.filter(s => s.pin), noRoll = act.filter(s => !rollId(s.roll)).length;
+  const act = stuMain().filter(s => !s.left), withPin = act.filter(s => s.pin), noRoll = act.filter(s => !rollId(s.roll)).length;
   const old = withPin.filter(s => oldPin(s.pin)).length;
   box.textContent = act.length ? `${withPin.length} of ${act.length} students have a PIN.` + (noRoll ? ` ${noRoll} have no roll number (add one to give a PIN).` : '') + (old ? ` ⚠️ ${old} still have an old 4-digit PIN, which is easy to guess — tap “Upgrade old PINs”.` : '') : 'Add students first.';
   $('pinUpg').classList.toggle('hide', !old); $('pinUpg').textContent = `Upgrade ${old} old PIN${old === 1 ? '' : 's'}`;
@@ -449,7 +449,7 @@ async function newPin(s){ s.pin = randPin(s); saveStudents(); renderStuList(); $
 $('pinMake').onclick = async () => {
   const ps = (t, e) => UI.msg('spinStatus', t, e);
   if (!fbS.cfg || !fbUser) return ps('First turn on cloud backup and log in: Settings → Cloud backup (Firebase).', true);
-  let made = 0; students.filter(s => !s.left && !s.pin && rollId(s.roll)).forEach(s => { s.pin = randPin(s); made++; });
+  let made = 0; stuMain().filter(s => !s.left && !s.pin && rollId(s.roll)).forEach(s => { s.pin = randPin(s); made++; });
   if (made) saveStudents(); renderStuList(); pinInfo(); clearTimeout(keyTimer);
   ps('Uploading…'); $('pinMake').disabled = true;
   try { await syncKeys(); ps(`Done ✓ ${made ? made + ' new PINs made. ' : ''}Students can log in now. Use “Send PIN” on each student to send it on WhatsApp.`); }
@@ -459,14 +459,14 @@ $('pinMake').onclick = async () => {
 $('pinUpg').onclick = async () => {
   const b = $('pinUpg'), ps = (t, e) => UI.msg('spinStatus', t, e);
   if (!fbS.cfg || !fbUser) return ps('First turn on cloud backup and log in: Settings → Cloud backup (Firebase).', true);
-  if (!UI.sure(b, 'Tap again: old PINs stop working')) return; let n = 0; students.forEach(s => { if (!s.left && s.pin && oldPin(s.pin)){ s.pin = randPin(); n++; } });
+  if (!UI.sure(b, 'Tap again: old PINs stop working')) return; let n = 0; stuMain().forEach(s => { if (!s.left && s.pin && oldPin(s.pin)){ s.pin = randPin(); n++; } });
   saveStudents(); renderStuList(); clearTimeout(keyTimer); ps('Uploading…'); b.disabled = true;
   try { await syncKeys(); ps(`Done ✓ ${n} students got a new 6-character PIN; their old PINs no longer work. Send each one with “Send PIN”, or use “Copy PIN list”.`); }
   catch(e) { ps(spErr(e), true); }
   finally { b.disabled = false; pinInfo(); }
 };
 $('pinCopy').onclick = async () => {
-  const rows = students.filter(s => !s.left && s.pin).sort((a, b) => CLS.indexOf(a.cls) - CLS.indexOf(b.cls) || byRoll(a, b)).map(s => `Class ${s.cls}${s.batch ? ' ' + s.batch : ''} · Roll ${rollId(s.roll)} · ${s.name} · PIN ${s.pin}`);
+  const rows = stuMain().filter(s => !s.left && s.pin).sort((a, b) => CLS.indexOf(a.cls) - CLS.indexOf(b.cls) || byRoll(a, b)).map(s => `Class ${s.cls}${s.batch ? ' ' + s.batch : ''} · Roll ${rollId(s.roll)} · ${s.name} · PIN ${s.pin}`);
   if (!rows.length) return ($('spinStatus').textContent = 'No PINs yet.');
   try { await navigator.clipboard.writeText(rows.join('\n')); $('spinStatus').textContent = `${rows.length} PINs copied (for your own record; don't post them in a group).`; } catch(e) {}
 };
@@ -488,14 +488,14 @@ async function getResults(x){
     let n = 0, unknown = 0; const guests = [];
     subs.forEach(s => {
       if (s.guest || /^g_/.test(s.sid || '')){ if (Array.isArray(s.ans)) guests.push(s); return; }
-      if (!students.some(st => st.id === s.sid)){ unknown++; return; }
+      if (!stuMain().some(st => st.id === s.sid)){ unknown++; return; }
       if (!Array.isArray(s.ans)){ unknown++; Err.log('A submission with no answers was skipped', 'online test'); return; }   // sent by a student's phone: check the shape
       const m = r.marks[s.sid] = r.marks[s.sid] || {}; m.q = m.q || []; m.ab = false; m.online = s.at;
       kq.c.forEach((c, k) => { if (c != null) m.q[k] = s.ans[k] === c ? kq.qs[k].max : 0; });
       m.total = calcTotal(m, r); n++;
     });
     r.mode = 'qw'; if (n || !x.guest) saveResults(); else results = results.filter(y => y !== r || Object.keys(r.marks).length);
-    const cls = students.filter(s => !s.left && s.cls === x.cls && (!x.batch || s.batch === x.batch)).length;
+    const cls = stuMain().filter(s => !s.left && s.cls === x.cls && (!x.batch || s.batch === x.batch)).length;
     if (x.guest && !n) ps(`${guests.length} answer${guests.length === 1 ? '' : 's'} from the open test (no PIN) – list below.`); else ps(`${n} of ${cls} students submitted. MCQ marks are filled in Class → Results` + (kq.c.some(c => c == null) ? '; add marks of the other questions in Enter marks (question-wise).' : '.') + (unknown ? ` ${unknown} submission(s) from deleted students skipped.` : '') + (guests.length ? ` ${guests.length} answer(s) without PIN – list below.` : ''));
     const b = $('spDone'); b.textContent = ''; b.classList.remove('hide');
     const o = el('button', 'Open result', 'main small'); o.onclick = () => { stTab = 'res'; go('stud'); $('rsTest').value = r.id; renderResult(); }; b.append(o);

@@ -1,5 +1,5 @@
-/* KCC Teacher Pro · module “class” — Students, sessions, fees, marks, attendance, planner
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v70. */
+/* KCC Teacher Pro · module “class” — Students, sessions, school groups, fees, marks, attendance, planner
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v71. */
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
 /* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */
@@ -11,10 +11,11 @@ const nextSes = s => { const y = parseInt(s) || new Date().getFullYear(); return
 if (!S.session) S.session = sesName();
 function roNote(){ status(`You are looking at the old session ${viewArch.ses}. Nothing can be changed there. Choose the current session at the top of Class.`, true); }
 function enterArch(a){
+  if (!viewArch){ orgView(null); orgEdit = null; }   // old sessions show every group together
   if (!viewArch) live = {students, results, att:plan.att, syl:plan.syl, hw:plan.hw};
   viewArch = a; students = a.students || []; results = a.results || []; plan.att = a.att || {}; plan.syl = a.syl || {}; plan.hw = a.hw || [];
 }
-function exitArch(){ if (!viewArch) return; students = live.students; results = live.results; plan.att = live.att; plan.syl = live.syl; plan.hw = live.hw; viewArch = null; live = null; curRes = null; }
+function exitArch(){ if (!viewArch) return; students = live.students; results = live.results; plan.att = live.att; plan.syl = live.syl; plan.hw = live.hw; viewArch = null; live = null; curRes = null; orgView(''); }
 function renderSes(){
   $('sesNow').textContent = viewArch ? viewArch.ses + ' (old)' : S.session;
   const sel = $('sesView'); sel.textContent = '';
@@ -23,7 +24,8 @@ function renderSes(){
   sel.value = viewArch ? viewArch.ses : ''; sel.classList.toggle('hide', !arch.length);
   const ro = $('sesRo'); ro.classList.toggle('hide', !viewArch); ro.textContent = viewArch ? `Old session ${viewArch.ses}: ${viewArch.students.filter(s => !s.left).length} students, ${viewArch.results.length} tests. Read only.` : '';
   $('sesNew').classList.toggle('hide', !!viewArch);
-  for (const id of ['pinCard']) $(id).classList.toggle('hide', !!viewArch);
+  for (const id of ['pinCard']) $(id).classList.toggle('hide', !!viewArch || !!ORG.cur);
+  renderOrg();
   document.querySelector('#st-list .twocol').classList.toggle('hide', !!viewArch);
 }
 $('sesView').onchange = () => { const v = $('sesView').value; if (!v) exitArch(); else enterArch(arch.find(a => a.ses === v)); $('sesBox').classList.add('hide'); curRes = null; renderStud(); };
@@ -35,13 +37,14 @@ $('sesGo').onclick = async () => {
   if (name === S.session || arch.some(a => a.ses === name)) return status(`Session ${name} already exists.`, true);
   if (!UI.sure(b, `Tap again to close ${S.session} and start ${name}`)) return;
   await makeSnap('before').catch(Err.quiet);
+  orgView(null);   // the session closes for every group (KCC and schools) together
   arch = arch.filter(a => a.ses !== S.session).concat({ses:S.session, at:Date.now(), students:JSON.parse(JSON.stringify(students)), results:JSON.parse(JSON.stringify(results)), att:plan.att, syl:plan.syl, hw:plan.hw});
   let up = 0, out = 0;
   if ($('sesPromote').checked) students.forEach(s => { if (s.left) return; if (s.cls === 'XII'){ s.left = true; out++; } else { s.cls = CLS[CLS.indexOf(s.cls) + 1]; up++; } });
   const old = S.session, shift = (parseInt(name) || 0) - (parseInt(old) || 0);
   students.forEach(s => { s.pays = []; delete s.remind; if (s.fee && s.fee.t === 'y' && s.fee.first) s.fee.first = (parseInt(s.fee.first) + shift) + s.fee.first.slice(4); if (s.fee && s.fee.t === 'm') s.fee.from = `${parseInt(name)}-04`; });
   S.session = name; S.rcpt = 0; results = []; curRes = null; plan.att = {}; plan.syl = {}; plan.hw = [];
-  saveArch(); saveS(); saveStudents(); saveResults(); savePlan();
+  saveArch(); saveS(); saveStudents(); saveResults(); savePlan(); orgView('');
   $('sesBox').classList.add('hide'); renderStud();
   status(`Session ${name} started. ${old} is kept under Old sessions.` + (up ? ` ${up} students moved up a class.` : '') + (out ? ` ${out} Class XII students marked as left.` : '') + (students.some(s => s.pin) ? ' PINs were updated for the new classes.' : ''));
 };
@@ -52,9 +55,77 @@ function aadhaarOk(n){
   const p = [[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
   let c = 0; n.split('').reverse().forEach((x, i) => { c = d[c][p[i % 8][+x]]; }); return c === 0;
 }
-Store.define('students', {label:'students', readOnly:() => !!viewArch, after:[() => pinMark(), () => repMark()], get:() => students, set:v => { students = v; }, sync:{part:'stu', arr:true, id:'id'}});
-Store.define('results', {label:'marks', readOnly:() => !!viewArch, after:[() => repMark()], get:() => results, set:v => { results = v; }, sync:{part:'res', arr:true, id:'id'}});
-function saveStudents(){ return Store.save('students'); }
+/* ---------- GROUPS (v71): KCC students and school students are kept apart.
+   S.orgs = [{id, name}] lists the schools. A student or a test of a school carries org:id (no org = KCC).
+   The Students screen shows one group at a time: `students` and `results` hold only that group, the others wait in ORG.rest / ORG.restR.
+   Saving, backups, restore and cloud sync always see everything (Store get = shown + waiting; Store set splits again).
+   A school's attendance is kept under "X@id|batch|date", so it never mixes with KCC's "X|batch|date". Leaving the Students screen goes back to KCC. */
+const ORG = {cur:'', rest:[], restR:[]};
+const orgOf = x => (x && x.org) || '';
+const ck = s => s.org ? s.cls + '@' + s.org : s.cls;            // attendance key part of this student
+const ckCur = cls => ORG.cur ? cls + '@' + ORG.cur : cls;       // attendance key part of the class shown on screen
+const orgList = () => Array.isArray(S.orgs) ? S.orgs : [];
+const orgName = id => !id ? 'KCC' : (orgList().find(o => o.id === id) || {name:'School'}).name;
+const clsTxt = c => { const [k, o] = String(c).split('@'); return o ? `${k} · ${orgName(o)}` : k; };
+const stuAll = () => ORG.rest.length ? students.concat(ORG.rest) : students;
+const resAll = () => ORG.restR.length ? results.concat(ORG.restR) : results;
+const stuMain = () => stuAll().filter(s => !s.org);            // KCC students only (fees, student login PINs, online tests)
+function orgTag(){ if (ORG.cur) results.forEach(r => { if (r && r.org === undefined) r.org = ORG.cur; }); }   // a test made while a school is shown belongs to that school
+function orgView(id){   // id: '' = KCC, a school's id, or null = everything together (closing a session, old sessions)
+  orgTag(); const a = stuAll(), r = resAll(); ORG.cur = id;
+  if (id === null){ students = a; results = r; ORG.rest = []; ORG.restR = []; return; }
+  students = a.filter(x => orgOf(x) === id); ORG.rest = a.filter(x => orgOf(x) !== id);
+  results = r.filter(x => orgOf(x) === id); ORG.restR = r.filter(x => orgOf(x) !== id);
+}
+function orgGo(id){ if (viewArch) return; orgView(id); curRes = null; clearStuForm(); $('sStatus').textContent = ''; renderStud(); }
+let orgEdit = null;   // null · 'add' · 'ren'
+function renderOrg(){
+  const bar = $('orgBar'), note = $('orgNote'); bar.textContent = ''; note.textContent = '';
+  bar.classList.toggle('hide', !!viewArch); note.classList.toggle('hide', !!viewArch || !ORG.cur);
+  if (!viewArch && ORG.cur !== null && ORG.cur && !orgList().some(o => o.id === ORG.cur)) orgView('');
+  if (viewArch) return;
+  const all = stuAll().filter(s => !s.left), cnt = id => all.filter(s => orgOf(s) === id).length;
+  const seg = el('div', null, 'seg orgSeg'); seg.setAttribute('role', 'tablist'); seg.setAttribute('aria-label', 'Group');
+  [['', 'KCC']].concat(orgList().map(o => [o.id, o.name])).forEach(([id, nm]) => {
+    const b = el('button', null, ORG.cur === id ? 'on' : ''); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', ORG.cur === id);
+    b.append(document.createTextNode((id ? '🏫 ' : '') + nm + ' '), el('span', String(cnt(id)), 'orgN')); b.onclick = () => orgGo(id); seg.append(b); });
+  const top = el('div', null, 'orgTop'); top.append(el('span', 'Group', 'orgLbl'), seg); bar.append(top);
+  const tools = el('div', null, 'bar orgTools');
+  if (orgEdit){
+    const inp = el('input'); inp.type = 'text'; inp.maxLength = 60; inp.id = 'orgName'; inp.setAttribute('aria-label', 'School name');
+    inp.placeholder = 'e.g. The Dev Public School'; inp.value = orgEdit === 'ren' ? orgName(ORG.cur) : (orgList().length ? '' : 'The Dev Public School');
+    const ok = UI.btn(orgEdit === 'ren' ? 'Save name' : 'Add school', 'small main', () => {
+      const nm = inp.value.trim().replace(/\s+/g, ' '); if (!nm) return UI.toast('Type the school name first', {err:true});
+      if (orgList().some(o => o.name.toLowerCase() === nm.toLowerCase() && o.id !== (orgEdit === 'ren' ? ORG.cur : ''))) return UI.toast('This school is already there', {err:true});
+      if (orgEdit === 'ren'){ const o = orgList().find(x => x.id === ORG.cur); if (o) o.name = nm; saveS(); orgEdit = null; UI.toast('Name saved'); renderStud(); return; }
+      const id = 'o' + Date.now().toString(36); S.orgs = orgList().concat({id, name:nm}); saveS(); orgEdit = null;
+      UI.toast(`${nm} added. Now add its students.`); orgGo(id);
+    }, 'add school');
+    inp.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); ok.click(); } };
+    tools.append(inp, ok, UI.btn('Cancel', 'small', () => { orgEdit = null; renderOrg(); }));
+    bar.append(tools); setTimeout(() => inp.focus(), 30);
+  } else {
+    tools.append(UI.btn('+ School', 'small', () => { orgEdit = 'add'; renderOrg(); }, 'new school'));
+    if (ORG.cur){
+      tools.append(UI.btn('Rename', 'small', () => { orgEdit = 'ren'; renderOrg(); }, 'rename school'));
+      const del = UI.btn('Remove school', 'small danger', () => {
+        if (stuAll().some(s => orgOf(s) === ORG.cur)) return UI.toast('Move or delete its students first. Only an empty school can be removed.', {err:true, ms:6000});
+        if (!UI.sure(del, 'Tap again to remove')) return;
+        S.orgs = orgList().filter(o => o.id !== ORG.cur); saveS(); UI.toast('School removed'); orgGo('');
+      }, 'remove school'); tools.append(del);
+    }
+    bar.append(tools);
+  }
+  if (ORG.cur) note.textContent = `Showing only ${orgName(ORG.cur)} students. Their attendance, marks and reports stay separate from KCC. Fees and student login PINs are for KCC only.`;
+  // the Group box in the student form
+  const so = $('sOrg'), keep = so.value; so.textContent = '';
+  [['', 'KCC']].concat(orgList().map(o => [o.id, o.name])).forEach(([id, nm]) => { const o = el('option', nm); o.value = id; so.append(o); });
+  so.value = [...so.options].some(o => o.value === keep) && editStu ? keep : (ORG.cur || '');
+  $('sOrgBox').classList.toggle('hide', !orgList().length);
+}
+Store.define('students', {label:'students', readOnly:() => !!viewArch, after:[() => pinMark(), () => repMark()], get:() => stuAll(), set:v => { students = Array.isArray(v) ? v : []; ORG.rest = []; if (ORG.cur !== null) orgView(ORG.cur); }, sync:{part:'stu', arr:true, id:'id'}});
+Store.define('results', {label:'marks', readOnly:() => !!viewArch, after:[() => repMark()], get:() => { orgTag(); return resAll(); }, set:v => { results = Array.isArray(v) ? v : []; ORG.restR = []; if (ORG.cur !== null) orgView(ORG.cur); }, sync:{part:'res', arr:true, id:'id'}});
+function saveStudents(){ const p = Store.save('students'); if (ORG.cur !== null && !viewArch) orgView(ORG.cur); return p; }   // re-sort into groups (a student may have moved)
 function saveResults(){ return Store.save('results'); }
 const CLS = ['IX','X','XI','XII'];
 const byRoll = (a, b) => (parseFloat(a.roll) || 1e9) - (parseFloat(b.roll) || 1e9) || String(a.roll || '').localeCompare(String(b.roll || '')) || a.name.localeCompare(b.name);
@@ -82,6 +153,8 @@ function fillBatchUI(){
   }
 }
 function renderStud(){
+  if (ORG.cur === null && !viewArch) orgView('');
+  { const fb = $('stTabs').querySelector('[data-v=fees]'); fb.classList.toggle('hide', !!ORG.cur); if (ORG.cur && stTab === 'fees') stTab = 'list'; }
   renderSes();
   const grp = stGroup(stTab);
   for (const b of $('stTabs').children) b.classList.toggle('on', b.dataset.v === grp.k);
@@ -99,19 +172,22 @@ const stLast = {};
 $('stTabs').onclick = e => { const v = e.target.closest('button') && e.target.closest('button').dataset.v; if (!v) return; navSaveScroll(); const g = stGroup(v); stTab = stLast[g.k] || g.tabs[0][0]; renderStud(); navPush(); };
 $('stSub').onclick = e => { const b = e.target.closest('button'); if (!b || !b.dataset.v) return; navSaveScroll(); stTab = b.dataset.v; stLast[stGroup(stTab).k] = stTab; renderStud(); navPush(); };
 /* --- student list --- */
-function clearStuForm(){ editStu = null; stuPhoto = null; ['sName','sRoll','sBRoll','sPhone','sParent','sNote','sAadhaar','sDob'].forEach(id => $(id).value = ''); showStuPhoto(); $('sfTitle').textContent = 'Add a student'; $('sSave').textContent = 'Save student'; }
+function clearStuForm(){ editStu = null; stuPhoto = null; ['sName','sRoll','sBRoll','sPhone','sParent','sNote','sAadhaar','sDob'].forEach(id => $(id).value = ''); $('sOrg').value = ORG.cur || ''; showStuPhoto(); $('sfTitle').textContent = 'Add a student'; $('sSave').textContent = 'Save student'; }
 $('sClear').onclick = () => { clearStuForm(); $('sStatus').textContent = ''; };
 $('sSave').onclick = () => {
   const name = $('sName').value.trim(); if (!name) return ($('sStatus').textContent = 'Type the name first.');
   const rec = {id:editStu || uid(), name, roll:$('sRoll').value.trim(), broll:$('sBRoll').value.trim(), cls:$('sCls').value, batch:$('sBatch').value.trim(), phone:$('sPhone').value.trim(), parent:$('sParent').value.trim(), note:$('sNote').value.trim()};
   if ($('sDob').value) rec.dob = $('sDob').value;
+  const og = orgList().length ? $('sOrg').value : (ORG.cur || ''); if (og) rec.org = og;   // the group (KCC or a school)
   if (stuPhoto) rec.photo = stuPhoto;
   const ad = $('sAadhaar').value.replace(/\D/g, '');
   if (ad){ if (!aadhaarOk(ad)){ $('sStatus').textContent = 'That is not a valid Aadhaar number. Check all 12 digits again, or leave it empty.'; return; } if (students.some(s => s.id !== rec.id && s.aadhaar === ad)){ $('sStatus').textContent = 'This Aadhaar number is already saved for another student.'; return; } rec.aadhaar = ad; }
   if (rec.broll && students.some(s => s.id !== rec.id && s.broll === rec.broll)){ $('sStatus').textContent = `Board roll no. ${rec.broll} is already given to another student.`; return; }
-  const old = students.find(s => s.id === rec.id); if (old){ for (const k of Object.keys(old)) if (!(k in rec) && !['photo','aadhaar','dob'].includes(k)) rec[k] = old[k]; } else rec.added = Date.now();
+  const old = students.find(s => s.id === rec.id); if (old){ for (const k of Object.keys(old)) if (!(k in rec) && !['photo','aadhaar','dob','org'].includes(k)) rec[k] = old[k]; } else rec.added = Date.now();
   if (!old && rec.roll && students.some(s => s.cls === rec.cls && (s.batch || '') === rec.batch && s.roll === rec.roll && !s.left)){ $('sStatus').textContent = `Roll ${rec.roll} is already used in this class/batch. Change the roll no.`; return; }
+  const moved = orgOf(rec) !== (ORG.cur || '');
   students = old ? students.map(s => s.id === rec.id ? rec : s) : students.concat(rec); saveStudents();
+  if (moved){ $('sStatus').textContent = `${name} saved in ${orgName(orgOf(rec))}.`; UI.toast(`${name} is now in ${orgName(orgOf(rec))}`, {act:['Show', () => orgGo(orgOf(rec))]}); clearStuForm(); renderStuList(); fillBatchUI(); return; }
   $('sStatus').textContent = old ? 'Student updated.' : `${name} added.`; UI.toast(old ? `${name} updated` : `${name} added`, {act:['Open profile', () => openProfile(students.find(x => x.id === rec.id))]}); const keep = [$('sCls').value, $('sBatch').value]; clearStuForm(); [$('sCls').value, $('sBatch').value] = keep;
   const r = parseInt(rec.roll); if (!old && r) $('sRoll').value = r + 1;
   renderStuList(); fillBatchUI(); $('sName').focus();
@@ -126,7 +202,7 @@ $('smAdd').onclick = () => {
     if (phone && (phone.replace(/\D/g, '').length < 10)){ broll = broll || phone; phone = ''; }
     if (!name || /^name$/i.test(name)){ skip++; return; }
     if (students.some(s => s.cls === cls && (s.batch || '') === batch && s.name.toLowerCase() === name.toLowerCase() && !s.left)){ skip++; return; }
-    students.push({id:uid(), name, roll, broll:broll.replace(/[^\w-]/g, ''), cls, batch, phone:phone.replace(/[^\d+ ]/g, ''), parent:'', note:'', added:Date.now()}); n++;
+    students.push({id:uid(), name, roll, broll:broll.replace(/[^\w-]/g, ''), cls, batch, phone:phone.replace(/[^\d+ ]/g, ''), parent:'', note:'', added:Date.now(), ...(ORG.cur ? {org:ORG.cur} : {})}); n++;
   });
   saveStudents(); $('smText').value = ''; UI.toast(`${n} students added` + (skip ? ` · ${skip} skipped` : ''), {err:!n}); $('smStatus').textContent = `${n} students added.` + (skip ? ` ${skip} line(s) skipped (already added or no name).` : '');
   $('slCls').value = cls; fillBatchUI(); $('slBatch').value = batch; renderStuList();
@@ -136,7 +212,7 @@ $('slFind').oninput = () => renderStuList();
 function renderStuList(){
   const cls = $('slCls').value, bt = $('slBatch').value, f = $('slFind').value.trim().toLowerCase(), arch = $('slArch').checked;
   const rows = students.filter(s => (!cls || s.cls === cls) && (!bt || s.batch === bt) && (arch || !s.left) && (!f || [s.name, s.roll, s.broll, s.phone, s.parent].join(' ').toLowerCase().includes(f))).sort((a, b) => CLS.indexOf(a.cls) - CLS.indexOf(b.cls) || (a.batch || '').localeCompare(b.batch || '') || byRoll(a, b));
-  $('stCount').textContent = `Students · ${students.filter(s => !s.left).length}`;
+  $('stCount').textContent = `${ORG.cur ? orgName(ORG.cur) + ' · ' : ''}Students · ${students.filter(s => !s.left).length}`;
   const list = $('slList'); list.textContent = '';
   if (!rows.length) list.append(el('p', students.length ? 'No students match.' : 'No students yet. Add them above.', 'hint'));
   pinInfo();
@@ -148,7 +224,7 @@ function renderStuList(){
     const avg = tests.length ? Math.round(tests.reduce((t, r) => t + pct(r.marks[s.id].total, r.max), 0) / tests.length) : null;
     it.append(top, el('div', `Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}${s.broll ? ' · Board roll ' + s.broll : ''}${s.phone ? ' · ' + s.phone : ''}${tests.length ? ` · ${tests.length} test${tests.length > 1 ? 's' : ''}, average ${avg}%` : ''}${s.pin ? ' · PIN ' + s.pin : ''}${s.aadhaar ? ' · Aadhaar XXXX-XXXX-' + s.aadhaar.slice(-4) : ''}`, 'tag'));
     const b = el('div', null, 'b');
-    const ed = el('button', 'Edit', 'small'); ed.onclick = () => { editStu = s.id; stuPhoto = s.photo || null; $('sName').value = s.name; $('sRoll').value = s.roll || ''; $('sBRoll').value = s.broll || ''; showStuPhoto(); $('sCls').value = s.cls; $('sBatch').value = s.batch || ''; $('sPhone').value = s.phone || ''; $('sParent').value = s.parent || ''; $('sNote').value = s.note || ''; $('sDob').value = s.dob || ''; $('sAadhaar').value = s.aadhaar ? s.aadhaar.replace(/(\d{4})(?=\d)/g, '$1 ') : ''; $('sfTitle').textContent = 'Edit student'; $('sSave').textContent = 'Update student'; $('sName').scrollIntoView({behavior:'smooth', block:'center'}); };
+    const ed = el('button', 'Edit', 'small'); ed.onclick = () => { editStu = s.id; stuPhoto = s.photo || null; $('sName').value = s.name; $('sRoll').value = s.roll || ''; $('sBRoll').value = s.broll || ''; showStuPhoto(); $('sCls').value = s.cls; $('sOrg').value = s.org || ''; $('sBatch').value = s.batch || ''; $('sPhone').value = s.phone || ''; $('sParent').value = s.parent || ''; $('sNote').value = s.note || ''; $('sDob').value = s.dob || ''; $('sAadhaar').value = s.aadhaar ? s.aadhaar.replace(/(\d{4})(?=\d)/g, '$1 ') : ''; $('sfTitle').textContent = 'Edit student'; $('sSave').textContent = 'Update student'; $('sName').scrollIntoView({behavior:'smooth', block:'center'}); };
     const rp = el('button', 'Report', 'small'); rp.onclick = () => { stTab = 'ana'; anTab = 'stu'; $('anCls').value = s.cls; renderStud(); $('anStuSel').value = s.id; renderStuAna(); };
     const lv = el('button', s.left ? 'Back in class' : 'Mark as left', 'small'); lv.onclick = () => { s.left = !s.left; saveStudents(); renderStuList(); UI.toast(s.left ? `${s.name} marked as left` : `${s.name} is back in class`, {undo:() => { s.left = !s.left; saveStudents(); renderStuList(); UI.toast('Changed back'); }}); };
     const del = el('button', 'Delete', 'small'); del.onclick = () => { if (!UI.sure(del, 'Tap again (marks also go)')) return; makeSnap('before').catch(Err.quiet); students = students.filter(x => x.id !== s.id); results.forEach(r => delete r.marks[s.id]); saveStudents(); saveResults(); renderStuList(); };
@@ -787,7 +863,7 @@ async function libPublish(x, btn){
 let repTimer = null;
 const djb = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; return String(h >>> 0); };
 function attMonths(s){
-  const m = {}; Object.keys(plan.att).forEach(k => { const [c, b, d] = k.split('|'); if (c !== s.cls || (b && b !== s.batch)) return; const mo = d.slice(0, 7), x = m[mo] = m[mo] || {held:0, abs:0}; x.held++; if (plan.att[k].ab.includes(s.id)) x.abs++; });
+  const m = {}; Object.keys(plan.att).forEach(k => { const [c, b, d] = k.split('|'); if (c !== ck(s) || (b && b !== s.batch)) return; const mo = d.slice(0, 7), x = m[mo] = m[mo] || {held:0, abs:0}; x.held++; if (plan.att[k].ab.includes(s.id)) x.abs++; });
   return Object.keys(m).sort().map(k => ({m:k, ...m[k]}));
 }
 function repData(s){
@@ -918,11 +994,12 @@ const showDate = s => s ? new Date(s + 'T00:00').toLocaleDateString('en-IN', {we
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const fillBatchSel = (id, cls) => { const sel = $(id), keep = sel.value; sel.textContent = ''; const a = el('option', 'All batches'); a.value = ''; sel.append(a); batches(cls).forEach(b => { const o = el('option', b); o.value = b; sel.append(o); }); sel.value = [...sel.options].some(o => o.value === keep) ? keep : ''; };
 /* --- attendance --- */
-const attKey = () => `${$('atCls').value}|${$('atBatch').value}|${$('atDate').value}`;
+const attKey = () => `${ckCur($('atCls').value)}|${$('atBatch').value}|${$('atDate').value}`;   // a school's class is kept as X@school
 // Attendance is only recorded when “Mark attendance” is tapped. Taps before that are kept as an unsaved draft.
 const attDraft = {};
 const attList = () => { const cls = $('atCls').value, bt = $('atBatch').value; return students.filter(s => s.cls === cls && (!bt || s.batch === bt) && !s.left).sort(byRoll); };
 function renderAtt(){
+  $('atTitle').textContent = ORG.cur ? `Attendance · ${orgName(ORG.cur)}` : 'Attendance';
   if (!$('atDate').value) $('atDate').value = ymd(); if (!$('atMonth').value) $('atMonth').value = ymd().slice(0, 7);
   fillBatchSel('atBatch', $('atCls').value);
   const cls = $('atCls').value, bt = $('atBatch').value, list = attList(), key = attKey();
@@ -946,12 +1023,12 @@ $('atMark').onclick = () => { const key = attKey(), list = attList(); if (!list.
   $('atSum').textContent = `Attendance recorded ✓ · Present ${list.length - ab.length} of ${list.length}`;
   UI.toast(`Attendance saved · ${list.length - ab.length} present${ab.length ? `, ${ab.length} absent` : ''}`, ab.length ? {act:['Message parents', () => $('atAbBar').scrollIntoView({behavior:'smooth', block:'center'})]} : {}); };
 $('atShare').onclick = () => { const key = attKey(), rec = plan.att[key], list = attList(); if (!rec) return; const ab = list.filter(x => rec.ab.includes(x.id)), d = $('atDate').value;
-  shareText([`*Attendance – Class ${$('atCls').value}${$('atBatch').value ? ' · ' + $('atBatch').value : ''}*`, fullDate(d) + ` (${new Date(d + 'T00:00').toLocaleDateString('en-IN', {weekday:'long'})})`, `Present: ${list.length - ab.length} of ${list.length}`, ab.length ? `Absent (${ab.length}): ` + ab.map(x => (x.roll ? x.roll + '. ' : '') + x.name).join(', ') : 'Everyone present ✓', `– ${[S.inst, S.teacher].filter(Boolean).join(', ')}`].join('\n')); };
+  shareText([`*Attendance – Class ${$('atCls').value}${$('atBatch').value ? ' · ' + $('atBatch').value : ''}*`, fullDate(d) + ` (${new Date(d + 'T00:00').toLocaleDateString('en-IN', {weekday:'long'})})`, `Present: ${list.length - ab.length} of ${list.length}`, ab.length ? `Absent (${ab.length}): ` + ab.map(x => (x.roll ? x.roll + '. ' : '') + x.name).join(', ') : 'Everyone present ✓', `– ${[ORG.cur ? orgName(ORG.cur) : S.inst, S.teacher].filter(Boolean).join(', ')}`].join('\n')); };
 $('atUndo').onclick = () => { delete attDraft[attKey()]; renderAtt(); };
 $('atAllP').onclick = () => { attDraft[attKey()] = []; renderAtt(); };
 for (const id of ['atCls','atBatch','atDate','atMonth']) $(id).onchange = renderAtt;
 function attMonth(cls, bt, month){
-  const days = Object.keys(plan.att).filter(k => { const [c, b, d] = k.split('|'); return c === cls && (b === bt || (!bt && true)) && d.startsWith(month); }).filter(k => !bt || k.split('|')[1] === bt);
+  const days = Object.keys(plan.att).filter(k => { const [c, b, d] = k.split('|'); return c === ckCur(cls) && (b === bt || (!bt && true)) && d.startsWith(month); }).filter(k => !bt || k.split('|')[1] === bt);
   const dates = [...new Set(days.map(k => k.split('|')[2]))].sort();
   const list = students.filter(s => s.cls === cls && (!bt || s.batch === bt) && !s.left).sort(byRoll);
   return {dates, rows:list.map(s => { let held = 0, abs = 0; days.forEach(k => { const b = k.split('|')[1]; if (b && s.batch !== b) return; held++; if (plan.att[k].ab.includes(s.id)) abs++; }); return {s, held, abs, p:held ? Math.round((held - abs) / held * 100) : null}; })};
@@ -980,30 +1057,31 @@ $('atLow').onchange = () => { atLow = $('atLow').checked; renderAttMonth(); };
 $('atCsv').onclick = () => {
   const cls = $('atCls').value, bt = $('atBatch').value, m = atAll ? '' : $('atMonth').value, {dates, rows} = attMonth(cls, bt, m);
   const lines = [['Roll', 'Name', ...dates.map(d => d.slice(8) + '/' + d.slice(5, 7)), 'Present', 'Absent', '%'].join(',')];
-  rows.forEach(x => { const cells = dates.map(d => { const k = Object.keys(plan.att).find(k => k.endsWith('|' + d) && k.startsWith(cls + '|') && (!k.split('|')[1] || k.split('|')[1] === x.s.batch)); return k ? (plan.att[k].ab.includes(x.s.id) ? 'A' : 'P') : ''; }); lines.push([x.s.roll || '', '"' + x.s.name + '"', ...cells, x.held - x.abs, x.abs, x.p ?? ''].join(',')); });
+  rows.forEach(x => { const cells = dates.map(d => { const k = Object.keys(plan.att).find(k => k.endsWith('|' + d) && k.startsWith(ckCur(cls) + '|') && (!k.split('|')[1] || k.split('|')[1] === x.s.batch)); return k ? (plan.att[k].ab.includes(x.s.id) ? 'A' : 'P') : ''; }); lines.push([x.s.roll || '', '"' + x.s.name + '"', ...cells, x.held - x.abs, x.abs, x.p ?? ''].join(',')); });
   saveFile(new Blob(['﻿' + lines.join('\r\n')], {type:'text/csv'}), `Attendance-Class-${cls}${bt ? '-' + bt : ''}-${m || 'session'}.csv`);
 };
 $('atPdf').onclick = () => {
   const cls = $('atCls').value, bt = $('atBatch').value, m = atAll ? '' : $('atMonth').value, {dates, rows} = attMonth(cls, bt, m);
-  const head = `<div class="rc-head">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>`;
+  const head = ORG.cur ? `<div class="rc-head"><div><b>${escH(orgName(ORG.cur))}</b><div>${escH(S.teacher || '')}</div></div></div>`   // a school's report: the school's name, not the KCC header
+    : `<div class="rc-head">${S.logo ? `<img src="${safeImg(S.logo.data)}" alt="">` : ''}<div><b>${escH(S.inst || '')}</b><div>${escH(S.line2 || '')}</div><div>${escH(S.teacher || '')}</div></div></div>`;
   printReport(`${head}<h1>Attendance · Class ${escH(cls)}${bt ? ' · ' + escH(bt) : ''} · ${m ? new Date(m + '-01T00:00').toLocaleDateString('en-IN', {month:'long', year:'numeric'}) : 'Whole session' + (S.session ? ' ' + escH(S.session) : '')}</h1><table class="rc-t"><tr><th>Roll</th><th>Name</th><th>Classes held</th><th>Absent</th><th>Attendance</th><th>Absent on</th></tr>${rows.map(x => { const ab = absenceInfo(x.s).absDates.filter(d => !m || d.startsWith(m)), dt = ab.length ? (m ? ab.map(d => +d.slice(8)).join(', ') : ab.map(d => new Date(d + 'T00:00').toLocaleDateString('en-IN', {day:'numeric', month:'short'})).join(', ')) : '—'; return `<tr${x.p != null && x.p < 75 ? ' class="low"' : ''}><td>${escH(x.s.roll || '')}</td><td style="text-align:left">${escH(x.s.name)}</td><td>${x.held}</td><td>${x.abs}</td><td>${x.p ?? '—'}${x.p != null ? '%' : ''}</td><td style="text-align:left;font-size:8.5pt">${escH(dt)}</td></tr>`; }).join('')}</table><p style="font-size:9pt;color:#555">Below 75% shown in red. ${dates.length} days marked.</p>`, `Attendance-${escH(cls)}-${m || 'session'}`);
 };
-function attOf(s){ let held = 0, abs = 0; Object.keys(plan.att).forEach(k => { const [c, b] = k.split('|'); if (c !== s.cls || (b && b !== s.batch)) return; held++; if (plan.att[k].ab.includes(s.id)) abs++; }); return held ? {held, abs, p:Math.round((held - abs) / held * 100)} : null; }
+function attOf(s){ let held = 0, abs = 0; Object.keys(plan.att).forEach(k => { const [c, b] = k.split('|'); if (c !== ck(s) || (b && b !== s.batch)) return; held++; if (plan.att[k].ab.includes(s.id)) abs++; }); return held ? {held, abs, p:Math.round((held - abs) / held * 100)} : null; }
 /* --- one tap: on which dates a student was absent, and which tests were missed --- */
 function stuJoined(s){ const t = parseInt(String(s.id || '').slice(0, -5), 36); return t > 1577836800000 && t <= Date.now() + 864e5 ? t : 0; }   // id starts with the time the student was added
 function absenceInfo(s){
   const days = [];
-  Object.keys(plan.att).forEach(k => { const [c, b, d] = k.split('|'); if (c !== s.cls || (b && b !== s.batch)) return; days.push({d, ab:(plan.att[k].ab || []).includes(s.id)}); });
+  Object.keys(plan.att).forEach(k => { const [c, b, d] = k.split('|'); if (c !== ck(s) || (b && b !== s.batch)) return; days.push({d, ab:(plan.att[k].ab || []).includes(s.id)}); });
   days.sort((a, b) => a.d.localeCompare(b.d));
   const absDates = days.filter(x => x.ab).map(x => x.d);
   let streak = 0; for (let i = days.length - 1; i >= 0 && days[i].ab; i--) streak++;   // absent on the last classes in a row
-  const joined = stuJoined(s), tests = results.filter(r => r.cls === s.cls && (!r.batch || r.batch === s.batch)).sort((a, b) => (a.date || 0) - (b.date || 0));
+  const joined = stuJoined(s), tests = results.filter(r => r.cls === s.cls && orgOf(r) === orgOf(s) && (!r.batch || r.batch === s.batch)).sort((a, b) => (a.date || 0) - (b.date || 0));
   const missed = [], notEntered = [], given = [];
   tests.forEach(r => { const m = r.marks[s.id]; if (m && m.ab) missed.push(r); else if (m && calcTotal(m, r) != null) given.push(r); else if (!joined || (r.date || 0) >= joined - 864e5) notEntered.push(r); });
   return {held:days.length, absDates, streak, missed, notEntered, given, testsHeld:missed.length + given.length};
 }
 /* --- v66: attendance at a glance – donut, month calendars with red absent dates, and a picture to send to parents --- */
-function attDays(s){ const m = {}; Object.keys(plan.att).forEach(k => { const [c, b, d] = k.split('|'); if (c !== s.cls || (b && b !== s.batch)) return; m[d] = (plan.att[k].ab || []).includes(s.id) ? 'a' : 'p'; }); return m; }
+function attDays(s){ const m = {}; Object.keys(plan.att).forEach(k => { const [c, b, d] = k.split('|'); if (c !== ck(s) || (b && b !== s.batch)) return; m[d] = (plan.att[k].ab || []).includes(s.id) ? 'a' : 'p'; }); return m; }
 function attDonut(pc, size){   // round chart: green = present, red = absent, % in the middle
   const d = el('div', null, 'attDonut'); d.style.setProperty('--p', pc == null ? 0 : pc); d.style.setProperty('--sz', (size || 92) + 'px');
   d.setAttribute('role', 'img'); d.setAttribute('aria-label', pc == null ? 'No attendance yet' : `Attendance ${pc}%`);

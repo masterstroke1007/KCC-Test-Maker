@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “make” — Make paper wizard, My papers
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v64. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v72. */
 /* ---------- MAKE ---------- */
 const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } if (t) UI.toast(t, {err}); };   // also shown at the bottom, on every screen
 function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && usable(q) && (!S.chapters.length || S.chapters.includes(q.ch))); }
@@ -346,7 +346,7 @@ $('cls').onchange = () => { S.cls = $('cls').value; S.chapters = []; saveS(); fi
 $('pbSel').onchange = () => { S.pb = $('pbSel').value; saveS(); fillMake(); };
 $('showMarks').onchange = () => { S.showMarks = $('showMarks').checked; saveS(); renderPaper(); };
 $('setMode').onchange = () => { S.setMode = $('setMode').value; saveS(); };
-$('preset').onchange = () => { applyPreset($('preset').value); saveS(); fillMake(); };
+$('preset').onchange = () => { applyPreset($('preset').value); S.wAutoOff = false; cbseAutoOn(); saveS(); fillMake(); };
 $('modeSeg').onclick = e => { if (!e.target.dataset.v) return; const was = isBook(); S.mode = e.target.dataset.v; if (was !== isBook()){ paper = null; renderPaper(); } if (isBook()){ const auto = t => !t || /^(Class Test|Test|Question Bank|Revision Booklet|Practice|Homework|Revision|Classwork|Remedial)\b/i.test(t) || /Worksheet/i.test(t); if (auto(S.title)) S.title = `${BOOK_NAME[S.mode]} – Class ${S.cls}`; if (auto(S.testName)) S.testName = BOOK_NAME[S.mode]; } if (S.mode === 'worksheet' && (S.space || 'none') === 'none') S.space = 'medium'; if (S.mode === 'test' && S.space === 'medium' && !S.spaceSetByUser) S.space = 'none'; saveS(); fillMake(); };
 $('setsSeg').onclick = e => { if (!e.target.dataset.v) return; S.sets = +e.target.dataset.v; saveS(); fillMake(); };
 $('colsSeg').onclick = e => { if (!e.target.dataset.v) return; S.cols = +e.target.dataset.v; saveS(); fillMake(); };
@@ -400,7 +400,7 @@ $('mkSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return
 $('bdSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.border = b.dataset.v; saveS(); fillMake(); renderPaper(); };
 $('wmOn').onchange = () => { S.wmOn = $('wmOn').checked; saveS(); };
 $('lvIcon').onchange = () => { S.lvIcon = $('lvIcon').checked; saveS(); renderPaper(); };
-$('wOn').onchange = () => { S.weights.on = $('wOn').checked; saveS(); fillMake(); };
+$('wOn').onchange = () => { S.weights.on = $('wOn').checked; if (!S.weights.on && S.preset === 'board') S.wAutoOff = true; if (S.weights.on) S.wAutoOff = false; saveS(); fillMake(); };
 // CBSE unit-wise weightage (80-mark board paper). Unit marks are shared equally by the chapters in use, then scaled to the paper total.
 const CBSE_UNITS = {
   IX:[[10,['Number Systems']],[20,['Polynomials','Linear Equations in Two Variables']],[4,['Coordinate Geometry']],[27,["Introduction to Euclid's Geometry",'Lines and Angles','Triangles','Quadrilaterals','Circles']],[13,["Heron's Formula",'Surface Areas and Volumes']],[6,['Statistics']]],
@@ -408,20 +408,37 @@ const CBSE_UNITS = {
   XI:[[23,['Sets','Relations and Functions','Trigonometric Functions']],[25,['Complex Numbers and Quadratic Equations','Linear Inequalities','Permutations and Combinations','Binomial Theorem','Sequences and Series']],[12,['Straight Lines','Conic Sections','Introduction to Three Dimensional Geometry']],[8,['Limits and Derivatives']],[12,['Statistics','Probability']]],
   XII:[[8,['Relations and Functions','Inverse Trigonometric Functions']],[10,['Matrices','Determinants']],[35,['Continuity and Differentiability','Application of Derivatives','Integrals','Application of Integrals','Differential Equations']],[14,['Vector Algebra','Three Dimensional Geometry']],[5,['Linear Programming']],[8,['Probability']]]
 };
-$('wCbse').onclick = () => {
+// CBSE weightage as marks per chapter for the chapters in use (scaled to the paper total). null when it cannot be worked out.
+function cbseWeightMap(){
   const units = CBSE_UNITS[S.cls], chs = chaptersInUse(), tot = total();
-  if (!units) return status('CBSE weightage is set for Classes IX–XII only.', true);
-  if (!chs.length) return;
+  if (!units || !chs.length || !tot) return null;
   const norm = t => (t || '').toLowerCase().replace(/[^a-z]/g, ''), raw = {}; let sum = 0;
   units.forEach(([m, list]) => { const mine = chs.filter(c => list.some(x => norm(x) === norm(c))); mine.forEach(c => { raw[c] = m / mine.length; sum += m / mine.length; }); });
-  if (!sum) return status('None of the chosen chapters match the CBSE chapter names.', true);
+  if (!sum) return {map:null, miss:chs, tot};
   const parts = chs.map(c => { const v = (raw[c] || 0) * tot / sum; return {c, v, f:Math.floor(v)}; });
   let left = tot - parts.reduce((t, x) => t + x.f, 0);
   parts.slice().sort((x, y) => (y.v - y.f) - (x.v - x.f)).forEach(x => { if (left > 0 && x.v > 0){ x.f++; left--; } });
-  parts.forEach(x => S.weights.map[x.c] = x.f); saveS(); fillMake();
-  const miss = chs.filter(c => !raw[c]);
-  status('Chapter marks filled as per CBSE unit weightage' + (tot !== 80 ? `, scaled to ${tot} marks` : '') + '.' + (miss.length ? ' Not in CBSE list (0 marks): ' + miss.join(', ') + '.' : ''), miss.length > 0);
+  const map = {}; parts.forEach(x => map[x.c] = x.f);
+  return {map, miss:chs.filter(c => !raw[c]), tot};
+}
+$('wCbse').onclick = () => {
+  if (!CBSE_UNITS[S.cls]) return status('CBSE weightage is set for Classes IX–XII only.', true);
+  const r = cbseWeightMap(); if (!r) return;
+  if (!r.map) return status('None of the chosen chapters match the CBSE chapter names.', true);
+  Object.assign(S.weights.map, r.map); saveS(); fillMake();
+  status('Chapter marks filled as per CBSE unit weightage' + (r.tot !== 80 ? `, scaled to ${r.tot} marks` : '') + '.' + (r.miss.length ? ' Not in CBSE list (0 marks): ' + r.miss.join(', ') + '.' : ''), r.miss.length > 0);
 };
+/* v72: a Board-pattern paper uses CBSE chapter weightage by itself, so no chapter is left out or over-used.
+   The teacher can still change the marks per chapter, or untick “Chapter weightage” (then it stays off for this pattern). */
+function cbseAutoOn(){
+  if (S.preset !== 'board' || S.pick !== 'random' || isBook() || !CBSE_UNITS[S.cls] || S.wAutoOff) return false;
+  const r = cbseWeightMap(); if (!r || !r.map) return false;
+  const sum = chaptersInUse().reduce((t, c) => t + (+S.weights.map[c] || 0), 0);
+  if (S.weights.on && sum === r.tot) return false;   // already set (by the teacher or earlier)
+  S.weights.on = true; Object.assign(S.weights.map, r.map); saveS(); return true;
+}
+function wAutoNote(){ const n = $('wAutoNote'); if (!n) return; const on = S.preset === 'board' && S.pick === 'random' && !S.wAutoOff && !!CBSE_UNITS[S.cls];
+  n.classList.toggle('hide', !on); n.textContent = on ? 'Board pattern: CBSE chapter weightage is used automatically (marks per chapter as CBSE gives them).' : ''; }
 $('wEqual').onclick = () => {
   const chs = chaptersInUse(), tot = total(); if (!chs.length) return;
   const base = Math.floor(tot / chs.length); let extra = tot - base * chs.length;
@@ -536,6 +553,7 @@ function pickBlueprint(secs, exclude){
 }
 $('build').onclick = () => {
   if (isBook()){ $('savedNote').textContent = ''; return buildBooklet(); }
+  const autoW = cbseAutoOn();   // v72: board pattern → CBSE chapter weightage
   const secs = Object.keys(TYPES).map(k => ({key:k, count:effCount(k), marks:S.secs[k].marks})).filter(s => s.count > 0);
   if (!secs.length) return status(S.pick === 'choose' ? 'Tick some questions first.' : S.pick === 'blueprint' ? 'Type some numbers in the blueprint first.' : 'Turn on at least one section.', true);
   const warn = [], pid = paper && paper.pid; paper = {sets:[]}; if (pid) paper.pid = pid; cur = 0; $('savedNote').textContent = '';
@@ -580,7 +598,7 @@ $('build').onclick = () => {
   let info = '';
   if (S.weights.on && S.pick === 'random'){
     const got = {}; paper.sets[0].sections.forEach(sec => sec.qs.forEach(q => got[q.ch] = (got[q.ch] || 0) + sec.marks));
-    info = ' Chapter marks (Set A): ' + chaptersInUse().filter(c => (+S.weights.map[c] || 0) || got[c]).map(c => `${c} ${got[c] || 0}/${+S.weights.map[c] || 0}`).join(', ') + '.';
+    info = (autoW ? ' CBSE chapter weightage used (board pattern).' : '') + ' Chapter marks (Set A): ' + chaptersInUse().filter(c => (+S.weights.map[c] || 0) || got[c]).map(c => `${c} ${got[c] || 0}/${+S.weights.map[c] || 0}`).join(', ') + '.';
   }
   builtSig = buildSig(); mkGoStep(4);
   status((warn.length ? [...new Set(warn)].join(' · ') + '. Add more questions to the bank for a full paper.' : 'Paper ready. Swap any question you don’t like, then download.') + info, warn.length > 0);
@@ -634,10 +652,29 @@ const ANS_KINDS = {key:'Answer Key', sol:'Detailed Solutions', ms:'Marking Schem
 const STEP_RE = /\s*\[\s*(\d*\s*½|\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*\]\s*$/;
 const stepVal = t => { t = t.replace(/\s/g, ''); if (t.includes('½')) return (+(t.replace('½', '')) || 0) + 0.5; if (t.includes('/')){ const [a, b] = t.split('/'); return +a / +b; } return +t; };
 const fmtM = v => { const w = Math.floor(v), h = v - w >= 0.25 && v - w < 0.75; return (w ? String(w) : '') + (h ? '½' : '') || '0'; };
+/* v72: no [½] [1] typed in the solution → the marks are split over its lines in halves, like a CBSE marking scheme:
+   the final answer line gets ½ (1 for 3 marks or more), the rest is shared out, later lines first. An OR solution gets its own split.
+   The result says auto:true, so the marking scheme can say the split was made by the app. */
+function autoSteps(out, marks){
+  const groups = []; let g = [];
+  out.forEach(x => { if (/^\s*OR:/.test(x.t) && g.length){ groups.push(g); g = []; } if (String(x.t).trim()) g.push(x); }); if (g.length) groups.push(g);
+  let split = false;
+  groups.forEach(L => {
+    let u = Math.round(marks * 2); if (!u) return;
+    if (L.length === 1){ L[0].m = marks; return; }
+    split = true;
+    const last = L[L.length - 1], lu = Math.min(u, marks >= 3 ? 2 : 1); last.m = lu / 2; u -= lu;
+    const rest = L.slice(0, -1), per = Math.floor(u / rest.length); let extra = u - per * rest.length;
+    rest.forEach(x => { x.m = per / 2; });
+    for (let i = rest.length - 1; i >= 0 && extra > 0; i--, extra--) rest[i].m += 0.5;
+    rest.forEach(x => { if (!x.m) x.m = null; });
+  });
+  out.tot = marks; if (split) out.auto = true;
+}
 function steps(q, marks){
   const out = [], src = keySol(q) || keyAns(q);
   String(src).split('\n').forEach(l => { const m = l.match(STEP_RE); out.push({t:m ? l.slice(0, m.index) : l, m:m ? stepVal(m[1]) : null}); });
-  if (!out.some(x => x.m != null) && out.length) out[out.length - 1].m = marks;
+  if (!out.some(x => x.m != null) && out.length){ if (S.msAuto === false) out[out.length - 1].m = marks; else autoSteps(out, marks); }
   return out;
 }
 const qText = q => q.alt && q.alt.q ? q.q + '\nOR\n' + q.alt.q : q.q;
@@ -793,4 +830,16 @@ function openPaper(x, copy, step){
 }
 $('pFilter').onclick = e => { if (!e.target.dataset.v) return; pFilter = e.target.dataset.v; renderPapers(); };
 $('pFind').oninput = renderPapers;
+/* ---------- v72: Simple mode (fewer options on screen) · fit pages · step marks switches ---------- */
+function mkModeUI(){
+  const simple = !!S.mkSimple; document.body.classList.toggle('mkSimple', simple);
+  for (const b of $('mkModeSeg').children){ const on = (b.dataset.v === 'simple') === simple; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.setAttribute('role', 'radio'); }
+  $('fitOn').checked = S.fitPages !== false; $('msAuto').checked = S.msAuto !== false; wAutoNote();
+}
+$('mkModeSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.mkSimple = b.dataset.v === 'simple'; saveS(); mkModeUI();
+  UI.toast(S.mkSimple ? 'Simple: only the main options are shown. Hidden options keep their last setting.' : 'All options are shown'); };
+$('fitOn').onchange = () => { S.fitPages = $('fitOn').checked; saveS(); };
+$('msAuto').onchange = () => { S.msAuto = $('msAuto').checked; saveS(); if (paper) renderPaper(); };
+{ const f0 = fillMake; fillMake = function(){ const r = f0.apply(this, arguments); try { mkModeUI(); } catch(e) { Err.quiet(e); } return r; }; }
+mkModeUI();
 KCCAPP.mods.push("make");

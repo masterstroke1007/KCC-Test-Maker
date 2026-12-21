@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “nav” — Screens, back button, Home dashboard
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v51. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v71. */
 /* ---------- navigation ---------- */
 $('nav').addEventListener('click', e => {
   const btn = e.target.closest('button'), p = btn && btn.dataset.p; if (!p) return;
@@ -8,6 +8,7 @@ $('nav').addEventListener('click', e => {
   window.scrollTo(0, 0);
   if (!navBusy) navSaveScroll();
   if (viewArch && p !== 'stud') exitArch();
+  if (p !== 'stud' && typeof ORG !== 'undefined' && ORG.cur) orgView('');   // school groups are shown only on the Students screen
   mkBarUpd();
   if (p === 'home') renderHome(); if (p === 'stud') renderStud(); if (p === 'make'){ fillMake(); mkGoStep(mkNextStep ?? 0); mkNextStep = null; } if (p === 'bank') renderList(); if (p === 'setup'){ fillSetup(); fillLockUI(); fillFbUI(); fillSubjUI(); fillTeachersUI(); renderSnaps(); $('bkEvery').value = String(S.bkEvery ?? 7); } if (p === 'papers'){ renderPapers(); renderPortal(); renderLib(); } if (p === 'office') renderOffice();
   navPush(); navMoreOn();
@@ -19,7 +20,7 @@ const HELP = {
   bank:['Question bank', ['Add one question with the form, or import many from PDF, Word or pasted text – you check them before they are saved.', 'Set chapter, level, typology and (Class X) Standard / Basic for each question. Use “Change shown questions” to set them for many at once.', '“Find similar questions” shows near-duplicates. Archive keeps a question but never uses it in papers.']],
   papers:['My papers', ['Paper library: tap a tab (PYQ, CBSE sample paper, Mock test, Pre-board) to see those papers. Open, share or publish any of them for students.', 'Papers are saved here when you download or share them. Open one to change it, or make a copy.', 'Archive old papers to keep the list short – they stay safe under “Archived”.']],
   setup:['Settings', ['Paper header: save one header per school / coaching and switch with one tap.', 'Cloud backup: log in with Google once – your work is saved to the cloud automatically.', 'Removed topics: words that Paper check warns about.']],
-  'stud:list':['Students', ['Add students one by one or many at once. Each student can have a photo, roll number, batch and parent phone.', 'Tap a student’s name, photo or “Profile” to open the full profile: Overview, Academic, Tests, Attendance, Fees, Homework and Parents (messages and a call/meeting log). ‹ › moves to the next student of the same batch.', 'Each student shows Profile and WhatsApp; Edit, Report, Mark as left, Delete and PIN are under “⋯ More”. After a delete, tap “Undo” in the message at the bottom to bring it back.']],
+  'stud:list':['Students', ['Add students one by one or many at once. Each student can have a photo, roll number, batch and parent phone.', 'Group (at the top): KCC or a school. Tap “+ School” once to add a school (e.g. The Dev Public School); then tap it to add its students and mark their attendance. School students, their attendance and marks stay separate from KCC.', 'Tap a student’s name, photo or “Profile” to open the full profile: Overview, Academic, Tests, Attendance, Fees, Homework and Parents (messages and a call/meeting log). ‹ › moves to the next student of the same batch.', 'Each student shows Profile and WhatsApp; Edit, Report, Mark as left, Delete and PIN are under “⋯ More”. After a delete, tap “Undo” in the message at the bottom to bring it back.']],
   'stud:att':['Attendance', ['Tap a name to mark absent, tap again for present. Nothing is saved until you tap “Mark attendance”.', 'After marking, share the class summary or message the parents of absent students.']],
   'stud:marks':['Enter marks', ['Create a test, then type the marks. Question-wise marks give chapter-wise analysis.']],
   'stud:res':['Results', ['Result sheet with ranks, PDF and WhatsApp share.', '“Monthly report to parents” sends each parent the month’s attendance, test marks and fees on WhatsApp.']],

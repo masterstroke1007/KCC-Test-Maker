@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- security: scripts may run only from this site, the exact inline scripts below (hashes kept by tools/release.py), Firebase (gstatic), the PDF/QR/OCR libraries and Google login -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-nubx6UL3Szon8zdRGcQxghzwPCR1WQArQkSxSy7Wu24=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-4bmEohuVfPHm63j6Kj0KRPPIkgAtj988/92RtMC93I4=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KCC Teacher Pro</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="kcc.css?v=v70">
+<link rel="stylesheet" href="kcc.css?v=v72">
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
 <body>
@@ -80,6 +80,7 @@
 <main class="wrap one hide" id="p-make">
 <section class="mk">
   <nav class="mkSteps" id="mkSteps" aria-label="Steps"><button type="button" data-s="0" aria-label="Start">🏠</button><button type="button" data-s="1"><b>1</b><span>Details</span></button><button type="button" data-s="2"><b>2</b><span>Questions</span></button><button type="button" data-s="3"><b>3</b><span>Customise</span></button><button type="button" data-s="4"><b>4</b><span>Export</span></button></nav>
+  <div class="mkMode" id="mkMode"><span>Options</span><div class="seg" id="mkModeSeg" role="radiogroup" aria-label="How many options"><button type="button" data-v="simple">Simple</button><button type="button" data-v="all">All options</button></div></div>
 
   <!-- STEP 0 · start -->
   <div data-step="0">
@@ -150,7 +151,7 @@
     </div>
     <p class="hint" id="pickHint"></p></div>
     </div>
-    <div class="card" id="fltCard">
+    <div class="card mk-adv" id="fltCard">
       <h2>Filters</h2>
       <label>Difficulty (none ticked = all)</label>
       <div class="chips" id="dfChips"></div>
@@ -202,14 +203,15 @@
   </div>
     <div class="card" id="smartCard">
     <h2>Smart choice</h2>
-    <label class="chk"><input type="checkbox" id="avoid"> Use fresh questions first (avoid ones used in earlier papers)</label>
-    <label class="chk"><input type="checkbox" id="onlyChk"> Use only checked ✓ questions (proofread)</label>
+    <div class="mk-adv"><label class="chk"><input type="checkbox" id="avoid"> Use fresh questions first (avoid ones used in earlier papers)</label>
+    <label class="chk"><input type="checkbox" id="onlyChk"> Use only checked ✓ questions (proofread)</label></div>
     <label class="mt12">Difficulty mix <span class="lvkey"><span class="lv-e">★ Easy</span> <span class="lv-m">★★ Moderate</span> <span class="lv-h">★★★ Difficult</span></span></label>
     <div class="seg wrapseg" id="mixSeg"><button type="button" data-v="off">Any level</button><button type="button" data-v="30-50-20">Balanced</button><button type="button" data-v="50-40-10">Easy-heavy</button><button type="button" data-v="20-50-30">Tough</button><button type="button" data-v="custom">Custom %</button></div>
     <div class="row3 hide" id="mixRow"><div><label for="mixE">★ Easy %</label><input type="number" id="mixE" min="0" max="100" inputmode="numeric"></div><div><label for="mixM">★★ Moderate %</label><input type="number" id="mixM" min="0" max="100" inputmode="numeric"></div><div><label for="mixH">★★★ Difficult %</label><input type="number" id="mixH" min="0" max="100" inputmode="numeric"></div></div>
     <p class="hint mt4" id="mixNote"></p>
-    <label class="chk"><input type="checkbox" id="wOn"> Chapter weightage (marks per chapter)</label>
-    <div class="hide" id="wBox"><table class="sec" id="wTable"></table><div class="bar mt6"><span class="hint grow" id="wTotal"></span><button class="small" id="wCbse">CBSE weightage</button><button class="small" id="wEqual">Split equally</button></div></div>
+    <div class="mk-adv"><label class="chk"><input type="checkbox" id="wOn"> Chapter weightage (marks per chapter)</label></div>
+    <p class="hint mt4 hide" id="wAutoNote"></p>
+    <div class="hide mk-adv" id="wBox"><table class="sec" id="wTable"></table><div class="bar mt6"><span class="hint grow" id="wTotal"></span><button class="small" id="wCbse">CBSE weightage</button><button class="small" id="wEqual">Split equally</button></div></div>
   </div>
     <p class="status" id="status" aria-live="polite"></p>
     <div class="mkNav"><button type="button" class="small" data-go="1">← Details</button><button type="button" class="main grow" id="mkNext2">Next: customise →</button></div>
@@ -220,16 +222,17 @@
     <div class="card" id="patCard">
       <h2>3. Paper customisation</h2>
       <h3 class="sub">Sections &amp; marks</h3>
-      <p class="hint mt0">Pattern: <b id="patName2"></b>. Change questions, marks each, or OR-choices per section.</p>
-    <div class="bar mt6"><button class="small" id="patSave">Save as my pattern</button><button class="danger small hide" id="patDel">Delete this pattern</button></div>
+      <p class="hint mt0">Pattern: <b id="patName2"></b>.<span class="mk-adv"> Change questions, marks each, or OR-choices per section.</span></p>
+    <p class="hint mk-simp">Simple: the pattern from step 1 is used. Tap “All options” at the top to change sections, numbering or layout.</p>
+    <div class="mk-adv"><div class="bar mt6"><button class="small" id="patSave">Save as my pattern</button><button class="danger small hide" id="patDel">Delete this pattern</button></div>
     <div class="bar hide" id="patNameRow"><input type="text" id="patName" class="grow" placeholder="Name, e.g. Weekly Test 25" aria-label="Pattern name"><button class="small" id="patOk">Save</button></div>
     <table class="sec mt10"><thead><tr><th></th><th>Section</th><th>Qns</th><th>Marks</th><th title="Questions with internal choice">OR</th><th>In bank</th></tr></thead><tbody id="secBody"></tbody></table>
-    <div class="total" id="total"></div>
-    <label class="mt12">Marks against questions</label>
+    </div><div class="total" id="total"></div>
+    <div class="mk-adv"><label class="mt12">Marks against questions</label>
     <div class="seg" id="mkSeg"><button type="button" data-v="all">On every question</button><button type="button" data-v="skip1">Not on 1-mark (saves space)</button><button type="button" data-v="none">None</button></div>
-    <input type="checkbox" id="showMarks" class="hide" aria-hidden="true" tabindex="-1">
+    <input type="checkbox" id="showMarks" class="hide" aria-hidden="true" tabindex="-1"></div>
   </div>
-    <div class="card" id="numCard">
+    <div class="card mk-adv" id="numCard">
       <h3 class="sub mt0">Question numbering</h3>
       <div class="seg" id="qnSeg"><button type="button" data-v="n">1. 2. 3.</button><button type="button" data-v="Q">Q1. Q2.</button><button type="button" data-v="Qd">Q.1 Q.2</button><button type="button" data-v="par">(1) (2)</button><button type="button" data-v="sec">A1. B1.</button></div>
       <p class="hint mt4">A1. B1. starts again in each section. Used in the paper, answer key, solutions and marking scheme.</p>
@@ -249,7 +252,7 @@
         <label class="chk"><input type="checkbox" id="rollBox"> Print Roll No. boxes</label>
         <p class="hint">The paper title (step 1) prints as the exam line, e.g. FINAL TERM EXAMINATION (SESSION 2026–27). Instructions are written automatically from the paper.</p>
       </div>
-      <div id="kccBox" class="hide">
+      <div id="kccBox" class="hide mk-adv">
       <div class="row">
         <div class="hide"><label for="testName">Test name</label><input type="text" id="testName"></div>
         
@@ -261,17 +264,18 @@
       <p class="hint mt6">School / coaching name, logo, teacher name and cover page come from Settings. <button type="button" class="small" id="brandSet">Edit branding</button></p>
       <h3 class="sub">Layout</h3>
 
-    <label class="mt12">Columns</label>
+    <div class="mk-adv"><label class="mt12">Columns</label>
     <div class="seg" id="colsSeg"><button data-v="1">One column</button><button data-v="2">Two columns</button></div>
     <label class="mt12">Colours</label>
     <div class="seg" id="bwSeg"><button data-v="0">Colour</button><button data-v="1">Black &amp; white</button></div>
     <label class="chk"><input type="checkbox" id="instrOn"> Print general instructions</label>
-    <textarea id="instr" class="hide" placeholder="Leave empty for automatic CBSE-style instructions, or type your own, one per line."></textarea>
+    <textarea id="instr" class="hide" placeholder="Leave empty for automatic CBSE-style instructions, or type your own, one per line."></textarea></div>
     <label class="mt12">Page border</label>
     <div class="seg" id="bdSeg"><button type="button" data-v="none">No border</button><button type="button" data-v="line">Thin line</button><button type="button" data-v="double">Double line</button><button type="button" data-v="thick">Thick</button></div>
-    <div id="wmBox"><label class="chk"><input type="checkbox" id="wmOn"> Faint logo watermark behind the questions</label></div>
-    <label class="chk"><input type="checkbox" id="lvIcon"> Difficulty stars next to question numbers</label>
-    <details class="more mt12" id="layMore"><summary>More options – font, size, margins, answer space, cover page</summary>
+    <div class="mk-adv"><div id="wmBox"><label class="chk"><input type="checkbox" id="wmOn"> Faint logo watermark behind the questions</label></div>
+    <label class="chk"><input type="checkbox" id="lvIcon"> Difficulty stars next to question numbers</label></div>
+    <label class="chk"><input type="checkbox" id="fitOn"> No nearly empty last page: in the PDF, text is made a little smaller (at most 12%) when the last page would have only a few lines</label>
+    <details class="more mt12 mk-adv" id="layMore"><summary>More options – font, size, margins, answer space, cover page</summary>
     <div class="row mt6" id="fontRow">
       <div><label for="font">Font</label><select id="font"><option>Cambria</option><option>Times New Roman</option><option>Georgia</option><option>Calibri</option><option>Arial</option></select></div>
       <div><label for="fsz">Text size</label><select id="fsz"><option value="10">10 pt (compact)</option><option value="10.5">10.5 pt</option><option value="11">11 pt (normal)</option><option value="12">12 pt (large)</option></select></div>
@@ -283,6 +287,7 @@
     <p class="hint">More space for long-answer questions, none for MCQs. Not printed in the answer key.</p>
     <label class="chk"><input type="checkbox" id="keepQ"> Keep each question together (leave a gap instead of splitting a question across columns or pages)</label>
     <label class="chk"><input type="checkbox" id="arOnce"> Assertion–Reason: print the 4 codes once, not under every question</label>
+    <label class="chk"><input type="checkbox" id="msAuto"> Marking scheme: when a solution has no [½] [1] marks typed, split the marks over its steps (final answer gets ½ or 1)</label>
     <label class="chk"><input type="checkbox" id="coverOn"> Add cover page (one before each set)</label>
     <p class="hint" id="coverHint"></p>
     </details>
@@ -474,6 +479,7 @@
     <div id="fTools"><div id="fBar"></div><div class="mprev hide" id="fPrev" aria-live="polite"></div></div>
     <p class="hint mt2">Maths: tap a key above, or type LaTeX between $ signs, e.g. <code>$x^2$</code>, <code>$\frac{1}{2}$</code>. The keys work in every box of this form.</p>
     <label for="fImg">Figure / diagram (optional)</label><input type="file" id="fImg" accept="image/*">
+    <div class="bar mt6"><button type="button" class="small" id="fGraph">📐 Draw graph / figure</button><span class="hint grow">Graphs, lines, triangles, circles, ogive – drawn by the app, prints sharp.</span></div>
     <div class="figbox hide" id="fImgBox"><img id="fImgPrev" alt="Figure preview"><div class="bar"><select class="wauto" id="fImgSize" aria-label="Figure size"><option value="4">Small figure</option><option value="6">Medium figure</option><option value="8">Large figure</option></select><button class="danger small" id="fImgDel">Remove figure</button></div></div>
     <div id="mcqBox">
       <label class="chk"><input type="checkbox" id="fAr"> Assertion–Reason (standard 4 options)</label>
@@ -616,6 +622,8 @@ Level: Hard</pre>
   <div class="card ix37" id="sesCard">
     <div class="bar"><span class="grow">Session <b id="sesNow"></b></span><select class="wauto" id="sesView" aria-label="Session to view"></select><button class="danger small" id="sesNew">Start new session</button></div>
     <p class="status hide ix29" id="sesRo"></p>
+    <div class="orgbar mt8" id="orgBar"></div>
+    <p class="hint hide mt4" id="orgNote" aria-live="polite"></p>
     <div id="sesBox" class="hide mt8">
       <label for="sesName">New session</label><input type="text" id="sesName" placeholder="e.g. 2027-28">
       <label class="chk"><input type="checkbox" id="sesPromote" checked> Move students up one class (IX→X, X→XI, XI→XII). Class XII students are marked as left (passed out).</label>
@@ -634,6 +642,7 @@ Level: Hard</pre>
           <div><label for="sName">Name</label><input type="text" id="sName"></div>
           <div><label for="sRoll">Roll no.</label><input type="text" id="sRoll" inputmode="numeric"></div>
           <div><label for="sBRoll">Board roll no.</label><input type="text" id="sBRoll" inputmode="numeric" placeholder="optional"></div>
+          <div id="sOrgBox" class="hide"><label for="sOrg">Group</label><select id="sOrg"><option value="">KCC</option></select></div>
           <div><label for="sCls">Class</label><select id="sCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div>
           <div><label for="sBatch">Batch</label><input type="text" id="sBatch" list="batchList" placeholder="e.g. Morning"></div>
           <div><label for="sPhone">Phone</label><input type="text" id="sPhone" inputmode="tel"></div>
@@ -771,7 +780,7 @@ Level: Hard</pre>
   </div>
   <div id="st-att" class="hide">
     <div class="card">
-      <h2>Attendance</h2>
+      <h2 id="atTitle">Attendance</h2>
       <div class="row">
         <div><label for="atCls">Class</label><select id="atCls"><option value="IX">IX</option><option value="X" selected>X</option><option value="XI">XI</option><option value="XII">XII</option></select></div>
         <div><label for="atBatch">Batch</label><select id="atBatch"><option value="">All batches</option></select></div>
@@ -1027,7 +1036,7 @@ Level: Hard</pre>
     <div class="bar mt8"><button class="main" id="dsLink">Save my recovery link</button><button class="small" id="dsPersist">Protect storage</button></div>
     <p class="hint">Keep the recovery link in WhatsApp (“Message yourself”) or Notes.</p><details class="more"><summary>More</summary><p class="hint">It holds only your cloud address, not your data or password. Your Gemini AI key is not in it — keep that key noted separately.</p></details>
     <p class="status" id="dsStatus" aria-live="polite"></p>
-    <p class="hint ix46">App version: 16 Dec 2026 (level tests + undo full restore) · cloud in 22 parts</p>
+    <p class="hint ix46">App version: 21 Dec 2026 (CBSE weightage, fit pages, step marks, graph tool, simple mode) · cloud in 22 parts</p>
   </div>
   <div class="card" id="errCard">
     <h2>Problems log</h2>
@@ -1081,29 +1090,30 @@ Level: Hard</pre>
 <datalist id="chapList"></datalist><datalist id="tpList"></datalist><datalist id="stpList"></datalist>
 <div id="printRoot"></div>
 
-<script>window.KCCAPP = {v:"v70", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "start"]};</script>
-<script src="kcc-core.js?v=v70"></script>
-<script src="kcc-math.js?v=v70"></script>
-<script src="kcc-booklet.js?v=v70"></script>
-<script src="kcc-storage.js?v=v70"></script>
-<script src="kcc-nav.js?v=v70"></script>
-<script src="kcc-make.js?v=v70"></script>
-<script src="kcc-bank.js?v=v70"></script>
-<script src="kcc-setup.js?v=v70"></script>
-<script src="kcc-output.js?v=v70"></script>
-<script src="kcc-class.js?v=v70"></script>
-<script src="kcc-lock.js?v=v70"></script>
-<script src="kcc-backup.js?v=v70"></script>
-<script src="kcc-levels.js?v=v70"></script>
-<script src="kcc-portal.js?v=v70"></script>
-<script src="kcc-tools.js?v=v70"></script>
-<script src="kcc-scan.js?v=v70"></script>
-<script src="kcc-office.js?v=v70"></script>
-<script src="kcc-dash.js?v=v70"></script>
-<script src="kcc-profile.js?v=v70"></script>
-<script src="kcc-ux.js?v=v70"></script>
-<script src="kcc-menu.js?v=v70"></script>
-<script src="kcc-start.js?v=v70"></script>
+<script>window.KCCAPP = {v:"v72", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "graph", "start"]};</script>
+<script src="kcc-core.js?v=v72"></script>
+<script src="kcc-math.js?v=v72"></script>
+<script src="kcc-booklet.js?v=v72"></script>
+<script src="kcc-storage.js?v=v72"></script>
+<script src="kcc-nav.js?v=v72"></script>
+<script src="kcc-make.js?v=v72"></script>
+<script src="kcc-bank.js?v=v72"></script>
+<script src="kcc-setup.js?v=v72"></script>
+<script src="kcc-output.js?v=v72"></script>
+<script src="kcc-class.js?v=v72"></script>
+<script src="kcc-lock.js?v=v72"></script>
+<script src="kcc-backup.js?v=v72"></script>
+<script src="kcc-levels.js?v=v72"></script>
+<script src="kcc-portal.js?v=v72"></script>
+<script src="kcc-tools.js?v=v72"></script>
+<script src="kcc-scan.js?v=v72"></script>
+<script src="kcc-office.js?v=v72"></script>
+<script src="kcc-dash.js?v=v72"></script>
+<script src="kcc-profile.js?v=v72"></script>
+<script src="kcc-ux.js?v=v72"></script>
+<script src="kcc-menu.js?v=v72"></script>
+<script src="kcc-graph.js?v=v72"></script>
+<script src="kcc-start.js?v=v72"></script>
 <script>
 // Start-up check: every module file must have loaded, from the same update. If one is missing, old or broken, say so plainly.
 (function(){

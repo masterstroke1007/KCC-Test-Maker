@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “dash” — Dashboard (Home): profile, 6 key numbers, recent activities, upcoming tests, fee summary, performance graph
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v63. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v71. */
 /* ---------- DASHBOARD (Home): only what matters today ----------
    Profile · 6 key numbers (students, today's attendance, pending fees, upcoming tests, tests conducted, average performance)
    · Recent activities · Upcoming tests · Fee collection · Student performance graph.
@@ -89,7 +89,7 @@ function dashActivity(st){
   papers.filter(x => !x.arch && x.date).forEach(x => ev.push({t:+D.day(x.date), ic:'📝', txt:`${x.status === 'draft' ? 'Draft saved' : 'Paper made'}: ${x.name}`, go:() => go('papers')}));
   results.forEach(r => r.date && ev.push({t:+D.day(r.date), ic:'✏️', txt:`Marks: ${r.name} (Class ${r.cls}${r.batch ? ' ' + r.batch : ''})`, go:() => { D.open('stud', 'res', () => { if ($('rsTest')){ $('rsTest').value = r.id; renderResult(); } }); }}));
   st.act.forEach(s => { if (s.added) ev.push({t:s.added, ic:'👤', txt:`New student: ${s.name} (Class ${s.cls})`, go:() => D.open('stud', 'list')}); (s.pays || []).forEach(p => p.at && ev.push({t:+D.day(p.at), ic:'💰', txt:`Fee ${rs(p.amt)} from ${s.name}`, go:() => D.open('stud', 'fees')})); });
-  Object.keys(plan.att || {}).forEach(k => { const [c, b, d] = k.split('|'); const rec = plan.att[k]; if (d && rec) ev.push({t:rec.at || +D.day(d), ic:'✅', txt:`Attendance: Class ${c}${b ? ' ' + b : ''} · ${(rec.ab || []).length} absent`, go:() => D.open('stud', 'att')}); });
+  Object.keys(plan.att || {}).forEach(k => { const [c, b, d] = k.split('|'); const rec = plan.att[k]; if (d && rec) ev.push({t:rec.at || +D.day(d), ic:'✅', txt:`Attendance: Class ${clsTxt(c)}${b ? ' ' + b : ''} · ${(rec.ab || []).length} absent`, go:() => D.open('stud', 'att')}); });
   const list = ev.filter(x => x.t && !isNaN(x.t) && x.t <= Date.now() + 864e5).sort((a, b) => b.t - a.t).slice(0, 6);
   if (!list.length) return box.append(el('p', 'Your recent work (papers, marks, fees, attendance) will appear here.', 'hint'));
   list.forEach(x => { const r = el('button', null, 'act'); r.type = 'button'; r.append(el('span', x.ic, 'aic'), el('span', x.txt, 'atx'), el('small', D.when(x.t))); r.onclick = x.go; box.append(r); });

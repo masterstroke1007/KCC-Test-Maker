@@ -970,3 +970,36 @@ body.ts1{zoom:1.12}body.ts2{zoom:1.25}
 #atTable td.atName{text-align:left;min-width:150px}#atTable td.atName b{display:block;text-decoration:underline dotted;text-underline-offset:3px}
 #atTable td.atName small{display:block;font-size:12px;line-height:1.35;margin-top:2px}#atTable .atDates{color:var(--bad)}#atTable .atNone{color:var(--ok)}
 .pfDonutRow{display:flex;align-items:center;gap:14px;margin:8px 0}.pfDonutTx{white-space:pre-line;font-weight:600;color:var(--ink-2)}
+
+/* v71 · Group switch (KCC / schools) at the top of Students */
+.orgbar .orgTop{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.orgbar .orgLbl{font-size:13px;font-weight:600;color:var(--soft)}
+.orgbar .orgSeg{display:flex;flex-wrap:wrap}
+.orgbar .orgSeg button{flex:1 1 auto;min-height:40px;white-space:normal;line-height:1.25;padding:6px 10px}
+.orgbar .orgN{display:inline-block;min-width:20px;padding:0 6px;margin-left:2px;border-radius:999px;font-size:12px;line-height:18px;background:var(--grey);color:var(--ink)}
+.orgbar .orgSeg button.on .orgN{background:var(--gold);color:var(--navy)}
+.orgbar .orgTools{margin-top:6px;align-items:center}
+.orgbar .orgTools input{flex:1;min-width:160px;margin:0}
+#orgNote{color:var(--navy-3);font-weight:500}
+
+/* v72 · Simple mode in Make paper */
+.mkMode{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.mkMode>span{font-size:13px;font-weight:600;color:var(--soft)}
+.mkMode .seg{flex:1}.mkMode .seg button{min-height:36px}
+body.mkSimple .mk-adv{display:none!important}
+.mk-simp{display:none}body.mkSimple .mk-simp{display:block}
+#p-make[data-mk="0"] .mkMode,#p-make[data-mk="4"] .mkMode{display:none}
+/* v72 · graph / figure drawing sheet */
+.grSheet{position:fixed;inset:0;z-index:60;background:rgba(13,30,51,.55);display:flex;align-items:flex-end;justify-content:center}
+.grSheet.hide{display:none}
+.grCard{background:var(--white);color:var(--ink);width:100%;max-width:720px;max-height:94vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.grSheet{align-items:center}.grCard{border-radius:16px}}
+.grHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.grHead b{font-size:17px}
+.grCard textarea{width:100%;font:15px/1.45 ui-monospace,Menlo,Consolas,monospace;margin-top:8px}
+.grOpts{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.grRange{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.grPrev{margin-top:8px;border:1px solid var(--grey-2);border-radius:10px;overflow:hidden;background:#fff;min-height:60px}
+.grPrev img{display:block;width:100%;height:auto}
+.grHelp{margin:6px 0 0;padding-left:18px}.grHelp code{font-size:13px}
+.grCard .status.err{color:var(--red)}
+@media(prefers-color-scheme:dark){.grCard{background:var(--navy-dk);color:#fff}}

@@ -144,5 +144,58 @@
     finally { [S.showMarks, S.mode, S.mkSkip1] = keep; }
   });
 
+  /* ---------- v71: school groups (KCC and schools kept apart) ---------- */
+  T('Groups: one group shown, all saved; attendance keys kept apart', () => {
+    const keep = {st:students, rs:results, cur:ORG.cur, rest:ORG.rest, restR:ORG.restR, orgs:S.orgs};
+    try {
+      S.orgs = [{id:'oT', name:'Test School'}];
+      students = [{id:'k1', name:'A', cls:'X'}, {id:'s1', name:'B', cls:'X', org:'oT'}]; results = [{id:'r1', cls:'X', marks:{}}]; ORG.rest = []; ORG.restR = []; ORG.cur = '';
+      orgView(''); eq(students.map(s => s.id), ['k1'], 'KCC shows'); eq(Store.get('students').length, 2, 'everything is saved');
+      orgView('oT'); eq(students.map(s => s.id), ['s1'], 'school shows'); eq(results.length, 0, 'no KCC tests in the school');
+      results.push({id:'r2', cls:'X', marks:{}}); eq(Store.get('results').find(r => r.id === 'r2').org, 'oT', 'a new test belongs to the school');
+      eq(ck({cls:'X', org:'oT'}), 'X@oT'); eq(ck({cls:'X'}), 'X'); eq(ckCur('IX'), 'IX@oT'); eq(clsTxt('X@oT'), 'X · Test School');
+      Store.set('students', [{id:'k2', name:'C', cls:'IX'}, {id:'s2', name:'D', cls:'IX', org:'oT'}]); eq(students.map(s => s.id), ['s2'], 'a restore splits again'); eq(ORG.rest.map(s => s.id), ['k2']);
+      eq(stuMain().map(s => s.id), ['k2'], 'PINs / online tests: KCC only');
+      orgView(null); eq(students.length, 2, 'all together'); eq(results.length, 2);
+    } finally { students = keep.st; results = keep.rs; ORG.cur = keep.cur; ORG.rest = keep.rest; ORG.restR = keep.restR; S.orgs = keep.orgs; }
+  });
+  T('Groups: a school student counts only the school attendance', () => {
+    const keep = plan.att;
+    try {
+      plan.att = {'X||2026-07-01':{ab:['s1']}, 'X@oT||2026-07-01':{ab:[]}, 'X@oT||2026-07-02':{ab:['s1']}};
+      const k = absenceInfo({id:'s1', cls:'X'}), sc = absenceInfo({id:'s1', cls:'X', org:'oT'});
+      eq([k.held, k.absDates], [1, ['2026-07-01']], 'KCC'); eq([sc.held, sc.absDates], [2, ['2026-07-02']], 'school');
+    } finally { plan.att = keep; }
+  });
+
+  /* ---------- v72: graph tool maths, step marks, CBSE weightage ---------- */
+  T('Graph: expressions are read safely (powers, 2x, brackets, functions)', () => {
+    const f = s => GRAPH.parse(s);
+    eq(f('x^2 - 4x + 3')(1), 0); eq(f('x^2 - 4x + 3')(0), 3); eq(f('2(x+1)')(2), 6); eq(f('(6 - 2x)/3')(3), 0);
+    eq(Math.round(f('sin(pi/2)')(0) * 1000), 1000); eq(f('sqrt(x)')(9), 3); eq(f('-x^2')(3), -9); eq(f('x(x-1)')(3), 6);
+    let bad = 0; for (const s of ['alert(1)', 'x +', '2 $ x', 'window']) { try { f(s); } catch(e) { bad++; } } eq(bad, 4, 'unsafe or broken input refused');
+  });
+  T('Graph: figure lines are read (points, lines, circle, curve, errors)', () => {
+    const d = GRAPH.read('A(0,4)\npoint B(-3,0)\nC(4,0)\nline A B C A\ndashed A (0,0)\ncircle A 2\ncurve (1,2) (2,5) (3,7)\nline A Z\nhello');
+    eq(Object.keys(d.pts), ['A','B','C']); eq(d.lines.length, 2); eq(d.lines[1].dash, true); eq(d.circles[0].r, 2); eq(d.curves[0].length, 3); eq(d.errs.length, 2);
+  });
+  T('Marking scheme: marks split over solution steps when none are typed', () => {
+    const keep = S.msAuto; S.msAuto = true;
+    try {
+      const st = steps({answer:'x = 3', solution:'Line 1\nLine 2\nLine 3'}, 2); eq(st.map(x => x.m), [0.5, 1, 0.5]); eq(st.tot, 2); eq(st.auto, true);
+      const five = steps({solution:'a\nb\nc\nd'}, 5); eq(five.reduce((t, x) => t + (x.m || 0), 0), 5); eq(five[3].m, 1);
+      const typed = steps({solution:'a [1]\nb [1]'}, 2); eq(typed.map(x => x.m), [1, 1]); eq(!!typed.auto, false);
+      const orq = steps({solution:'a\nb', alt:{q:'Q2', solution:'c\nd'}}, 2); eq(orq.reduce((t, x) => t + (x.m || 0), 0), 4, 'both choices'); eq(orq.tot, 2);
+      S.msAuto = false; eq(steps({solution:'a\nb'}, 2).map(x => x.m), [null, 2]);
+    } finally { S.msAuto = keep; }
+  });
+  T('Board pattern: CBSE weightage gives every Class X unit its marks', () => {
+    const keep = JSON.stringify({cls:S.cls, chapters:S.chapters, preset:S.preset, secs:S.secs});
+    const kb = bank; bank = CHAPTERS.X.map((ch, i) => ({id:'tw' + i, cls:'X', ch, sec:'B', marks:2, q:'Q ' + ch}));
+    try { S.cls = 'X'; S.chapters = []; applyPreset('board'); const r = cbseWeightMap(); ok(r && r.map, 'map');
+      eq(Object.values(r.map).reduce((t, v) => t + v, 0), 80, 'adds to 80'); ok(r.map['Areas Related to Circles'] > 0, 'no chapter left out'); }
+    finally { Object.assign(S, JSON.parse(keep)); bank = kb; }
+  });
+
   return out;
 })()

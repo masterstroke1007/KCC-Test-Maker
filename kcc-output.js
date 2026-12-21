@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “output” — Paper design, Word, PDF, paper check, blueprint, sharing
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v65. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v72. */
 /* ---------- KCC designed style: drawn header, banner, section headings, watermark ---------- */
 const NAVY = '#1b2a5e', YEL = '#f5c518', CREAM = '#fff4cc', FC = '"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TYPE_LONG = {A:'MCQs', B:'Very Short Answer Type', C:'Short Answer Type', D:'Long Answer Type', E:'Case Study / Competency Based'};
@@ -194,9 +194,9 @@ function bodyXml(set, kind, CW){
         return;
       }
       if (kind === 'ms'){
-        const st = steps(q, sec.marks), tot = st.reduce((t, x) => t + (x.m || 0), 0);
+        const st = steps(q, sec.marks), tot = st.tot ?? st.reduce((t, x) => t + (x.m || 0), 0);
         st.forEach((x, i) => body += para((i ? r('\t') : r(`${QN(n)}\t`, {b:true})) + rm(x.t, {sz:20}) + (x.m != null ? r('\t' + fmtM(x.m), {b:true, sz:20}) : ''), {ind:[425,425], tabs:[['left',425], ['right', CW - 30]], after:0}));
-        body += para(r(`Total: ${fmtM(tot)}` + (Math.abs(tot - sec.marks) > 0.01 ? `  (question carries ${sec.marks})` : ''), {i:true, sz:17, color:Math.abs(tot - sec.marks) > 0.01 ? 'C00000' : '595959'}), {align:'right', after:60});
+        body += para(r(`Total: ${fmtM(tot)}` + (st.auto ? '  · step marks split by the app' : '') + (Math.abs(tot - sec.marks) > 0.01 ? `  (question carries ${sec.marks})` : ''), {i:true, sz:17, color:Math.abs(tot - sec.marks) > 0.01 ? 'C00000' : '595959'}), {align:'right', after:60});
         return;
       }
       if (kind === 'sol'){
@@ -644,8 +644,8 @@ function pdfKey(set, kcc, A, kind){
       n++;
       if (kind === 'key'){ h += `<div class="pp-q" style="margin-bottom:0.8mm"><span class="pp-n">${QN(n)}</span><b class="pp-tx">${mh(keyAns(q))}</b></div>`; return; }
       if (kind === 'ms'){
-        const st = steps(q, sec.marks), tot = st.reduce((t, x) => t + (x.m || 0), 0), bad = Math.abs(tot - sec.marks) > 0.01;
-        h += `<div class="pp-q pp-ms"><span class="pp-n">${QN(n)}</span>${st.map(x => `<div class="pp-step"><span class="pp-tx">${mh(x.t)}</span><b>${x.m != null ? fmtM(x.m) : ''}</b></div>`).join('')}<div class="pp-tot${bad ? ' bad' : ''}">Total: ${fmtM(tot)}${bad ? ` (question carries ${sec.marks})` : ''}</div></div>`;
+        const st = steps(q, sec.marks), tot = st.tot ?? st.reduce((t, x) => t + (x.m || 0), 0), bad = Math.abs(tot - sec.marks) > 0.01;
+        h += `<div class="pp-q pp-ms"><span class="pp-n">${QN(n)}</span>${st.map(x => `<div class="pp-step"><span class="pp-tx">${mh(x.t)}</span><b>${x.m != null ? fmtM(x.m) : ''}</b></div>`).join('')}<div class="pp-tot${bad ? ' bad' : ''}">Total: ${fmtM(tot)}${st.auto ? ' · step marks split by the app' : ''}${bad ? ` (question carries ${sec.marks})` : ''}</div></div>`;
         return;
       }
       const qq = q.ar ? mh(qText(q)).replace(/(Assertion\s*\(A\)\s*:|Reason\s*\(R\)\s*:)/g, '<b>$1</b>') : mh(qText(q));
@@ -704,7 +704,32 @@ async function buildPdfPage(kind){
   Safe.set(root, `<style>${pdfCss(kcc)}${paper.booklet ? bookCss() : ''}</style>${kcc && S.wmOn !== false && A.wm ? `<img class="pp-wm" alt="" src="${safeImg(A.wm.data)}">` : ''}${h}`);
   document.body.classList.add('haspdf');
   await Promise.all([...root.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(Err.quiet) : 0));
+  lastFit = kind === 'omr' || two || paper.booklet ? null : fitPages(root, kcc);
   return root;
+}
+/* v72: no nearly empty last page. If the last page of a set would hold only a few lines (under 30% of a page),
+   the questions are made a little smaller (97% → 88% at most) until the set fits one page less. PDF only (Word sets its own pages).
+   Measured on this phone with the real fonts; a safety margin covers questions that are kept together. */
+let lastFit = null;
+function fitPages(root, kcc){
+  if (S.fitPages === false) return null;
+  const mm = 96 / 25.4, mt = marginTw(), top = mt.top / 56.7, side = mt.side / 56.7, bottom = kcc ? 16 : 14;
+  const pageH = (297 - top - bottom) * mm, w = (210 - 2 * side) * mm, keep = root.style.cssText;
+  root.style.cssText = `display:block;position:absolute;left:-10000px;top:0;width:${w}px;visibility:hidden`;
+  let res = null;
+  try {
+    [...root.querySelectorAll(':scope > .pp-set')].forEach(set => {
+      const body = set.lastElementChild, cov = set.querySelector(':scope > .pp-cover'); if (!body) return;
+      body.style.zoom = '';
+      const hOf = () => set.getBoundingClientRect().height - (cov ? cov.getBoundingClientRect().height : 0);
+      const n = hOf() / pageH, full = Math.floor(n), rest = n - full;
+      if (full < 1 || rest <= 0.001 || rest > 0.3) return;
+      for (const z of [0.97, 0.94, 0.91, 0.88]){ body.style.zoom = z; if (hOf() <= full * pageH * 0.93){ res = {z, pages:full}; return; } }
+      body.style.zoom = '';
+    });
+  } catch(e) { Err.quiet(e); }
+  finally { root.style.cssText = keep; }
+  return res;
 }
 let titleKeep = null;
 /* ---------- PAPER CHECK (quality audit before download / publish) ---------- */
@@ -870,7 +895,7 @@ async function makePdf(kind){
   if (titleKeep == null) titleKeep = document.title;
   document.title = fileName(kind).replace(/\.docx$/, '');
   if (kind === 'paper'){ markUsed(); savePaper('done'); }
-  status('In the print screen, choose “Save as PDF” as the printer, then tap the PDF / download button. You can also print directly.');
+  status((lastFit ? `Text made ${100 - Math.round(lastFit.z * 100)}% smaller so the paper fits ${lastFit.pages} page${lastFit.pages > 1 ? 's' : ''} (no nearly empty last page). ` : '') + 'In the print screen, choose “Save as PDF” as the printer, then tap the PDF / download button. You can also print directly.');
   setTimeout(() => { try { window.print(); } catch(e) { Err.log(e, 'This browser cannot print. Open the app in Chrome and try again.'); status('This browser cannot print. Open the app in Chrome and try again.', true); } }, 50);
 }
 window.addEventListener('afterprint', () => { if (titleKeep != null){ document.title = titleKeep; titleKeep = null; } });

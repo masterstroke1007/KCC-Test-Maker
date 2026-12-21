@@ -138,7 +138,7 @@ def browser_test(want):
     url, out = f'http://127.0.0.1:{port}/index.html', []
     try:
         with sync_playwright() as p:
-            b = p.chromium.launch()
+            b = p.chromium.launch(executable_path=os.environ.get('KCC_CHROME') or None)   # KCC_CHROME: optional path to a Chromium when Playwright's own is not installed
             ctx = b.new_context(service_workers='block', viewport={'width': 400, 'height': 860}); pg = ctx.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.goto(url); pg.wait_for_timeout(3000)

@@ -1,6 +1,6 @@
 /* KCC Teacher Pro · module “profile” — One-screen student profile with 7 tabs
    Overview · Academic performance · Test history · Attendance · Fees · Homework · Parent communication
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v66.
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v71.
    New data: s.comm = [{id, at:'YYYY-MM-DD', k:'wa'|'sms'|'call'|'meet'|'in'|'note', t:'title', x:'text'}] (parent communication log, saved with the student) */
 let pfId = null, pfTab = 'ov', pfTestF = 'all', pfMon = null, pfMsgKind = null, pfPay = null, pfPaid = null;
 const PF_TABS = [['ov', 'Overview'], ['ac', 'Academic'], ['th', 'Tests'], ['at', 'Attendance'], ['fe', 'Fees'], ['hw', 'Homework'], ['pc', 'Parents']];
@@ -110,11 +110,11 @@ function renderProfile(){
   const hero = el('div', null, 'pfHero'), who = el('div', null, 'pfWho');
   hero.append(avatar(s, 'big'));
   const nm = el('div', null, 'pfName'); nm.append(el('b', s.name)); if (s.left) nm.append(pfPill('Left', 'bad')); if (viewArch) nm.append(pfPill('Old session ' + viewArch.ses));
-  who.append(nm, el('div', `Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}${s.roll ? ' · Roll ' + s.roll : ''}${s.broll ? ' · Board roll ' + s.broll : ''}`, 'tag'));
+  who.append(nm, el('div', `${s.org ? orgName(s.org) + ' · ' : ''}Class ${s.cls}${s.batch ? ' · ' + s.batch : ''}${s.roll ? ' · Roll ' + s.roll : ''}${s.broll ? ' · Board roll ' + s.broll : ''}`, 'tag'));
   const av = pfAvg(s), at = attOf(s), fs = s.fee ? feeState(s) : null, chips = el('div', null, 'pfChips');
   chips.append(pfPill(av == null ? 'No marks yet' : `Average ${Math.round(av)}% · ${grade(av)}`, av == null ? '' : av < 33 ? 'bad' : av >= 75 ? 'ok' : ''));
   chips.append(pfPill(at ? `Attendance ${at.p}%` : 'No attendance yet', at ? (at.p < 75 ? 'bad' : 'ok') : ''));
-  chips.append(pfPill(!fs ? 'No fee plan' : fs.pending > 0 ? `Fees due ${rs(fs.pending)}` : 'Fees up to date ✓', !fs ? '' : fs.pending > 0 ? 'bad' : 'ok'));
+  if (!s.org || fs) chips.append(pfPill(!fs ? 'No fee plan' : fs.pending > 0 ? `Fees due ${rs(fs.pending)}` : 'Fees up to date ✓', !fs ? '' : fs.pending > 0 ? 'bad' : 'ok'));
   who.append(chips); hero.append(who);
   const ph = phoneOf(s), qa = el('div', null, 'pfQuick');
   if (ph){ const c = el('a', '📞 Call', 'small btnlink'); c.href = 'tel:' + ph; c.onclick = () => pfLog(s, 'call', 'Called parent', ''); const w = el('a', '💬 WhatsApp', 'small btnlink'); w.href = waUrl(ph, ''); w.target = '_blank'; w.rel = 'noopener'; qa.append(c, w); }
@@ -214,13 +214,13 @@ function pfTests(s, body){
 function pfAttendance(s, body){
   const x = absenceInfo(s), pc = x.held ? Math.round((x.held - x.absDates.length) / x.held * 100) : null, months = attMonths(s);
   if (!x.held){ body.append(pfCard(null, el('p', 'No attendance marked for this class yet. Mark it in Class → Attendance.', 'hint'))); return; }
-  let longest = 0, run = 0; Object.keys(plan.att).filter(k => { const [c, b] = k.split('|'); return c === s.cls && (!b || b === s.batch); }).sort((a, b) => a.split('|')[2].localeCompare(b.split('|')[2])).forEach(k => { if ((plan.att[k].ab || []).includes(s.id)){ run++; longest = Math.max(longest, run); } else run = 0; });
+  let longest = 0, run = 0; Object.keys(plan.att).filter(k => { const [c, b] = k.split('|'); return c === ck(s) && (!b || b === s.batch); }).sort((a, b) => a.split('|')[2].localeCompare(b.split('|')[2])).forEach(k => { if ((plan.att[k].ab || []).includes(s.id)){ run++; longest = Math.max(longest, run); } else run = 0; });
   body.append(pfTiles([[pc + '%', 'Attendance', pc < 75 ? 'bad' : 'ok'], [x.held - x.absDates.length, 'Present', '', `of ${x.held} classes`], [x.absDates.length, 'Absent', x.absDates.length ? 'bad' : ''], [x.streak || longest, x.streak ? 'Absent now (in a row)' : 'Longest absence', x.streak >= 3 ? 'bad' : '', 'classes']]));
   { const dn = el('div', null, 'pfDonutRow'); dn.append(attDonut(pc, 110), el('div', `${x.held - x.absDates.length} present · ${x.absDates.length} absent\nout of ${x.held} classes`, 'pfDonutTx')); body.append(dn); }
   if (x.streak >= 3) body.append(el('div', `⚠️ Absent in the last ${x.streak} classes in a row. Please call the parent.`, 'pfWarn'));
   // month calendar
   const mos = months.map(m => m.m); if (!pfMon || !mos.includes(pfMon)) pfMon = mos[mos.length - 1];
-  const day = {}; Object.keys(plan.att).forEach(k => { const [c, b, dt] = k.split('|'); if (c !== s.cls || (b && b !== s.batch) || dt.slice(0, 7) !== pfMon) return; day[+dt.slice(8)] = (plan.att[k].ab || []).includes(s.id) ? 'a' : 'p'; });
+  const day = {}; Object.keys(plan.att).forEach(k => { const [c, b, dt] = k.split('|'); if (c !== ck(s) || (b && b !== s.batch) || dt.slice(0, 7) !== pfMon) return; day[+dt.slice(8)] = (plan.att[k].ab || []).includes(s.id) ? 'a' : 'p'; });
   const cal = pfCard(null), hd = el('div', null, 'pfCalHd'), mi = mos.indexOf(pfMon);
   const pv = pfBtn('‹', 'pfIcon', () => { pfMon = mos[mi - 1]; renderProfile(); }), nx = pfBtn('›', 'pfIcon', () => { pfMon = mos[mi + 1]; renderProfile(); }); pv.disabled = mi <= 0; nx.disabled = mi >= mos.length - 1;
   const mm = months.find(m => m.m === pfMon); hd.append(pv, el('b', `${monName(pfMon)} · ${mm.held - mm.abs}/${mm.held} present`), nx); cal.append(hd);
@@ -326,7 +326,7 @@ function pfHomework(s, body){
 
 /* ---------- 7. Parent communication ---------- */
 function pfMsgText(s, k){
-  const sign = `– ${[S.inst, S.teacher].filter(Boolean).join(', ')}`, who = `${s.name} (Class ${s.cls}${s.batch ? ', ' + s.batch : ''})`;
+  const sign = `– ${[s.org ? orgName(s.org) : S.inst, S.teacher].filter(Boolean).join(', ')}`, who = `${s.name} (Class ${s.cls}${s.batch ? ', ' + s.batch : ''})`;
   if (k === 'att') return absenceText(s, absenceInfo(s));
   if (k === 'mr'){ const d = new Date(); if (d.getDate() <= 5) d.setMonth(d.getMonth() - 1); return monthText(s, ymd(d).slice(0, 7), !!s.fee); }
   if (k === 'fee') return remindText(s, feeState(s));
@@ -386,7 +386,7 @@ function pfParents(s, body){
 /* ---------- edit: same form as the Students list ---------- */
 function pfEdit(s){
   stTab = 'list'; go('stud');
-  editStu = s.id; stuPhoto = s.photo || null; $('sName').value = s.name; $('sRoll').value = s.roll || ''; $('sBRoll').value = s.broll || ''; showStuPhoto(); $('sCls').value = s.cls; $('sBatch').value = s.batch || ''; $('sPhone').value = s.phone || ''; $('sParent').value = s.parent || ''; $('sNote').value = s.note || ''; $('sDob').value = s.dob || ''; $('sAadhaar').value = s.aadhaar ? s.aadhaar.replace(/(\d{4})(?=\d)/g, '$1 ') : '';
+  editStu = s.id; stuPhoto = s.photo || null; $('sName').value = s.name; $('sRoll').value = s.roll || ''; $('sBRoll').value = s.broll || ''; showStuPhoto(); $('sCls').value = s.cls; $('sOrg').value = s.org || ''; $('sBatch').value = s.batch || ''; $('sPhone').value = s.phone || ''; $('sParent').value = s.parent || ''; $('sNote').value = s.note || ''; $('sDob').value = s.dob || ''; $('sAadhaar').value = s.aadhaar ? s.aadhaar.replace(/(\d{4})(?=\d)/g, '$1 ') : '';
   $('sfTitle').textContent = 'Edit student'; $('sSave').textContent = 'Update student'; $('sName').scrollIntoView({behavior:'smooth', block:'center'});
 }
 KCCAPP.mods.push("profile");

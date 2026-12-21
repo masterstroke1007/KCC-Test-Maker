@@ -1,0 +1,19 @@
+KCC Teacher Pro v72 — अपलोड गाइड
+
+इसमें v71 (school group + अलग attendance) और review के 5 सुधार, दोनों शामिल हैं:
+1. Board paper (80 marks) में CBSE chapter weightage अपने-आप लगता है
+2. PDF में आख़िरी page पर बहुत कम lines हों तो text थोड़ा छोटा (12% तक) होकर paper एक page कम में आ जाता है
+3. Marking scheme में solution की lines पर ½–1 अंक अपने-आप बँटते हैं ([1] खुद लिखे हों तो वही चलते हैं)
+4. Question bank → प्रश्न जोड़ें → "📐 Draw graph / figure": graph, त्रिभुज, वृत्त, ogive खुद बनाएँ
+5. Make paper में ऊपर "Simple / All options": Simple में सिर्फ़ ज़रूरी options दिखते हैं
+
+v71 वाली files अलग से upload करने की ज़रूरत नहीं, सब इसी में है।
+
+1. GitHub खोलें → repo KCC-Test-Maker → "Add file" → "Upload files"।
+2. ये 14 files एक साथ upload करें (सब main folder में, जहाँ index.html है):
+   index.html, kcc-class.js, kcc-dash.js, kcc-graph.js (नई file), kcc-make.js, kcc-nav.js, kcc-output.js,
+   kcc-portal.js, kcc-profile.js, kcc.css, sw.js, release.py, tests.js, release-manifest.json
+3. "Commit changes" दबाएँ।
+4. 2–3 मिनट बाद app पूरा बंद करके फिर खोलें। Settings में नीचे
+   "App version: 21 Dec 2026 (CBSE weightage, fit pages, step marks, graph tool, simple mode)" दिखे तो update आ गया।
+Firebase rules या student.html में कोई बदलाव नहीं है।
