@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “math” — LaTeX → MathML / Word equations
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v75. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v77. */
 /* ---------- Maths: type LaTeX between $ signs. Shown as MathML on screen/PDF and as real Word equations (OMML) in .docx ---------- */
 const TeX = (() => {
   const SYM = {times:'×',div:'÷',pm:'±',mp:'∓',cdot:'·',le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',approx:'≈',equiv:'≡',sim:'∼',simeq:'≃',cong:'≅',propto:'∝',parallel:'∥',perp:'⊥',angle:'∠',triangle:'△',circ:'∘',degree:'°',therefore:'∴',because:'∵',in:'∈',notin:'∉',ni:'∋',subset:'⊂',subseteq:'⊆',supset:'⊃',supseteq:'⊇',cup:'∪',cap:'∩',setminus:'∖',to:'→',rightarrow:'→',leftarrow:'←',gets:'←',Rightarrow:'⇒',implies:'⇒',Leftarrow:'⇐',Leftrightarrow:'⇔',iff:'⇔',leftrightarrow:'↔',longrightarrow:'⟶',mapsto:'↦',forall:'∀',exists:'∃',neg:'¬',lnot:'¬',land:'∧',lor:'∨',wedge:'∧',vee:'∨',ast:'∗',star:'⋆',mid:'∣',nmid:'∤',ldots:'…',cdots:'⋯',dots:'…',vdots:'⋮',ddots:'⋱',prime:'′',nabla:'∇',partial:'∂',langle:'⟨',rangle:'⟩',lfloor:'⌊',rfloor:'⌋',lceil:'⌈',rceil:'⌉',gt:'>',lt:'<',colon:':',square:'□',checkmark:'✓',ll:'≪',gg:'≫',uparrow:'↑',downarrow:'↓',bot:'⊥',top:'⊤',oplus:'⊕',otimes:'⊗',bullet:'•','|':'‖','{':'{','}':'}','%':'%','#':'#','&':'&','_':'_',lbrace:'{',rbrace:'}',vert:'|',Vert:'‖'};
@@ -342,7 +342,7 @@ function qIssues0(q){
     if (q.options.length < 4 || q.options.some(o => !String(o == null ? '' : o).trim())) bad.push('an MCQ option is empty');
     else if (new Set(q.options.map(TeX.key)).size < q.options.length) bad.push('two options are the same');
     if (q.correct == null || q.correct < 0 || q.correct >= q.options.length) ans.push('no correct option is set');
-    else { const m = String(q.answer || '').trim().match(/^\(?\s*([a-dA-D])\s*\)?(?:\s|$|[.:,])/); if (m && 'abcd'.indexOf(m[1].toLowerCase()) !== q.correct) ans.push(`answer says (${m[1].toLowerCase()}) but option (${'abcd'[q.correct]}) is marked correct`); }
+    else { const at = String(q.answer || '').trim(), m = at.match(/^\(?\s*([a-dA-D])\s*\)?(?:\s|$|[.:,])/); if (m && !(/^A\s+(is|and)\b/.test(at) && /Assertion/i.test(q.q || "")) && 'abcd'.indexOf(m[1].toLowerCase()) !== q.correct) ans.push(`answer says (${m[1].toLowerCase()}) but option (${'abcd'[q.correct]}) is marked correct`); }
   } else if (!String(q.answer || '').trim() && !String(q.solution || '').trim()) ans.push('no answer');
   if (q.flag === 'ans') ans.unshift('marked “wrong answer” by you');
   if (q.flag === 'bad') bad.unshift('marked “corrupted” by you');

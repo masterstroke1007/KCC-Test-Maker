@@ -1,9 +1,9 @@
 /* KCC Teacher Pro · module “make” — Make paper wizard, My papers
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v75. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v77. */
 /* ---------- MAKE ---------- */
 let fbFresh = null, fbClsPick = null;   // v75 full board paper (see fullBoard)
 const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } if (t) UI.toast(t, {err}); };   // also shown at the bottom, on every screen
-function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && usable(q) && (!S.chapters.length || S.chapters.includes(q.ch))); }
+function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && usable(q) && (key !== 'A' || S.preset !== 'board' || !!q.options) &&   /* v77: board pattern Section A = MCQ and A–R only */ (!S.chapters.length || S.chapters.includes(q.ch))); }
 function chaptersInUse(){ const all = [...new Set(bank.filter(q => q.cls === S.cls && usable(q)).map(q => q.ch))].sort(); return S.chapters.length ? S.chapters.filter(c => all.includes(c)) : all; }
 function fillPresetSelect(){
   const g = $('myPats'); g.textContent = '';

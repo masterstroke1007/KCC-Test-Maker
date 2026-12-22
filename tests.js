@@ -285,5 +285,31 @@
     eq(bankCountText([{cls:'X', q:'a'}, {cls:'XII', q:'b', solution:'s'}]), '2 questions (Class X: 1, Class XII: 1); 1 without a solution');
   });
 
+
+  /* ---------- v77: question bank update file ---------- */
+  T('Update file: changes only matching questions, keeps teacher edits, archives repeats', () => {
+    const keep = bank;
+    try {
+      bank = [{id:'u1', cls:'X', ch:'Polynomials', sec:'B', marks:1, q:'Find zeros of $x^2-1$.', answer:'1, -1'}, {id:'u2', cls:'X', ch:'Polynomials', sec:'A', q:'Copy', options:['1','2','3','4'], correct:0}, {id:'u3', cls:'X', ch:'Polynomials', sec:'B', q:'Teacher edited', solution:'mine'}];
+      const j = {kind:'bank-update', updates:[{id:'u1', set:{marks:2, solution:'Steps'}, was:{marks:1, solution:''}}, {id:'u2', archive:true}, {id:'u3', set:{solution:'new'}, was:{solution:''}}, {id:'zz', set:{marks:3}}], bank:[{id:'n1', cls:'X', ch:'Polynomials', sec:'A', q:'New one', options:['a','b','c','d'], correct:1}]};
+      const P = planBankUpdate(j);
+      eq([P.plan.length, P.arch, P.stale, P.miss, P.add.length], [2, 1, 1, 1, 1]);
+      eq(P.plan[0][1].marks, 2); eq(P.plan[0][1].solution, 'Steps'); eq(P.plan[1][1].st, 'archived'); eq(bank[0].marks, 1, 'nothing changed before the teacher says yes');
+      P.plan.forEach(([q, c]) => { for (const k of Object.keys(q)) delete q[k]; Object.assign(q, c); });
+      eq(planBankUpdate(j).done, 2, 'applying again: already done');
+      eq(planBankUpdate({updates:[{id:'u1', set:{st:'x', id:'evil', __proto__:{}}}]}).plan.length, 0, 'only question fields can change');
+    } finally { bank = keep; }
+  });
+  T('Board pattern: Section A takes only MCQ / A–R questions', () => {
+    const keep = {bank, p:S.preset, c:S.cls, ch:S.chapters};
+    try { bank = [{id:'b1', cls:'X', ch:'Polynomials', sec:'A', q:'Fill ____'}, {id:'b2', cls:'X', ch:'Polynomials', sec:'A', q:'MCQ?', options:['1','2','3','4'], correct:0}]; S.cls = 'X'; S.chapters = [];
+      S.preset = 'board'; eq(eligible('A').map(q => q.id), ['b2']); S.preset = 'class20'; eq(eligible('A').length, 2);
+    } finally { bank = keep.bank; S.preset = keep.p; S.cls = keep.c; S.chapters = keep.ch; }
+  });
+  T('Answer check: “A is true but R is false” is not read as option (a)', () => {
+    const q = {q:'Assertion (A): x. Reason (R): y.', options:['Both true, R explains A', 'Both true', 'A true R false', 'A false R true'], correct:2, answer:'A is true but R is false'};
+    eq(qIssues(q).ans.length, 0);
+  });
+
   return out;
 })()

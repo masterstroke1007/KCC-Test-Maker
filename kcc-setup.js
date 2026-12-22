@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “setup” — Settings screen, backup files
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v76. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v77. */
 /* ---------- SETUP ---------- */
 function fillSetup(){ try { renderErrLog(); } catch(e) {} showCover(); fillHdrs(); fillDrop(); $('inst').value = S.inst; $('line2').value = S.line2; $('teacher').value = S.teacher; for (const id of ['subject','phone','brand','slogan','signName']) $(id).value = S[id] || ''; $('logoInfo').textContent = S.logo ? 'Logo added.' : 'No logo.'; }
 for (const id of ['inst','line2','teacher','subject','phone','brand','slogan','signName']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); brand(); });
@@ -99,6 +99,61 @@ $('bkBankShare').onclick = async () => {
   }
   fallback('Sharing did not work on this phone.');
 };
+/* v77: a question bank UPDATE file (kind "bank-update") corrects or completes questions that are already on the phone:
+   updates:[{id, set:{field:value}, unset:[field], archive:true, was:{field:old value}}], bank:[new questions].
+   A change is made only where the question still has the old value ("was"), so the teacher's own later edits are never overwritten.
+   A copy of everything is kept first (Settings → Automatic backup), so the whole update can be undone. Archive = reversible. */
+const UPD_FIELDS = new Set(['q', 'options', 'correct', 'answer', 'solution', 'ch', 'tp', 'sec', 'marks', 'diff', 'ar', 'tags', 'fd', 'yr', 'src', 'ty', 'pb']);
+function planBankUpdate(j){
+  const byId = new Map(bank.map(q => [q.id, q])), same = (a, b) => JSON.stringify(a == null ? '' : a) === JSON.stringify(b == null ? '' : b);
+  const plan = []; let miss = 0, stale = 0, bad = 0, done = 0;
+  for (const u of Array.isArray(j.updates) ? j.updates : []){
+    if (!u || typeof u !== 'object') continue;
+    const q = byId.get(String(u.id)); if (!q){ miss++; continue; }
+    const was = u.was && typeof u.was === 'object' ? u.was : {}, set = u.set && typeof u.set === 'object' ? u.set : {};
+    if (Object.keys(set).every(k => !UPD_FIELDS.has(k) || same(q[k], set[k])) && (!u.archive || q.st === 'archived')){ done++; continue; }   // already in the bank
+    if (Object.keys(was).some(k => UPD_FIELDS.has(k) && !same(q[k], was[k]))){ stale++; continue; }
+    const c = clone(q);
+    if (u.set && typeof u.set === 'object') for (const k of Object.keys(u.set)) if (UPD_FIELDS.has(k)) c[k] = clone(u.set[k]);
+    if (Array.isArray(u.unset)) u.unset.forEach(k => { if (UPD_FIELDS.has(k)) delete c[k]; });
+    if (u.archive && c.st !== 'archived'){ c.stPrev = q.st || 'approved'; c.st = 'archived'; }
+    if (!Valid.question(c)){ bad++; continue; }
+    if (JSON.stringify(c) !== JSON.stringify(q)) plan.push([q, c]);
+  }
+  const have = new Set(bank.map(q => q.id)), haveT = new Set(bank.map(q => norm(q.q)));
+  const add = (j.bank || []).filter(q => q && q.id && q.q && !have.has(q.id) && !haveT.has(norm(q.q)));
+  return {plan, add, miss, stale, bad, done, arch:plan.filter(([q, c]) => c.st === 'archived' && q.st !== 'archived').length};
+}
+async function applyBankUpdate(j, ask = true){
+  const P = planBankUpdate(j), fix = P.plan.length - P.arch;
+  let note = (P.stale ? ` ${P.stale} left as they are (you changed them after this file was made).` : '') + (P.miss ? ` ${P.miss} not found on this phone.` : '') + (P.bad ? ` ${P.bad} skipped (damaged).` : '');
+  if (!P.plan.length && !P.add.length){ $('bkStatus').textContent = 'Nothing to change: this update is already in your question bank.' + note; return 0; }
+  if (P.done) note += ` ${P.done} were already done earlier.`;
+  const what = [fix ? `${fix} question${fix > 1 ? 's' : ''} corrected or completed` : '', P.arch ? `${P.arch} moved to Archive (repeats)` : '', P.add.length ? `${P.add.length} new question${P.add.length > 1 ? 's' : ''} added` : ''].filter(Boolean).join(', ');
+  if (ask && !confirm(`${j.title || 'Question bank update'}\n\n${what}.${note}\n\nA copy of your whole data is saved first, and the update can be undone with one tap. Continue?`)){ $('bkStatus').textContent = 'Update cancelled. Nothing was changed.'; return 0; }
+  await makeSnap('before', true).catch(Err.quiet);
+  const undo = {at:Date.now(), title:j.title || 'Question bank update', olds:P.plan.map(([q]) => clone(q)), addIds:P.add.map(q => q.id)};
+  try { await IDB.set('bankUndo', undo); } catch(e) { Err.quiet(e); }
+  P.plan.forEach(([q, c]) => { for (const k of Object.keys(q)) delete q[k]; Object.assign(q, c); });
+  if (P.add.length){ migrateFolders(P.add); bank = P.add.concat(bank); }
+  saveBank();
+  $('bkStatus').textContent = `✅ Question bank updated: ${what}.${note} To undo it, tap “Undo last question bank update” below.`;
+  try { dsRender(); } catch(e) {} await undoUpd();
+  return P.plan.length + P.add.length;
+}
+// v77: one tap puts back every question exactly as it was before the last update file, and removes the questions it added
+async function undoUpd(){ const b = $('bkUndoUpd'); if (!b) return; let u = null; try { u = await IDB.get('bankUndo'); } catch(e) {}
+  b.classList.toggle('hide', !(u && u.olds)); if (u && u.olds) b.textContent = `↩ Undo last question bank update (${new Date(u.at).toLocaleDateString('en-IN', {day:'numeric', month:'short'})})`; }
+async function undoBankUpdate(){
+  let u = null; try { u = await IDB.get('bankUndo'); } catch(e) {} if (!u || !u.olds) return;
+  if (!confirm(`Undo “${u.title}”? ${u.olds.length} questions go back to how they were${u.addIds.length ? ` and ${u.addIds.length} added questions are removed` : ''}.`)) return;
+  await makeSnap('before', true).catch(Err.quiet);
+  const old = new Map(u.olds.map(q => [q.id, q])), gone = new Set(u.addIds);
+  bank = bank.filter(q => !gone.has(q.id)).map(q => old.has(q.id) ? old.get(q.id) : q); saveBank();
+  try { await IDB.del('bankUndo'); } catch(e) {}
+  $('bkStatus').textContent = `↩ Undone: ${u.olds.length} questions are back as before${u.addIds.length ? `, ${u.addIds.length} added questions removed` : ''}.`; await undoUpd(); try { dsRender(); } catch(e) {}
+}
+$('bkUndoUpd').onclick = undoBankUpdate; undoUpd();
 // add everything from a backup (file or cloud) that this phone does not have yet; nothing here is deleted
 async function mergeBackup(j){
     if (!j || !Array.isArray(j.bank)) throw 0;
@@ -123,6 +178,7 @@ $('bkLoad').onchange = async e => {
   if (!r.j){ $('bkStatus').textContent = r.cancel ? 'Restore cancelled.' : r.text; return; }
   $('bkStatus').textContent = r.text;
   const j = r.j;
+  if (j.kind === 'bank-update') return applyBankUpdate(j);   // v77: corrects questions already on the phone
   restorePreview(j, 'file', {when:j.saved || f.lastModified, check:r, locked:r.locked}, async () => {
     let extra = ''; if (j.fbCfg && j.fbCfg.apiKey && j.fbCfg.projectId && !fbS.cfg){ fbS.cfg = j.fbCfg; saveFb(); try { fillFbUI(); } catch(e2) {} extra = ' Cloud settings also restored: tap “Log in with Google” in Cloud backup.'; }
     const m = await mergeBackup(j); $('bkStatus').textContent = `Restored. ${m} added (duplicates skipped).` + extra; try { dsRender(); } catch(e2) {} return m;
