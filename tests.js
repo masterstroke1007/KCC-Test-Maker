@@ -186,6 +186,11 @@
       const five = steps({solution:'a\nb\nc\nd'}, 5); eq(five.reduce((t, x) => t + (x.m || 0), 0), 5); eq(five[3].m, 1);
       const typed = steps({solution:'a [1]\nb [1]'}, 2); eq(typed.map(x => x.m), [1, 1]); eq(!!typed.auto, false);
       const orq = steps({solution:'a\nb', alt:{q:'Q2', solution:'c\nd'}}, 2); eq(orq.reduce((t, x) => t + (x.m || 0), 0), 4, 'both choices'); eq(orq.tot, 2);
+      const orTyped = steps({solution:'a [1]\nb [1]\nOR\nc [1]\nd [1]'}, 2); eq(orTyped.tot, 2, 'typed marks with an OR answer count once');
+      const orBare = steps({solution:'a\nb\nOR\nc\nd'}, 2); eq(orBare.tot, 2); eq(orBare[2].m, null, 'the OR line gets no marks'); eq(orBare[4].m, 0.5);
+      const orMid = steps({solution:'(i) a [1]\n(ii) b [1]\nOR\n(ii) c [1]\n(iii) d [2]'}, 4); eq(orMid.tot, 4, 'OR in the middle part');
+      const orMid2 = steps({solution:'(i) a [1]\n(ii) b [1]\nc [1]\nOR\n(ii) d [2]\n(iii) e [1]'}, 4); eq(orMid2.tot, 4);
+      const orAlt = steps({solution:'a [1]\nb [1]', alt:{q:'Q2', solution:'c [2]'}}, 2); eq(orAlt.tot, 2);
       S.msAuto = false; eq(steps({solution:'a\nb'}, 2).map(x => x.m), [null, 2]);
     } finally { S.msAuto = keep; }
   });

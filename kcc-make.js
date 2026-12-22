@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “make” — Make paper wizard, My papers
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v77. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v79. */
 /* ---------- MAKE ---------- */
 let fbFresh = null, fbClsPick = null;   // v75 full board paper (see fullBoard)
 const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } if (t) UI.toast(t, {err}); };   // also shown at the bottom, on every screen
@@ -730,9 +730,10 @@ const fmtM = v => { const w = Math.floor(v), h = v - w >= 0.25 && v - w < 0.75; 
 /* v72: no [½] [1] typed in the solution → the marks are split over its lines in halves, like a CBSE marking scheme:
    the final answer line gets ½ (1 for 3 marks or more), the rest is shared out, later lines first. An OR solution gets its own split.
    The result says auto:true, so the marking scheme can say the split was made by the app. */
+const OR_LINE = /^\s*OR(:|\s*$)/; // a line "OR" or "OR: …" starts the internal-choice answer
 function autoSteps(out, marks){
   const groups = []; let g = [];
-  out.forEach(x => { if (/^\s*OR:/.test(x.t) && g.length){ groups.push(g); g = []; } if (String(x.t).trim()) g.push(x); }); if (g.length) groups.push(g);
+  out.forEach(x => { const or = OR_LINE.test(x.t); if (or && g.length){ groups.push(g); g = []; } if (String(x.t).trim() && !/^\s*OR\s*$/.test(x.t)) g.push(x); }); if (g.length) groups.push(g);
   let split = false;
   groups.forEach(L => {
     let u = Math.round(marks * 2); if (!u) return;
@@ -750,6 +751,17 @@ function steps(q, marks){
   const out = [], src = keySol(q) || keyAns(q);
   String(src).split('\n').forEach(l => { const m = l.match(STEP_RE); out.push({t:m ? l.slice(0, m.index) : l, m:m ? stepVal(m[1]) : null}); });
   if (!out.some(x => x.m != null) && out.length){ if (S.msAuto === false) out[out.length - 1].m = marks; else autoSteps(out, marks); }
+  else if (out.some(x => OR_LINE.test(x.t))){ // v78: an OR answer is a choice, so its marks are not added again
+    let tot = 0, skip = null;                     // skip: null = counting, '?' = just after OR, '*' = to the end, 'iii' = until another part starts
+    out.forEach(x => {
+      const t = String(x.t).trim(), lab = (t.match(/^\((i|ii|iii|iv|v|vi)\)/) || [])[1];
+      if (OR_LINE.test(t)){ skip = /^OR\s*:/.test(t) ? '*' : '?'; return; }
+      if (skip === '?'){ skip = lab || '*'; return; }
+      if (skip && skip !== '*' && lab && lab !== skip) skip = null;
+      if (!skip) tot += x.m || 0;
+    });
+    out.tot = tot;
+  }
   return out;
 }
 /* v74: statements typed in one line — “… true? (i) … (ii) … (iii) … (iv) …” — are printed one below the other, like the

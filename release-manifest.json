@@ -1,6 +1,8 @@
 {
- "version": "v77",
+ "version": "v79",
  "files": {
+  "_qb.json": "2386ac60967f91b9923c947facde1b563d328996314bac70f16cc20a381dc16d",
+  "_up.json": "c8ea712e1ce743cda041d05544d2e13bdb10e7a75569f74554024f81116cada1",
   "frame-abs.png": "b455e2eb69d6fe4b37a8ebf8db77bee52a6c26f1be125bc81f1b82cad7dd2faa",
   "frame-att.png": "0ac371328e5ed7c14035b399e39bf7603f63af9dfc2b4f73e87d412b1f482482",
   "frame-fee.png": "817ce2d124ab3aea9ac169cb5123fb82f3d71ea4cdb7b6dcaf1fe95f9e168e84",
@@ -9,7 +11,7 @@
   "icon-512.png": "47031fed09745c3235d9fc7b5ea78671199341ac172c37547ace84be6c2794ad",
   "icon-maskable-192.png": "a14121218d2668c26e87a0f26764e54cc01f3afbc83e267998197a4d91fbc41b",
   "icon-maskable-512.png": "85b3c5b7947e5caffdfab6ac6a4010fd62343e94d093801ab57e7a110ff22384",
-  "index.html": "14bac390111ea84c3250e8049c8daef831144e6e1d7d69cae45dc09deae90106",
+  "index.html": "bb3f0014dad2eb1a19038d606dcd8994f177210cd888dac369ba6328ad1f4b60",
   "kcc-backup.js": "d08d00c9b7a0c483ea8d5eb6a8c6bca30147cbe8b366193c2995d72fbba0886d",
   "kcc-bank.js": "ea23e7842a8f87046d338312ed12deac142363962926aa3206040178cee6cff0",
   "kcc-booklet.js": "73be8af336c2d2c782d4f575a91537f56a705bbcc07cc32ee832e346c42b189f",
@@ -19,7 +21,7 @@
   "kcc-graph.js": "176d6f4732e659363a59eca7d7139e8fce37eb806eb313f4e5a4e8ee89ce3027",
   "kcc-levels.js": "3ef0cacc70a3ed697c877fbd6e3888a7c2bdc56bc4817527a890d507d6ab74ec",
   "kcc-lock.js": "4bad24b99b158c97421026ad69899608dec0da7a78c1acc1d9dfb5a39eff0f56",
-  "kcc-make.js": "95e6325cdf5e04ad6654345deeab806fb1512f4f916e2bda5422e1af5d5763ff",
+  "kcc-make.js": "934c12d287b0b0c2d5064007cb4b4150e0328b6d4abcaffe5569d64ab984c1dc",
   "kcc-math.js": "00ec1871de63c2d5386cea7db53bdfc1c9cbf8537cafc792d43c467f9b607f8b",
   "kcc-menu.js": "f6ccdb9bd7ce323a28fbeafba000656f99faacd4216d83043a6bed19db5b171f",
   "kcc-nav.js": "a58faac53c2808b03d3eef264e035351c74fc2a57cc642af22f40182303ee75d",
@@ -36,6 +38,6 @@
   "kcc.css": "8f9f55c8b3f1109586cd1a5c13e532ecafd89b90e5ceb1db07e49b39be9b7d6b",
   "manifest.webmanifest": "096200b76958fb204ab7826ebb3f2811b8f59147e0f63224e098ac5a09e25b19",
   "student.html": "5c5dec3ce4a2de07e741bf16f4eb8888fd5650c94e6f401efcc038a14d8b21a2",
-  "sw.js": "bf4970c5595f03209177722496bd5f5a796305ef5b95148240dc22308bf11a3d"
+  "sw.js": "40231125f33f5bbadc51ebb032c6916f2f88e2436466f9879941a518cd735d24"
  }
 }
