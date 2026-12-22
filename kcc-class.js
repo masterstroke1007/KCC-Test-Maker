@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “class” — Students, sessions, school groups, fees, marks, attendance, planner
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v71. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v75. */
 /* ---------- STUDENTS, MARKS, RESULTS, ANALYSIS ---------- */
 let students = [], results = [];
 /* ---------- SESSIONS: closing a session keeps a read-only copy of its students, marks, attendance, homework, syllabus ---------- */
@@ -245,7 +245,7 @@ function renderStuList(){
 let curRes = null, mtStu = 0;
 function testQs(rec){ // question list (Set A) of a paper from My papers
   const out = []; let n = 0; if (!rec || !rec.paper) return out;
-  rec.paper.sets[0].sections.forEach(sec => sec.qs.forEach(q => out.push({n:++n, max:sec.marks, sec:sec.key, ch:q.ch || '', tp:q.tp || '', diff:q.diff || 'Medium'})));
+  rec.paper.sets[0].sections.forEach(sec => sec.qs.forEach(q => out.push({n:++n, max:sec.marks, sec:sec.key, ch:q.ch || '', tp:q.tp || '', diff:q.diff || 'Medium', ...(q.id ? {id:q.id} : {})})));
   return out;
 }
 function fillTestSelect(){
@@ -948,8 +948,42 @@ $('qbSave').onclick = () => {
 $('mtLibOpen').onclick = async () => { const x = curRes && libs.find(y => y.id === curRes.libId); if (!x) return; try { const u = URL.createObjectURL(b64Blob(await libGet(x, 'q'))); window.open(u, '_blank'); } catch(e) { $('mtSaved').textContent = libErr(e); } };
 /* deeper analysis of one test (question-wise marks) */
 function qStats(r, ids){
+  // v75: discrimination D = (share of marks got by the top 27% of students) − (share got by the bottom 27%), ranked by total
+  const has = id => r.marks[id] && r.marks[id].q && r.qs.some((_, k) => r.marks[id].q[k] != null && r.marks[id].q[k] !== '');
+  const tot = id => r.qs.reduce((t, _, k) => t + (+r.marks[id].q[k] || 0), 0);
+  const rk = ids.filter(has).map(id => ({id, t:tot(id)})).sort((a, b) => b.t - a.t), g = rk.length >= 6 ? Math.max(2, Math.round(rk.length * 0.27)) : 0;
+  const top = rk.slice(0, g).map(x => x.id), low = g ? rk.slice(-g).map(x => x.id) : [];
+  const share = (list, k, max) => { const v = list.map(id => r.marks[id].q[k]).filter(x => x != null && x !== '').map(Number); return v.length ? v.reduce((t, x) => t + x, 0) / (v.length * max) : null; };
   return r.qs.map((q, k) => { const v = ids.map(id => (r.marks[id] && r.marks[id].q) ? r.marks[id].q[k] : null).filter(x => x != null && x !== '').map(Number); const got = v.reduce((t, x) => t + x, 0);
-    return {q, k, n:v.length, p:v.length ? got / (v.length * q.max) * 100 : null, full:v.filter(x => x >= q.max).length, zero:v.filter(x => x === 0).length}; });
+    const a = g ? share(top, k, q.max) : null, b = g ? share(low, k, q.max) : null, D = a != null && b != null ? Math.round((a - b) * 100) / 100 : null;
+    return {q, k, n:v.length, p:v.length ? got / (v.length * q.max) * 100 : null, full:v.filter(x => x >= q.max).length, zero:v.filter(x => x === 0).length, D}; });
+}
+/* v75: what each question tells the teacher. Needs question-wise marks of at least 6 students. */
+function qVerdict(x){
+  if (x.D == null) return null;
+  if (x.D < 0) return {t:'Check this question', why:'weaker students scored more than stronger ones: the question or the answer key may be wrong', bad:2};
+  if (x.p >= 90) return {t:'Too easy', why:'almost everyone got it right, so it does not show who has understood', bad:1};
+  if (x.p < 20) return {t:'Too hard', why:'almost no one got it, re-teach the topic or keep it for a later test', bad:1};
+  if (x.D < 0.2) return {t:'Does not separate', why:'strong and weak students scored about the same', bad:1};
+  if (x.D >= 0.4) return {t:'Good question', why:'strong students got it, weak students did not', bad:0};
+  return {t:'Fine', why:'', bad:0};
+}
+const lvFromP = p => p >= 75 ? 'Easy' : p >= 40 ? 'Medium' : 'Hard';
+function qualityBox(r, st, box){
+  const h = el('h3', 'Question quality (which questions separate strong and weak students)'); h.style.margin = '12px 0 4px'; box.append(h);
+  if (!st.some(x => x.D != null)){ box.append(el('p', 'Enter question-wise marks of at least 6 students to see this.', 'hint')); return; }
+  const v = st.map(x => ({x, v:qVerdict(x)})).filter(o => o.v);
+  const good = v.filter(o => o.v.t === 'Good question').map(o => 'Q' + o.x.q.n), flag = v.filter(o => o.v.bad).sort((a, b) => b.v.bad - a.v.bad || (a.x.D - b.x.D));
+  box.append(el('p', `${good.length} good question${good.length === 1 ? '' : 's'}${good.length ? ': ' + good.join(', ') : ''}. ${flag.length ? flag.length + ' to look at:' : 'No question needs a look. 👍'}`, 'hint'));
+  flag.forEach(o => { const it = el('div', null, 'item'); it.append(el('b', `Q${o.x.q.n}${o.x.q.ch ? ' · ' + o.x.q.ch : ''} · ${o.v.t}`), el('div', `${o.v.why}. Average ${Math.round(o.x.p)}%, separation ${o.x.D.toFixed(2)}.`, 'tag')); if (o.v.bad === 2) it.style.borderLeft = '4px solid var(--bad)'; box.append(it); });
+  // levels in the bank from real results (only for tests made in this app from v75 on: they remember which bank question was used)
+  const ch = st.filter(x => x.q.id && x.n >= 6).map(x => ({x, b:bank.find(q => q.id === x.q.id), lv:lvFromP(x.p)})).filter(o => o.b && (o.b.diff || 'Medium') !== o.lv);
+  if (ch.length){
+    const b = el('button', `Set level of ${ch.length} question${ch.length > 1 ? 's' : ''} in the bank from these results`, 'small'); b.style.marginTop = '6px';
+    b.onclick = () => { if (!confirm(ch.map(o => `Q${o.x.q.n}: ${lvName(o.b.diff || 'Medium')} → ${lvName(o.lv)} (average ${Math.round(o.x.p)}%)`).join('\n') + '\n\nChange these levels in the question bank?')) return;
+      ch.forEach(o => { o.b.diff = o.lv; }); saveBank(); b.disabled = true; b.textContent = `Levels updated for ${ch.length} question${ch.length > 1 ? 's' : ''}.`; UI.toast('Levels updated in the question bank.'); };
+    box.append(b, el('p', 'Average 75% or more = Easy, 40–74% = Moderate, below 40% = Difficult.', 'hint'));
+  }
 }
 function reteach(r, ids){
   const chs = [...new Set(r.qs.map(q => q.ch).filter(Boolean))], out = [];
@@ -963,9 +997,10 @@ function deepAna(r, ids, box){
   const secs = groupPct(r, ids, 'sec').filter(x => x[0] && x[0] !== '—').sort((a, b) => a[0].localeCompare(b[0]));
   if (secs.length > 1) box.append(bars('Section-wise (class average)', secs.map(([l, p, ex]) => [`Section ${l} (${r.qs.find(q => q.sec === l).max} mark${r.qs.find(q => q.sec === l).max > 1 ? 's' : ''} each)`, p, ex])));
   box.append(bars('Toughest questions', st.slice().sort((a, b) => a.p - b.p).slice(0, 6).map(x => [`Q${x.q.n}${x.q.ch ? ' · ' + x.q.ch : ''}`, x.p, `${x.zero} got zero · ${x.full} full marks`])));
-  const t = el('table', null, 'ov'); t.style.fontSize = '13px'; const hr = el('tr'); ['Q', 'Marks', 'Chapter', 'Avg %', 'Full', 'Zero'].forEach(h => hr.append(el('th', h))); t.append(hr);
-  st.forEach(x => { const tr = el('tr'); [`Q${x.q.n}`, x.q.max, x.q.ch || '—', Math.round(x.p) + '%', x.full, x.zero].forEach((v, i) => { const td = el('td', String(v)); if (i === 3) td.style.color = x.p < 40 ? '#d7263d' : x.p >= 75 ? '#2e9e4f' : ''; if (i === 2) td.style.textAlign = 'left'; tr.append(td); }); t.append(tr); });
+  const t = el('table', null, 'ov'); t.style.fontSize = '13px'; const hr = el('tr'); ['Q', 'Marks', 'Chapter', 'Avg %', 'Full', 'Zero', 'Sep.'].forEach(h => hr.append(el('th', h))); t.append(hr);
+  st.forEach(x => { const tr = el('tr'); [`Q${x.q.n}`, x.q.max, x.q.ch || '—', Math.round(x.p) + '%', x.full, x.zero, x.D == null ? '—' : x.D.toFixed(2)].forEach((v, i) => { if (i === 6 && x.D != null && x.D < 0.2){ v = v + (x.D < 0 ? ' ⚠' : ''); } const td = el('td', String(v)); if (i === 3) td.style.color = x.p < 40 ? '#d7263d' : x.p >= 75 ? '#2e9e4f' : ''; if (i === 2) td.style.textAlign = 'left'; tr.append(td); }); t.append(tr); });
   const d = el('details'); d.append(el('summary', 'Question-wise table'), t); d.querySelector('summary').style.cssText = 'cursor:pointer;font-weight:600;margin:8px 0'; const w = el('div'); w.style.overflowX = 'auto'; w.append(d); box.append(w);
+  qualityBox(r, st, box);
   const rt = reteach(r, ids);
   const h = el('h3', 'Re-teach groups (below 40% in a chapter)'); h.style.margin = '12px 0 4px'; box.append(h);
   if (!rt.length) box.append(el('p', r.qs.some(q => q.ch) ? 'No student is below 40% in any chapter. 👍' : 'Add chapters in the question list to see this.', 'hint'));
@@ -980,7 +1015,8 @@ function anaPdf(r, ids, st, secs, rt){
   <h1>Test analysis: ${escH(r.name)}</h1><table class="rc-info"><tr><td>Class: <b>${escH(r.cls)}${r.batch ? ' · ' + escH(r.batch) : ''}</b></td><td>Max. marks: <b>${r.max}</b></td><td>Appeared: <b>${sat.length}</b></td><td>Average: <b>${pct(avg, r.max)}%</b></td></tr></table>
   <h2>Chapter-wise</h2><table class="rc-b">${ch.map(bar).join('')}</table>
   ${secs.length > 1 ? `<h2>Section-wise</h2><table class="rc-b">${secs.map(([l, p, ex]) => bar([`Section ${l}`, p, ex])).join('')}</table>` : ''}
-  <h2>Question-wise</h2><table class="rc-t"><tr><th>Q</th><th>Marks</th><th>Chapter</th><th>Avg %</th><th>Full marks</th><th>Zero</th></tr>${st.map(x => `<tr${x.p < 40 ? ' class="low"' : ''}><td>${x.q.n}</td><td>${x.q.max}</td><td style="text-align:left">${escH(x.q.ch || '—')}</td><td>${Math.round(x.p)}%</td><td>${x.full}</td><td>${x.zero}</td></tr>`).join('')}</table>
+  <h2>Question-wise</h2><table class="rc-t"><tr><th>Q</th><th>Marks</th><th>Chapter</th><th>Avg %</th><th>Full marks</th><th>Zero</th><th>Separation</th><th>Note</th></tr>${st.map(x => `<tr${x.p < 40 ? ' class="low"' : ''}><td>${x.q.n}</td><td>${x.q.max}</td><td style="text-align:left">${escH(x.q.ch || '—')}</td><td>${Math.round(x.p)}%</td><td>${x.full}</td><td>${x.zero}</td><td>${x.D == null ? '—' : x.D.toFixed(2)}</td><td style="text-align:left">${(v => v && v.bad ? escH(v.t) : '')(qVerdict(x))}</td></tr>`).join('')}</table>
+  ${st.some(x => x.D != null) ? '<p class="ex">Separation: share of marks got by the top 27% of students minus the bottom 27%. 0.40 or more is a good question; below 0.20 does not separate; below 0 means check the question or its answer key.</p>' : ''}
   ${rt.length ? `<h2>Re-teach groups (below 40% in the chapter)</h2>${rt.map(g => `<p><b>${escH(g.ch)}:</b> ${g.weak.map(x => escH(x.s.name) + ' (' + Math.round(x.p) + '%)').join(', ')}</p>`).join('')}` : ''}`;
   printReport(html, `Analysis-${r.name.replace(/\s+/g, '-')}-Class-${r.cls}`);
 }

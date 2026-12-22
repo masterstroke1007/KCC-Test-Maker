@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “math” — LaTeX → MathML / Word equations
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v73. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v75. */
 /* ---------- Maths: type LaTeX between $ signs. Shown as MathML on screen/PDF and as real Word equations (OMML) in .docx ---------- */
 const TeX = (() => {
   const SYM = {times:'×',div:'÷',pm:'±',mp:'∓',cdot:'·',le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',approx:'≈',equiv:'≡',sim:'∼',simeq:'≃',cong:'≅',propto:'∝',parallel:'∥',perp:'⊥',angle:'∠',triangle:'△',circ:'∘',degree:'°',therefore:'∴',because:'∵',in:'∈',notin:'∉',ni:'∋',subset:'⊂',subseteq:'⊆',supset:'⊃',supseteq:'⊇',cup:'∪',cap:'∩',setminus:'∖',to:'→',rightarrow:'→',leftarrow:'←',gets:'←',Rightarrow:'⇒',implies:'⇒',Leftarrow:'⇐',Leftrightarrow:'⇔',iff:'⇔',leftrightarrow:'↔',longrightarrow:'⟶',mapsto:'↦',forall:'∀',exists:'∃',neg:'¬',lnot:'¬',land:'∧',lor:'∨',wedge:'∧',vee:'∨',ast:'∗',star:'⋆',mid:'∣',nmid:'∤',ldots:'…',cdots:'⋯',dots:'…',vdots:'⋮',ddots:'⋱',prime:'′',nabla:'∇',partial:'∂',langle:'⟨',rangle:'⟩',lfloor:'⌊',rfloor:'⌋',lceil:'⌈',rceil:'⌉',gt:'>',lt:'<',colon:':',square:'□',checkmark:'✓',ll:'≪',gg:'≫',uparrow:'↑',downarrow:'↓',bot:'⊥',top:'⊤',oplus:'⊕',otimes:'⊗',bullet:'•','|':'‖','{':'{','}':'}','%':'%','#':'#','&':'&','_':'_',lbrace:'{',rbrace:'}',vert:'|',Vert:'‖'};
@@ -150,7 +150,7 @@ const TeX = (() => {
     switch (n.k){
       case 'row': return n.c.length === 1 ? mml(n.c[0]) : `<mrow>${n.c.map(mml).join('')}</mrow>`;
       case 'i': return n.up || [...n.v].length > 1 ? `<mi mathvariant="normal">${esc(n.v)}</mi>` : `<mi>${esc(n.v)}</mi>`;
-      case 'fn': return `<mi>${esc(n.v)}</mi>`;
+      case 'fn': return `<mi mathvariant="normal">${esc(n.v)}</mi>`;
       case 'n': return `<mn>${esc(n.v)}</mn>`;
       case 'o': if (n.v === '|' || n.v === '‖') return `<mo stretchy="false" lspace="0" rspace="0">${n.v}</mo>`; return n.big ? `<mo largeop="true" movablelimits="${INTS.has(n.v) ? 'false' : 'true'}">${esc(n.v)}</mo>` : OPEN.has(n.v) || /[)\]}⟩⌋⌉]/.test(n.v) ? `<mo stretchy="false">${esc(n.v)}</mo>` : `<mo>${esc(n.v)}</mo>`;
       case 't': return `<mtext>${esc(n.v.replace(/ /g, ' '))}</mtext>`;
@@ -178,9 +178,12 @@ const TeX = (() => {
 
   /* ----- OMML (Word equations) ----- */
   const CHR = {vec:'⃗', hat:'̂', tilde:'̃', dot:'̇', ddot:'̈'};
-  function omml(src, sz){
+  function omml(src, sz, font){
     const wr = sz ? `<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>` : '<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/></w:rPr>';
     const run = (t, sty) => `<m:r>${sty ? `<m:rPr><m:sty m:val="${sty}"/></m:rPr>` : ''}${wr}<m:t xml:space="preserve">${esc(t)}</m:t></m:r>`;
+    // v75: letters and numbers in the paper's own text font (Word keeps them as “normal text” inside the equation), signs stay in Cambria Math
+    const tf = font && !/Cambria Math/i.test(font) ? esc(font) : '', szx = sz ? `<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>` : '';
+    const trun = (t, it) => `<m:r><m:rPr><m:nor/></m:rPr><w:rPr><w:rFonts w:ascii="${tf}" w:hAnsi="${tf}" w:cs="${tf}"/>${it ? '<w:i/><w:iCs/>' : ''}${szx}</w:rPr><m:t xml:space="preserve">${esc(t)}</m:t></m:r>`;
     const SPC = {thin:' ', med:' ', thick:' ', quad:' ', qquad:'  '};
     const isNary = n => (n.k === 'o' && n.big) || ((n.k === 'scr' || n.k === 'uo') && n.b.k === 'o' && n.b.big);
     function seq(list){
@@ -202,11 +205,11 @@ const TeX = (() => {
     function X(n){
       switch (n.k){
         case 'row': return seq(n.c);
-        case 'i': return run(n.v, n.up || [...n.v].length > 1 ? 'p' : '');
-        case 'fn': return run(n.v, 'p');
-        case 'n': return run(n.v);
+        case 'i': return tf ? trun(n.v, !(n.up || [...n.v].length > 1)) : run(n.v, n.up || [...n.v].length > 1 ? 'p' : '');
+        case 'fn': return tf ? trun(n.v) : run(n.v, 'p');
+        case 'n': return tf ? trun(n.v) : run(n.v);
         case 'o': return run(n.v);
-        case 't': return `<m:r><m:rPr><m:nor/></m:rPr>${wr.replace(/Cambria Math/g, 'Cambria')}<m:t xml:space="preserve">${esc(n.v)}</m:t></m:r>`;
+        case 't': return `<m:r><m:rPr><m:nor/></m:rPr>${wr.replace(/Cambria Math/g, tf || 'Cambria')}<m:t xml:space="preserve">${esc(n.v)}</m:t></m:r>`;
         case 'up': return upright(n.e, X);
         case 'sp': return run(SPC[n.w]);
         case 'frac': return n.binom ? `<m:d><m:dPr><m:begChr m:val="("/><m:endChr m:val=")"/></m:dPr><m:e><m:f><m:fPr><m:type m:val="noBar"/></m:fPr><m:num>${X(n.n)}</m:num><m:den>${X(n.d)}</m:den></m:f></m:e></m:d>` : `<m:f><m:num>${X(n.n)}</m:num><m:den>${X(n.d)}</m:den></m:f>`;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- security: scripts may run only from this site, the exact inline scripts below (hashes kept by tools/release.py), Firebase (gstatic), the PDF/QR/OCR libraries and Google login -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-f1qvuR6nX2DgBdfYxvEmnIgg/mORywIkFTvFli7YkaU=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-oM2E49BlrbsRHVo52fmFNleJ9N7dol9S/PZblebGjoY=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KCC Teacher Pro</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="kcc.css?v=v74">
+<link rel="stylesheet" href="kcc.css?v=v75">
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
 <body>
@@ -87,6 +87,9 @@
     <div class="card">
       <h2 class="mt0">Make a paper</h2>
       <div class="hubNew"><button type="button" class="main" id="mkNewTest"><span>📝</span>New test</button><button type="button" id="mkNewWs"><span>📄</span>New worksheet</button><button type="button" id="mkNewBook"><span>📚</span>Booklet</button></div>
+      <div class="fbCard" id="fbCard"><div class="fbTop"><span class="fbIc" aria-hidden="true">⚡</span><div class="grow"><b>Full board paper · 80 marks</b><p class="hint m0" id="fbHint">CBSE pattern A–E, OR choices, chapter weightage. New questions on every tap.</p></div></div>
+        <div class="seg" id="fbCls" role="radiogroup" aria-label="Class"><button type="button" data-v="IX">IX</button><button type="button" data-v="X">X</button><button type="button" data-v="XI">XI</button><button type="button" data-v="XII">XII</button></div>
+        <button type="button" class="main full" id="mkFullBoard">⚡ Make full paper</button></div>
       <div id="mkCont"></div>
       <button type="button" class="full mt10" id="mkLib">⭐ Ready-made papers (PYQ, sample, mock, pre-board)</button>
     </div>
@@ -281,6 +284,7 @@
       <div><label for="fsz">Text size</label><select id="fsz"><option value="10">10 pt (compact)</option><option value="10.5">10.5 pt</option><option value="11">11 pt (normal)</option><option value="12">12 pt (large)</option></select></div>
       <div><label for="margin">Margins</label><select id="margin"><option value="narrow">Narrow (more on a page)</option><option value="normal">Normal</option><option value="wide">Wide</option></select></div>
     </div>
+    <label class="chk mt8"><input type="checkbox" id="mathSame"> Maths in the same font as the text (letters and numbers in equations match the paper's font)</label>
     <label class="mt12">Answer space under each question</label>
     <div class="seg" id="spSeg"><button data-v="none">None</button><button data-v="small">Small</button><button data-v="medium">Medium</button><button data-v="large">Large</button></div>
     <div class="seg mt6" id="spStyle"><button data-v="lines">Ruled lines</button><button data-v="blank">Blank space</button></div>
@@ -307,6 +311,7 @@
       <div class="bar dl mt10"><button id="dlKey">Download answer key</button><button id="dlOmr">Download MCQ answer sheet</button><button id="dlSol">Download solutions</button><button id="dlMs">Download marking scheme</button><button id="dlBp">Download blueprint</button></div>
       <div class="bar dl hide" id="shBar"><button id="shPaper">Share paper</button><button id="shKey">Share answer key</button><button id="shOmr">Share MCQ sheet</button><button id="shSol">Share solutions</button><button id="shMs">Share marking scheme</button></div>
     </details>
+    <button type="button" id="fbAgain" class="full mt8 hide">🔄 New full paper (new questions)</button>
     <div class="bar"><button id="auOpen" class="small">✔ Paper check</button><button id="pubOpen" class="small">📤 Publish for students</button><button id="aiPaper" class="small">Copy for AI solutions</button></div>
     <div class="card hide" id="auBox" aria-live="polite">
     <h2>Paper check <span id="auHead" class="hint"></span></h2>
@@ -1036,7 +1041,7 @@ Level: Hard</pre>
     <div class="bar mt8"><button class="main" id="dsLink">Save my recovery link</button><button class="small" id="dsPersist">Protect storage</button></div>
     <p class="hint">Keep the recovery link in WhatsApp (“Message yourself”) or Notes.</p><details class="more"><summary>More</summary><p class="hint">It holds only your cloud address, not your data or password. Your Gemini AI key is not in it — keep that key noted separately.</p></details>
     <p class="status" id="dsStatus" aria-live="polite"></p>
-    <p class="hint ix46">App version: 21 Dec 2026 (repeats replaced, header spelling check, statements on new lines, Paper check fixes) · cloud in 22 parts</p>
+    <p class="hint ix46">App version: 22 Dec 2026 (one-tap full board paper, maths in the paper font, question quality in test analysis) · cloud in 22 parts</p>
   </div>
   <div class="card" id="errCard">
     <h2>Problems log</h2>
@@ -1090,30 +1095,30 @@ Level: Hard</pre>
 <datalist id="chapList"></datalist><datalist id="tpList"></datalist><datalist id="stpList"></datalist>
 <div id="printRoot"></div>
 
-<script>window.KCCAPP = {v:"v74", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "graph", "start"]};</script>
-<script src="kcc-core.js?v=v74"></script>
-<script src="kcc-math.js?v=v74"></script>
-<script src="kcc-booklet.js?v=v74"></script>
-<script src="kcc-storage.js?v=v74"></script>
-<script src="kcc-nav.js?v=v74"></script>
-<script src="kcc-make.js?v=v74"></script>
-<script src="kcc-bank.js?v=v74"></script>
-<script src="kcc-setup.js?v=v74"></script>
-<script src="kcc-output.js?v=v74"></script>
-<script src="kcc-class.js?v=v74"></script>
-<script src="kcc-lock.js?v=v74"></script>
-<script src="kcc-backup.js?v=v74"></script>
-<script src="kcc-levels.js?v=v74"></script>
-<script src="kcc-portal.js?v=v74"></script>
-<script src="kcc-tools.js?v=v74"></script>
-<script src="kcc-scan.js?v=v74"></script>
-<script src="kcc-office.js?v=v74"></script>
-<script src="kcc-dash.js?v=v74"></script>
-<script src="kcc-profile.js?v=v74"></script>
-<script src="kcc-ux.js?v=v74"></script>
-<script src="kcc-menu.js?v=v74"></script>
-<script src="kcc-graph.js?v=v74"></script>
-<script src="kcc-start.js?v=v74"></script>
+<script>window.KCCAPP = {v:"v75", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "graph", "start"]};</script>
+<script src="kcc-core.js?v=v75"></script>
+<script src="kcc-math.js?v=v75"></script>
+<script src="kcc-booklet.js?v=v75"></script>
+<script src="kcc-storage.js?v=v75"></script>
+<script src="kcc-nav.js?v=v75"></script>
+<script src="kcc-make.js?v=v75"></script>
+<script src="kcc-bank.js?v=v75"></script>
+<script src="kcc-setup.js?v=v75"></script>
+<script src="kcc-output.js?v=v75"></script>
+<script src="kcc-class.js?v=v75"></script>
+<script src="kcc-lock.js?v=v75"></script>
+<script src="kcc-backup.js?v=v75"></script>
+<script src="kcc-levels.js?v=v75"></script>
+<script src="kcc-portal.js?v=v75"></script>
+<script src="kcc-tools.js?v=v75"></script>
+<script src="kcc-scan.js?v=v75"></script>
+<script src="kcc-office.js?v=v75"></script>
+<script src="kcc-dash.js?v=v75"></script>
+<script src="kcc-profile.js?v=v75"></script>
+<script src="kcc-ux.js?v=v75"></script>
+<script src="kcc-menu.js?v=v75"></script>
+<script src="kcc-graph.js?v=v75"></script>
+<script src="kcc-start.js?v=v75"></script>
 <script>
 // Start-up check: every module file must have loaded, from the same update. If one is missing, old or broken, say so plainly.
 (function(){

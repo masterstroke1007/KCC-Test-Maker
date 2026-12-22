@@ -1,6 +1,7 @@
 /* KCC Teacher Pro · module “make” — Make paper wizard, My papers
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v74. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v75. */
 /* ---------- MAKE ---------- */
+let fbFresh = null, fbClsPick = null;   // v75 full board paper (see fullBoard)
 const status = (t, err) => { for (const id of ['status','status2']){ $(id).textContent = t; $(id).classList.toggle('err', !!err); } if (t) UI.toast(t, {err}); };   // also shown at the bottom, on every screen
 function eligible(key){ return bank.filter(q => q.cls === S.cls && q.sec === key && usable(q) && (!S.chapters.length || S.chapters.includes(q.ch))); }
 function chaptersInUse(){ const all = [...new Set(bank.filter(q => q.cls === S.cls && usable(q)).map(q => q.ch))].sort(); return S.chapters.length ? S.chapters.filter(c => all.includes(c)) : all; }
@@ -17,7 +18,7 @@ function fillMake(){
   { const bk = isBook(); $('bookCard').classList.toggle('hide', !bk); for (const id of ['selCard','timeBox','mmBox','patCard','setsCard','numCard']) $(id).classList.toggle('hide', bk);
     $('notesBox').classList.toggle('hide', S.mode !== 'rev'); $('build').textContent = bk ? `Preview ${BOOK_NAME[S.mode].toLowerCase()} →` : 'Preview paper →';
     $('bkGroup').value = S.bkGroup || 'type'; $('bkMax').value = String(S.bkMax || 0); $('bkAns').value = bookAnsMode(); $('bkSol').checked = !!S.bkSol; $('bkTags').checked = !!S.bkTags;
-    $('font').value = S.font || 'Cambria'; $('fsz').value = String(S.fsz || 11); $('margin').value = S.margin || 'normal';
+    $('font').value = S.font || 'Cambria'; $('mathSame').checked = S.mathSame !== false; $('fsz').value = String(S.fsz || 11); $('margin').value = S.margin || 'normal';
     for (const id of ['dlKey','dlOmr','dlSol','dlMs','dlBp','shKey','shOmr','shSol','shMs']) $(id).classList.toggle('hide', bk);
     $('dlPaper').textContent = bk ? 'Download booklet' : 'Download paper'; $('shPaper').textContent = bk ? 'Share booklet' : 'Share paper';
     if (S.mode === 'rev') fillNotesCh(); }
@@ -148,7 +149,8 @@ function mkGoStep(n){
   if (n === 0) renderHub();
   if (n === 2 && S.pick === 'choose' && !isBook()) renderChoose();
   if (n === 3) fillStepExtras();
-  if (n === 4) renderPaper();
+  if (n === 4){ renderPaper(); fbAgainUpd(); }
+  if (n === 0) fbFill();
   window.scrollTo(0, 0); mkBarUpd();
 }
 $('mkSteps').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) mkGoStep(+b.dataset.s); };
@@ -353,6 +355,7 @@ $('colsSeg').onclick = e => { if (!e.target.dataset.v) return; S.cols = +e.targe
 for (const id of ['bkGroup','bkMax','bkAns']) $(id).onchange = () => { S[id] = id === 'bkMax' ? +$(id).value : $(id).value; saveS(); if (paper && paper.booklet) status('Press the Make button again to apply.'); };
 for (const id of ['bkSol','bkTags']) $(id).onchange = () => { S[id] = $(id).checked; saveS(); if (paper && paper.booklet) renderPaper(); };
 $('font').onchange = () => { S.font = $('font').value; saveS(); };
+$('mathSame').onchange = () => { S.mathSame = $('mathSame').checked; saveS(); renderPaper(); };
 $('fsz').onchange = () => { S.fsz = +$('fsz').value; saveS(); };
 $('margin').onchange = () => { S.margin = $('margin').value; saveS(); };
 function fillNotesCh(){ const sel = $('ntCh'), keep = sel.value, chs = [...new Set([...(S.chapters.length ? S.chapters : []), ...(CHAPTERS[S.cls] || []), ...bank.filter(q => q.cls === S.cls).map(q => q.ch)])]; sel.textContent = ''; chs.forEach(c => { const o = el('option', c + (notes[`${S.cls}|${c}`] ? ' ✓' : '')); o.value = c; sel.append(o); }); sel.value = chs.includes(keep) ? keep : (S.chapters[0] || chs[0] || ''); $('ntText').value = notes[`${S.cls}|${sel.value}`] || ''; }
@@ -500,6 +503,7 @@ function pickSet(secs, exclude, usePicks){
         let sc = Math.random() + (qHurt(q) ? 500 : 0);   // corrupted / wrong-answer questions only when nothing else is left
         if (want && (q.diff || 'Medium') !== want) sc += 5;
         if (S.avoid) sc += Math.min(q.used || 0, 5) * 4;
+        if (fbFresh && fbFresh.has(q.id)) sc += 6;   // v75: full board paper → questions not in the last papers first
         if (deficit){ const d = q.ch in deficit ? deficit[q.ch] : -50; sc += d > 0 ? -Math.min(d, 30) * 0.6 : 12 + Math.min(-d, 30) * 0.5; }
         if (sc < bestSc){ bestSc = sc; best = q; }
       }
@@ -587,7 +591,8 @@ $('build').onclick = () => {
       const pickIdx = [...new Set(Array.from({length:need}, (_, i) => Math.min(cands.length - 1, Math.floor(cands.length - 1 - i * step))))];
       pickIdx.forEach(i => {
         const q = cands[i]; if (!q) return;
-        const pool = eligible(sec.key).filter(c => !usedAlt.has(c.id) && !c.img && !(c.alt && c.alt.q));
+        const pool = shuffle(eligible(sec.key).filter(c => !usedAlt.has(c.id) && !c.img && !(c.alt && c.alt.q)));   // v75: a different OR partner each time
+        if (fbFresh) pool.sort((a, b) => fbFresh.has(a.id) - fbFresh.has(b.id));
         const best = pool.find(c => c.ch === q.ch && c.tp && c.tp === q.tp) || pool.find(c => c.ch === q.ch) || pool[0];
         if (!best){ warn.push(`Not enough Section ${sec.key} questions for all OR choices`); return; }
         q.alt = {q:best.q, answer:best.answer || '', solution:best.solution || '', id:best.id}; usedAlt.add(best.id);
@@ -616,6 +621,44 @@ $('build').onclick = () => {
   if (paper && paper.sets && builtSig && !isBook()) status('Questions or sections changed, so the paper was made again.');
   buildPaper();
 };
+/* v75: one tap → a complete 80-mark CBSE board paper (Sections A–E, OR choices, CBSE chapter weightage, balanced levels).
+   Every tap makes a new paper: questions used in the last full papers of that class are taken only when nothing else is left. */
+function fbCls(){ return fbClsPick || (CBSE_UNITS[S.cls] ? S.cls : 'X'); }
+function fbFill(){
+  const seg = $('fbCls'); if (!seg) return; const c = fbCls();
+  seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === c));
+  const n = bank.filter(q => q.cls === c && usable(q)).length, h = $('fbHint');
+  if (h) h.textContent = n ? `Class ${c}: ${n} questions in your bank. CBSE pattern A–E, OR choices, chapter weightage. New questions on every tap.` : `Class ${c}: no questions in your bank yet.`;
+  $('mkFullBoard').disabled = !n;
+}
+function fullBoard(cls){
+  cls = cls || fbCls();
+  if (paperUnsaved()) return askExit(() => { paper = null; fullBoard(cls); });
+  if (!bank.some(q => q.cls === cls && usable(q))) return status(`No Class ${cls} questions in the bank yet. Add questions first.`, true);
+  paper = null; cur = 0; fbClsPick = cls;
+  Object.assign(S, {cls, chapters:[], chosen:[], bp:{}, picks:[], fdSel:[], tpSel:[], tagSel:[], dfSel:[], cpSel:'', onlyChk:false, cOpen:{}, date:''});
+  applyPreset('board');
+  Object.assign(S, {mode:'test', pick:'random', sets:1, avoid:true, wAutoOff:false, title:'Board Pattern Paper', time:'3 Hours'});
+  if (!S.mix || !S.mix.on) S.mix = {on:true, e:30, m:50, h:20};
+  S.weights = {on:false, map:Object.assign({}, S.weights && S.weights.map)};   // turned on with CBSE marks per chapter at build
+  if (S.style === 'kcc') S.testName = S.title;
+  chooseOnly = false; swIdx = 0; swHist = []; $('savedNote').textContent = ''; saveS(); builtSig = null;
+  const last = (S.fbLast && S.fbLast[cls]) || [];
+  fbFresh = new Set(last);
+  try { mkNextStep = 3; go('make'); buildPaper(); } finally { fbFresh = null; }
+  if (!paper || !paper.sets || !paper.sets[0]) return;
+  const ids = paper.sets[0].sections.flatMap(x => x.qs.flatMap(q => [q.id, q.alt && q.alt.id].filter(Boolean)));
+  const fresh = ids.filter(id => !last.includes(id)).length;
+  S.fbLast = Object.assign({}, S.fbLast, {[cls]:[...new Set(ids.concat(last))].slice(0, 150)}); saveS();
+  const n = paper.sets[0].sections.reduce((t, x) => t + x.qs.length, 0), m = paperMarks();
+  const head = `Full board paper ready: Class ${cls}, ${n} questions, ${m} marks` + (last.length ? `, ${fresh} of ${ids.length} questions new since the last full paper` : '') + '. ';
+  const st = $('status'), err = st.classList.contains('err');
+  status(head + (m !== 80 ? 'Not 80 marks: add more questions to the bank for a full paper. ' : '') + st.textContent.replace(/^Paper ready\.\s*/, '').replace(/ CBSE chapter weightage used \(board pattern\)\.| Chapter marks \(Set A\):[^.]*\./g, '') + ' Marks per chapter follow CBSE weightage.', err || m !== 80);
+}
+$('mkFullBoard').onclick = () => fullBoard();
+$('fbCls').onclick = e => { const b = e.target.closest('button'); if (!b) return; fbClsPick = b.dataset.v; fbFill(); };
+$('fbAgain').onclick = () => { if (paperUnsaved() && !confirm('Make a new full paper? The questions in this one will be replaced.')) return; paper = null; fullBoard(S.cls); };
+function fbAgainUpd(){ const b = $('fbAgain'); if (b) b.classList.toggle('hide', !(S.preset === 'board' && S.pick === 'random' && !isBook() && CBSE_UNITS[S.cls])); }
 /* v73: one-tap fixes from Paper check. Each place {si, k, qi} = set, section, question.
    The question there is replaced by the closest good question from the bank (same section, chapter and level first; never one
    already in the paper, never a repeat, never one marked wrong/corrupted). If the bank has none left, the question is removed.
@@ -732,7 +775,7 @@ function renderPaper(){
   const p = $('paper'); p.textContent = ''; p.classList.toggle('two', S.cols === 2);
   if (paper && paper.booklet){ p.classList.remove('kcc'); renderBooklet(p); $('tabs').textContent = ''; return; }
   if (S.coverOn && cover) p.append(el('div', 'Cover page will be added before the paper in the Word file.', 'cov'));
-  p.classList.toggle('kcc', S.style === 'kcc');
+  p.classList.toggle('kcc', S.style === 'kcc'); p.classList.toggle('mfont', S.mathSame !== false);
   const set = paper && paper.sets[cur];
   if (S.style === 'kcc'){
     const mi = new Image(); mi.className = 'mast'; mi.alt = 'Paper header'; p.append(mi);
@@ -816,7 +859,7 @@ function openEditor(row, sec, qi){
 let papers = [], pFilter = 'all';
 Store.define('papers', {label:'My papers', get:() => papers, set:v => { papers = v; }, sync:{part:'pap', arr:true, id:'id'}});
 function savePapers(){ return Store.save('papers'); }
-const SNAP = ['bkGroup','bkMax','bkAns','bkSol','bkTags','font','fsz','margin','space','spStyle','wsType','tpSel','tagSel','keepQ','fdSel','arCodes','bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','subCode','rollBox','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid','pb','qnFmt','dfSel','cpSel','mkSkip1','border','wmOn','lvIcon'];
+const SNAP = ['mathSame','bkGroup','bkMax','bkAns','bkSol','bkTags','font','fsz','margin','space','spStyle','wsType','tpSel','tagSel','keepQ','fdSel','arCodes','bw','mode','cls','title','time','date','showMarks','sets','setMode','preset','secs','chapters','style','subCode','rollBox','testName','testNo','chNo','chName','topics','cols','instrOn','instr','coverOn','pick','chosen','bp','mix','weights','avoid','pb','qnFmt','dfSel','cpSel','mkSkip1','border','wmOn','lvIcon'];
 const snapshot = () => { const o = {}; SNAP.forEach(k => o[k] = S[k] === undefined ? null : clone(S[k])); return o; };
 const allQs = pp => [...pp.sets.flatMap(st => st.sections.flatMap(x => x.qs)), ...(pp.chapters || []).flatMap(c => c.groups.flatMap(g => g.qs))];
 function stripPaper(pp){ const c = clone(pp); delete c.pid; allQs(c).forEach(q => { if (q.img) q.img = {ref:true, size:q.img.size}; }); return c; }

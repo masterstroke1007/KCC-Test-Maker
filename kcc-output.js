@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “output” — Paper design, Word, PDF, paper check, blueprint, sharing
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v74. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v75. */
 /* ---------- KCC designed style: drawn header, banner, section headings, watermark ---------- */
 const NAVY = '#1b2a5e', YEL = '#f5c518', CREAM = '#fff4cc', FC = '"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TYPE_LONG = {A:'MCQs', B:'Very Short Answer Type', C:'Short Answer Type', D:'Long Answer Type', E:'Case Study / Competency Based'};
@@ -123,7 +123,9 @@ function r(text, o = {}){
   return String(text).split('\n').map((line, li) => (li ? `<w:r>${pr}<w:br/></w:r>` : '') + line.split('\t').map((seg, si) => (si ? `<w:r>${pr}<w:tab/></w:r>` : '') + (seg ? `<w:r>${pr}<w:t xml:space="preserve">${xe(seg)}</w:t></w:r>` : '')).join('')).join('');
 }
 // text with $maths$ → Word runs + real Word equations
-function rm(text, o = {}){ return TeX.split(text).map(p => { if (p.m == null) return r(p.t, o); try { return TeX.omml(p.m, o.sz); } catch(e) { return r('$' + p.m + '$', o); } }).join(''); }
+/* v75: Word equations: letters and numbers in the paper's font when it is not Cambria (Cambria Math already matches Cambria) */
+const mathFont = () => S.mathSame !== false && S.font && S.font !== 'Cambria' ? S.font : '';
+function rm(text, o = {}){ return TeX.split(text).map(p => { if (p.m == null) return r(p.t, o); try { return TeX.omml(p.m, o.sz, mathFont()); } catch(e) { return r('$' + p.m + '$', o); } }).join(''); }
 function spaceXml(n, ind){
   if (!n) return '';
   const line = S.spStyle === 'blank' ? '' : '<w:pBdr><w:bottom w:val="dotted" w:sz="6" w:space="0" w:color="8C8C8C"/><w:between w:val="dotted" w:sz="6" w:space="0" w:color="8C8C8C"/></w:pBdr>';
@@ -476,6 +478,8 @@ function pdfCss(kcc){
   @page cover{margin:0;border:none;padding:0;@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}
   #printRoot{font:${S.fsz || 11}pt/1.4 "${S.font || 'Cambria'}",${/Calibri|Arial/.test(S.font) ? 'Carlito,Arial,sans-serif' : 'Cambria,"Noto Serif",Georgia,serif'};color:${C.ink};-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #printRoot math{font-family:math,"Cambria Math","Noto Sans Math",serif;font-size:1.04em}
+  ${S.mathSame !== false ? `#printRoot math mi,#printRoot math mn,#printRoot math mtext{font-family:"${S.font || 'Cambria'}",${/Calibri|Arial/.test(S.font) ? 'Carlito,Arial,sans-serif' : 'Cambria,"Noto Serif",Georgia,serif'}}
+  #printRoot math mi:not([mathvariant]){text-transform:none;font-style:italic}` : ''}
   #printRoot img{max-width:100%}
   .pp-bw img{filter:grayscale(1)}
   .pp-set+.pp-set{break-before:page}

@@ -236,5 +236,44 @@
     } finally { Object.assign(S, JSON.parse(keep)); }
   });
 
+
+  /* ---------- v75: one-tap full board paper, maths font, question quality ---------- */
+  T('Full board paper: 80 marks, CBSE sections and weightage, new questions on the next tap', () => {
+    const keep = {bank, paper, S:JSON.stringify(S), papers:papers.length};
+    try {
+      const chs = CBSE_UNITS.X.flatMap(u => u[1]), M = {A:1, B:2, C:3, D:5, E:4}, B = []; let n = 0;
+      for (const ch of chs) for (const sec of 'ABCDE') for (let i = 0; i < (sec === 'A' ? 8 : 5); i++){ n++;
+        const q = {id:'fb' + n, cls:'X', ch, sec, marks:M[sec], diff:['Easy','Medium','Medium','Hard'][n % 4], q:`${ch} ${sec} question ${n}: solve $x + ${n} = 0$.`};
+        if (sec === 'A'){ q.options = ['a' + n, 'b' + n, 'c' + n, 'd' + n]; q.correct = 0; } B.push(q); }
+      bank = B; paper = null; S.fbLast = {};
+      fullBoard('X');
+      eq(S.preset, 'board'); eq(S.cls, 'X'); eq(paperMarks(), 80, '80 marks');
+      eq(paper.sets[0].sections.map(x => x.key + x.qs.length).join(' '), 'A20 B5 C6 D4 E3');
+      eq(paper.sets[0].sections.filter(x => x.key !== 'A').reduce((t, x) => t + x.qs.filter(q => q.alt && q.alt.q).length, 0), 6, 'OR choices in B, C, D');
+      const got = {}; paper.sets[0].sections.forEach(x => x.qs.forEach(q => got[q.ch] = (got[q.ch] || 0) + x.marks));
+      eq(chs.every(c => got[c] === S.weights.map[c]), true, 'marks per chapter = CBSE weightage');
+      const first = paper.sets[0].sections.flatMap(x => x.qs.map(q => q.id));
+      $('savedNote').textContent = 'Saved'; fullBoard('X');
+      const second = paper.sets[0].sections.flatMap(x => x.qs.map(q => q.id));
+      eq(second.filter(id => first.includes(id)).length, 0, 'second paper has new questions');
+    } finally { bank = keep.bank; paper = keep.paper; Object.assign(S, JSON.parse(keep.S)); papers.length = keep.papers; $('savedNote').textContent = ''; }
+  });
+  T('Maths in the paper font: Word letters/numbers in the text font, signs in Cambria Math', () => {
+    const w = TeX.omml('2x + 3', null, 'Arial');
+    ok(/<m:nor\/><\/m:rPr><w:rPr><w:rFonts w:ascii="Arial"[^>]*\/><w:i\/>/.test(w), 'x italic in Arial');
+    ok(/<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"\/><\/w:rPr><m:t xml:space="preserve">\+<\/m:t>/.test(w), '+ stays a maths sign');
+    eq(/m:nor/.test(TeX.omml('2x + 3')), false, 'no font given: plain Word maths');
+    eq(/mathvariant="normal">sin</.test(TeX.mathml('\\sin x')), true, 'sin upright in PDF');
+    const keep = [S.font, S.mathSame]; try { S.font = 'Cambria'; eq(mathFont(), ''); S.font = 'Arial'; eq(mathFont(), 'Arial'); S.mathSame = false; eq(mathFont(), ''); } finally { [S.font, S.mathSame] = keep; }
+  });
+  T('Question quality: separation of strong and weak students', () => {
+    const qs = [{n:1, max:2}, {n:2, max:2}, {n:3, max:1}], r = {qs, marks:{}}, ids = [];
+    for (let i = 0; i < 10; i++){ const id = 'qa' + i, a = (10 - i) / 10; ids.push(id); r.marks[id] = {q:[2, Math.round(2 * a), i >= 5 ? 1 : 0]}; }
+    const st = qStats(r, ids); eq(st[0].D, 0); ok(st[1].D >= 0.4, 'Q2 separates'); ok(st[2].D < 0, 'Q3 reversed');
+    eq(st.map(x => qVerdict(x).t), ['Too easy', 'Good question', 'Check this question']);
+    eq(qStats({qs, marks:{a:{q:[1, 1, 1]}}}, ['a'])[0].D, null, 'fewer than 6 students: not worked out');
+    eq([lvFromP(80), lvFromP(50), lvFromP(20)], ['Easy', 'Medium', 'Hard']);
+  });
+
   return out;
 })()

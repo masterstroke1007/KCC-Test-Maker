@@ -1007,3 +1007,11 @@ body.mkSimple .mk-adv{display:none!important}
 /* v73 · Paper check fix buttons */
 #auList .auFix{margin-top:6px;min-height:38px;font-size:13.5px;background:var(--gold-soft);border:1px solid var(--gold-line);color:var(--navy)}
 @media(prefers-color-scheme:dark){#auList .auFix{background:var(--gold);color:var(--navy)}}
+
+/* v75: one-tap full board paper */
+.fbCard{margin-top:12px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#142B49,#1e3d66);color:#fff;display:grid;gap:10px}
+.fbCard .hint{color:#e9dcc0}.fbTop{display:flex;gap:10px;align-items:flex-start}.fbIc{font-size:26px;line-height:1}
+.fbCard .seg{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}.fbCard .seg button{color:#fff}.fbCard .seg button.on{background:#D6A83E;color:#142B49}
+.fbCard button.main{background:#D6A83E;color:#142B49;border-color:#D6A83E}
+.paper.mfont math mi,.paper.mfont math mn,.paper.mfont math mtext{font-family:Cambria,"Noto Serif",Georgia,serif}
+.paper.mfont math mi:not([mathvariant]){text-transform:none;font-style:italic}
