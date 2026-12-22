@@ -275,5 +275,15 @@
     eq([lvFromP(80), lvFromP(50), lvFromP(20)], ['Easy', 'Medium', 'Hard']);
   });
 
+
+  /* ---------- v76: question bank only file ---------- */
+  T('Question bank only file: questions only, opens with Restore', () => {
+    const d = bankOnlyData();
+    eq(Object.keys(d).sort(), ['app', 'bank', 'kind', 'saved', 'sum']); eq(d.bank.length, bank.length);
+    eq(sumOf(d), d.sum, 'fingerprint'); eq(Valid.backup(JSON.parse(JSON.stringify(d))).ok, true, 'valid backup file'); eq(JSON.stringify(d).includes('"students"'), false);
+    ok(/without a solution/.test(bankCountText([{cls:'X', q:'a'}, {cls:'X', q:'b', solution:'s'}])), 'count text');
+    eq(bankCountText([{cls:'X', q:'a'}, {cls:'XII', q:'b', solution:'s'}]), '2 questions (Class X: 1, Class XII: 1); 1 without a solution');
+  });
+
   return out;
 })()

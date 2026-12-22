@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “setup” — Settings screen, backup files
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v70. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v76. */
 /* ---------- SETUP ---------- */
 function fillSetup(){ try { renderErrLog(); } catch(e) {} showCover(); fillHdrs(); fillDrop(); $('inst').value = S.inst; $('line2').value = S.line2; $('teacher').value = S.teacher; for (const id of ['subject','phone','brand','slogan','signName']) $(id).value = S[id] || ''; $('logoInfo').textContent = S.logo ? 'Logo added.' : 'No logo.'; }
 for (const id of ['inst','line2','teacher','subject','phone','brand','slogan','signName']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); brand(); });
@@ -82,6 +82,23 @@ $('bkShare').onclick = async () => {
   fallback('Sharing did not work on this phone.');
 };
 $('bkSave').onclick = async () => { const d = new Date().toISOString().slice(0,10), blob = await checkedBackup(); if (!blob) return; saveFile(blob, `kcc-backup-${d}.json`); $('bkStatus').textContent = blob._check + ' Backup downloaded.'; S.lastBackup = Date.now(); delete S.bkSnooze; saveS(); $('bkToast').classList.add('hide'); if (!$('p-home').classList.contains('hide')) renderHome(); };
+/* v76: the question bank alone (no students, fees, marks, papers or settings), never locked, so it can be sent for checking.
+   Restore adds only the questions the phone does not have (duplicates skipped). */
+function bankOnlyData(){ const d = {app:'kcc-test-maker', kind:'bank-only', saved:Date.now(), bank:clone(bank)}; d.sum = sumOf(d); return d; }
+function bankCountText(list){ const by = {}; list.forEach(q => { const c = q.cls || '?'; by[c] = (by[c] || 0) + 1; }); const noSol = list.filter(q => !(q.solution || '').trim()).length;
+  return `${list.length} questions (${Object.keys(by).sort().map(c => `Class ${c}: ${by[c]}`).join(', ')}); ${noSol} without a solution`; }
+$('bkBankShare').onclick = async () => {
+  if (!bank.length) return ($('bkStatus').textContent = 'The question bank is empty.');
+  const d = ymd(), data = bankOnlyData(), blob = new Blob([JSON.stringify(data)], {type:'application/json'}), what = bankCountText(data.bank);
+  const fallback = why => { saveFile(blob, `kcc-question-bank-${d}.json`); $('bkStatus').textContent = `${why ? why + ' ' : ''}Question bank file saved in Downloads: ${what}. Send it in WhatsApp as a Document.`; };
+  const tries = [new File([blob], `kcc-question-bank-${d}.txt`, {type:'text/plain'}), new File([blob], `kcc-question-bank-${d}.json`, {type:'application/json'})].filter(f => navigator.canShare && navigator.canShare({files:[f]}));
+  if (!navigator.share || !tries.length) return fallback('This phone cannot share files from here.');
+  for (const f of tries){
+    try { await navigator.share({files:[f], title:'Question bank ' + d}); return ($('bkStatus').textContent = `Question bank shared: ${what}. No student data is in this file.`); }
+    catch(e) { if (e && e.name === 'AbortError') return ($('bkStatus').textContent = 'Sharing cancelled.'); }
+  }
+  fallback('Sharing did not work on this phone.');
+};
 // add everything from a backup (file or cloud) that this phone does not have yet; nothing here is deleted
 async function mergeBackup(j){
     if (!j || !Array.isArray(j.bank)) throw 0;

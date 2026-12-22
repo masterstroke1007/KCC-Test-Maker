@@ -1,5 +1,5 @@
 {
- "version": "v75",
+ "version": "v76",
  "files": {
   "frame-abs.png": "b455e2eb69d6fe4b37a8ebf8db77bee52a6c26f1be125bc81f1b82cad7dd2faa",
   "frame-att.png": "0ac371328e5ed7c14035b399e39bf7603f63af9dfc2b4f73e87d412b1f482482",
@@ -9,7 +9,7 @@
   "icon-512.png": "47031fed09745c3235d9fc7b5ea78671199341ac172c37547ace84be6c2794ad",
   "icon-maskable-192.png": "a14121218d2668c26e87a0f26764e54cc01f3afbc83e267998197a4d91fbc41b",
   "icon-maskable-512.png": "85b3c5b7947e5caffdfab6ac6a4010fd62343e94d093801ab57e7a110ff22384",
-  "index.html": "f79f2c51daa6053053b3a117d371607c5d3eea1e8f7813a7abe65f6fbfd9fc63",
+  "index.html": "a6ae91d4cd9384885f6a293513d68b466fcebddd20b6ca82b90cd5326ab9fa58",
   "kcc-backup.js": "d08d00c9b7a0c483ea8d5eb6a8c6bca30147cbe8b366193c2995d72fbba0886d",
   "kcc-bank.js": "ea23e7842a8f87046d338312ed12deac142363962926aa3206040178cee6cff0",
   "kcc-booklet.js": "73be8af336c2d2c782d4f575a91537f56a705bbcc07cc32ee832e346c42b189f",
@@ -28,14 +28,14 @@
   "kcc-portal.js": "53774f7a45544b9c155e194b29d33f7e63481be6bc6bb8758103686bc7ae24c8",
   "kcc-profile.js": "1740ef631144bf5fb67d3d2dc43a937abbcacc0948bcc69c54f32d593222298b",
   "kcc-scan.js": "07d7eb85e156900f46ca553253d12680c6ed00065d497dbee9924274ae6123d9",
-  "kcc-setup.js": "5960acee0cba4ddb74a0a66d716379618bef7f37afb6e265ebfe9bf1f1257ee0",
+  "kcc-setup.js": "a33a0ce4246a4366e5d0f9cbb7fa03d2efa1591beeca9b18094c304e923199f5",
   "kcc-start.js": "964abdb0627995be6500998671d8304b1784e9f07b0d7c87a3b870d15482d29f",
   "kcc-storage.js": "e5bd4172256f18178ed03f2b0b5868107b53f614fbeed8215a1d21762064156d",
   "kcc-tools.js": "3f4b135d84f67a1224e9b99cab7d83dcd4dfd01b5af1bc0db1bbb10507905648",
   "kcc-ux.js": "1ae77cd9e98b22d080705765def5e4a6afed88960e848357fb7189b08760c266",
-  "kcc.css": "589d769a82c9d5e454bc60015386764fe43bf85cfa7b8cd959cf74f47c050ef2",
+  "kcc.css": "8f9f55c8b3f1109586cd1a5c13e532ecafd89b90e5ceb1db07e49b39be9b7d6b",
   "manifest.webmanifest": "096200b76958fb204ab7826ebb3f2811b8f59147e0f63224e098ac5a09e25b19",
   "student.html": "5c5dec3ce4a2de07e741bf16f4eb8888fd5650c94e6f401efcc038a14d8b21a2",
-  "sw.js": "cf759c5ac00ae494f7f0a7a8ccf47b34990eb287b5cfdb3d6bc5a40aaf3bf927"
+  "sw.js": "4be5962205cab1ccd38193d21d7a1bb498f255b3671dbd5620e60f841ed76179"
  }
 }
