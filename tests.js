@@ -136,7 +136,7 @@
   T('Question health: wrong answer letter, missing correct option, teacher marks', () => {
     const q = {q:'What is $2+2$ here?', options:['3','4','5','6'], correct:1};
     eq(qIssues(q), {bad:[], ans:[]}); eq(qIssues({...q, answer:'(c)'}).ans.length, 1); eq(qIssues({...q, correct:null}).ans, ['no correct option is set']);
-    eq(qIssues({...q, flag:'ans'}).ans[0], 'marked “wrong answer” by you'); eq(qIssues({...q, options:['3','4','4','6']}).bad, ['two options are the same']);
+    eq(qIssues({...q, flag:'ans'}).ans[0], 'marked “wrong answer” by you'); eq(qIssues({...q, options:['3','4','4','6']}).bad, ['two options are the same']); eq(qIssues({...q, options:['$A$',"$A'$",'$n$','$n!$']}).bad, []); eq(qIssues({...q, options:['$5.958\\pi$','$59.58\\pi$','$\\{S, C\\}$','{SC}']}).bad, []); eq(qIssues({...q, options:['$\\pi$','x','$ \\pi $','y']}).bad, ['two options are the same']);
   });
   T('Marks tag: 1-mark questions skip it only when chosen', () => {
     const keep = [S.showMarks, S.mode, S.mkSkip1]; S.showMarks = true; S.mode = 'test'; S.mkSkip1 = true;
