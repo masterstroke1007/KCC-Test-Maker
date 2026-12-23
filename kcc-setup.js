@@ -1,5 +1,5 @@
 /* KCC Teacher Pro · module “setup” — Settings screen, backup files
-   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v77. */
+   Part of the app: loaded by index.html in a fixed order; all modules share one scope. Version v80. */
 /* ---------- SETUP ---------- */
 function fillSetup(){ try { renderErrLog(); } catch(e) {} showCover(); fillHdrs(); fillDrop(); $('inst').value = S.inst; $('line2').value = S.line2; $('teacher').value = S.teacher; for (const id of ['subject','phone','brand','slogan','signName']) $(id).value = S[id] || ''; $('logoInfo').textContent = S.logo ? 'Logo added.' : 'No logo.'; }
 for (const id of ['inst','line2','teacher','subject','phone','brand','slogan','signName']) $(id).addEventListener('input', () => { S[id] = $(id).value; saveS(); brand(); });
@@ -103,7 +103,7 @@ $('bkBankShare').onclick = async () => {
    updates:[{id, set:{field:value}, unset:[field], archive:true, was:{field:old value}}], bank:[new questions].
    A change is made only where the question still has the old value ("was"), so the teacher's own later edits are never overwritten.
    A copy of everything is kept first (Settings → Automatic backup), so the whole update can be undone. Archive = reversible. */
-const UPD_FIELDS = new Set(['q', 'options', 'correct', 'answer', 'solution', 'ch', 'tp', 'sec', 'marks', 'diff', 'ar', 'tags', 'fd', 'yr', 'src', 'ty', 'pb']);
+const UPD_FIELDS = new Set(['q', 'options', 'correct', 'answer', 'solution', 'ch', 'tp', 'sec', 'marks', 'diff', 'ar', 'tags', 'fd', 'yr', 'src', 'ty', 'pb', 'img']); // v80: img = a drawn figure
 function planBankUpdate(j){
   const byId = new Map(bank.map(q => [q.id, q])), same = (a, b) => JSON.stringify(a == null ? '' : a) === JSON.stringify(b == null ? '' : b);
   const plan = []; let miss = 0, stale = 0, bad = 0, done = 0;

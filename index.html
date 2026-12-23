@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- security: scripts may run only from this site, the exact inline scripts below (hashes kept by tools/release.py), Firebase (gstatic), the PDF/QR/OCR libraries and Google login -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-yPsnaYRh5VhbNGDLRqp6TIRcSxAbuvuGbcrG0Eb7aRA=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ochZN4TGwHvposjgluaQEbgBvruQKOEmGf5CCy450eg=' 'sha256-AzY99msyyLB1S4M70uYkeQc05WMCtFQjEHNZrUHBDuM=' 'sha256-EWDvD2RCO/1So57MxEx7e7CP2p7bVqidR9T1F4HZ+Eg=' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://apis.google.com 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KCC Teacher Pro</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="kcc.css?v=v79">
+<link rel="stylesheet" href="kcc.css?v=v80">
 <script>try{if(localStorage.getItem('kccLock'))document.documentElement.classList.add('lk')}catch(e){}</script>
 </head>
 <body>
@@ -1041,7 +1041,7 @@ Level: Hard</pre>
     <div class="bar mt8"><button class="main" id="dsLink">Save my recovery link</button><button class="small" id="dsPersist">Protect storage</button></div>
     <p class="hint">Keep the recovery link in WhatsApp (“Message yourself”) or Notes.</p><details class="more"><summary>More</summary><p class="hint">It holds only your cloud address, not your data or password. Your Gemini AI key is not in it — keep that key noted separately.</p></details>
     <p class="status" id="dsStatus" aria-live="polite"></p>
-    <p class="hint ix46">App version: 22 Dec 2026 v79 (marking scheme totals with OR in any part, question bank update files with undo, question bank only file, one-tap full board paper, maths in the paper font) · cloud in 22 parts</p>
+    <p class="hint ix46">App version: 22 Dec 2026 v80 (drawn diagrams in the question bank, figure tool with angle, right-angle, arc, shading and cylinder marks, bank update files that add diagrams, marking scheme totals with OR in any part, bank update files with undo) · cloud in 22 parts</p>
   </div>
   <div class="card" id="errCard">
     <h2>Problems log</h2>
@@ -1099,30 +1099,30 @@ Level: Hard</pre>
 <datalist id="chapList"></datalist><datalist id="tpList"></datalist><datalist id="stpList"></datalist>
 <div id="printRoot"></div>
 
-<script>window.KCCAPP = {v:"v79", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "graph", "start"]};</script>
-<script src="kcc-core.js?v=v79"></script>
-<script src="kcc-math.js?v=v79"></script>
-<script src="kcc-booklet.js?v=v79"></script>
-<script src="kcc-storage.js?v=v79"></script>
-<script src="kcc-nav.js?v=v79"></script>
-<script src="kcc-make.js?v=v79"></script>
-<script src="kcc-bank.js?v=v79"></script>
-<script src="kcc-setup.js?v=v79"></script>
-<script src="kcc-output.js?v=v79"></script>
-<script src="kcc-class.js?v=v79"></script>
-<script src="kcc-lock.js?v=v79"></script>
-<script src="kcc-backup.js?v=v79"></script>
-<script src="kcc-levels.js?v=v79"></script>
-<script src="kcc-portal.js?v=v79"></script>
-<script src="kcc-tools.js?v=v79"></script>
-<script src="kcc-scan.js?v=v79"></script>
-<script src="kcc-office.js?v=v79"></script>
-<script src="kcc-dash.js?v=v79"></script>
-<script src="kcc-profile.js?v=v79"></script>
-<script src="kcc-ux.js?v=v79"></script>
-<script src="kcc-menu.js?v=v79"></script>
-<script src="kcc-graph.js?v=v79"></script>
-<script src="kcc-start.js?v=v79"></script>
+<script>window.KCCAPP = {v:"v80", mods:[], want:["core", "math", "booklet", "storage", "nav", "make", "bank", "setup", "output", "class", "lock", "backup", "levels", "portal", "tools", "scan", "office", "dash", "profile", "ux", "menu", "graph", "start"]};</script>
+<script src="kcc-core.js?v=v80"></script>
+<script src="kcc-math.js?v=v80"></script>
+<script src="kcc-booklet.js?v=v80"></script>
+<script src="kcc-storage.js?v=v80"></script>
+<script src="kcc-nav.js?v=v80"></script>
+<script src="kcc-make.js?v=v80"></script>
+<script src="kcc-bank.js?v=v80"></script>
+<script src="kcc-setup.js?v=v80"></script>
+<script src="kcc-output.js?v=v80"></script>
+<script src="kcc-class.js?v=v80"></script>
+<script src="kcc-lock.js?v=v80"></script>
+<script src="kcc-backup.js?v=v80"></script>
+<script src="kcc-levels.js?v=v80"></script>
+<script src="kcc-portal.js?v=v80"></script>
+<script src="kcc-tools.js?v=v80"></script>
+<script src="kcc-scan.js?v=v80"></script>
+<script src="kcc-office.js?v=v80"></script>
+<script src="kcc-dash.js?v=v80"></script>
+<script src="kcc-profile.js?v=v80"></script>
+<script src="kcc-ux.js?v=v80"></script>
+<script src="kcc-menu.js?v=v80"></script>
+<script src="kcc-graph.js?v=v80"></script>
+<script src="kcc-start.js?v=v80"></script>
 <script>
 // Start-up check: every module file must have loaded, from the same update. If one is missing, old or broken, say so plainly.
 (function(){
