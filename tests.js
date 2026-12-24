@@ -305,6 +305,15 @@
       eq(planBankUpdate({updates:[{id:'u1', set:{st:'x', id:'evil', __proto__:{}}}]}).plan.length, 0, 'only question fields can change');
     } finally { bank = keep; }
   });
+  T('Update file with chapter notes: adds key points only where the teacher has none', () => {
+    const keep = notes;
+    try {
+      notes = {'X|Polynomials':'My own point'};
+      const P = planBankUpdate({kind:'bank-update', bank:[], notes:{'X|Polynomials':'File point', 'X|Real Numbers':'HCF $\\times$ LCM', 'bad key':'x', 'XII|Matrices':'', 'XI|Sets':5}});
+      eq(P.nt.map(x => x[0]), ['X|Real Numbers'], 'only the empty chapter gets the note'); eq(P.ntKept, ['X|Polynomials'], 'teacher note kept');
+      notes['X|Real Numbers'] = 'HCF $\\times$ LCM'; eq(planBankUpdate({notes:{'X|Real Numbers':'HCF $\\times$ LCM'}}).nt.length, 0, 'applying again: nothing new');
+    } finally { notes = keep; }
+  });
   T('Board pattern: Section A takes only MCQ / A–R questions', () => {
     const keep = {bank, p:S.preset, c:S.cls, ch:S.chapters};
     try { bank = [{id:'b1', cls:'X', ch:'Polynomials', sec:'A', q:'Fill ____'}, {id:'b2', cls:'X', ch:'Polynomials', sec:'A', q:'MCQ?', options:['1','2','3','4'], correct:0}]; S.cls = 'X'; S.chapters = [];
